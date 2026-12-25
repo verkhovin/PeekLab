@@ -5,6 +5,7 @@ using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Core.Capabilities;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Utils;
+using Microsoft.Extensions.Logging;
 
 namespace PeekLab.Spikes;
 
@@ -12,7 +13,7 @@ namespace PeekLab.Spikes;
 /// Milestone 0 throwaway: strafe a bot out of cover, stop it, turn it, fire one shot, and test line of sight.
 /// One human, one bot. Every action prints numbers, so docs/findings.md can hold measurements.
 /// </summary>
-public sealed class BotSpikePlugin : BasePlugin
+public sealed partial class BotSpikePlugin : BasePlugin
 {
     public override string ModuleName => "PeekLab bot spike";
     public override string ModuleVersion => "0.0.1";
@@ -40,6 +41,12 @@ public sealed class BotSpikePlugin : BasePlugin
     private float _reaction, _seenAt = -1f, _aimStart;
     private int _shots, _tick;
 
+    // Where the human stood at the last command, to return there after dying.
+    private (float X, float Y, float Z, float Pitch, float Yaw)? _humanSpot;
+    private bool _kickPending, _keepBot, _selfTest;
+    private int _kicks, _placeTries, _waitSlot;
+    private long _waitLock = -1;
+
     public override void Load(bool hotReload)
     {
         RegisterListener<Listeners.OnTick>(OnTick);
@@ -48,6 +55,22 @@ public sealed class BotSpikePlugin : BasePlugin
     }
 
     public override void Unload(bool hotReload) => Release();
+
+    [GameEventHandler]
+    public HookResult OnSpawn(EventPlayerSpawn e, GameEventInfo info)
+    {
+        if (!_keepBot || e.Userid is not { IsValid: true } who) return HookResult.Continue;
+        if (who.Slot == _human && !_selfTest && _humanSpot is { } s)
+            AddTimer(0.2f, () => Pawn(who)?.Teleport(new Vector(s.X, s.Y, s.Z), new QAngle(s.Pitch, s.Yaw, 0), new Vector(0, 0, 0)));
+        else if (who.IsBot && who.Slot != _human && _bot < 0)
+            AddTimer(0.3f, TryPlace);
+        else if (who.IsBot && _bot >= 0 && !_kickPending)
+        {
+            _kickPending = true;
+            AddTimer(0.3f, KickExtraBots);
+        }
+        return HookResult.Continue;
+    }
 
     // ---- commands ----
 
@@ -63,11 +86,13 @@ public sealed class BotSpikePlugin : BasePlugin
         _spot = (o.X, o.Y, o.Z);
         _spotYaw = pawn.EyeAngles.Y;
 
-        if (FindBot() is not null) { AddTimer(0.1f, Place); return; }
-        Server.ExecuteCommand("bot_quota_mode normal");
-        Server.ExecuteCommand(player.Team == CsTeam.Terrorist ? "bot_add_ct" : "bot_add_t");
-        AddTimer(1.5f, Place);
-        cmd.ReplyToCommand("Adding a bot. Step away from this place.");
+        _keepBot = true;
+        _humanSpot = null;
+        _placeTries = _kicks = 0;
+        if (FindBot() is not null) { AddTimer(0.1f, TryPlace); return; }
+        AddOneBot(player.Team == CsTeam.Terrorist ? "ct" : "t");
+        AddTimer(0.5f, TryPlace);
+        cmd.ReplyToCommand("Adding a bot.");
     }
 
     [ConsoleCommand("css_sp_swing", "css_sp_swing <left|right> [distance]")]
@@ -116,16 +141,82 @@ public sealed class BotSpikePlugin : BasePlugin
     public void OnLos(CCSPlayerController? player, CommandInfo cmd) { if (Ready(cmd)) _los = !_los; }
 
     [ConsoleCommand("css_sp_stop", "Release the bot back to its normal AI")]
-    public void OnStop(CCSPlayerController? player, CommandInfo cmd) { Release(); cmd.ReplyToCommand("Released."); }
+    public void OnStop(CCSPlayerController? player, CommandInfo cmd) { _keepBot = false; Release(); cmd.ReplyToCommand("Released."); }
 
     // ---- setup and cleanup ----
 
-    private void Place()
+    /// <summary>Replaces all bots with one. bot_add_ct and bot_add_t can also bring in a bot for the other team.</summary>
+    private static void AddOneBot(string team)
     {
-        var bot = FindBot();
-        if (_api is null || Pawn(bot) is not { } pawn) { Say("No living bot found. Try css_sp_bot again."); return; }
+        Server.ExecuteCommand("bot_kick");
+        Server.ExecuteCommand("bot_quota_mode normal");
+        Server.ExecuteCommand($"bot_join_team {team}");
+        Server.ExecuteCommand("bot_quota 1");
+    }
 
-        _bot = bot!.Slot;
+    /// <summary>With a player on the server, CS2 sometimes adds a second bot for the player's own team.</summary>
+    private void KickExtraBots()
+    {
+        _kickPending = false;
+        if (_bot < 0) return;
+        var bots = Utilities.GetPlayers().Where(p => p is { IsValid: true, IsBot: true, IsHLTV: false }).ToList();
+        var extras = bots.Where(p => p.Slot != _bot && p.Slot != _human).ToList();
+        if (extras.Count == 0) return;
+        // Lower the quota as well, or the server replaces every kicked bot.
+        Server.ExecuteCommand($"bot_quota {bots.Count - extras.Count}");
+        foreach (var extra in extras)
+        {
+            // The limit stops an endless loop if the server keeps refilling.
+            if (++_kicks > 5) return;
+            Say($"Kicking extra bot '{extra.PlayerName}' ({extra.Team})");
+            Server.ExecuteCommand($"kickid {extra.UserId}");
+        }
+    }
+
+    private void TryPlace()
+    {
+        if (!_keepBot || _bot >= 0) return;
+        if (FindBot() is { } bot)
+        {
+            _placeTries = 0;
+            if (HumanInTheWay())
+            {
+                // Keep the bot still until there is room for it.
+                if (_waitLock < 0)
+                {
+                    _waitSlot = bot.Slot;
+                    _waitLock = _api!.AcquireLock(_waitSlot, LockKind.All);
+                    Say("Spot saved. Move away (noclip works) and the bot appears.");
+                }
+                AddTimer(0.1f, TryPlace);
+                return;
+            }
+            Place(bot);
+            EndWait();
+            KickExtraBots();
+            return;
+        }
+        if (++_placeTries < 20) AddTimer(0.5f, TryPlace);
+        else Say("No living bot after 10 seconds. Try !sp_bot again.");
+    }
+
+    private bool HumanInTheWay() =>
+        Pawn(Utilities.GetPlayerFromSlot(_human)) is { AbsOrigin: { } o } &&
+        Flat(o.X - _spot.X, o.Y - _spot.Y) < 64f && MathF.Abs(o.Z - _spot.Z) < 80f;
+
+    private void EndWait()
+    {
+        if (_waitLock > 0) _api?.ReleaseLock(_waitSlot, _waitLock);
+        _waitLock = -1;
+    }
+
+    private void Place(CCSPlayerController bot)
+    {
+        if (_api is null || Pawn(bot) is not { } pawn) return;
+        bot.RemoveWeapons();
+        bot.GiveNamedItem("weapon_ak47");
+
+        _bot = bot.Slot;
         _pawnHandle = pawn.Handle;
         (_pitch, _yaw) = (0f, _spotYaw);
         pawn.Teleport(new Vector(_spot.X, _spot.Y, _spot.Z), new QAngle(0, _spotYaw, 0), new Vector(0, 0, 0));
@@ -139,6 +230,7 @@ public sealed class BotSpikePlugin : BasePlugin
 
     private void Release()
     {
+        EndWait();
         if (_api is not null && _bot >= 0)
         {
             if (_move > 0) _api.CancelUsercmdMovement(_bot, _move);
@@ -164,7 +256,7 @@ public sealed class BotSpikePlugin : BasePlugin
     {
         if (_bot < 0 || _api is null) return;
         var pawn = Pawn(Bot());
-        if (pawn is null || pawn.Handle != _pawnHandle) { Say("Bot died or respawned; released."); Release(); return; }
+        if (pawn is null || pawn.Handle != _pawnHandle) { Say("Bot died. It comes back to its spot after respawning."); Release(); return; }
 
         var human = Pawn(Utilities.GetPlayerFromSlot(_human));
         _tick++;
@@ -204,14 +296,17 @@ public sealed class BotSpikePlugin : BasePlugin
         var rad = _moveYaw * MathF.PI / 180f;
         var (dx, dy) = (MathF.Cos(rad), MathF.Sin(rad));
         var travelled = (o.X - _moveFrom.X) * dx + (o.Y - _moveFrom.Y) * dy;
+        var drift = (o.Y - _moveFrom.Y) * dx - (o.X - _moveFrom.X) * dy;
         var speed = pawn.AbsVelocity.X * dx + pawn.AbsVelocity.Y * dy;
         var now = Server.CurrentTime;
+        var v = pawn.AbsVelocity;
+        var against = MathF.Atan2(-v.Y, -v.X) * 180f / MathF.PI;
 
         if (_phase == Move.Brake)
         {
-            if (speed > StoppedSpeed && now - _phaseStart < 0.4f) { Drive(_moveYaw + 180f); return; }
-            Say($"stopped: travelled {travelled:F1}u of {_distance:F0}, peak {_peakSpeed:F0}u/s, " +
-                $"brake {(now - _phaseStart) * 1000:F0}ms over {travelled - _brakeDistance:F1}u, end speed {speed:F0}u/s");
+            if (Flat(v.X, v.Y) > StoppedSpeed && now - _phaseStart < 0.4f) { Drive(against); return; }
+            Say($"stopped: travelled {travelled:F1}u of {_distance:F0}, sideways drift {drift:F1}u, peak {_peakSpeed:F0}u/s, " +
+                $"brake {(now - _phaseStart) * 1000:F0}ms over {travelled - _brakeDistance:F1}u, end speed {Flat(v.X, v.Y):F0}u/s");
             _phase = Move.None;
             Input(0f, 0f);
             return;
@@ -221,22 +316,23 @@ public sealed class BotSpikePlugin : BasePlugin
         if (travelled > _progress + 1f) (_progress, _progressAt) = (travelled, now);
         if (now - _progressAt > 0.4f)
         {
-            Say($"STUCK after {travelled:F1}u of {_distance:F0}");
+            Say($"STUCK after {travelled:F1}u of {_distance:F0}, sideways drift {drift:F1}u");
             ClearIntent();
             Input(0f, 0f);
             return;
         }
 
-        // Start braking early: the bot still slides about 0.05 s worth of travel.
-        if (travelled + speed * 0.05f >= _distance)
+        // Start braking early: the bot still slides about 0.07 s worth of travel.
+        if (travelled + speed * 0.07f >= _distance)
         {
             _phase = Move.Brake;
             _phaseStart = now;
             _brakeDistance = travelled;
-            Drive(_moveYaw + 180f);
+            Drive(against);
             return;
         }
-        Drive(_moveYaw);
+        // Steer back onto the line when the 8 key directions do not match it.
+        Drive(_moveYaw - Math.Clamp(drift * 5f, -45f, 45f));
     }
 
     private void TickFight(CCSPlayerPawn bot, CCSPlayerPawn human)
@@ -285,7 +381,7 @@ public sealed class BotSpikePlugin : BasePlugin
         if (_bot < 0 || e.Userid?.Slot != _bot || Pawn(Bot()) is not { } pawn) return HookResult.Continue;
         var (x, y, z) = Eyes(pawn);
         var (p, w) = SpikeMath.AnglesTo(e.X - x, e.Y - y, e.Z - z);
-        Say($"impact is {Flat(p - _pitch, SpikeMath.NormalizeYaw(w - _yaw)):F2}deg away from the aim angle");
+        Say($"impact is {Flat(p - _pitch, SpikeMath.NormalizeYaw(w - _yaw)):F2}deg away from the aim angle, {MathF.Sqrt((e.X - x) * (e.X - x) + (e.Y - y) * (e.Y - y)):F0}u from the bot");
         return HookResult.Continue;
     }
 
@@ -301,8 +397,9 @@ public sealed class BotSpikePlugin : BasePlugin
     private void ShowLos(CCSPlayerPawn bot, CCSPlayerPawn human)
     {
         var player = Utilities.GetPlayerFromSlot(_human);
-        player?.PrintToCenter($"bot sees you: {Row(bot, human)}\nyou see bot: {Row(human, bot)}\n" +
-            $"engine: bot sees you {Spotted(human, _bot)}, you see bot {Spotted(bot, _human)}");
+        var text = $"bot sees you: {Row(bot, human)}\nyou see bot: {Row(human, bot)}\n" +
+            $"engine: bot sees you {Spotted(human, _bot)}, you see bot {Spotted(bot, _human)}";
+        if (_selfTest) Say(text.Replace('\n', '|')); else player?.PrintToCenter(text);
 
         static string Row(CCSPlayerPawn from, CCSPlayerPawn to) =>
             $"head {Yes(Sees(from, to, 0f))} chest {Yes(Sees(from, to, -16f))} " +
@@ -331,7 +428,7 @@ public sealed class BotSpikePlugin : BasePlugin
 
     private void Drive(float worldYaw)
     {
-        var (forward, left) = SpikeMath.MoveInput(worldYaw, _yaw);
+        var (forward, left) = SpikeMath.KeysToward(worldYaw, _yaw);
         Input(forward, left);
     }
 
@@ -339,15 +436,21 @@ public sealed class BotSpikePlugin : BasePlugin
 
     private bool Ready(CommandInfo cmd)
     {
-        if (_bot >= 0) return true;
+        if (_bot >= 0)
+        {
+            if (Pawn(Utilities.GetPlayerFromSlot(_human)) is { AbsOrigin: { } o } p)
+                _humanSpot = (o.X, o.Y, o.Z, p.EyeAngles.X, p.EyeAngles.Y);
+            return true;
+        }
         cmd.ReplyToCommand("Use css_sp_bot first.");
         return false;
     }
 
     private CCSPlayerController? Bot() => _bot < 0 ? null : Utilities.GetPlayerFromSlot(_bot);
 
-    private static CCSPlayerController? FindBot() =>
-        Utilities.GetPlayers().FirstOrDefault(p => p is { IsValid: true, IsBot: true, IsHLTV: false, PawnIsAlive: true });
+    /// <summary>A living bot on the other team than the human.</summary>
+    private CCSPlayerController? FindBot() =>
+        Utilities.GetPlayers().FirstOrDefault(p => p.Slot != _human && p.Team != Utilities.GetPlayerFromSlot(_human)?.Team && p is { IsValid: true, IsBot: true, IsHLTV: false, PawnIsAlive: true });
 
     private static CCSPlayerPawn? Pawn(CCSPlayerController? c) =>
         c is { IsValid: true, PawnIsAlive: true } && c.PlayerPawn.Value is { IsValid: true } pawn ? pawn : null;
@@ -365,7 +468,7 @@ public sealed class BotSpikePlugin : BasePlugin
 
     private void Say(string text)
     {
-        Server.PrintToConsole($"[spike] {text}");
+        Logger.LogInformation("[spike] {Text}", text);
         var player = _human < 0 ? null : Utilities.GetPlayerFromSlot(_human);
         if (player is { IsValid: true }) player.PrintToChat($" [spike] {text}");
     }

@@ -11,14 +11,15 @@ public static class SpikeMath
         return yaw;
     }
 
-    /// <summary>Movement input is relative to the view. Converts a world direction to forward/left input.</summary>
-    public static (float Forward, float Left) MoveInput(float worldYaw, float viewYaw)
+    /// <summary>
+    /// The movement keys closest to a world direction, as forward/left input of -1, 0 or 1.
+    /// CS2 only moves in the 8 keyboard directions, relative to the view. Values in between get snapped by the engine.
+    /// </summary>
+    public static (float Forward, float Left) KeysToward(float worldYaw, float viewYaw)
     {
-        var rel = NormalizeYaw(worldYaw - viewYaw) * MathF.PI / 180f;
-        return (Snap(MathF.Cos(rel)), Snap(MathF.Sin(rel)));
-
-        // BotController holds W/A/S/D for any non-zero value, so drop rounding noise.
-        static float Snap(float v) => MathF.Abs(v) < 0.05f ? 0f : v;
+        var rel = MathF.Round(NormalizeYaw(worldYaw - viewYaw) / 45f) * 45f * MathF.PI / 180f;
+        return (Key(MathF.Cos(rel)), Key(MathF.Sin(rel)));
+        static float Key(float v) => MathF.Abs(v) < 0.1f ? 0f : MathF.Sign(v);
     }
 
     /// <summary>Source angles: positive pitch looks down.</summary>

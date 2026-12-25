@@ -70,11 +70,5 @@ if ($text -notmatch 'csgo/addons/metamod') {
     [IO.File]::WriteAllText($gi, $patched)
 }
 
-& (Join-Path $PSScriptRoot 'build-spikes.ps1')
-Copy-Item (Join-Path $root 'spikes\server\peeklab_spike.cfg') (Join-Path $csgo 'cfg') -Force
-foreach ($name in 'BotSpike', 'HudSpike') {
-    $to = Join-Path $csgo "addons\counterstrikesharp\plugins\PeekLab$name"
-    New-Item -ItemType Directory -Force $to | Out-Null
-    Copy-Item (Join-Path $root "spikes\$name\bin\Release\net10.0\PeekLab$name.*") $to -Force
-}
+& (Join-Path $PSScriptRoot 'deploy-spikes.ps1') -ServerDir $ServerDir
 Write-Host "Server is ready in $ServerDir. Start it with scripts\start-spike-server.ps1"

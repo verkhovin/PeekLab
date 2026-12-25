@@ -9,12 +9,11 @@ public class SpikeMathTests
     [InlineData(0, 0, 1, 0)]      // ahead
     [InlineData(180, 0, -1, 0)]   // behind
     [InlineData(-170, 100, 0, 1)] // across the 180 degree wrap
-    public void MoveInput_is_relative_to_the_view(float world, float view, float forward, float left)
-    {
-        var (f, l) = SpikeMath.MoveInput(world, view);
-        Assert.Equal(forward, f, 3);
-        Assert.Equal(left, l, 3);
-    }
+    [InlineData(30, 0, 1, 1)]     // snaps to the diagonal
+    [InlineData(150, 0, -1, 1)]
+    [InlineData(10, 0, 1, 0)]     // snaps to straight ahead
+    public void KeysToward_picks_the_closest_keys(float world, float view, float forward, float left) =>
+        Assert.Equal((forward, left), SpikeMath.KeysToward(world, view));
 
     [Fact]
     public void AnglesTo_uses_source_pitch()

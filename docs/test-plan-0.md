@@ -12,21 +12,26 @@ Takes about 20 minutes, without the HUD part. Write results in the table at the 
    ```
 
    If the linked server does not start, delete `PeekLab-server` in your home folder and run the script without `-LinkFrom`. That downloads about 70 GB. Deleting the linked folder does not delete the installed game.
-3. Start it:
+3. Start it. A server window opens. Wait a few seconds:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\start-spike-server.ps1
    ```
 
-4. In the server window, type `meta list`, then `css_plugins list`, then `bc_status`.
-   **Expect:** CounterStrikeSharp, BotController and MultiAddonManager in the first list, both PeekLab spikes and BotControllerImpl in the second, and no "failed" in the third. If Metamod is missing, look for `metamod-fatal.log` in the server folder and stop here.
+4. Open CS2, type `connect 127.0.0.1:27015` in the console and join a team.
+   **Expect:** an endless warmup, nobody else on the server, and no rounds. You can buy weapons anywhere.
 5. In another window, run `netstat -an | findstr 27015`. **Expect:** only `127.0.0.1:27015`, not `0.0.0.0:27015`.
-6. Open CS2 and type `connect 127.0.0.1:27015` in the console. Join a team.
+
+After changing the code, close the server window and run `scripts\deploy-spikes.ps1`. Your game can stay open.
+
+To check the bot code without playing, run `scripts\start-spike-server.ps1 -SelfTest`. The server closes by itself after about 30 seconds. Results are in `PeekLab-server\game\csgo\addons\counterstrikesharp\logs`.
+
+If the bot dies, it respawns at its spot. If you die, you return to where you typed your last command.
 
 ## 2. Swing
 
 1. Stand behind a corner, about 80 units from its edge. Look the way the bot should face.
-2. Type `!sp_bot` in chat and walk away. **Expect:** a bot at that place, standing still.
+2. Type `!sp_bot` in chat, then walk away or type `noclip` in the console and fly. **Expect:** once you are clear, a bot appears at that place and stands still.
 3. Go to where you would hold the angle. Type `!sp_swing left` or `!sp_swing right`.
    **Expect:** the bot strafes out and stops sharply. Chat shows distance, peak speed and braking.
 4. Type `!sp_back`. **Expect:** it strafes back to its spot.

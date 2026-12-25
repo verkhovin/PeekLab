@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Modules.Commands;
 using CounterStrikeSharp.API.Modules.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace PeekLab.Spikes;
 
@@ -21,7 +23,15 @@ public sealed class HudSpikePlugin : BasePlugin
 
     public override void Load(bool hotReload)
     {
-        RegisterListener<Listeners.OnCustomHudClicked>(OnClicked);
+        // Commands and clicks run while the server handles a network message. If that takes too long, CS2
+        // disconnects the player with "Overflow error", so the work always waits for the next frame.
+        RegisterListener<Listeners.OnCustomHudClicked>((player, layout, button) =>
+        {
+            var (slot, index) = (player.Slot, layout.Index);
+            Server.NextFrame(() => OnClicked(slot, index, button));
+        });
+        RegisterListener<Listeners.OnMapStart>(_ => AddTimer(3f, Create));
+        if (hotReload) Create();
         RegisterListener<Listeners.OnMapEnd>(() => { _hud = null; _open.Clear(); });
         RegisterListener<Listeners.OnClientDisconnect>(slot => { _open.Remove(slot); _clicks.Remove(slot); });
     }
@@ -37,16 +47,41 @@ public sealed class HudSpikePlugin : BasePlugin
     public void OnHud(CCSPlayerController? player, CommandInfo cmd)
     {
         if (player is not { IsValid: true, IsBot: false }) return;
-        if (_hud is not { IsValid: true })
+        var slot = player.Slot;
+        Server.NextFrame(() =>
         {
-            _hud = Utilities.CreateEntityByName<CCSCustomHudLayout>("custom_hud_layout");
-            if (_hud is not { IsValid: true }) { cmd.ReplyToCommand("Could not create custom_hud_layout."); return; }
-            _hud.StrLayout = Layout;
-            _hud.DispatchSpawn();
-        }
-        Show(player, !_open.Contains(player.Slot));
-        cmd.ReplyToCommand($"Panel {(_open.Contains(player.Slot) ? "open" : "closed")}. Nothing on screen means the addon is missing.");
+            if (Utilities.GetPlayerFromSlot(slot) is not { IsValid: true } p) return;
+            Create();
+            Show(p, !_open.Contains(slot));
+            p.PrintToChat($" [spike] Panel {(_open.Contains(slot) ? "open" : "closed")}. Nothing on screen means the addon is missing.");
+        });
     }
+
+    /// <summary>The first use of the HUD API is slow, so do it before anyone needs the panel.</summary>
+    private void Create()
+    {
+        if (_hud is { IsValid: true }) return;
+        var watch = Stopwatch.StartNew();
+        _hud = Utilities.CreateEntityByName<CCSCustomHudLayout>("custom_hud_layout");
+        if (_hud is not { IsValid: true }) { Logger.LogError("[spike] could not create custom_hud_layout"); return; }
+        _hud.StrLayout = Layout;
+        _hud.DispatchSpawn();
+        Logger.LogInformation("[spike] HUD entity created in {Ms} ms", watch.ElapsedMilliseconds);
+    }
+
+    [ConsoleCommand("sp_hud_check", "Self-test: time the panel calls on a bot")]
+    [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
+    public void OnCheck(CCSPlayerController? player, CommandInfo cmd) => AddTimer(20f, () =>
+    {
+        if (Utilities.GetPlayers().FirstOrDefault(p => p.IsBot) is not { } bot) { Logger.LogError("[spike] HUD check: no bot"); return; }
+        for (var i = 1; i <= 4; i++)
+        {
+            var watch = Stopwatch.StartNew();
+            Create();
+            Show(bot, i % 2 == 1);
+            Logger.LogInformation("[spike] HUD check {I}: open {Open}, {Ms} ms", i, _open.Contains(bot.Slot), watch.ElapsedMilliseconds);
+        }
+    });
 
     private void Show(CCSPlayerController player, bool on)
     {
@@ -65,10 +100,11 @@ public sealed class HudSpikePlugin : BasePlugin
         for (var i = 0; i <= 4; i++) _hud!.SetHasClassForPlayer(player, "spike_bar", $"w{i}", i == n % 5);
     }
 
-    private void OnClicked(CCSPlayerController player, CCSCustomHudLayout layout, string buttonId)
+    private void OnClicked(int slot, uint layoutIndex, string buttonId)
     {
-        if (_hud is not { IsValid: true } || layout.Index != _hud.Index) return;
-        Server.PrintToConsole($"[spike] slot {player.Slot} clicked {buttonId}");
+        if (_hud is not { IsValid: true } || layoutIndex != _hud.Index) return;
+        if (Utilities.GetPlayerFromSlot(slot) is not { IsValid: true } player) return;
+        Logger.LogInformation("[spike] slot {Slot} clicked {Button}", player.Slot, buttonId);
         if (buttonId == "spike_close") { Show(player, false); return; }
         _clicks[player.Slot] = _clicks.GetValueOrDefault(player.Slot) + 1;
         Draw(player);

@@ -3,12 +3,14 @@ param(
     [string]$ServerDir = (Join-Path $HOME 'PeekLab-server'),
     [string]$Map = 'de_mirage',
     [int]$Port = 27015,
+    [switch]$SelfTest,     # Run the bot checks without a player, then quit
     [string]$ClientAddon   # Workshop ID of the HUD addon, if you have one
 )
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $ServerDir 'game\bin\win64\cs2.exe'
 if (-not (Test-Path $exe)) { throw "No server in $ServerDir. Run setup-spike-server.ps1 first." }
 $serverArgs = @('-dedicated', '-console', '-condebug', '-ip', '127.0.0.1', '-port', $Port, '-maxplayers', '10',
-    '+sv_lan', '1', '+game_type', '0', '+game_mode', '0', '+map', $Map, '+exec', 'peeklab_spike.cfg')
+    '+sv_lan', '1', '+game_type', '0', '+game_mode', '0', '+map', $Map)
 if ($ClientAddon) { $serverArgs += '+mm_client_extra_addons', $ClientAddon }
+if ($SelfTest) { $serverArgs += '+sp_selftest_on_start', '1', '+sp_hud_check', '1' }
 & $exe @serverArgs
