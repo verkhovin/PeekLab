@@ -11,6 +11,9 @@ public interface IPracticeMode
     string DisplayName { get; }
     ModeSettings Defaults { get; }
 
+    /// <summary>Says why this mode cannot use an arena, or returns null when it can.</summary>
+    string? Problem(ArenaDefinition arena) => null;
+
     /// <summary>Chooses the player spawn and the bots for one rep.</summary>
     RepPlan PlanRep(RepRequest request);
 
@@ -20,6 +23,11 @@ public interface IPracticeMode
     void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill) { }
     /// <summary>The killer is null when no bot of this rep did it.</summary>
     void OnPlayerDied(IRepContext rep, IPracticeBot? killer) { }
+    /// <summary>
+    /// The player entered a route zone for the first time in this rep. Zones that were passed by count as entered first,
+    /// so the calls always come in order.
+    /// </summary>
+    void OnZoneEntered(IRepContext rep, int zoneIndex) { }
     void OnTick(IRepContext rep, TimeSpan elapsed) { }
     void OnRepEnded(IRepContext rep, RepResult result) { }
 
@@ -34,22 +42,36 @@ public sealed record RepRequest(
 public sealed record RepPlan(PlayerSpawn PlayerSpawn, IReadOnlyList<BotPlan> Bots);
 
 /// <param name="Swings">True needs swing data on the spot.</param>
-public sealed record BotPlan(BotSpot Spot, bool Swings);
+/// <param name="Waits">A swinging bot stays hidden until <see cref="IPracticeBot.Activate"/>.</param>
+public sealed record BotPlan(BotSpot Spot, bool Swings, bool Waits = false);
 
 public interface IRepContext
 {
     ArenaDefinition Arena { get; }
     ModeSettings Settings { get; }
     TimeSpan Elapsed { get; }
+    /// <summary>Where the player started this rep.</summary>
+    PlayerSpawn Spawn { get; }
+    Vec3 PlayerPosition { get; }
+    /// <summary>How many route zones the player has reached.</summary>
+    int ZonesEntered { get; }
+    /// <summary>Anything the mode wants to remember during this rep.</summary>
+    object? State { get; set; }
     IReadOnlyList<IPracticeBot> Bots { get; }
     /// <summary>Ends the rep. Only the first call in a rep counts.</summary>
     void EndRep(RepOutcome outcome);
+    /// <summary>Plays the same rep again. This one does not count.</summary>
+    void RestartRep();
+    /// <summary>Shows a short message to the player.</summary>
+    void Show(string text);
 }
 
 public interface IPracticeBot
 {
     string SpotId { get; }
     bool IsAlive { get; }
+    /// <summary>Lets a waiting bot start to swing.</summary>
+    void Activate();
 }
 
 public sealed record KillInfo(string Weapon, bool Headshot);
@@ -60,8 +82,21 @@ public enum RepOutcome { Success, Failure }
 /// <param name="Exposed">Total time that a living bot could see the player.</param>
 /// <param name="FirstBullets">Peeks in which the player fired.</param>
 /// <param name="FirstBulletHits">Peeks in which the first bullet hit.</param>
+/// <param name="Bots">Bots in this rep.</param>
+/// <param name="KillTime">For each kill, how long that bot had been in view. Added up.</param>
+/// <param name="KilledBy">The spot of the bot that killed the player, if one did.</param>
 public sealed record RepResult(
     string ArenaId, RepOutcome Outcome, TimeSpan Duration, int Peeks, TimeSpan Exposed,
-    int FirstBullets, int FirstBulletHits, int Kills, int Headshots);
+    int FirstBullets, int FirstBulletHits, int Kills, int Headshots,
+    int Bots = 1, TimeSpan KillTime = default, string? KilledBy = null);
 
-public sealed record StatLine(string Label, string Value);
+public sealed record StatLine(string Label, string Value)
+{
+    /// <summary>For example "67% (2 of 3)", or "-" when there is nothing to count.</summary>
+    public static StatLine Percent(string label, int part, int all) =>
+        new(label, all == 0 ? "-" : $"{100.0 * part / all:F0}% ({part} of {all})");
+
+    /// <summary>The average with one digit, or "-" when there is nothing to count.</summary>
+    public static StatLine Average(string label, IEnumerable<double> values, string unit = "") =>
+        new(label, values.ToList() is { Count: > 0 } list ? FormattableString.Invariant($"{list.Average():F1}{unit}") : "-");
+}

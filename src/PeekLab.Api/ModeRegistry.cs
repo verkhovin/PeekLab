@@ -3,7 +3,9 @@ namespace PeekLab.Api;
 public static class PeekLabApi
 {
     /// <summary>Goes up when existing modes have to be rebuilt.</summary>
-    public const int Major = 1;
+    public const int Major = 2;
+    /// <summary>The most bots in one rep.</summary>
+    public const int MaxBots = 9;
     /// <summary>The CounterStrikeSharp plugin capability that returns the <see cref="ModeRegistry"/>.</summary>
     public const string Capability = "peeklab:modes";
 }

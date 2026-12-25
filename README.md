@@ -2,7 +2,7 @@
 
 Open source peek and aim practice for CS2, built to be extended. You run a server on your own PC and practise against bots on real maps.
 
-**Status: milestone 1.** One mode, Re-peek, with one Mirage arena and chat commands. Next come the Hold and Clear modes, then a control panel in the browser, then a 2D arena editor. See the [build spec](SPEC.md) for the plan.
+**Status: milestone 2, the MVP.** Three modes with test arenas on Mirage, and chat commands. Next come a control panel in the browser, then a 2D arena editor. See the [build spec](SPEC.md) for the plan.
 
 Windows only.
 
@@ -16,6 +16,12 @@ powershell -ExecutionPolicy Bypass -File scripts\start-server.ps1
 ```
 
 The first command makes a separate server folder that shares the big files with your game. Your game itself is not changed. Then type `connect 127.0.0.1:27015` in the CS2 console, join a team, and type `!start repeek` in chat.
+
+| Mode | What you do | Arenas |
+|---|---|---|
+| `repeek` | Peek a bot that holds an angle, as often as you like, then take the fight | 7 |
+| `hold` | Hold a position while four hidden bots swing out | 6 |
+| `clear` | Follow the blue line and clear every angle. Some bots swing | 5 |
 
 | Command | Action |
 |---|---|
@@ -34,7 +40,7 @@ The first command makes a separate server folder that shares the big files with 
 | `src/PeekLab.Api` | What modes are written against. Experimental |
 | `src/PeekLab.Domain` | The rules, without any game code |
 | `src/PeekLab.Core` | The server plugin |
-| `src/PeekLab.Modes.Repeek` | The Re-peek mode, a plugin of its own |
+| `src/PeekLab.Modes.*` | Re-peek, Hold and Clear, each a plugin of its own |
 | `content/arenas` | Arenas as JSON |
 | `server` | Server settings |
 | `tests` | Unit tests |
@@ -46,9 +52,9 @@ The first command makes a separate server folder that shares the big files with 
 
 `scripts\build.ps1` builds everything and runs the unit tests. `scripts\deploy.ps1` also copies it to the server.
 
-`scripts\start-server.ps1 -SelfTest 50` plays 50 reps on the server without a person, checks the cleanup, and quits. Look for `SELFTEST` in the output.
+`scripts\start-server.ps1 -SelfTest 50 -Mode hold` plays 50 reps on the server without a person, checks the cleanup, and quits. `-CheckArenas -Mode clear` checks that every bot spot of a mode comes into view. Look for `SELFTEST` in the output.
 
-- [How to test milestone 1 in the game](docs/test-plan-1.md)
+- [How to test milestone 2 in the game](docs/test-plan-2.md)
 - [What we learned about CS2 and its plugins](docs/findings.md)
 
 C# modes are normal server plugins and can run any code on your PC, so only install ones you trust. Arena files are data and cannot run anything.

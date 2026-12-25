@@ -32,7 +32,7 @@ public sealed class BotBrain
     private (float Pitch, float Yaw) _error;
     private double _reaction, _nextShot, _swingAt, _fightSince;
     private StrafeMotion? _motion;
-    private bool _jiggle;
+    private bool _jiggle, _waiting, _heldBack;
 
     /// <param name="position">Where the bot really stands, including the random shift.</param>
     public BotBrain(BotPlan plan, Vec3 position, ModeSettings settings, IRandom random, double now)
@@ -42,6 +42,7 @@ public sealed class BotBrain
         (_spot, _settings, _random, Home, _yaw) = (plan.Spot, settings, random, position, plan.Spot.Yaw);
         Swings = plan.Swings;
         State = Swings ? BotState.Hidden : BotState.Holding;
+        _waiting = Swings && plan.Waits;
         if (Swings) PlanSwing(now);
         NewError();
     }
@@ -57,6 +58,17 @@ public sealed class BotBrain
 
     public event Action<int>? Spotted;
     public event Action<string>? Warning;
+
+    /// <summary>How long the player has been in view without a break.</summary>
+    public double InViewFor(double now) => _sight.Visible ? now - _sight.VisibleSince : 0;
+
+    /// <summary>Lets a waiting bot start to swing, after its usual random delay.</summary>
+    public void Activate(double now)
+    {
+        if (!_waiting) return;
+        _waiting = false;
+        PlanSwing(now);
+    }
 
     public void Die() => State = BotState.Dead;
 
@@ -96,7 +108,16 @@ public sealed class BotBrain
                 State = BotState.Fighting;
                 break;
 
-            case BotState.Hidden when now >= _swingAt && input.MaySwing:
+            // The player walked up to it, so it does not wait for its swing.
+            case BotState.Hidden when _sight.Visible:
+                State = BotState.Fighting;
+                _fightSince = now;
+                break;
+
+            case BotState.Hidden when !_waiting && now >= _swingAt:
+                if (!input.MaySwing) { _heldBack = true; break; }
+                // Another bot was out. A new delay keeps this one from coming out at the same moment.
+                if (_heldBack) { _heldBack = false; PlanSwing(now); break; }
                 StartSwing(now);
                 return Step(input);
 

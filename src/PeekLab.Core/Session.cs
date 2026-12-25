@@ -15,7 +15,7 @@ internal sealed class Session
     private const int SettleTicks = 4;
     private const double RespawnRetry = 0.25;
 
-    private sealed class Bot(int slot, nint pawn, BotBrain brain, BotSpot spot) : IPracticeBot
+    private sealed class Bot(int slot, nint pawn, BotBrain brain, BotSpot spot, Rep rep) : IPracticeBot
     {
         public int Slot => slot;
         public nint Pawn => pawn;
@@ -24,9 +24,10 @@ internal sealed class Session
         public BotOutput Last { get; set; } = new(0, spot.Yaw, 0, 0, false, false);
         public string SpotId => spot.Id;
         public bool IsAlive => brain.State != BotState.Dead;
+        public void Activate() => brain.Activate(rep.Now);
     }
 
-    private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan) : IRepContext
+    private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan, IHud hud, int slot) : IRepContext
     {
         public ArenaDefinition Arena => arena;
         public ModeSettings Settings => settings;
@@ -40,9 +41,18 @@ internal sealed class Session
         public int BotShots { get; set; }
         public int BotHits { get; set; }
         public double Now { get; set; }
+        public string? KilledBy { get; set; }
+        public RouteTracker Route { get; } = new(arena.Route);
+        public int ZonesEntered => Route.Entered;
+        public PlayerSpawn Spawn => plan.PlayerSpawn;
+        public Vec3 PlayerPosition { get; set; } = plan.PlayerSpawn.Position;
+        public object? State { get; set; }
+        public bool WantsRestart { get; private set; }
         public TimeSpan Elapsed => TimeSpan.FromSeconds(Now - LiveSince);
         public RepOutcome? Outcome { get; private set; }
         public void EndRep(RepOutcome outcome) => Outcome ??= outcome;
+        public void RestartRep() => WantsRestart = true;
+        public void Show(string text) => hud.Flash(slot, text);
     }
 
     private readonly IPracticeMode _mode;
@@ -51,6 +61,8 @@ internal sealed class Session
     private readonly ILogger _log;
     private readonly IReadOnlyDictionary<string, string> _changes;
     private readonly BotPool _pool;
+    private readonly RouteLine _line = new();
+    private readonly int _mostBots;
     private readonly SeededRandom _random;
     private readonly ArenaRotation _rotation;
     private readonly SessionMachine _machine = new();
@@ -73,6 +85,9 @@ internal sealed class Session
         _pool = new(slot);
         _random = new(seed);
         _rotation = new(set.Arenas, _random);
+        // Adding bots is slow, so all that any arena may need join at the start.
+        var trial = new SeededRandom(seed);
+        _mostBots = set.Arenas.Max(a => _mode.PlanRep(new(a, Resolve(a), trial, [])).Bots.Count);
         _machine.Changed += (from, to) => _log.LogDebug("Session {Slot}: {From} -> {To}", slot, from, to);
         _log.LogInformation("Session started: slot {Slot}, mode {Mode}, set {Set}, seed {Seed}", slot, mode.Id, set.Id, seed);
     }
@@ -83,6 +98,10 @@ internal sealed class Session
     public bool Debug { get; set; }
     public SessionState State => _machine.State;
     public PlayerSpawn PlayerSpawn => _rep!.Plan.PlayerSpawn;
+    public ArenaDefinition? Arena => _rep?.Arena;
+    /// <summary>The living bots of this rep.</summary>
+    public IEnumerable<(int Slot, string SpotId, int Sightings)> Enemies =>
+        _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.SpotId, b.Brain.Sightings)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
     /// <summary>Time from the end of the last rep to the start of the current one.</summary>
@@ -123,6 +142,7 @@ internal sealed class Session
         if (_machine.State == SessionState.Idle) return;
         _machine.Stop(Server.CurrentTime);
         _driver.ReleaseAll();
+        _line.Clear();
         if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
         _pool.Clear();
         _log.LogInformation("Session stopped: slot {Slot}, {Reason}, {Count} reps", Slot, reason, _results.Count);
@@ -136,6 +156,7 @@ internal sealed class Session
     {
         _machine.Stop(0);
         _driver.Forget();
+        _line.Forget();
         _log.LogInformation("Session dropped: slot {Slot}, the map ended, {Count} reps", Slot, _results.Count);
         return _pool.Restore;
     }
@@ -165,9 +186,11 @@ internal sealed class Session
             case SessionState.Live:
                 if (before == SessionState.Countdown) GoLive(now);
                 TickLive(now);
+                if (_machine.State == SessionState.Live) ParkOthers();
                 break;
             case SessionState.Result:
                 HoldBots();
+                ParkOthers();
                 break;
         }
         if (Debug && _tick % 8 == 0) _hud.Flash(Slot, DebugText(now));
@@ -180,6 +203,7 @@ internal sealed class Session
         {
             HoldBots();
             if (++_settle <= SettleTicks) return;
+            if (Game.Pawn(Slot) is { } armed) Game.GiveKnife(player, armed);
             var same = _lastArena == _rep!.Arena.Id;
             _lastArena = _rep.Arena.Id;
             _machine.Loaded(now, same);
@@ -190,7 +214,9 @@ internal sealed class Session
 
         PlanRep();
         var enemy = player.Team == CsTeam.Terrorist ? CsTeam.CounterTerrorist : CsTeam.Terrorist;
-        if (_pool.Take(_rep!.Plan.Bots.Count, enemy, now) is not { } bots) return;
+        var count = _rep!.Plan.Bots.Count;
+        if (_pool.Take(Math.Max(count, _mostBots), enemy, now) is not { } pool) return;
+        var bots = pool.Take(count).ToList();
 
         var ready = true;
         foreach (var c in bots.Append(player))
@@ -204,6 +230,7 @@ internal sealed class Session
         if (!ready) return;
 
         Place(player, bots, now);
+        ParkOthers();
         _settle = 1;
     }
 
@@ -223,7 +250,7 @@ internal sealed class Session
         var fresh = _mode.PlanRep(new(arena, settings, random, avoid));
         plan ??= fresh;
         if (plan.Bots.Count == 0) throw new InvalidOperationException($"Mode '{_mode.Id}' planned a rep without bots.");
-        _rep = new Rep(arena, settings, _seed, random, plan);
+        _rep = new Rep(arena, settings, _seed, random, plan, _hud, Slot);
         _lastSpots = plan.Bots.Select(b => b.Spot.Id).ToArray();
     }
 
@@ -237,10 +264,11 @@ internal sealed class Session
             var pawn = Game.Pawn(slot)!;
             var brain = new BotBrain(plan, Shift(pawn, plan.Spot, rep.Random), rep.Settings, rep.Random, now);
             Game.Equip(bots[i], pawn, rep.Settings.BotWeapon);
+            Game.Freeze(pawn, false);
             Game.Teleport(pawn, brain.Home, 0, plan.Spot.Yaw);
             if (!_driver.Attach(slot, 0, plan.Spot.Yaw, plan.Spot.Stance))
                 throw new InvalidOperationException("BotController did not accept the bot.");
-            var bot = new Bot(slot, pawn.Handle, brain, plan.Spot);
+            var bot = new Bot(slot, pawn.Handle, brain, plan.Spot, rep);
             brain.Warning += text => _log.LogWarning("Arena {Arena}, spot {Spot}: bot {Text}", rep.Arena.Id, plan.Spot.Id, text);
             brain.Spotted += n =>
             {
@@ -255,6 +283,27 @@ internal sealed class Session
         Game.Freeze(human, false);
         var spawn = rep.Plan.PlayerSpawn;
         Game.Teleport(human, spawn.Position, spawn.Pitch, spawn.Yaw);
+        _line.Show(rep.Settings.ShowRoute && rep.Arena.Route.Count > 0 ? rep.Arena : null);
+    }
+
+    /// <summary>
+    /// Keeps bots that are not playing under the map, where the player cannot meet them. In warmup, CS2 respawns
+    /// dead bots during the rep, so this runs every tick.
+    /// </summary>
+    private void ParkOthers()
+    {
+        var level = _rep!.Plan.PlayerSpawn.Position.Z - 1500;
+        foreach (var controller in Game.Bots())
+        {
+            var slot = controller.Slot;
+            if (slot == Slot || Find(slot) is { IsAlive: true } || Game.Pawn(slot) is not { } pawn) continue;
+            // The spawn code can undo the freeze. A bot that keeps falling leaves the world and floods the server with errors.
+            Game.Freeze(pawn, true);
+            var place = _rep.Plan.PlayerSpawn.Position with { Z = level - 100 * slot };
+            if (MathF.Abs(Game.Position(pawn).Z - place.Z) < 50) continue;
+            _driver.Attach(slot, 0, 0, Stance.Stand);
+            Game.Teleport(pawn, place, 0, 0);
+        }
     }
 
     /// <summary>A random place near the spot, or the spot itself when that place is blocked.</summary>
@@ -272,7 +321,7 @@ internal sealed class Session
         if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
         LastGap = _endedAt < 0 ? 0 : now - _endedAt;
         rep.LiveSince = rep.Now = now;
-        rep.Recorder = new(now);
+        rep.Recorder = new(now, rep.Active.Count);
         _log.LogInformation("Rep {Number}: arena {Arena}, spots {Spots}, seed {Seed}, gap {Gap:F2} s",
             _results.Count + 1, rep.Arena.Id, string.Join(' ', _lastSpots), rep.Seed, LastGap);
         _mode.OnRepStarted(rep);
@@ -285,6 +334,7 @@ internal sealed class Session
         var visible = false;
         if (human is not null)
         {
+            rep.PlayerPosition = Game.Position(human);
             var (head, chest) = (Game.Head(human), Game.Chest(human));
             foreach (var bot in rep.Active.Where(b => b.IsAlive))
             {
@@ -307,6 +357,8 @@ internal sealed class Session
             }
         }
         rep.Recorder.Tick(Server.TickInterval, visible);
+        if (human is not null)
+            foreach (var zone in rep.Route.Update(rep.PlayerPosition)) _mode.OnZoneEntered(rep, zone);
         _mode.OnTick(rep, rep.Elapsed);
         FinishIfEnded(now);
     }
@@ -322,15 +374,21 @@ internal sealed class Session
 
     private void FinishIfEnded(double now)
     {
+        if (_rep is { Outcome: null, WantsRestart: true })
+        {
+            _log.LogInformation("The mode restarts the rep");
+            Restart();
+            return;
+        }
         if (_rep is not { Outcome: { } outcome } rep || !_machine.EndRep(now)) return;
         _endedAt = now;
-        var result = rep.Recorder.Finish(now, rep.Arena.Id, outcome);
+        var result = rep.Recorder.Finish(now, rep.Arena.Id, outcome, rep.KilledBy);
         _results.Add(result);
-        _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}",
-            _results.Count, outcome, result.Duration.TotalSeconds, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots);
+        _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}",
+            _results.Count, outcome, result.Duration.TotalSeconds, result.Kills, result.Bots, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots);
         if (!Debug)
             _hud.Flash(Slot, $"{(outcome == RepOutcome.Success ? "Success" : "You died")}\n" +
-                FormattableString.Invariant($"{result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won"));
+                FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won"));
         _mode.OnRepEnded(rep, result);
     }
 
@@ -355,29 +413,26 @@ internal sealed class Session
         if (State != SessionState.Live) return;
         var rep = _rep!;
         rep.Now = Server.CurrentTime;
-        if (victim == Slot) _mode.OnPlayerDied(rep, Find(attacker));
+        if (victim == Slot)
+        {
+            var killer = Find(attacker);
+            rep.KilledBy = killer?.SpotId;
+            _mode.OnPlayerDied(rep, killer);
+        }
         else if (Find(victim) is { IsAlive: true } bot)
         {
+            if (attacker == Slot) rep.Recorder.Kill(headshot, bot.Brain.InViewFor(rep.Now));
             bot.Brain.Die();
             _driver.Release(bot.Slot);
-            if (attacker == Slot) rep.Recorder.Kill(headshot);
             _mode.OnBotKilled(rep, bot, new(weapon, headshot));
         }
         FinishIfEnded(rep.Now);
     }
 
-    /// <summary>A bot that respawns by itself must not start playing with its own AI.</summary>
-    public void OnSpawn(int slot)
-    {
-        if (slot == Slot || Game.Pawn(slot) is not { } pawn) return;
-        if (_rep?.Active.Any(b => b.Slot == slot && b.IsAlive) == true) return;
-        _driver.Attach(slot, 0, pawn.EyeAngles.Y, Stance.Stand);
-    }
-
     /// <summary>True when this damage must not happen.</summary>
     public bool Blocks(int victim, bool head) =>
-        State != SessionState.Live ? victim == Slot || Find(victim) is not null
-        : _rep!.Settings.HeadshotOnly && !head && Find(victim) is not null;
+        State != SessionState.Live
+        || (victim != Slot && (Find(victim) is not { IsAlive: true } || (_rep!.Settings.HeadshotOnly && !head)));
 
     private Bot? Find(int slot) => _rep?.Active.FirstOrDefault(b => b.Slot == slot);
 

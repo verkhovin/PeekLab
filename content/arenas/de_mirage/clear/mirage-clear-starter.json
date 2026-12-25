@@ -1,0 +1,146 @@
+{
+  "formatVersion": 1,
+  "id": "mirage-clear-starter",
+  "name": "Mirage starter",
+  "author": "PeekLab",
+  "map": "de_mirage",
+  "mode": "clear",
+  "arenas": [
+    {
+      "id": "ramp",
+      "name": "A ramp to A site",
+      "playerSpawns": [
+        { "pos": [739.7, -1498.5, -263.9], "yaw": -159.4, "pitch": 0.0 }
+      ],
+      "botSpots": [
+        { "id": "palace-alley-1", "pos": [839, -1206, -109], "yaw": -121.1, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-1", "pos": [-229.2, -2149.7, -171.4], "yaw": 57.4, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-2", "pos": [-149.5, -2366.5, -168], "yaw": 78.7, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "jungle-1", "pos": [-958.3, -1515, -168], "yaw": -17.1, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-3", "pos": [124.5, -1939.9, -168], "yaw": 169.2, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-4", "pos": [-561.2, -1551.1, -168], "yaw": -72, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "ctspawn-1", "pos": [-1020.8, -2335.8, -168], "yaw": 16.9, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-5", "pos": [-266, -1546, -168], "yaw": -4, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 72 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "bombsite-a-6", "pos": [-397, -2169, -178], "yaw": 49.5, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 96 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "bombsite-a-7", "pos": [-694.7, -2197, -180], "yaw": 36.9, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 72 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "ctspawn-2", "pos": [-1009.5, -2519, -168], "yaw": 37.2, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 72 }, "weight": 1.0, "jitterRadius": 0.0 }
+      ],
+      "route": [
+        { "pos": [465.3, -1601.4, -244.6], "radius": 80.0, "activates": ["bombsite-a-5"] },
+        { "pos": [237.7, -1546.1, -176], "radius": 80.0, "activates": ["bombsite-a-6", "bombsite-a-7"] },
+        { "pos": [-369.3, -1944.2, -174.8], "radius": 80.0, "activates": ["ctspawn-2"] },
+        { "pos": [-539.6, -2207.2, -180], "radius": 80.0, "activates": [] },
+        { "pos": [-603.6, -2207.2, -180], "radius": 120.0, "activates": [] }
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "palace",
+      "name": "Palace to the A site balcony",
+      "playerSpawns": [
+        { "pos": [960.5, -1710.2, -81.2], "yaw": -93.3, "pitch": 0.0 }
+      ],
+      "botSpots": [
+        { "id": "palace-interior-1", "pos": [527.2, -2098.7, -40], "yaw": 20.1, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "palace-interior-2", "pos": [694.7, -2302, -40], "yaw": 71.1, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "scaffolding-1", "pos": [11.5, -1864.1, -40], "yaw": -79, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-1", "pos": [-397, -2169, -178], "yaw": -1, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "scaffolding-2", "pos": [110.5, -2020, -38], "yaw": -96.5, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-2", "pos": [-192, -1856, -168], "yaw": -58.2, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-3", "pos": [15.3, -1595.2, -171.1], "yaw": -88.4, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-4", "pos": [-477.6, -1980.8, -180], "yaw": -12.7, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 60 }, "weight": 1.0, "jitterRadius": 0.0 }
+      ],
+      "route": [
+        { "pos": [942.3, -2023.3, -72], "radius": 80.0, "activates": [] },
+        { "pos": [822.5, -2028.2, -40], "radius": 80.0, "activates": [] },
+        { "pos": [735.5, -2083.5, -40], "radius": 80.0, "activates": [] },
+        { "pos": [694.7, -2218, -40], "radius": 80.0, "activates": [] },
+        { "pos": [47.8, -2338.1, -40], "radius": 80.0, "activates": ["bombsite-a-4"] },
+        { "pos": [20.5, -1933.9, -40], "radius": 120.0, "activates": [] }
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "apartments",
+      "name": "Through apartments",
+      "playerSpawns": [
+        { "pos": [-262, 573.2, -78.6], "yaw": -178.3, "pitch": 0.0 }
+      ],
+      "botSpots": [
+        { "id": "house-1", "pos": [-20, 831.5, -136], "yaw": -148.8, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "apartments-1", "pos": [-1154.2, 425.4, -80], "yaw": 33.7, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "apartments-2", "pos": [-1352, 809, -80], "yaw": -30.8, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "apartments-3", "pos": [-1631.3, 844.3, -48], "yaw": -27.8, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-1", "pos": [-2273, 583, -126], "yaw": 18.5, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-2", "pos": [-2059.1, 327.5, -160], "yaw": 72.1, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-3", "pos": [-1893.5, 502.3, -168], "yaw": 108.9, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "apartments-4", "pos": [-1144, 788.5, -80], "yaw": -46.8, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 96 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "apartments-5", "pos": [-2034.5, 842, -48], "yaw": -9.9, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 84 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "bombsite-b-4", "pos": [-2440.5, 382, -167.4], "yaw": 31.4, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 84 }, "weight": 1.0, "jitterRadius": 0.0 }
+      ],
+      "route": [
+        { "pos": [-923.8, 554, -81.7], "radius": 80.0, "activates": ["apartments-4"] },
+        { "pos": [-1036.5, 604.5, -80], "radius": 80.0, "activates": ["apartments-5"] },
+        { "pos": [-1267.5, 735.5, -80], "radius": 80.0, "activates": ["bombsite-b-4"] },
+        { "pos": [-1950.5, 749.5, -48], "radius": 80.0, "activates": [] },
+        { "pos": [-2059, 666, -44], "radius": 120.0, "activates": [] }
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "connector",
+      "name": "Mid to connector and jungle",
+      "playerSpawns": [
+        { "pos": [365, -840.9, -164.2], "yaw": 170.7, "pitch": 0.0 }
+      ],
+      "botSpots": [
+        { "id": "topof-mid-1", "pos": [192.5, -96, -170.1], "yaw": -91.3, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "middle-1", "pos": [-1002.4, -488.5, -291.7], "yaw": -25.9, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "connector-1", "pos": [-789.4, -1168.9, -120.2], "yaw": 65.4, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "catwalk-1", "pos": [-864.4, -49, -168], "yaw": -74.8, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-1", "pos": [-561.2, -1487.1, -168], "yaw": 101.4, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "jungle-1", "pos": [-1242.6, -1367.5, -165.4], "yaw": 0.6, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-a-2", "pos": [-296.5, -1775.9, -168], "yaw": 149.7, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "catwalk-2", "pos": [-747.1, -211.1, -144.4], "yaw": -40.3, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 72 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "snipers-nest-1", "pos": [-1147.5, -743, -168], "yaw": -1.4, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 84 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "jungle-2", "pos": [-863.3, -1515, -168], "yaw": 64.5, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 96 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "bombsite-a-3", "pos": [-384, -1651.9, -164], "yaw": 152.4, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 108 }, "weight": 1.0, "jitterRadius": 0.0 }
+      ],
+      "route": [
+        { "pos": [-91.9, -766.2, -211], "radius": 80.0, "activates": ["catwalk-2", "snipers-nest-1"] },
+        { "pos": [-628.4, -758, -262], "radius": 80.0, "activates": ["jungle-2"] },
+        { "pos": [-652.4, -1267, -168], "radius": 80.0, "activates": [] },
+        { "pos": [-754.1, -1362.8, -168], "radius": 80.0, "activates": ["bombsite-a-3"] },
+        { "pos": [-1053.3, -1437, -165.6], "radius": 120.0, "activates": [] }
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "short",
+      "name": "Mid to short and B site",
+      "playerSpawns": [
+        { "pos": [235.4, -550, -162.8], "yaw": 167.8, "pitch": 0.0 }
+      ],
+      "botSpots": [
+        { "id": "connector-1", "pos": [-770.5, -890.2, -168], "yaw": 28.3, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "connector-2", "pos": [-744.1, -1062.3, -168], "yaw": 62.6, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "catwalk-1", "pos": [-1092.7, -61.4, -168], "yaw": -24.2, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-1", "pos": [-1375.5, 338, -168], "yaw": -27.7, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-2", "pos": [-1920, 20, -168], "yaw": 11.4, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-3", "pos": [-1781.7, -175.6, -169.7], "yaw": 51, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "bombsite-b-4", "pos": [-2332.5, 161, -168], "yaw": 10, "stance": "stand", "swing": null, "weight": 1.0, "jitterRadius": 8.0 },
+        { "id": "catwalk-2", "pos": [-993.2, -141.7, -168], "yaw": -36.8, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 96 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "connector-3", "pos": [-525.6, -1145, -168], "yaw": 104, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 72 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "bombsite-b-5", "pos": [-1585, 30, -168], "yaw": 10.2, "stance": "stand", "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 108 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "bombsite-b-6", "pos": [-2282.5, 422, -168], "yaw": -17.6, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 108 }, "weight": 1.0, "jitterRadius": 0.0 }
+      ],
+      "route": [
+        { "pos": [-726.7, -341.3, -163.1], "radius": 80.0, "activates": ["catwalk-2", "connector-3"] },
+        { "pos": [-833, 76, -166], "radius": 80.0, "activates": [] },
+        { "pos": [-904, 105, -170.1], "radius": 80.0, "activates": ["bombsite-b-5", "bombsite-b-6"] },
+        { "pos": [-1969.3, 281.5, -160], "radius": 120.0, "activates": [] }
+      ],
+      "overrides": {}
+    }
+  ]
+}

@@ -5,7 +5,7 @@ $root = Split-Path -Parent $PSScriptRoot
 
 $dotnet = Join-Path $HOME '.dotnet\dotnet.exe'
 if (-not (Test-Path $dotnet)) { $dotnet = 'dotnet' }
-foreach ($name in 'PeekLab.Core', 'PeekLab.Modes.Repeek') {
+foreach ($name in 'PeekLab.Core', 'PeekLab.Modes.Repeek', 'PeekLab.Modes.Hold', 'PeekLab.Modes.Clear') {
     & $dotnet build (Join-Path $root "src\$name") -c Release -v quiet --nologo
     if ($LASTEXITCODE) { throw "$name did not build" }
 }

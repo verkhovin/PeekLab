@@ -101,3 +101,46 @@ Measured on a real server on 25 December 2026, with a second bot in the place of
 `start-server.ps1 -SelfTest 50`, final build: 50 reps in a row, 0 failed checks, no stuck or leftover bot. The longest pause between reps was 0.48 seconds. `!restart`, `!stop`, an error during a session, a map change and a leaving player all clean up.
 
 A person still has to play it: see [test-plan-1.md](test-plan-1.md).
+
+# Milestone 2 findings
+
+Measured on a real server on 25 and 26 December 2026.
+
+## What we learned
+
+- **CS2 respawns killed bots during warmup, in the middle of a rep.** They stood at their team's spawn, where a player could meet them. PeekLab now keeps every bot that is not playing frozen under the map.
+- **A bot under the map must be frozen again on every tick.** The spawn code undoes the freeze. The bot then falls out of the world after a minute, and the errors about it slow the server to a halt.
+- **Do not give a gun and a knife in the same moment.** The game sometimes picks the knife, and a bot with a knife never shoots. The gun comes first, and the player gets the knife a few ticks later. Bots have none.
+- **Nine bots and a player do not fit on a server started with 10 places.** The start script now asks for 16.
+- **Arenas can be found by calculation.** Every spot was checked with the game's own traces: hidden at the start, in view from the right place, and enough room to swing. In Clear, a spot must stay in view for about 110 units of the route, because a narrower gap is no fun to clear. Whether the places make sense in a match still needs a person.
+
+## Changes to the spec, for the owner to accept or refuse
+
+1. **New settings:** `spotShare` (0.7) and `swingShare` (0.3) for Clear, `areaRadius` (150) for Hold, and `showRoute`.
+2. **A hidden bot fights when it sees the player**, also before its swing. Without this, a bot that waits for its zone would stand still while the player shoots it.
+3. **Bots that had to wait for another bot's swing get a new random delay.** Otherwise the next one would come out at once.
+4. **Leaving the position in Hold shows the message at once** and restarts after two seconds. The restarted rep does not count.
+5. **In Clear, the last zone only has to be reached once.** Killing a missed bot afterwards ends the rep.
+6. **Skipping a zone counts as entering it**, so its bots still wake up.
+7. **In Clear, a spot with swing data always gets a swinging bot.** Such a spot can be completely hidden, so a bot standing still there could not be found from the route.
+8. **The mode API is now version 2**, with zones, `Activate`, `RestartRep`, `Show`, `State` and `Problem`. Every mode still uses only `PeekLab.Api`.
+
+## Not done yet
+
+- Presets from files. They come with the control panel in milestone 3.
+- Settings belong to the player, not to a mode, so a change in one mode also counts in the others.
+
+## Automatic test results
+
+| Test | Result |
+|---|---|
+| Unit tests | 87 passed |
+| Every bot spot of all 18 arenas comes into view | Yes |
+| Re-peek, 50 reps in a row | 0 failed checks |
+| Hold, 30 reps in a row | 0 failed checks |
+| Clear, 3 x 20 reps | 0 failed checks |
+| Longest pause between reps | 0.98 seconds with a new arena, 0.48 with the same one |
+
+The Re-peek and Hold runs came just before the last change, which only affects how Clear picks its bots.
+
+In Clear, the stand-in survived only 3 of 60 reps. It walks in the open and never uses cover, so this says little about a person. It may still be a hint that the defaults are hard.

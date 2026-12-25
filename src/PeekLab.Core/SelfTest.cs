@@ -10,31 +10,78 @@ namespace PeekLab.Core;
 
 /// <summary>
 /// Plays a real session without a person. A second bot takes the player's place: it swings out of the player spawn,
-/// shoots back, and wins or loses. Then it checks that every way to end a session cleans up.
+/// holds a position or walks a route, shoots back, and wins or loses. Then it checks that every way to end a session cleans up.
 /// </summary>
 public sealed partial class PeekLabPlugin
 {
     private const double RepLimit = 60;
 
     private int _testReps, _standIn = -1, _liveRep = -1, _testFailures, _restartSeed;
-    private bool _restarted, _skipped;
+    private List<string> _repSpots = [];
+    private int _target = -1, _walkTo, _walkStep = 1;
+    private int _looseTicks, _linesBefore, _linesSeen;
+    private double _walkedAt;
+    private Vec3 _walkedFrom;
+    private string _testMode = "repeek";
+    private readonly Dictionary<(string Arena, string Spot), bool> _coverage = [];
+    private bool _restarted, _skipped, _checkingArenas, _blocked, _otherSide, _armed;
     private BotBrain? _standInBrain;
     private BotOutput _standInLast;
     private double _repStart;
     private readonly List<double> _gaps = [];
     private Listeners.OnMapStart? _afterMapChange;
 
-    [ConsoleCommand("peeklab_selftest", "Play reps with a bot as the player, then quit: peeklab_selftest <reps>")]
-    [CommandHelper(minArgs: 1, usage: "<reps>", whoCanExecute: CommandUsage.SERVER_ONLY)]
+    [ConsoleCommand("peeklab_selftest", "Play reps with a bot as the player, then quit: peeklab_selftest <reps> [mode]")]
+    [CommandHelper(minArgs: 1, usage: "<reps> [mode]", whoCanExecute: CommandUsage.SERVER_ONLY)]
     public void SelfTestCommand(CCSPlayerController? player, CommandInfo cmd)
     {
         if (!int.TryParse(cmd.GetArg(1), out _testReps) || _testReps < 1) return;
+        if (cmd.ArgCount > 2) _testMode = cmd.GetArg(2);
         AddTimer(8, () => AddStandIn(slot =>
         {
             _standIn = slot;
-            Start(slot, "repeek", null);
+            _linesBefore = Lines();
+            Start(slot, _testMode, null);
             Check(_session is not null, "the session started");
         }));
+    }
+
+    /// <summary>
+    /// Checks arenas instead of sessions: every spot is used at once, the stand-in cannot die, and each spot must come into view.
+    /// </summary>
+    [ConsoleCommand("peeklab_checkarenas", "Check that every bot spot works, then quit: peeklab_checkarenas <mode> [arena,arena]")]
+    [CommandHelper(minArgs: 1, usage: "<mode> [arena,arena]", whoCanExecute: CommandUsage.SERVER_ONLY)]
+    public void CheckArenasCommand(CCSPlayerController? player, CommandInfo cmd)
+    {
+        _testMode = cmd.GetArg(1);
+        var only = cmd.GetArg(2).Split(',', StringSplitOptions.RemoveEmptyEntries);
+        _content = _content with
+        {
+            Sets = _content.Sets.Select(s => s with { Arenas = s.Arenas.Where(a => only.Length == 0 || only.Contains(a.Id)).ToList() })
+                .Where(s => s.Arenas.Count > 0).ToList(),
+        };
+        _checkingArenas = _restarted = _skipped = true;
+        AddTimer(8, () => AddStandIn(slot =>
+        {
+            foreach (var (name, value) in new[] { ("botCount", "9"), ("spotShare", "1"), ("swingShare", "1"), ("shuffleArenas", "false") })
+                ChangesOf(slot)[name] = value;
+            _standIn = slot;
+            Start(slot, _testMode, null);
+            _testReps = _session?.Set.Arenas.Count ?? 0;
+            Check(_session is not null, "the session started");
+        }));
+    }
+
+    private void FinishArenaCheck()
+    {
+        _standIn = -1;
+        foreach (var arena in _coverage.GroupBy(c => c.Key.Arena))
+        {
+            var unseen = arena.Where(c => !c.Value).Select(c => c.Key.Spot).ToList();
+            Check(unseen.Count == 0, $"{_testMode}/{arena.Key}: all {arena.Count()} bots came into view{(unseen.Count > 0 ? $", except {List(unseen)}" : "")}");
+        }
+        Logger.LogInformation("SELFTEST done: {Arenas} arenas, {Failures} failed checks", _testReps, _testFailures);
+        Server.ExecuteCommand("quit");
     }
 
     private void AddStandIn(Action<int> then)
@@ -57,27 +104,65 @@ public sealed partial class PeekLabPlugin
             if (_standInBrain is not null) _driver!.Apply(_standIn, _standInLast with { Forward = 0, Left = 0, Fire = false });
             return;
         }
-        if (session.Results.Count >= _testReps) { FinishSelfTest(); return; }
+        if (session.Results.Count >= _testReps) { if (_checkingArenas) FinishArenaCheck(); else FinishSelfTest(); return; }
 
         var now = (double)Server.CurrentTime;
-        var enemy = Game.Bots().FirstOrDefault(b => b.Slot != _standIn && b.PawnIsAlive);
-        if (Game.Pawn(_standIn) is not { } me || enemy is null || Game.Pawn(enemy.Slot) is not { } target) return;
+        var enemies = session.Enemies.ToList();
+        if (Game.Pawn(_standIn) is not { } me) return;
+        if (enemies.Count == 0)
+        {
+            // Everyone is dead, but a route also has to be walked to its end.
+            if (now - _repStart > RepLimit) { Check(false, "a rep without living bots ends"); FinishArenaCheck(); return; }
+            if (session.Arena!.Route.Count > 0) WalkRoute(session.Arena.Route, Game.Position(me), now);
+            _driver!.Apply(_standIn, _standInLast);
+            return;
+        }
+        // Stay with the same enemy while it is in view.
+        var seen = enemies.Where(e => Game.Pawn(e.Slot) is { } p && Game.Sees(me, Game.Eyes(me), Game.Head(p))).Select(e => e.Slot).ToList();
+        if (!seen.Contains(_target)) _target = seen.Count > 0 ? seen[0] : enemies.Any(e => e.Slot == _target) ? _target : enemies[0].Slot;
+        if (Game.Pawn(_target) is not { } target) return;
 
         if (_liveRep != session.Results.Count)
         {
             _liveRep = session.Results.Count;
             _repStart = now;
+            (_blocked, _otherSide, _armed) = (false, false, false);
             if (session.LastGap > 0) _gaps.Add(session.LastGap);
-            if (Game.Sees(target, Game.Eyes(target), Game.Head(me))) Check(false, "the player starts hidden");
-            if (me.GunGameImmunity || target.GunGameImmunity)
-                Check(false, $"no spawn protection when a rep goes live (player {me.GunGameImmunity}, bot {target.GunGameImmunity})");
+            _repSpots = enemies.Select(e => e.SpotId).ToList();
+            foreach (var (slot, spot, _) in enemies)
+            {
+                var pawn = Game.Pawn(slot)!;
+                _coverage.TryAdd((session.Arena!.Id, spot), false);
+                if (Game.Sees(pawn, Game.Eyes(pawn), Game.Head(me))) Check(false, $"the player starts hidden from {session.Arena.Id}/{spot}");
+                if (pawn.GunGameImmunity || me.GunGameImmunity) Check(false, "no spawn protection when a rep goes live");
+            }
             PrepareStandIn(session, me, target, now);
         }
+        // Dead bots respawn on the map and must be taken away at once.
+        var playing = enemies.Select(e => e.Slot).Append(_standIn).ToHashSet();
+        var loose = Game.Bots().Any(b => !playing.Contains(b.Slot) && Game.Pawn(b.Slot) is { } p && Game.Position(p).Z - session.PlayerSpawn.Position.Z is > -1000 or < -4000);
+        _looseTicks = loose ? _looseTicks + 1 : 0;
+        if (_looseTicks == 3) Check(false, "bots that are not playing stay out of sight, and do not fall out of the world");
+        if (!_armed && now - _repStart > 0.2)
+        {
+            _armed = true;
+            var settings = session.Resolve(session.Arena);
+            if (!Game.Holds(me, settings.PlayerWeapon) || !enemies.All(e => Game.Pawn(e.Slot) is { } p && Game.Holds(p, settings.BotWeapon))) Check(false, $"rep {_liveRep + 1}: everyone holds a gun");
+        }
+        _linesSeen = Math.Max(_linesSeen, Lines());
+        // A bot that is gone was shot, maybe before it saw anyone.
+        foreach (var spot in _repSpots.Where(s => enemies.All(e => e.SpotId != s || e.Sightings > 0))) _coverage[(session.Arena!.Id, spot)] = true;
         if (_liveRep == 1 && !_restarted && now - _repStart > 0.3)
         {
             (_restarted, _restartSeed, _liveRep) = (true, session.RepSeed, -1);
             session.Restart();
             return;
+        }
+        if (_blocked)
+        {
+            (_blocked, _otherSide) = (false, !_otherSide);
+            Game.Teleport(me, session.PlayerSpawn.Position, 0, session.PlayerSpawn.Yaw);
+            PrepareStandIn(session, me, target, now);
         }
         if (_restartSeed > 0)
         {
@@ -90,11 +175,13 @@ public sealed partial class PeekLabPlugin
             session.Skip(1);
             return;
         }
-        if (now - _repStart > RepLimit)
+        if (now - _repStart > (_checkingArenas ? 35 : RepLimit))
         {
-            Check(false, $"rep {_liveRep + 1} ended within {RepLimit} seconds: {session.DebugText(now)}");
+            Check(false, $"rep {_liveRep + 1} ended in time. The stand-in is at {Game.Position(me)}, walking to zone {_walkTo}, {(_standInBrain!.SeesPlayer ? "sees" : "does not see")} "
+                + $"slot {_target} at {Game.Position(target)}. {session.DebugText(now)}");
+            if (_checkingArenas) { FinishArenaCheck(); return; }
             _liveRep = -1;
-            session.Restart();
+            session.Skip(1);
             return;
         }
 
@@ -102,19 +189,50 @@ public sealed partial class PeekLabPlugin
         _standInLast = _standInBrain!.Tick(new(now, Server.TickInterval, Game.Sees(me, from, head), Game.Sees(me, from, chest),
             from, head, chest, Game.Position(me), Game.ToVec3(me.AbsVelocity), true));
         if (_standInLast.ResetToSpot) Game.Teleport(me, _standInBrain.Home, _standInLast.Pitch, _standInLast.Yaw);
+        if (session.Arena!.Route.Count > 0 && !_standInBrain.SeesPlayer) WalkRoute(session.Arena.Route, Game.Position(me), now);
         _driver!.Apply(_standIn, _standInLast);
+    }
+
+    /// <summary>Walks from zone to zone. Turns around at the end, in case a bot was missed.</summary>
+    private void WalkRoute(IReadOnlyList<RouteZone> route, Vec3 at, double now)
+    {
+        if ((route[_walkTo].Position - at).FlatLength < 24)
+        {
+            if (_walkTo + _walkStep < 0 || _walkTo + _walkStep >= route.Count) _walkStep = -_walkStep;
+            _walkTo = Math.Clamp(_walkTo + _walkStep, 0, route.Count - 1);
+        }
+        if ((at - _walkedFrom).FlatLength > 20) (_walkedFrom, _walkedAt) = (at, now);
+        else if (now - _walkedAt > 8)
+        {
+            Check(false, $"{_session!.Arena!.Id}: the route can be walked. Stuck near {at} on the way to zone {_walkTo}");
+            _walkedAt = now + RepLimit;
+        }
+        var (_, yaw) = AimMath.AnglesTo(at, route[_walkTo].Position);
+        _standInLast = _standInLast with { Pitch = 0, Yaw = yaw, Forward = 1, Left = 0, Fire = false };
     }
 
     private void PrepareStandIn(Session session, CCSPlayerPawn me, CCSPlayerPawn target, double now)
     {
         // The view angle of a bot can be out of date right after a teleport.
         var (home, yaw) = (Game.Position(me), session.PlayerSpawn.Yaw);
-        var side = SeesAfter(90) ? Side.Left : Side.Right;
+        (_walkTo, _walkStep, _walkedFrom, _walkedAt) = (0, 1, home, now);
+        if (_testMode != "repeek")
+        {
+            var place = new BotSpot("stand-in", home, yaw, Stance.Stand, null, 1, 0);
+            // Better than the bots, because it is alone.
+            var strong = new ModeSettings { ReactionMs = 80, RepeekReactionMs = 80, AimErrorDeg = 0.3f, ShotIntervalMs = 300 };
+            _standInBrain = new(new(place, false), home, strong, new SeededRandom(_liveRep + 1), now);
+            _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
+            return;
+        }
+        // Something invisible can still block that side. Then it tries the other one.
+        var side = SeesAfter(90) != _otherSide ? Side.Left : Side.Right;
         var spot = new BotSpot("stand-in", home, yaw, Stance.Stand,
             new([side], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, 140), 1, 0);
         var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, SwingMinMs = 500, JiggleChance = 0.4f };
         _standInBrain = new(new(spot, true), home, settings, new SeededRandom(_liveRep + 1), now);
-        _standInBrain.Warning += text => Logger.LogWarning("SELFTEST stand-in {Text}", text);
+        _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in on its {Side} side {Text}", _session?.Arena?.Id, side, text);
+        _standInBrain.Warning += _ => _blocked = true;
         _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
 
         // Can the stand-in walk to that side until the enemy comes into view?
@@ -135,13 +253,18 @@ public sealed partial class PeekLabPlugin
         _standIn = -1;
         Check(_gaps.Max() < 1.5, $"next rep under 1.5 s: longest {_gaps.Max():F2} s, average {_gaps.Average():F2} s");
         Check(results.Any(r => r.Outcome == RepOutcome.Success) && results.Any(r => r.Outcome == RepOutcome.Failure), "both sides win sometimes");
-        Check(results.All(r => r.Peeks > 0), "the bot saw the player in every rep");
+        Check(results.All(r => r.Peeks > 0), "a bot saw the player in every rep");
+        var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();
+        Logger.LogInformation("SELFTEST coverage: {Count} spots used in {Arenas} arenas, never in view: {Unseen}",
+            _coverage.Count, _coverage.Keys.Select(k => k.Arena).Distinct().Count(), List(unseen));
+        foreach (var line in _session.Mode.Summarize(results)) Logger.LogInformation("SELFTEST stat {Label}: {Value}", line.Label, line.Value);
         Stop("the test is over");
         AddTimer(1, () =>
         {
             Check(Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "only the stand-in is left after !stop");
+            Check(Lines() == _linesBefore && (_testMode != "clear" || _linesSeen > _linesBefore), $"the route line was shown and is gone ({_linesBefore}, {_linesSeen}, {Lines()})");
             Check(Game.ReadCvar("bot_quota") == "1", "bot_quota is back to its old value");
-            Start(slot, "repeek", null);
+            Start(slot, _testMode, null);
         });
         AddTimer(4, () =>
         {
@@ -151,7 +274,7 @@ public sealed partial class PeekLabPlugin
         AddTimer(5, () =>
         {
             Check(_session is null && Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "an error ends the session and cleans up");
-            Start(slot, "repeek", null);
+            Start(slot, _testMode, null);
         });
         AddTimer(8, () =>
         {
@@ -167,7 +290,7 @@ public sealed partial class PeekLabPlugin
         Check(_session is null, "a map change ends the session");
         AddStandIn(slot =>
         {
-            Start(slot, "repeek", null);
+            Start(slot, _testMode, null);
             AddTimer(3, () =>
             {
                 Check(_session is not null, "a session runs after the map change");
@@ -184,6 +307,8 @@ public sealed partial class PeekLabPlugin
             });
         });
     }
+
+    private static int Lines() => Utilities.FindAllEntitiesByDesignerName<CBeam>("env_beam").Count();
 
     private void Check(bool ok, string what)
     {

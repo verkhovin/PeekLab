@@ -16,9 +16,15 @@ internal sealed class BotPool(int humanSlot)
     private readonly Dictionary<string, string> _before = [];
     private double _waitUntil;
 
-    /// <summary>The bots to use, or null while they are still joining or leaving.</summary>
+    private int _size;
+
+    /// <summary>
+    /// At least this many bots, or null while they are still joining or leaving. The pool never gets smaller
+    /// during a session, so a rep with fewer bots than the last one does not have to wait.
+    /// </summary>
     public IReadOnlyList<CCSPlayerController>? Take(int count, CsTeam team, double now)
     {
+        _size = count = Math.Max(count, _size);
         if (now < _waitUntil) return null;
         var others = Game.Bots().Where(b => b.Slot != humanSlot).ToList();
         var good = others.Where(b => b.Team == team).ToList();

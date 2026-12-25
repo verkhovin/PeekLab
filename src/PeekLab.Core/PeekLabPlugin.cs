@@ -87,6 +87,14 @@ public sealed partial class PeekLabPlugin : BasePlugin
             if (_content.Issues.Any(i => i.IsError)) Tell(slot, "Some arena files have errors, see the server log.");
             return;
         }
+        foreach (var arena in set.Arenas)
+            if (mode.Problem(arena) is { } problem) Logger.LogWarning("Set {Set}, arena {Arena} is skipped: {Problem}", set.Id, arena.Id, problem);
+        set = set with { Arenas = set.Arenas.Where(a => mode.Problem(a) is null).ToList() };
+        if (set.Arenas.Count == 0)
+        {
+            Tell(slot, $"{set.Name} has no arena that works with {mode.DisplayName}, see the server log.");
+            return;
+        }
         if (Utilities.GetPlayerFromSlot(slot)?.Team is not (CsTeam.Terrorist or CsTeam.CounterTerrorist))
         {
             Tell(slot, "Join a team first.");
@@ -154,12 +162,6 @@ public sealed partial class PeekLabPlugin : BasePlugin
     public HookResult OnDeath(EventPlayerDeath e, GameEventInfo info) =>
         Forward(s => s.OnDeath(e.Userid?.Slot ?? -1, e.Attacker?.Slot ?? -1, e.Weapon, e.Headshot));
 
-    [GameEventHandler]
-    public HookResult OnSpawn(EventPlayerSpawn e, GameEventInfo info) => Forward(s =>
-    {
-        if (e.Userid is { IsValid: true, IsBot: true } bot) s.OnSpawn(bot.Slot);
-    });
-
     private HookResult Forward(Action<Session> action)
     {
         if (_session is { } session) Guard(() => action(session));
@@ -169,6 +171,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private HookResult OnDamage(CCSPlayerPawn pawn, CTakeDamageInfo info)
     {
         if (_session is not { } session || pawn.OriginalController.Value is not { IsValid: true } victim) return HookResult.Continue;
+        if (_checkingArenas && victim.Slot == _standIn) return HookResult.Handled;
         return session.Blocks(victim.Slot, info.GetHitGroup() == HitGroup_t.HITGROUP_HEAD) ? HookResult.Handled : HookResult.Continue;
     }
 
@@ -266,7 +269,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private void WithSession(CCSPlayerController? player, Action<Session> action) => Later(player, slot =>
     {
         if (_session is { } session && session.Slot == slot) action(session);
-        else Tell(slot, "No session is running. Use !start repeek.");
+        else Tell(slot, "No session is running. Use !start <mode>.");
     });
 
     private Dictionary<string, string> ChangesOf(int slot) =>

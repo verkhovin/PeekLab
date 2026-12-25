@@ -18,14 +18,16 @@ public class BotTests
         public double Now;
         public Vec3 Position, Velocity, Player = new(600, 0, 0);
         public bool Visible, Blocked, MaySwing = true;
+        /// <summary>When set, the player is only in view while the bot is this far from its spot.</summary>
+        public float? VisibleFrom;
         public int Resets;
         public BotOutput Last;
         public double Farthest;
 
-        public World(ModeSettings settings, SwingData? swing = null, float yaw = 0)
+        public World(ModeSettings settings, SwingData? swing = null, float yaw = 0, bool waits = false)
         {
             var spot = new BotSpot("a", default, yaw, Stance.Stand, swing, 1, 0);
-            Brain = new(new(spot, swing is not null), default, settings, new SeededRandom(7), 0);
+            Brain = new(new(spot, swing is not null, waits), default, settings, new SeededRandom(7), 0);
             Brain.Spotted += Sightings.Add;
             Brain.Warning += Warnings.Add;
         }
@@ -34,6 +36,7 @@ public class BotTests
         {
             for (var end = Now + seconds; Now < end && until?.Invoke() != true;)
             {
+                if (VisibleFrom is { } d) Visible = Position.FlatLength > d;
                 var head = new Vec3(Player.X, Player.Y, 64);
                 Last = Brain.Tick(new(Now, Dt, Visible, Visible, new(Position.X, Position.Y, 64), head, head, Position, Velocity, MaySwing));
                 if (Last.Fire) Shots.Add(Now);
@@ -187,7 +190,7 @@ public class BotTests
     [Fact]
     public void Jiggle_returns_without_shooting()
     {
-        var w = new World(Exact with { ReactionMs = 0, RepeekReactionMs = 0 }, Swing(SwingStyle.Jiggle, Side.Left)) { Visible = true };
+        var w = new World(Exact with { ReactionMs = 0, RepeekReactionMs = 0 }, Swing(SwingStyle.Jiggle, Side.Left)) { VisibleFrom = 10 };
         w.Run(5);
         Assert.Empty(w.Shots);
         Assert.InRange(w.Farthest, 8, 70);
@@ -200,10 +203,39 @@ public class BotTests
         var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left)) { MaySwing = false };
         w.Run(3);
         Assert.Equal(BotState.Hidden, w.Brain.State);
+        // Not at once, or every bot that had to wait would come out together.
         w.MaySwing = true;
-        w.Run(Dt / 2);
+        w.Run(0.15);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        w.Run(0.35, () => w.Brain.IsOut);
         Assert.Equal(BotState.Swinging, w.Brain.State);
-        Assert.True(w.Brain.IsOut);
+    }
+
+    [Fact]
+    public void Waiting_bot_swings_only_after_it_is_activated()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left), waits: true);
+        w.Run(5);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        w.Brain.Activate(w.Now);
+        w.Run(0.15);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        w.Run(0.35, () => w.Brain.IsOut);
+        Assert.Equal(BotState.Swinging, w.Brain.State);
+    }
+
+    [Fact]
+    public void Hidden_bot_fights_when_the_player_walks_up_to_it()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left), waits: true) { Visible = true };
+        w.Run(1);
+        Assert.Equal(BotState.Fighting, w.Brain.State);
+        Assert.InRange(w.Shots[0], 0.45, 0.45 + 2 * Dt);
+        Assert.Equal(1, w.Brain.InViewFor(w.Now), 1);
+        w.Visible = false;
+        w.Run(3);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        Assert.Empty(w.Warnings);
     }
 
     [Fact]

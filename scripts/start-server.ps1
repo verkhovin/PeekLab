@@ -4,6 +4,8 @@ param(
     [string]$Map = 'de_mirage',
     [int]$Port = 27015,
     [int]$SelfTest,        # Play this many reps without a person, then quit
+    [ValidateSet('repeek', 'hold', 'clear')][string]$Mode = 'repeek',  # For the two tests
+    [switch]$CheckArenas,  # Check that every bot spot of a mode works, then quit
     [int]$Seed,            # Repeat a session with the seed from the log
     [string]$ClientAddon   # Workshop ID of the HUD addon, if you have one
 )
@@ -14,5 +16,6 @@ $serverArgs = @('-dedicated', '-console', '-condebug', '-ip', '127.0.0.1', '-por
     '+sv_lan', '1', '+game_type', '0', '+game_mode', '0', '+map', $Map)
 if ($ClientAddon) { $serverArgs += '+mm_client_extra_addons', $ClientAddon }
 if ($Seed) { $serverArgs += '+peeklab_seed', $Seed }
-if ($SelfTest) { $serverArgs += '+peeklab_selftest', $SelfTest }
+if ($CheckArenas) { $serverArgs += '+peeklab_checkarenas', $Mode }
+if ($SelfTest) { $serverArgs += '+peeklab_selftest', $SelfTest, $Mode }
 & $exe @serverArgs

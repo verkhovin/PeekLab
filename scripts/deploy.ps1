@@ -22,7 +22,9 @@ function Copy-Build([string]$project, [string]$to, [string[]]$files) {
 }
 Copy-Build 'PeekLab.Api' "$css\shared\PeekLab.Api" 'PeekLab.Api'
 Copy-Build 'PeekLab.Core' "$css\plugins\PeekLab.Core" 'PeekLab.Core', 'PeekLab.Domain'
-Copy-Build 'PeekLab.Modes.Repeek' "$css\plugins\PeekLab.Modes.Repeek" 'PeekLab.Modes.Repeek'
+foreach ($mode in 'Repeek', 'Hold', 'Clear') {
+    Copy-Build "PeekLab.Modes.$mode" "$css\plugins\PeekLab.Modes.$mode" "PeekLab.Modes.$mode"
+}
 
 # Our own arenas are replaced as a whole, so that deleted files do not stay behind.
 $content = "$css\plugins\PeekLab.Core\content"

@@ -63,15 +63,16 @@ internal static class Game
         return Trace.TraceEndShape(Up(to), new Vector(to.X, to.Y, to.Z - 12), pawn, options).DidHit();
     }
 
-    /// <summary>Full health, armour and ammo. Gives the weapon only when it is missing, which avoids the draw animation.</summary>
+    /// <summary>
+    /// Full health, armour and ammo. Gives the weapon only when it is not in the hands, which avoids the draw animation.
+    /// There is no knife next to it yet, because the game sometimes picks that one. See <see cref="GiveKnife"/>.
+    /// </summary>
     public static void Equip(CCSPlayerController player, CCSPlayerPawn pawn, string weapon)
     {
-        var name = $"weapon_{weapon}";
-        if (Weapons(pawn).All(w => WeaponName(w) != name))
+        if (!Holds(pawn, weapon))
         {
             player.RemoveWeapons();
-            player.GiveNamedItem(name);
-            player.GiveNamedItem("weapon_knife");
+            player.GiveNamedItem($"weapon_{weapon}");
         }
         player.GiveNamedItem("item_assaultsuit");
         pawn.Health = pawn.MaxHealth;
@@ -84,6 +85,15 @@ internal static class Game
             w.ReserveAmmo[0] = data.PrimaryReserveAmmoMax;
             Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_pReserveAmmo");
         }
+    }
+
+    public static bool Holds(CCSPlayerPawn pawn, string weapon) =>
+        pawn.WeaponServices?.ActiveWeapon.Value is { IsValid: true } active && WeaponName(active) == $"weapon_{weapon}";
+
+    /// <summary>Call this a few ticks after <see cref="Equip"/>, when the gun is in the hands.</summary>
+    public static void GiveKnife(CCSPlayerController player, CCSPlayerPawn pawn)
+    {
+        if (!Weapons(pawn).Any(w => w.DesignerName.Contains("knife") || w.DesignerName.Contains("bayonet"))) player.GiveNamedItem("weapon_knife");
     }
 
     private static List<CBasePlayerWeapon> Weapons(CCSPlayerPawn pawn) =>

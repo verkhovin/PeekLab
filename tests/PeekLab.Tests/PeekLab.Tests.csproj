@@ -3,8 +3,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <!-- The mode's rules only, without its plugin class, so the tests need no game files. -->
+    <!-- The rules of the modes only, without their plugin classes, so the tests need no game files. -->
     <Compile Include="../../src/PeekLab.Modes.Repeek/RepeekMode.cs" />
+    <Compile Include="../../src/PeekLab.Modes.Hold/HoldMode.cs" />
+    <Compile Include="../../src/PeekLab.Modes.Clear/ClearMode.cs" />
     <None Include="../../content/**/*.json" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/PeekLab.Domain/PeekLab.Domain.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

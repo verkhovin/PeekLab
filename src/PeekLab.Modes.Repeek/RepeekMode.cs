@@ -26,12 +26,10 @@ public sealed class RepeekMode : IPracticeMode
         var wins = reps.Where(r => r.Outcome == RepOutcome.Success).ToList();
         return
         [
-            new("Success", Percent(wins.Count, reps.Count)),
-            new("Peeks before the kill", wins.Count == 0 ? "-" : FormattableString.Invariant($"{wins.Average(r => r.Peeks):F1}")),
-            new("Time exposed", reps.Count == 0 ? "-" : FormattableString.Invariant($"{reps.Average(r => r.Exposed.TotalSeconds):F1} s")),
-            new("First bullet hits", Percent(reps.Sum(r => r.FirstBulletHits), reps.Sum(r => r.FirstBullets))),
+            StatLine.Percent("Success", wins.Count, reps.Count),
+            StatLine.Average("Peeks before the kill", wins.Select(r => (double)r.Peeks)),
+            StatLine.Average("Time exposed", reps.Select(r => r.Exposed.TotalSeconds), " s"),
+            StatLine.Percent("First bullet hits", reps.Sum(r => r.FirstBulletHits), reps.Sum(r => r.FirstBullets)),
         ];
     }
-
-    private static string Percent(int part, int all) => all == 0 ? "-" : $"{100.0 * part / all:F0}% ({part} of {all})";
 }

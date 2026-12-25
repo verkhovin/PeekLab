@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PeekLab.Tests;
 
-public class RulesTests
+public partial class RulesTests
 {
     private static BotSpot Spot(string id, float weight = 1) => new(id, default, 0, Stance.Stand, null, weight, 0);
     private static ArenaDefinition Arena(string id, params BotSpot[] spots) =>
@@ -34,6 +34,7 @@ public class RulesTests
             var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name == "jiggleChance" ? "0.5" : "99" };
             if (setting.Allowed.EndsWith(" 9")) value = "7";
             if (setting.Name == "aimErrorDeg") value = "2.5";
+            if (setting.Name is "spotShare" or "swingShare") value = "0.5";
             var changed = setting.Write(new(), value);
             Assert.NotNull(changed);
             Assert.Equal(value, setting.Read(changed));
@@ -179,7 +180,7 @@ public class RulesTests
     [Fact]
     public void Records_peeks_exposure_and_first_bullets()
     {
-        var r = new RepRecorder(10);
+        var r = new RepRecorder(10, bots: 3);
         r.PlayerFired(10.1);            // nobody visible: ignored
         r.Sighting(); r.Tick(0.5, true);
         r.PlayerFired(11); r.PlayerHit(11.2); // too late to belong to that bullet
@@ -187,9 +188,9 @@ public class RulesTests
         r.Tick(0.5, false);
         r.Sighting(); r.Tick(0.25, true);
         r.PlayerFired(12); r.PlayerHit(12); r.PlayerHit(12); // two hits of one shotgun blast
-        r.Kill(true);
-        Assert.Equal(new RepResult("x", RepOutcome.Success, TimeSpan.FromSeconds(2), 2, TimeSpan.FromSeconds(0.75), 2, 1, 1, 1),
-            r.Finish(12, "x", RepOutcome.Success));
+        r.Kill(true, 0.5);
+        Assert.Equal(new RepResult("x", RepOutcome.Success, TimeSpan.FromSeconds(2), 2, TimeSpan.FromSeconds(0.75), 2, 1, 1, 1, 3, TimeSpan.FromSeconds(0.5), "a"),
+            r.Finish(12, "x", RepOutcome.Success, "a"));
     }
 
     [Fact]
@@ -205,12 +206,27 @@ public class RulesTests
 
     private sealed class Rep(params bool[] alive) : IRepContext
     {
-        private sealed record Bot(string SpotId, bool IsAlive) : IPracticeBot;
+        private sealed class Bot(string spot, bool alive) : IPracticeBot
+        {
+            public string SpotId => spot;
+            public bool IsAlive => alive;
+            public bool Active;
+            public void Activate() => Active = true;
+        }
+        public string ActiveBots => string.Concat(Bots.Cast<Bot>().Where(b => b.Active).Select(b => b.SpotId));
         public RepOutcome? Ended;
-        public ArenaDefinition Arena => throw new NotSupportedException();
+        public int Restarts;
+        public List<string> Shown = [];
+        public ArenaDefinition Arena { get; init; } = RulesTests.Arena("x", Spot("a"));
         public ModeSettings Settings { get; } = new();
         public TimeSpan Elapsed => default;
-        public IReadOnlyList<IPracticeBot> Bots { get; } = alive.Select(a => new Bot("a", a)).ToList();
+        public PlayerSpawn Spawn => Arena.PlayerSpawns[0];
+        public Vec3 PlayerPosition { get; set; }
+        public int ZonesEntered { get; set; }
+        public object? State { get; set; }
+        public void RestartRep() => Restarts++;
+        public void Show(string text) => Shown.Add(text);
+        public IReadOnlyList<IPracticeBot> Bots { get; } = alive.Select((a, i) => new Bot(((char)('a' + i)).ToString(), a)).ToList();
         public void EndRep(RepOutcome outcome) => Ended ??= outcome;
     }
 
