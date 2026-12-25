@@ -2,7 +2,7 @@ using CounterStrikeSharp.API;
 
 namespace PeekLab.Core;
 
-/// <summary>Everything the player sees. Milestone 3 replaces the chat version with the real HUD.</summary>
+/// <summary>Every message to the player in the game.</summary>
 internal interface IHud
 {
     /// <summary>A line that stays readable, for answers and errors.</summary>

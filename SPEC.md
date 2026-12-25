@@ -1,26 +1,28 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.4, 25 December 2026.
+Spec version: 0.5, 25 December 2026. Version 0.5 replaces the in-game menu and in-game editor with a control panel in the browser.
 
 ## 1. What we are building
 
-An open source practice tool for Counter-Strike 2 that people run on their own PC. The player joins a local server, opens an in-game menu, picks a mode, and trains against bots on real maps.
+An open source practice tool for Counter-Strike 2 that people run on their own PC. The player opens a control panel in the browser, starts the server, picks a mode, and trains against bots on real maps.
 
-It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The community can add arenas, presets and new modes without changing the core.
+It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The community can add arenas, presets and new modes without changing the core. A **control panel** runs the server and practice sessions, and holds the arena editor.
 
 ### Goals for v1
 
 - Three modes that feel good to play on Mirage
-- An in-game editor for making arenas, with no config editing
-- A clickable in-game menu and a live HUD
+- A control panel in the browser that starts the server and runs practice sessions
+- A 2D top-down editor for making arenas, with no config editing
+- Sharing arenas and presets as one file, with drag and drop
 - One-script install on Windows
 - A mod API that the three built-in modes also use
 
 ### Not in v1
 
 - Linux support, including Docker and Linux builds or tests
-- Hosted servers, accounts, payments, a web dashboard
+- Remote use, hosted servers, accounts and payments. The design must allow them later, see section 10
+- A clickable menu or HUD inside CS2, and the Workshop addon it would need
 - Automatic difficulty (Elo or "smart" mode)
 - Grenade practice, retakes, demo playback
 - Arena suggestions from pro match demos (planned later, see section 14)
@@ -41,20 +43,21 @@ Do not copy arenas, bot positions, text, names, logos or UI artwork from Refrag 
 | Jiggle | A quick step out and straight back |
 | Rep | One attempt at an arena, from spawn to success or failure |
 | Preset | A JSON file that changes a mode's settings |
+| Pack | One file with arena sets and presets, for sharing |
+| Control panel | The web page that runs the server, the sessions and the editor |
+| Backend | The local program behind the control panel |
 | Metamod | The loader that lets a CS2 server run plugins |
 | CounterStrikeSharp (CSS) | The framework for writing CS2 server plugins in C# |
-| Panorama | CS2's own UI system, using XML layouts and CSS-like styles |
-| Workshop addon | Files that Steam delivers to players, needed here for the UI layout |
 
 ## 3. Technical stack
 
 | Part | Choice | Notes |
 |---|---|---|
 | Server | CS2 dedicated server on Windows 10 or 11, 64-bit | Windows only. Use the Windows build of every dependency |
-| Plugin framework | CounterStrikeSharp 1.0.381 or newer | Targets .NET 10. The custom HUD API needs 1.0.374 or newer |
+| Plugin framework | CounterStrikeSharp 1.0.381 or newer | Targets .NET 10 |
 | Bot control | BotController (XBribo/CS2-Bot-Controller) | Native Metamod plugin with a C# API. AGPL-3.0 |
-| UI | `custom_hud_layout` through CSS | Evaluate `nvmxre/cs2-ui-kit` (MIT) before writing our own wrapper |
-| UI delivery | MultiAddonManager | Makes players download our Workshop addon |
+| Backend | ASP.NET Core on .NET 10 | The same language as the plugins, so it reuses `PeekLab.Domain` to check arenas |
+| Frontend | TypeScript, React and Vite | Built to static files that the backend serves. Users do not need Node |
 | Data | JSON through System.Text.Json | No database in v1 |
 | Tests | xUnit | For everything that does not need the game |
 
@@ -70,24 +73,22 @@ BotController:
 - `InjectUsercmd` presses buttons using engine masks such as `PlayerButtons.Attack`. Duration is in milliseconds. It returns a token, or `-1` on failure.
 - `Lock` with `Aim` or `All` pauses parts of the bot AI. Physics keeps running.
 - The shared API key is `botcontroller:api`.
-- No standalone view angle API is documented.
+- `StartViewControl` sets the view angle, since 0.10.3.
 - Engine calls must run on the main thread.
 
-Custom HUD:
+Map data, checked in the installed game files:
 
-- Only panels, labels, images and buttons are supported. There is no client-side scripting.
-- The server cannot send new layouts. It can set text and toggle style classes on a layout the player already has.
-- The server cannot set widths directly. Progress bars need a fixed set of classes such as `w0` to `w20`.
-- `cs2-ui-kit` documents text going blank after a player joins on some versions, with a rebuild about 1.5 seconds after full connect as the workaround.
+- `resource/overviews/<map>.txt` has the world position and scale of the map image, so a pixel can be turned into map units. Maps with floors, such as Nuke and Train, also list the heights where each floor begins.
+- `panorama/images/overheadmaps/<map>_radar_psd.vtex_c` is the map image.
+- `maps/<map>.vpk` has the walkable surface (`<map>.nav`), which gives the floor height at a point, and the collision model (`world_physics.vmdl_c`).
 
 ### Not verified, do not assume
 
-These are answered by the spikes in milestone 0:
+The questions of milestone 0 are answered in `docs/findings.md`. Still open, to be tested at the start of milestone 4:
 
-- How to turn a bot's aim smoothly toward a point
-- How to test line of sight between a bot and the player
-- Whether injected movement looks like a natural CS2 strafe, including counter-strafing
-- Whether a dedicated server and the game can share one set of game files on the same PC
+- Converting the map image to PNG on the user's PC
+- Reading floor heights from the walkable surface in the backend. A throwaway tool did this for Mirage in milestone 1
+- Whether checking walls and views without the running game is practical. Until then, those checks need the server
 
 If an API is not found in the docs or source, say so and stop. Never invent a method name.
 
@@ -98,9 +99,11 @@ PeekLab.Domain      Pure C#. Arena models, validation, randomizer, state
                     machines, scoring. No CSS reference. Fully unit tested.
 PeekLab.Api         Interfaces and types that modes and mods use.
 PeekLab.Core        CSS plugin. Loads arenas, runs sessions, controls bots,
-                    owns commands, UI and editor.
+                    owns chat commands and the link to the backend.
 PeekLab.Modes.*     Re-peek, Hold, Clear. Each is a separate CSS plugin.
-hud/                Panorama layouts and styles for the Workshop addon.
+PeekLab.Panel       Backend. Runs the server process, stores content and
+                    settings, imports and exports, offers the web API.
+web/                Frontend. The control panel and the 2D editor.
 content/            Arena sets and presets.
 installer/          PowerShell scripts.
 ```
@@ -109,9 +112,20 @@ Rules:
 
 1. Modes reference `PeekLab.Api` only, never `PeekLab.Core`.
 2. All BotController calls go through one interface, `IBotDriver`. Nothing else touches it, so it can be replaced.
-3. All HUD calls go through one interface, `IHud`.
+3. All messages to the player in the game go through one interface, `IHud`.
 4. All randomness goes through one seeded `IRandom`. Log the seed for every rep so that bugs can be reproduced.
 5. Domain code takes time as an input. It never reads the system clock.
+6. The frontend only talks to the backend, and only through the documented web API. It never touches files or the game.
+7. The backend works without a window or a frontend, so it can run headless.
+8. The plugin connects to the backend, not the other way round. This also works later when they run on different computers.
+9. Practice keeps working with chat commands when the backend is not running.
+
+```
+Browser  <-- web API and live updates -->  Backend  <-- live link -->  PeekLab.Core in the CS2 server
+                                              |
+                                              +-- starts and stops the CS2 server
+                                              +-- arena, preset and settings files
+```
 
 ## 5. Arena format
 
@@ -156,7 +170,7 @@ One file per arena set, at `content/arenas/<map>/<mode>/<name>.json`.
 }
 ```
 
-The coordinates above are made up. Real ones come from the editor.
+The coordinates above are made up. Real ones come from the editor. The editor keeps unknown extra fields when it saves, so files from newer versions or mods are not damaged.
 
 Field rules:
 
@@ -182,7 +196,7 @@ Validation:
 
 Settings are resolved in this order, where later wins:
 
-`mode defaults -> preset -> arena overrides -> what the player changed in the menu`
+`mode defaults -> preset -> arena overrides -> what the player changed in the panel or in chat`
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -229,7 +243,7 @@ Idle -> Loading -> Countdown -> Live -> Result -> (next rep) Loading
 - **Countdown:** short freeze, 500 ms by default. Skipped when restarting the same arena.
 - **Live:** the mode is in control.
 - **Result:** record stats and show the outcome for about 400 ms.
-- **Stopped:** remove bots, restore server settings and close the HUD.
+- **Stopped:** remove bots, restore server settings.
 
 Requirements:
 
@@ -309,72 +323,140 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 - **Success:** the last zone is reached with all spawned bots dead. **Failure:** the player dies.
 - **Stats:** clear time, bots killed, spots where the player died, first-bullet accuracy.
 
-## 10. In-game UI
+## 10. Control panel
 
-The UI is a set of generic pieces that the server fills in. Do not build a layout for one specific mode, because a new layout means republishing the Workshop addon.
+A web page for everything around playing. It is dark, clear and made for a second screen or a quick alt-tab. Use original styling and do not copy Refrag's.
 
-Pieces:
+### First version
 
-- A title and subtitle
-- A grid of 12 cards, each with a title, a description line, a selected state and a hidden state, plus previous and next page buttons
-- 10 settings rows, each with a label, a value, and minus and plus buttons
-- A HUD strip with 6 label and value pairs
-- One large result message
-- Toast messages, meaning small notices that disappear by themselves
-- An editor toolbar with 8 buttons and a status line
+- **Server:** start and stop it, choose the map, and see whether it is stopped, starting, ready or failed. A failure shows one readable sentence and where the log is.
+- **Join:** a button that opens CS2 and connects, plus the console command to copy.
+- **Practice:** choose a mode, one or more arenas and a preset, change settings, then start. While playing: next arena, previous arena, restart, repeat and stop.
+- **Library:** all arenas and presets, with import, export, copy and delete. The editor opens from here.
 
-Screens:
+Not in the first version: live statistics, installing and updating, and a log viewer. Stats stay in chat, and installing stays in scripts (section 13). The live link carries session events, so statistics can be added without changing the design.
 
-1. **Main menu:** mode, then map and arena set, then preset, then Start.
-2. **Settings:** the rows from section 6.
-3. **Live HUD:** arena name, rep number, success rate, and the mode's own stats.
-4. **Pause:** resume, restart arena, next arena, settings, stop.
-5. **Editor:** see section 11.
+### Rules
 
-Rules:
+- Everything in Practice also has a chat command. Panel and chat control the same session, and each shows changes made by the other.
+- Closing the browser does not stop the server or the session. Closing the backend stops the server that it started, and never another one.
+- Settings use the names, limits and defaults that modes report. A new mode from the community appears in the panel without any change to the frontend.
 
-- Everything in the menu also has a chat command, so the tool still works if the addon fails to load.
-- If the addon is missing, print one clear chat message explaining it.
-- Send an update only when a value changes.
-- Use original styling. Do not copy Refrag's.
-
-Commands:
+### Chat commands
 
 | Command | Action |
 |---|---|
-| `!menu` | Open the menu |
 | `!start <mode> [set]` | Start a session |
 | `!stop` | End the session |
 | `!next`, `!prev` | Change arena |
 | `!restart` | Restart this rep |
 | `!repeat <n>` | Repeat this arena n times. No number means endless |
 | `!set <setting> <value>` | Change a setting |
-| `!edit` | Open the editor |
+
+### Safety
+
+A local web server can be reached by any website open in the same browser, and this one starts programs. So from the first version:
+
+- It listens only on this PC, and checks the `Host` and `Origin` of every request.
+- The page and the plugin each use a secret that is created at the first start.
+- No request can contain a file path, a program or a console command. The backend only accepts known actions.
+
+### Later: remote
+
+1. **One owner.** The backend and the CS2 server run headless on a rented server or another PC. The owner opens the panel from anywhere with a password over HTTPS.
+2. **A public service.** People use PeekLab on a website without installing it. This needs accounts, storage per user, one CS2 server per player, and a way to pay for it.
+
+Neither is built now. To keep both possible:
+
+- Every request belongs to a user and a server, even while there is only one of each.
+- Storage is behind one interface. Files now, a database later.
+- The frontend never assumes that the server is on the same PC.
+- The public service must follow AGPL-3.0, which includes offering the source code to its users. Valve's rules for public servers must be checked first.
 
 ## 11. Arena editor
 
-Creating a simple arena should take under two minutes.
+A 2D map seen from above, in the control panel. Creating a simple arena should take under two minutes.
 
-1. `!edit` starts editing. The player can fly and cannot die.
-2. "New arena" asks for the mode and creates a draft.
-3. "Set player spawn" uses the player's current position and view.
-4. "Add bot" uses the player's current position and view. The player then picks static, left, right or both.
-5. For Clear, "Add zone" places a route zone at the player's position.
-6. Aiming at a marker selects it. A selected item can be moved here, turned, copied or deleted.
-7. "Test" starts the arena at once. Stopping returns to the editor with nothing lost.
-8. "Save" validates and writes the JSON file.
+### The map
+
+- The map image is taken from the user's own CS2 files. We do not ship Valve's images in the repository or in packs.
+- Zoom and pan with the mouse. Maps with several floors have a floor switch.
+- Clicking a place sets X and Y. The height comes from the walkable surface. If there are several floors at that point, the editor asks which one.
+- Places where nobody can stand are refused, with the reason.
+
+### Editing
+
+| Item | On the map | In the side panel |
+|---|---|---|
+| Player spawn | Click to place, drag to move, drag a handle to turn | Up and down angle |
+| Bot | The same | Stance, weight, random shift |
+| Swing | Drag an arrow out of the bot, to one side or both. Its length is the farthest the bot goes | Wide or jiggle, shortest and longest wait |
+| Route zone, for Clear | Click to place in order, drag the edge to resize | Which bots it activates |
+| Arena | | Name, author, setting overrides |
+
+Bots swing exactly sideways, so the arrow only goes left or right of where the bot looks.
 
 Also required:
 
-- Visible markers for spawns, bots, swing directions and zones
-- Undo for at least the last 20 actions
-- Autosave of the draft every 30 seconds
-- A warning when a bot can see the player spawn at the start, since most arenas should not begin that way
-- Files saved in a user folder, so updates never overwrite them
+- Undo and redo for at least 100 actions
+- Copy, paste and delete, with keyboard shortcuts
+- Drafts saved automatically. Closing the browser loses nothing
+- Problems shown on the item itself, using the same checks as the game
+- Files saved in a user folder, so updates never overwrite them. Built-in arenas are read-only, and editing one makes a copy
+
+### With the server running
+
+The editor works without the server. When the server runs, it also offers:
+
+- **You are here:** the player's position and view on the map
+- **Add my position:** adds the place and view the player has in the game as a spawn or a bot. This is the exact way to set difficult spots
+- **Test:** plays the arena as it is now, also before saving. Stopping the test changes nothing in the editor
+- **Checks by the game:** a warning when a bot can see the player spawn, when a swing runs into a wall, or when a bot never gets a view of the player
+
+### Sharing
+
+- **Export** makes one file, a pack, ending in `.peeklab.json`. It holds the chosen arena sets and presets, with name, author and format version.
+- **Import** is dropping that file on the panel. It first shows what is inside and any problems. Nothing is added before the user agrees.
+- If an ID already exists, the user chooses: replace, keep both, or skip. Built-in content is never replaced.
+- A pack is plain JSON that people can read, edit by hand or keep on GitHub. A normal arena set file can be imported too.
+- A pack is only data. It can never contain code, and modes in C# are not part of it. If a pack needs a mode that is not installed, import says which one.
+
+## 11a. User flows
+
+**First practice**
+1. Start PeekLab. The panel opens in the browser.
+2. Press Start server. The status changes to Ready.
+3. Press Join. CS2 opens and connects.
+4. Join a team in the game.
+5. Choose Re-peek in the panel and press Start practice. If the player has no team yet, the panel says so.
+6. Play. Change arena or settings from the panel or in chat.
+7. Press Stop. The server keeps running for the next session.
+
+**Make an arena**
+1. In the Library, press New arena, then choose the map and mode.
+2. Click where the player starts and turn the view.
+3. Click to add bots. Drag an arrow from each bot that should swing.
+4. If the server runs, press Test, play a few reps, and move what feels wrong.
+5. Give it a name and save. It is now in the Practice list.
+
+**Use a spot found while playing**
+1. Stand in the exact place in the game.
+2. In the editor, press Add my position and choose player spawn or bot.
+3. The place appears on the map, ready to adjust.
+
+**Share arenas**
+1. Select arenas in the Library, and a preset if wanted.
+2. Press Export and send the file, for example on Discord.
+3. The other person drops it on their panel, looks at the contents, and presses Import.
+4. The arenas appear in their Practice list.
+
+**Something goes wrong**
+1. The server stops or fails. The panel shows this at once, with one readable reason.
+2. Press Start server again. Arenas, drafts and settings are still there.
 
 ## 12. Mod API
 
-Three levels, from easiest to hardest:
+Three levels, from easiest to hardest. The first two can be shared as a pack, see section 11.
 
 1. **Arena sets:** JSON files in a folder
 2. **Presets:** JSON files in a folder
@@ -401,11 +483,12 @@ public interface IPracticeMode
 }
 ```
 
-`IRepContext` lets a mode end the rep, tell a bot to swing, hold or return, read settings and set HUD values.
+`IRepContext` lets a mode end the rep, tell a bot to swing, hold or return, and read settings.
 
 Rules:
 
 - Modes register through CSS shared plugin capabilities, its way for one plugin to offer an API to another.
+- Modes report their name, settings and stats through the API, so the control panel can show any mode.
 - An exception in a mode ends the rep and shows an error. It must not crash the core.
 - The API has its own version number. A mode built for another major version is refused with a clear message.
 - The API is marked experimental until all three built-in modes work on it.
@@ -419,63 +502,65 @@ Target user: a CS2 player on Windows who has never run a server.
 
 1. Check disk space and show how much is needed.
 2. Install SteamCMD, Valve's command-line downloader, and the CS2 dedicated server in a separate folder.
-3. Install the pinned Metamod, CounterStrikeSharp, BotController and MultiAddonManager versions, and check their hashes.
+3. Install the pinned Metamod, CounterStrikeSharp and BotController versions, and check their hashes.
 4. Install PeekLab, its config and its starter arenas.
-5. Create a `play.bat` file.
-
-`play.bat` starts the server on this PC only, waits until it is ready, then opens CS2 and connects.
+5. Create a PeekLab shortcut that starts the backend and opens the control panel.
 
 - Never change the user's normal CS2 installation. Plugins go in the dedicated server folder only.
 - Bind to the local PC by default. Playing with friends is a separate, documented option.
 - `update.ps1` updates everything and keeps user arenas and settings.
 - `uninstall.ps1` removes only what we installed and offers to keep user arenas.
-- `doctor.ps1` checks versions, plugin loading, the addon and ports, then prints a report to paste into a GitHub issue.
+- `doctor.ps1` checks versions, plugin loading and ports, then prints a report to paste into a GitHub issue.
 
 ## 14. Milestones
 
 Do these in order. Stop after each one for the human to test in the game.
 
-### Milestone 0: spikes
+### Milestone 0: spikes (done)
 
 Small throwaway plugins that answer the open questions. Write the results in `docs/findings.md`.
 
-- [ ] Strafe a bot out of cover and stop it, using BotController
-- [ ] Turn a bot smoothly toward a point and fire one accurate shot
-- [ ] Detect line of sight in both directions, including through thin gaps
-- [ ] Show a clickable panel from a Workshop addon and receive the click
-- [ ] Run the server and the game on the same Windows PC, with every pinned plugin loading in its Windows build
+- [x] Strafe a bot out of cover and stop it, using BotController
+- [x] Turn a bot smoothly toward a point and fire one accurate shot
+- [x] Detect line of sight in both directions, including through thin gaps
+- Dropped in version 0.5: show a clickable panel from a Workshop addon
+- [x] Run the server and the game on the same Windows PC, with every pinned plugin loading in its Windows build
 
 **Done when:** the human has seen a bot swing and shoot, and says it looks believable. If it does not, stop and discuss options before going on.
 
-### Milestone 1: playable Re-peek
+### Milestone 1: playable Re-peek (done)
 
-- [ ] Domain models, validation, randomizer and state machines with tests
-- [ ] Session flow and cleanup
-- [ ] Re-peek with one Mirage arena and five bot spots
-- [ ] Chat commands, no UI yet
+- [x] Domain models, validation, randomizer and state machines with tests
+- [x] Session flow and cleanup
+- [x] Re-peek with one Mirage arena and five bot spots
+- [x] Chat commands, no UI yet
 
 **Done when:** 50 reps in a row work without a stuck bot, a leftover bot or a manual restart.
 
-### Milestone 2: editor
-
-- [ ] Everything in section 11, with chat commands and simple markers first
-- [ ] JSON Schema and a command-line validator
-
-**Done when:** the human makes 10 Re-peek arenas without opening a JSON file.
-
-### Milestone 3: UI
-
-- [ ] Workshop addon with the generic pieces from section 10
-- [ ] Main menu, settings, HUD, pause and editor toolbar
-
-**Done when:** a full session can be played without typing in chat.
-
-### Milestone 4: Hold and Clear
+### Milestone 2: Hold and Clear, the MVP
 
 - [ ] Both modes, built only on `PeekLab.Api`
 - [ ] Changes the API needs, applied to Re-peek too
+- [ ] At least 5 test arenas on Mirage for each mode, made without an editor and checked on a real server
 
-**Done when:** no mode references `PeekLab.Core`, and each mode has 10 arenas.
+**Done when:** no mode references `PeekLab.Core`, and the human has played all three modes and says they are worth practising with.
+
+### Milestone 3: control panel
+
+- [ ] Backend, live link to the plugin, and the safety rules from section 10
+- [ ] Server, Join and Practice
+- [ ] Library with import and export, and presets from files
+- [ ] JSON Schema for arenas and packs
+
+**Done when:** a full session can be played without typing in chat or a terminal, and a pack made on one PC works on another.
+
+### Milestone 4: 2D editor
+
+- [ ] First, answer the open questions about map data in section 3
+- [ ] Map, editing, drafts and sharing, working without the server
+- [ ] You are here, Add my position, Test, and checks by the game
+
+**Done when:** the human makes 10 arenas, with at least two for each mode, without opening a JSON file, and a simple one takes under two minutes.
 
 ### Milestone 5: public release
 
@@ -488,6 +573,8 @@ Small throwaway plugins that answer the open questions. Write the results in `do
 
 ### Later
 
+- Live statistics, updates and logs in the control panel
+- Remote use for one owner, then a public service, see section 10
 - Arena suggestions from pro demos: find common duel positions and turn them into drafts for a human to approve
 - Automatic difficulty
 - Two players
@@ -504,6 +591,8 @@ Automated tests must cover:
 - Settings order
 - The randomizer: same seed gives the same result, weights work, no immediate repeats
 - Every bot and session state change, including cancelled reactions
+- The web API, including requests that must be refused
+- Export followed by import gives the same content, and damaged packs are refused
 - Stats
 
 For each milestone, also write `docs/test-plan-<n>.md`: short numbered steps for the human, with what they should see. Add a `!debug` command that shows bot states, sightings, reaction timers and the seed on screen.
@@ -511,7 +600,7 @@ For each milestone, also write `docs/test-plan-<n>.md`: short numbered steps for
 ## 16. Instructions for the coding agent
 
 1. Read this whole file, then start with milestone 0 only.
-2. Read the current docs and source of each dependency before using it. The custom HUD API dates from August 2026, so your training data may not include it.
+2. Read the current docs and source of each dependency before using it. Some of them are newer than your training data.
 3. Do not invent APIs. If something cannot be confirmed, write it in `docs/findings.md` and ask.
 4. Say clearly what was tested automatically and what still needs a human in the game.
 5. Keep commits small. Run the tests before each one.
@@ -528,8 +617,6 @@ For each milestone, also write `docs/test-plan-<n>.md`: short numbered steps for
 
 - CounterStrikeSharp: https://github.com/roflmuffin/CounterStrikeSharp
 - BotController: https://github.com/XBribo/CS2-Bot-Controller (API details in `TECH.md`)
-- cs2-ui-kit: https://github.com/nvmxre/cs2-ui-kit (read `docs/GOTCHAS.md`)
-- PanoramaManager, an alternative UI library: https://github.com/Next-il/PanoramaManager
 - OpenPrefirePrac, an MIT-licensed prefire plugin to learn from: https://github.com/lengran/OpenPrefirePrac
-- Valve's scripting and custom HUD docs: https://developer.valvesoftware.com/wiki/Counter-Strike_2_Workshop_Tools/Scripting/API
+- Valve's scripting docs: https://developer.valvesoftware.com/wiki/Counter-Strike_2_Workshop_Tools/Scripting/API
 - Valve's dedicated server docs: https://developer.valvesoftware.com/wiki/Counter-Strike_2/Dedicated_Servers

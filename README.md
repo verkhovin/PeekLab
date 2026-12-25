@@ -2,7 +2,7 @@
 
 Open source peek and aim practice for CS2, built to be extended. You run a server on your own PC and practise against bots on real maps.
 
-**Status: milestone 1.** One mode, Re-peek, with one Mirage arena and chat commands. There is no menu, editor or installer yet. See the [build spec](SPEC.md) for the plan.
+**Status: milestone 1.** One mode, Re-peek, with one Mirage arena and chat commands. Next come the Hold and Clear modes, then a control panel in the browser, then a 2D arena editor. See the [build spec](SPEC.md) for the plan.
 
 Windows only.
 
