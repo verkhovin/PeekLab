@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/verkhovin/PeekLab/main/schemas/pack.schema.json",
+  "title": "PeekLab pack",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "kind"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "kind": {
+      "const": "peeklab-pack"
+    },
+    "name": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "arenaSets": {
+      "type": "array",
+      "items": {
+        "$ref": "arena-set.schema.json"
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "$ref": "preset.schema.json"
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "arenaSets"
+      ]
+    },
+    {
+      "required": [
+        "presets"
+      ]
+    }
+  ]
+}

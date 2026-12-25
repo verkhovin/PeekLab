@@ -5,7 +5,12 @@ $root = Split-Path -Parent $PSScriptRoot
 $csgo = Join-Path $ServerDir 'game\csgo'
 if (-not (Test-Path $csgo)) { throw "No server in $ServerDir. Run setup-server.ps1 first." }
 $running = Get-Process cs2 -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$ServerDir\*" }
-if ($running) { throw 'Close the server window first. Your game can stay open.' }
+if ($running) { throw 'Stop the server first. Your game can stay open.' }
+$panel = Join-Path $root 'src\PeekLab.Panel\bin\Release\net10.0\PeekLab.Panel.dll'
+if (Test-Path $panel) {
+    # Windows does not let us replace a program that is running.
+    try { [IO.File]::Open($panel, 'Open', 'ReadWrite', 'None').Dispose() } catch { throw 'Close the PeekLab window first. Your game can stay open.' }
+}
 
 & (Join-Path $PSScriptRoot 'build.ps1')
 Copy-Item (Join-Path $root 'server\*.cfg') (Join-Path $csgo 'cfg') -Force

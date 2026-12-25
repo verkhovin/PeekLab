@@ -41,7 +41,7 @@ public sealed partial class PeekLabPlugin
         {
             _standIn = slot;
             _linesBefore = Lines();
-            Start(slot, _testMode, null);
+            TellIfAny(slot, Start(slot, _testMode, []));
             Check(_session is not null, "the session started");
         }));
     }
@@ -64,12 +64,21 @@ public sealed partial class PeekLabPlugin
         AddTimer(8, () => AddStandIn(slot =>
         {
             foreach (var (name, value) in new[] { ("botCount", "9"), ("spotShare", "1"), ("swingShare", "1"), ("shuffleArenas", "false") })
-                ChangesOf(slot)[name] = value;
+                SettingsOf(slot).Put(name, value);
             _standIn = slot;
-            Start(slot, _testMode, null);
+            TellIfAny(slot, Start(slot, _testMode, []));
             _testReps = _session?.Set.Arenas.Count ?? 0;
             Check(_session is not null, "the session started");
         }));
+    }
+
+    /// <summary>For testing the control panel without a person: a bot joins, and every session from the panel is played by it.</summary>
+    [ConsoleCommand("peeklab_standin", "Let a bot play the sessions that the control panel starts")]
+    [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
+    public void StandInCommand(CCSPlayerController? player, CommandInfo cmd)
+    {
+        (_testReps, _restarted, _skipped) = (int.MaxValue, true, true);
+        AddTimer(8, () => AddStandIn(slot => _standIn = slot));
     }
 
     private void FinishArenaCheck()
@@ -216,7 +225,7 @@ public sealed partial class PeekLabPlugin
         // The view angle of a bot can be out of date right after a teleport.
         var (home, yaw) = (Game.Position(me), session.PlayerSpawn.Yaw);
         (_walkTo, _walkStep, _walkedFrom, _walkedAt) = (0, 1, home, now);
-        if (_testMode != "repeek")
+        if (_session!.Mode.Id != "repeek")
         {
             var place = new BotSpot("stand-in", home, yaw, Stance.Stand, null, 1, 0);
             // Better than the bots, because it is alone.
@@ -264,7 +273,7 @@ public sealed partial class PeekLabPlugin
             Check(Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "only the stand-in is left after !stop");
             Check(Lines() == _linesBefore && (_testMode != "clear" || _linesSeen > _linesBefore), $"the route line was shown and is gone ({_linesBefore}, {_linesSeen}, {Lines()})");
             Check(Game.ReadCvar("bot_quota") == "1", "bot_quota is back to its old value");
-            Start(slot, _testMode, null);
+            TellIfAny(slot, Start(slot, _testMode, []));
         });
         AddTimer(4, () =>
         {
@@ -274,7 +283,7 @@ public sealed partial class PeekLabPlugin
         AddTimer(5, () =>
         {
             Check(_session is null && Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "an error ends the session and cleans up");
-            Start(slot, _testMode, null);
+            TellIfAny(slot, Start(slot, _testMode, []));
         });
         AddTimer(8, () =>
         {
@@ -290,7 +299,7 @@ public sealed partial class PeekLabPlugin
         Check(_session is null, "a map change ends the session");
         AddStandIn(slot =>
         {
-            Start(slot, _testMode, null);
+            TellIfAny(slot, Start(slot, _testMode, []));
             AddTimer(3, () =>
             {
                 Check(_session is not null, "a session runs after the map change");

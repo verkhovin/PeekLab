@@ -2,20 +2,21 @@
 
 Open source peek and aim practice for CS2, built to be extended. You run a server on your own PC and practise against bots on real maps.
 
-**Status: milestone 2, the MVP.** Three modes with test arenas on Mirage, and chat commands. Next come a control panel in the browser, then a 2D arena editor. See the [build spec](SPEC.md) for the plan.
+**Status: milestone 3.** Three modes with test arenas on Mirage, and a control panel in the browser. Next come a rating that sets the difficulty, and a 2D arena editor. See the [build spec](SPEC.md) for the plan.
 
 Windows only.
 
 ## Try it
 
-You need CS2, the .NET 10 SDK and a few GB of space.
+You need CS2, the .NET 10 SDK, [Node](https://nodejs.org) 22 or newer, and a few GB of space.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup-server.ps1 -LinkFrom "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive"
-powershell -ExecutionPolicy Bypass -File scripts\start-server.ps1
 ```
 
-The first command makes a separate server folder that shares the big files with your game. Your game itself is not changed. Then type `connect 127.0.0.1:27015` in the CS2 console, join a team, and type `!start repeek` in chat.
+This makes a separate server folder that shares the big files with your game. Your game itself is not changed.
+
+Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press Start server, press Join, choose a team in the game, and press Start practice.
 
 | Mode | What you do | Arenas |
 |---|---|---|
@@ -23,14 +24,18 @@ The first command makes a separate server folder that shares the big files with 
 | `hold` | Hold a position while four hidden bots swing out | 6 |
 | `clear` | Follow the blue line and clear every angle. Some bots swing | 5 |
 
+Everything also works in chat, and without the panel if you start the server with `scripts\start-server.ps1`:
+
 | Command | Action |
 |---|---|
-| `!start <mode> [set]` | Start a session |
+| `!start <mode> [set] [arena,arena]` | Start a session |
 | `!stop` | End the session and show your stats |
 | `!restart` | Play this rep again |
 | `!next`, `!prev` | Change arena |
 | `!repeat [n]` | Repeat this arena n times, or endlessly |
 | `!set [setting] [value]` | Change a setting, or list them all |
+| `!reset [setting]` | Undo `!set` for one setting, or for all |
+| `!preset [name]` | Use Easy, Normal, Hard or your own preset |
 | `!debug` | Show bot states, sightings, reaction timers and the seed |
 
 ## Folders
@@ -41,7 +46,10 @@ The first command makes a separate server folder that shares the big files with 
 | `src/PeekLab.Domain` | The rules, without any game code |
 | `src/PeekLab.Core` | The server plugin |
 | `src/PeekLab.Modes.*` | Re-peek, Hold and Clear, each a plugin of its own |
-| `content/arenas` | Arenas as JSON |
+| `src/PeekLab.Panel` | The backend of the control panel |
+| `web` | The page of the control panel |
+| `content` | Built-in arenas and presets as JSON |
+| `schemas` | JSON Schemas for arena sets, presets and packs |
 | `server` | Server settings |
 | `tests` | Unit tests |
 | `scripts` | Build, deploy, set up and start the server |
@@ -54,10 +62,13 @@ The first command makes a separate server folder that shares the big files with 
 
 `scripts\start-server.ps1 -SelfTest 50 -Mode hold` plays 50 reps on the server without a person, checks the cleanup, and quits. `-CheckArenas -Mode clear` checks that every bot spot of a mode comes into view. Look for `SELFTEST` in the output.
 
-- [How to test milestone 2 in the game](docs/test-plan-2.md)
+- [How to test milestone 3](docs/test-plan-3.md)
+- [The web API](docs/web-api.md)
 - [What we learned about CS2 and its plugins](docs/findings.md)
 
-C# modes are normal server plugins and can run any code on your PC, so only install ones you trust. Arena files are data and cannot run anything.
+C# modes are normal server plugins and can run any code on your PC, so only install ones you trust. Arenas, presets and packs are data and cannot run anything.
+
+The control panel listens only on your own PC, and other websites cannot use it. Your arenas, presets and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
 
 ## Licence
 

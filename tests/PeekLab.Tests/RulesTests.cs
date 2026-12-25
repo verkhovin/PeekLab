@@ -54,7 +54,7 @@ public partial class RulesTests
     public void Contradicting_settings_are_found()
     {
         Assert.Null(Settings.Conflict(new()));
-        Assert.NotNull(Settings.Conflict(new() { SwingMinMs = 1000 }));
+        Assert.NotNull(Settings.Conflict(new() { SwingMinMs = 2000 }));
         Assert.NotNull(Settings.Conflict(new() { JiggleMinMs = 1000 }));
     }
 

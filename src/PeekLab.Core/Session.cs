@@ -59,7 +59,8 @@ internal sealed class Session
     private readonly IBotDriver _driver;
     private readonly IHud _hud;
     private readonly ILogger _log;
-    private readonly IReadOnlyDictionary<string, string> _changes;
+    private readonly PlayerSettings _settings;
+    private readonly ArenaChoice _choice;
     private readonly BotPool _pool;
     private readonly RouteLine _line = new();
     private readonly int _mostBots;
@@ -77,11 +78,12 @@ internal sealed class Session
     private bool _replaySeed;
     private int _seed;
 
-    /// <param name="changes">Settings the player changed. Read again for each rep.</param>
-    public Session(int slot, IPracticeMode mode, ArenaSet set, int seed, IReadOnlyDictionary<string, string> changes,
+    /// <param name="settings">What the player chose. Read again for each rep.</param>
+    public Session(int slot, IPracticeMode mode, ArenaChoice choice, int seed, PlayerSettings settings,
         IBotDriver driver, IHud hud, ILogger log)
     {
-        (Slot, _mode, Set, _changes, _driver, _hud, _log) = (slot, mode, set, changes, driver, hud, log);
+        (Slot, _mode, _choice, _settings, _driver, _hud, _log) = (slot, mode, choice, settings, driver, hud, log);
+        var set = choice.Set;
         _pool = new(slot);
         _random = new(seed);
         _rotation = new(set.Arenas, _random);
@@ -93,7 +95,7 @@ internal sealed class Session
     }
 
     public int Slot { get; }
-    public ArenaSet Set { get; }
+    public ArenaSet Set => _choice.Set;
     public IPracticeMode Mode => _mode;
     public bool Debug { get; set; }
     public SessionState State => _machine.State;
@@ -124,6 +126,23 @@ internal sealed class Session
         Reload();
     }
 
+    /// <summary>The set and the ID that an arena of this session has in its file.</summary>
+    public SessionArena Origin(string arenaId) => _choice.Origins[IndexOf(arenaId)];
+
+    private int IndexOf(string arenaId) => Set.Arenas.TakeWhile(a => a.Id != arenaId).Count();
+
+    /// <summary>What the control panel shows.</summary>
+    public SessionInfo Info
+    {
+        get
+        {
+            var values = Resolve(Arena);
+            return new(_mode.Id, _choice.Origins, Arena is { } arena ? IndexOf(arena.Id) : null, _settings.Preset?.Id,
+                _settings.Changes, Settings.All.ToDictionary(s => s.Name, s => s.Read(values)),
+                _results.Count, _results.Count(r => r.Outcome == RepOutcome.Success));
+        }
+    }
+
     public void ResetRepeats() => _rotation.ResetCount();
 
     private void Reload()
@@ -134,7 +153,7 @@ internal sealed class Session
     }
 
     public ModeSettings Resolve(ArenaDefinition? arena) =>
-        Settings.Resolve(_mode.Defaults, arena?.Overrides ?? new Dictionary<string, string>(), _changes);
+        _settings.Resolve(_mode, arena);
 
     /// <summary>Ends the session and undoes everything it did to the server.</summary>
     public void Stop(string reason)
@@ -221,8 +240,10 @@ internal sealed class Session
         var ready = true;
         foreach (var c in bots.Append(player))
         {
-            if (Game.Pawn(c.Slot) is not null) continue;
+            // BotController refuses a bot that has just respawned, for a moment. Then this tries again in the next tick.
+            if (Game.Pawn(c.Slot) is not null && (c.Slot == Slot || _driver.Attach(c.Slot, 0, 0, Stance.Stand))) continue;
             ready = false;
+            if (Game.Pawn(c.Slot) is not null) continue;
             if (now - _respawnedAt.GetValueOrDefault(c.Slot, double.NegativeInfinity) < RespawnRetry) continue;
             _respawnedAt[c.Slot] = now;
             c.Respawn();

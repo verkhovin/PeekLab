@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/verkhovin/PeekLab/main/schemas/preset.schema.json",
+  "title": "PeekLab preset",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "id",
+    "name",
+    "settings"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "Leave it out when the preset works in every mode"
+    },
+    "settings": {
+      "$ref": "#/$defs/settings"
+    }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "description": "Unknown settings are ignored.",
+      "properties": {
+        "reactionMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "First reaction"
+        },
+        "repeekReactionMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "Later reactions"
+        },
+        "reactionSpreadMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Random change in reaction"
+        },
+        "aimErrorDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Aim error"
+        },
+        "shotIntervalMs": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 5000,
+          "description": "Time between shots"
+        },
+        "botCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9,
+          "description": "Bots"
+        },
+        "spotShare": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1,
+          "description": "Share of spots used"
+        },
+        "swingShare": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Share of bots that swing"
+        },
+        "areaRadius": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 2000,
+          "description": "How far you may move"
+        },
+        "showRoute": {
+          "type": "boolean",
+          "description": "Show the route"
+        },
+        "maxActiveSwingers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9,
+          "description": "Bots swinging at once"
+        },
+        "swingMinMs": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 5000,
+          "description": "Shortest swing"
+        },
+        "swingMaxMs": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 5000,
+          "description": "Longest swing"
+        },
+        "jiggleMinMs": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Shortest jiggle"
+        },
+        "jiggleMaxMs": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "Longest jiggle"
+        },
+        "jiggleChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of a jiggle"
+        },
+        "headshotOnly": {
+          "type": "boolean",
+          "description": "Only headshots count"
+        },
+        "playerWeapon": {
+          "enum": [
+            "ak47",
+            "m4a1",
+            "m4a1_silencer",
+            "aug",
+            "sg556",
+            "famas",
+            "galilar",
+            "awp",
+            "ssg08",
+            "scar20",
+            "g3sg1",
+            "glock",
+            "usp_silencer",
+            "hkp2000",
+            "p250",
+            "fiveseven",
+            "tec9",
+            "cz75a",
+            "elite",
+            "deagle",
+            "revolver",
+            "mac10",
+            "mp9",
+            "mp7",
+            "mp5sd",
+            "ump45",
+            "p90",
+            "bizon",
+            "nova",
+            "xm1014",
+            "mag7",
+            "sawedoff",
+            "m249",
+            "negev"
+          ],
+          "description": "Your weapon"
+        },
+        "botWeapon": {
+          "enum": [
+            "ak47",
+            "m4a1",
+            "m4a1_silencer",
+            "aug",
+            "sg556",
+            "famas",
+            "galilar",
+            "awp",
+            "ssg08",
+            "scar20",
+            "g3sg1",
+            "glock",
+            "usp_silencer",
+            "hkp2000",
+            "p250",
+            "fiveseven",
+            "tec9",
+            "cz75a",
+            "elite",
+            "deagle",
+            "revolver",
+            "mac10",
+            "mp9",
+            "mp7",
+            "mp5sd",
+            "ump45",
+            "p90",
+            "bizon",
+            "nova",
+            "xm1014",
+            "mag7",
+            "sawedoff",
+            "m249",
+            "negev"
+          ],
+          "description": "Bot weapon"
+        },
+        "repeatCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Reps per arena, 0 is endless"
+        },
+        "shuffleArenas": {
+          "type": "boolean",
+          "description": "Random arena order"
+        }
+      }
+    }
+  }
+}

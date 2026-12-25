@@ -7,7 +7,7 @@ namespace PeekLab.Tests;
 
 public class ArenaLoaderTests
 {
-    private const string Valid = """
+    internal const string Valid = """
         {
           "formatVersion": 1, "id": "mirage-test", "name": "Test", "author": "me", "map": "de_mirage", "mode": "repeek",
           "arenas": [{

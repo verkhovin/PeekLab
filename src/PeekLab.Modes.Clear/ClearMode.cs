@@ -7,6 +7,8 @@ public sealed class ClearMode : IPracticeMode
 {
     public string Id => "clear";
     public string DisplayName => "Clear";
+    public string Description => "Follow a route and clear every angle.";
+    public bool Uses(string setting) => setting is not ("botCount" or "areaRadius");
     public ModeSettings Defaults { get; } = new();
 
     public string? Problem(ArenaDefinition arena) => arena.Route.Count > 0 ? null : "Clear needs a route";

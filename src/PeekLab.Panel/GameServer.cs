@@ -1,0 +1,130 @@
+using System.Net.NetworkInformation;
+using PeekLab.Domain;
+
+namespace PeekLab.Panel;
+
+public enum ServerStatus { Stopped, Starting, Ready, Stopping, Failed }
+
+/// <param name="Problem">One readable sentence when it failed.</param>
+/// <param name="Connected">Whether the plugin is talking to us right now.</param>
+public sealed record ServerView(ServerStatus Status, string? Problem, string? Map, bool Connected, string Address, string LogPath, IReadOnlyList<string> Maps);
+
+/// <summary>Starts and stops the one CS2 server that belongs to this backend, and never touches another one.</summary>
+public sealed class GameServer(PanelOptions options, IGameLauncher launcher, PluginLink link, LiveFeed live, ILogger<GameServer> log) : IAsyncDisposable
+{
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly IReadOnlyList<string> _maps = launcher.Maps;
+    private IGameProcess? _process;
+    private (ServerStatus Status, string? Problem, string? Map) _now = (ServerStatus.Stopped, null, null);
+
+    /// <summary>The address the backend listens on, for the plugin.</summary>
+    public string LinkUrl { get; set; } = "";
+
+    public ServerView View => new(_now.Status, _now.Problem, link.State?.Map ?? _now.Map, link.State is not null,
+        $"127.0.0.1:{options.GamePort}", launcher.LogPath, _maps);
+
+    /// <summary>Returns why it cannot start, or null. Whether it becomes ready shows in <see cref="View"/>.</summary>
+    public async Task<string?> Start(string map)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (_process is not null) return "The server is already running.";
+            if (launcher.Problem is { } problem) return Fail(problem);
+            if (!_maps.Contains(map)) return $"The map {map} is not on this server.";
+            if (IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners().Any(e => e.Port == options.GamePort))
+                return Fail($"Another program already uses port {options.GamePort}. If a PeekLab server window is open, close it first.");
+
+            string[] args =
+            [
+                "-dedicated", "-console", "-condebug", "-ip", "127.0.0.1", "-port", $"{options.GamePort}", "-maxplayers", "16",
+                "+sv_lan", "1", "+game_type", "0", "+game_mode", "0", "+map", map,
+                .. options.ServerArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+            ];
+            IGameProcess process;
+            try
+            {
+                process = launcher.Start(args, new Dictionary<string, string> { [Link.UrlVariable] = LinkUrl, [Link.KeyVariable] = link.Open() });
+            }
+            catch (Exception e)
+            {
+                log.LogError(e, "Starting the server failed");
+                return Fail($"The server program did not start: {e.Message}");
+            }
+            _process = process;
+            Set(ServerStatus.Starting, null, map);
+            _ = Watch(process);
+            return null;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task Stop()
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (_process is not { } process) { Set(ServerStatus.Stopped, null, null); return; }
+            Set(ServerStatus.Stopping, null, _now.Map);
+            _process = null;
+            process.Kill();
+            await process.Exited;
+            link.Drop();
+            Set(ServerStatus.Stopped, null, null);
+        }
+        finally { _gate.Release(); }
+    }
+
+    private async Task Watch(IGameProcess process)
+    {
+        var deadline = Task.Delay(options.StartLimit);
+        while (true)
+        {
+            var changed = link.Changed;
+            if (link.State is not null || link.Refused is not null) break;
+            if (await Task.WhenAny(process.Exited, deadline, changed) != changed) break;
+        }
+        await Finish(process, () =>
+        {
+            if (process.Exited.IsCompleted) return "The server closed while it was starting.";
+            if (link.Refused is { } refused) return refused;
+            if (link.State is null) return "The server started, but PeekLab did not answer. A CS2 update can break plugins, see docs/findings.md.";
+            Set(ServerStatus.Ready, null, _now.Map);
+            return null;
+        });
+        await process.Exited;
+        await Finish(process, () => "The server closed unexpectedly.");
+    }
+
+    /// <summary>Does nothing when this process was stopped or replaced in the meantime.</summary>
+    private async Task Finish(IGameProcess process, Func<string?> check)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (_process != process || check() is not { } problem) return;
+            _process = null;
+            process.Kill();
+            await process.Exited;
+            link.Drop();
+            Fail(problem);
+        }
+        finally { _gate.Release(); }
+    }
+
+    private string Fail(string problem)
+    {
+        log.LogWarning("Server: {Problem}", problem);
+        Set(ServerStatus.Failed, problem, null);
+        return problem;
+    }
+
+    private void Set(ServerStatus status, string? problem, string? map)
+    {
+        if (_now.Status != status) log.LogInformation("Server: {Status}", status);
+        _now = (status, problem, map);
+        live.Changed();
+    }
+
+    public async ValueTask DisposeAsync() => await Stop();
+}

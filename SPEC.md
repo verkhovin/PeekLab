@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.5, 25 December 2026. Version 0.5 replaces the in-game menu and in-game editor with a control panel in the browser.
+Spec version: 0.6, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default.
 
 ## 1. What we are building
 
@@ -15,6 +15,7 @@ It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The commun
 - A control panel in the browser that starts the server and runs practice sessions
 - A 2D top-down editor for making arenas, with no config editing
 - Sharing arenas and presets as one file, with drag and drop
+- A rating for each mode, so that the bots get as good as the player
 - One-script install on Windows
 - A mod API that the three built-in modes also use
 
@@ -23,7 +24,6 @@ It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The commun
 - Linux builds, tests and Docker. Shared code stays portable, so that hosting on Linux is possible later
 - Remote use, hosted servers, accounts and payments. The design must allow them later, see section 10
 - A clickable menu or HUD inside CS2, and the Workshop addon it would need
-- Automatic difficulty (Elo or "smart" mode)
 - Grenade practice, retakes, demo playback
 - Arena suggestions from pro match demos (planned later, see section 14)
 - Multiplayer. Design for one human, but key all state by player slot so a second player can be added later.
@@ -43,6 +43,7 @@ Do not copy arenas, bot positions, text, names, logos or UI artwork from Refrag 
 | Jiggle | A quick step out and straight back |
 | Rep | One attempt at an arena, from spawn to success or failure |
 | Preset | A JSON file that changes a mode's settings |
+| Rating | A number for how good the player is in one mode, in the style of Elo |
 | Pack | One file with arena sets and presets, for sharing |
 | Control panel | The web page that runs the server, the sessions and the editor |
 | Backend | The local program behind the control panel |
@@ -200,13 +201,13 @@ Settings are resolved in this order, where later wins:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `reactionMs` | 450 | Delay from first seeing the player to the first shot |
-| `repeekReactionMs` | 250 | The same, for later sightings in the same rep |
-| `reactionSpreadMs` | 60 | Random plus or minus added to each reaction |
-| `aimErrorDeg` | 1.0 | Random aim error, in degrees |
+| `reactionMs` | 600 | Delay from first seeing the player to the first shot |
+| `repeekReactionMs` | 400 | The same, for later sightings in the same rep |
+| `reactionSpreadMs` | 100 | Random plus or minus added to each reaction |
+| `aimErrorDeg` | 2.0 | Random aim error, in degrees |
 | `botCount` | per mode | Number of bots in a rep |
 | `maxActiveSwingers` | 1 | How many bots may swing at once |
-| `swingMinMs`, `swingMaxMs` | 350, 900 | How long a wide swing lasts |
+| `swingMinMs`, `swingMaxMs` | 450, 1100 | How long a wide swing lasts |
 | `jiggleMinMs`, `jiggleMaxMs` | 120, 250 | How long a jiggle lasts |
 | `jiggleChance` | 0.25 | Chance of a jiggle when both styles are allowed |
 | `headshotOnly` | false | Only headshots damage bots |
@@ -217,7 +218,9 @@ Settings are resolved in this order, where later wins:
 
 These numbers are starting guesses, not measured values. Keep them all in config, because they will be tuned by playing.
 
-Difficulty presets for v1: Easy, Normal, Hard. They change only reaction, aim error and swing timing.
+Difficulty presets for v1: Easy, Normal, Hard. They change only reaction, aim error and swing timing. Normal is the same as the defaults. Hard is what milestone 2 used for everyone, which was too hard in play.
+
+A preset without `mode` works in every mode.
 
 Preset example:
 
@@ -230,6 +233,48 @@ Preset example:
   "settings": { "playerWeapon": "usp_silencer", "reactionMs": 380 }
 }
 ```
+
+## 6a. Rating
+
+The first players said that the bots react too fast and aim too well. No fixed setting suits everyone, so the bots follow the player's rating. The player should win a bit more than half of the reps.
+
+### How it works
+
+- Every mode has its own rating. A player can be strong in Hold and weak in Clear.
+- It starts at 1000. The bots play at the level of the rating, so a win raises it and a loss lowers it.
+- The target is to win 60% of the reps. At that rate the rating stays where it is: a win gives `K x 0.4`, a loss takes `K x 0.6`.
+- `K` is 40 for the first 20 rated reps in a mode, to find the level quickly, and 16 after that.
+- The level only changes between reps.
+
+### What the level changes
+
+| Rating | First reaction | Later reaction | Aim error | Follows a moving player with a delay of |
+|---|---|---|---|---|
+| 600 | 900 ms | 700 ms | 3.5 degrees | 250 ms |
+| 1000 | 650 ms | 450 ms | 2.2 degrees | 160 ms |
+| 1400 | 450 ms | 280 ms | 1.2 degrees | 90 ms |
+| 1800 | 320 ms | 200 ms | 0.6 degrees | 40 ms |
+
+Values in between are interpolated. All numbers are first guesses and live in a file.
+
+- **The delay is new.** Bots now follow a moving player perfectly once they have reacted, which feels like an aimbot. It becomes a setting, `trackingDelayMs`, and the presets use it too.
+- The level never changes the number of bots, the places or the weapons. The situation stays the same, only the opponent gets better.
+
+### What counts
+
+- A rep counts when difficulty is set to **My rating**, and the player has not changed a setting that makes it easier or harder.
+- Restarted reps, skipped reps and reps cut short by Stop do not count.
+- Easy, Normal, Hard and own settings stay available. They are practice without a rating.
+
+### Where it is
+
+- The backend stores ratings, together with the last 200 changes for each mode. The plugin gets the level at the start and reports each result over the live link.
+- The panel shows the rating next to each mode, with a small graph. In the game, the end of a rep shows the change, such as "Hold 1042 (+6)".
+- Without the backend there is no rating, and Normal is used.
+
+### Not decided by this plan
+
+Some arenas are harder than others, which moves the rating up and down with the arena. If that is a problem in play, each arena gets its own correction, learned from the results.
 
 ## 7. Session flow
 
@@ -339,26 +384,28 @@ Not in the first version: live statistics, installing and updating, and a log vi
 ### Rules
 
 - Everything in Practice also has a chat command. Panel and chat control the same session, and each shows changes made by the other.
-- Closing the browser does not stop the server or the session. Closing the backend stops the server that it started, and never another one.
+- Closing the browser does not stop the server or the session. Closing the backend stops the server that it started, and never another one. If the backend crashes, that server stops by itself.
 - Settings use the names, limits and defaults that modes report. A new mode from the community appears in the panel without any change to the frontend.
 
 ### Chat commands
 
 | Command | Action |
 |---|---|
-| `!start <mode> [set]` | Start a session |
+| `!start <mode> [set] [arena,arena]` | Start a session, with all arenas of a set or only some |
 | `!stop` | End the session |
 | `!next`, `!prev` | Change arena |
 | `!restart` | Restart this rep |
 | `!repeat <n>` | Repeat this arena n times. No number means endless |
 | `!set <setting> <value>` | Change a setting |
+| `!reset [setting]` | Back to the value of the preset or the mode. Without a name, all settings |
+| `!preset <name>` | Use a preset. `none` for no preset |
 
 ### Safety
 
 A local web server can be reached by any website open in the same browser, and this one starts programs. So from the first version:
 
 - It listens only on this PC, and checks the `Host` and `Origin` of every request.
-- The page and the plugin each use a secret that is created at the first start.
+- The page uses a secret that is created at the first start. The plugin gets a new one each time the server starts.
 - No request can contain a file path, a program or a console command. The backend only accepts known actions.
 
 ### Later: remote
@@ -537,22 +584,32 @@ Small throwaway plugins that answer the open questions. Write the results in `do
 
 **Done when:** 50 reps in a row work without a stuck bot, a leftover bot or a manual restart.
 
-### Milestone 2: Hold and Clear, the MVP
+### Milestone 2: Hold and Clear, the MVP (done)
 
-- [ ] Both modes, built only on `PeekLab.Api`
-- [ ] Changes the API needs, applied to Re-peek too
-- [ ] At least 5 test arenas on Mirage for each mode, made without an editor and checked on a real server
+- [x] Both modes, built only on `PeekLab.Api`
+- [x] Changes the API needs, applied to Re-peek too
+- [x] At least 5 test arenas on Mirage for each mode, made without an editor and checked on a real server
 
 **Done when:** no mode references `PeekLab.Core`, and the human has played all three modes and says they are worth practising with.
 
 ### Milestone 3: control panel
 
-- [ ] Backend, live link to the plugin, and the safety rules from section 10
-- [ ] Server, Join and Practice
-- [ ] Library with import and export, and presets from files
-- [ ] JSON Schema for arenas and packs
+- [x] Backend, live link to the plugin, and the safety rules from section 10
+- [x] Server, Join and Practice
+- [x] Library with import and export, and presets from files
+- [x] JSON Schema for arenas and packs
 
 **Done when:** a full session can be played without typing in chat or a terminal, and a pack made on one PC works on another.
+
+### Milestone 3b: rating
+
+Small, and it needs only the backend and the live link from milestone 3. It can come before or after the editor.
+
+- [ ] `trackingDelayMs`, used by the rating and the presets
+- [ ] Rating rules from section 6a, with tests
+- [ ] My rating as the default difficulty in the panel, and the change shown after each rep
+
+**Done when:** after about 30 reps in a mode, the human wins roughly 60% of them, and says that the bots feel like people.
 
 ### Milestone 4: 2D editor
 
@@ -576,7 +633,6 @@ Small throwaway plugins that answer the open questions. Write the results in `do
 - Live statistics, updates and logs in the control panel
 - Remote use for one owner, then a public service, see section 10
 - Arena suggestions from pro demos: find common duel positions and turn them into drafts for a human to approve
-- Automatic difficulty
 - Two players
 - More maps
 - Linux, which hosting needs. Every dependency already has a Linux version. First run the self-test on a Linux server and measure memory and processor use per player

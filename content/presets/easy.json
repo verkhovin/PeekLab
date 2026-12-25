@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "id": "easy",
+  "name": "Easy",
+  "settings": {
+    "reactionMs": 850,
+    "repeekReactionMs": 650,
+    "reactionSpreadMs": 150,
+    "aimErrorDeg": 3.2,
+    "swingMinMs": 600,
+    "swingMaxMs": 1400
+  }
+}

@@ -111,7 +111,7 @@ Measured on a real server on 25 and 26 December 2026.
 - **CS2 respawns killed bots during warmup, in the middle of a rep.** They stood at their team's spawn, where a player could meet them. PeekLab now keeps every bot that is not playing frozen under the map.
 - **A bot under the map must be frozen again on every tick.** The spawn code undoes the freeze. The bot then falls out of the world after a minute, and the errors about it slow the server to a halt.
 - **Do not give a gun and a knife in the same moment.** The game sometimes picks the knife, and a bot with a knife never shoots. The gun comes first, and the player gets the knife a few ticks later. Bots have none.
-- **Nine bots and a player do not fit on a server started with 10 places.** The start script now asks for 16.
+- **Nine bots and a player do not fit on a server started with 10 places.** The start script asks for 16 since milestone 3. In milestone 2 it still asked for 10, although this page said otherwise, so Clear could fail to start with `spotShare` near 1.
 - **Arenas can be found by calculation.** Every spot was checked with the game's own traces: hidden at the start, in view from the right place, and enough room to swing. In Clear, a spot must stay in view for about 110 units of the route, because a narrower gap is no fun to clear. Whether the places make sense in a match still needs a person.
 
 ## Changes to the spec, for the owner to accept or refuse
@@ -144,3 +144,44 @@ Measured on a real server on 25 and 26 December 2026.
 The Re-peek and Hold runs came just before the last change, which only affects how Clear picks its bots.
 
 In Clear, the stand-in survived only 3 of 60 reps. It walks in the open and never uses cover, so this says little about a person. It may still be a hint that the defaults are hard.
+
+# Milestone 3 findings
+
+Measured on a real server on 26 December 2026.
+
+## What we learned
+
+- **BotController refuses a bot for a moment after it respawned.** In milestone 2, changing the arena at that moment ended the session with "BotController did not accept the bot". PeekLab now tries again in the next tick.
+- **CS2 does not write its log where `-condebug` suggests.** With Metamod it goes to `addons/metamod/console.log`. The useful log of the plugins is in `addons/counterstrikesharp/logs`, and the panel points there.
+- **Windows does not tell .NET's web host that its console window was closed.** Without extra code, the CS2 server would keep running unseen.
+- **A backend that crashes cannot stop its server.** So the plugin stops the server when the backend has been gone for 15 seconds.
+
+## Changes to the spec, for the owner to accept or refuse
+
+1. **Softer defaults,** because the bots were too fast and too exact: 600 ms first reaction, 400 ms later, 2 degrees of aim error. Hard has the old values.
+2. **The plugin gets a new secret at each start of the server,** instead of one that is made once. A server left over from a crash can then never connect.
+3. **A preset without `mode` works in every mode.** Easy, Normal and Hard need this.
+4. **New chat commands `!preset` and `!reset`, and `!start <mode> <set> <arena,arena>`,** because everything on the Practice page must also work in chat.
+5. **Modes can have a description, and say which settings they use.** The panel hides the others. Both are optional, so the API version stays 2.
+6. **The map can only be changed while the server is stopped.**
+7. **The page needs Node to build.** Users of a release will not need it.
+
+## Not done yet
+
+- There is no way to save the current settings as a preset. The spec does not ask for it, but it would be useful.
+- A pack was tested between two separate data folders, not yet between two PCs.
+- The Join button uses `steam://connect`. Whether Steam accepts it for a server on the same PC needs a person.
+
+## Automatic test results
+
+| Test | Result |
+|---|---|
+| Unit tests, including the web API and requests that must be refused | 147 passed |
+| Tests of the page's logic | 6 passed |
+| Panel with a real server: start, practice, change settings, import, stop | Worked, with a bot as the player |
+| 45 arena changes in a row, some while bots were dying | No error |
+| Server crash, backend crash (server gone after 16 seconds), closed window | All cleaned up |
+| Self-test: Re-peek 20 reps, Hold 15, Clear 15 | 0 failed checks |
+| Clear with 9 bots at once, in 2 arenas, and 3 Hold arenas | Every bot came into view |
+
+With the softer defaults, the stand-in wins 12 of 15 Clear reps. With the old ones it won 3 of 60.

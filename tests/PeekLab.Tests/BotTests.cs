@@ -64,7 +64,10 @@ public class BotTests
         }
     }
 
-    private static readonly ModeSettings Exact = new() { ReactionSpreadMs = 0, AimErrorDeg = 0 };
+    private static readonly ModeSettings Exact = new()
+    {
+        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, SwingMinMs = 350, SwingMaxMs = 900,
+    };
     private static SwingData Swing(SwingStyle style, params Side[] sides) => new(sides, [style], 200, 400, 96);
 
     [Fact]

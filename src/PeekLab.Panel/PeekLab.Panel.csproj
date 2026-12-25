@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The control panel's backend. It works without a window or a browser. -->
+  <ItemGroup>
+    <ProjectReference Include="../PeekLab.Domain/PeekLab.Domain.csproj" />
+  </ItemGroup>
+</Project>

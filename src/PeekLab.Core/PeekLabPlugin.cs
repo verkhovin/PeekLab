@@ -20,9 +20,10 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private static readonly PluginCapability<ModeRegistry> Modes = new(PeekLabApi.Capability);
 
     private readonly IHud _hud = new ChatHud();
-    private readonly Dictionary<int, Dictionary<string, string>> _changes = [];
+    private readonly Dictionary<int, PlayerSettings> _settings = [];
     private readonly HashSet<int> _debug = [];
     private ArenaLoadResult _content = new([], []);
+    private IReadOnlyList<Preset> _presets = [];
     private IBotDriver? _driver;
     // Bots and their settings belong to the whole server, so there is one session at a time for now.
     private Session? _session;
@@ -47,22 +48,26 @@ public sealed partial class PeekLabPlugin : BasePlugin
         });
         RegisterListener<Listeners.OnClientDisconnect>(slot =>
         {
-            _changes.Remove(slot);
+            _settings.Remove(slot);
             _debug.Remove(slot);
             if (_session?.Slot == slot) Stop("the player left");
         });
         RegisterListener<Listeners.OnPlayerTakeDamagePre>(OnDamage);
 
         _content = ArenaLoader.LoadFolder(Path.Combine(ModuleDirectory, "content", "arenas"));
-        foreach (var issue in _content.Issues)
+        var (presets, issues) = Preset.LoadFolder(Path.Combine(ModuleDirectory, "content", "presets"));
+        _presets = presets;
+        foreach (var issue in _content.Issues.Concat(issues))
             Logger.Log(issue.IsError ? LogLevel.Error : LogLevel.Warning, "{Issue}", issue.ToString());
-        Logger.LogInformation("Loaded {Count} arena sets", _content.Sets.Count);
+        Logger.LogInformation("Loaded {Count} arena sets and {Presets} presets", _content.Sets.Count, _presets.Count);
+        _link = PanelLink.FromEnvironment();
     }
 
     public override void Unload(bool hotReload)
     {
         ModeRegistry.Shared.Removing -= OnModeRemoved;
         Stop("the plugin was unloaded");
+        _link?.Dispose();
     }
 
     private void OnModeRemoved(IPracticeMode mode)
@@ -72,38 +77,26 @@ public sealed partial class PeekLabPlugin : BasePlugin
 
     // ---- session ----
 
-    private void Start(int slot, string modeId, string? setId)
+    /// <summary>Starts a session. Returns what to tell the player when that is not possible.</summary>
+    /// <param name="arenas">Empty means the first set that fits.</param>
+    /// <param name="choices">Replaces the preset and the changed settings of the player.</param>
+    private string? Start(int slot, string modeId, IReadOnlyList<ArenaRef> arenas, (string? Preset, IReadOnlyDictionary<string, string> Changes)? choices = null)
     {
         if (ModeRegistry.Shared.Find(modeId) is not { } mode)
+            return $"There is no mode '{modeId}'. Modes: {List(ModeRegistry.Shared.Modes.Select(m => m.Id))}";
+        var (choice, problem) = ArenaChoice.Make(_content.Sets, Server.MapName, mode, arenas, text => Logger.LogWarning("{Skipped}", text));
+        if (choice is null) return problem + (_content.Issues.Any(i => i.IsError) ? " Some arena files have errors, see the server log." : "");
+        if (Utilities.GetPlayerFromSlot(slot)?.Team is not (CsTeam.Terrorist or CsTeam.CounterTerrorist)) return "Join a team first.";
+        if (_session is { } running && running.Slot != slot) return "Another player is practising. Only one session can run at a time.";
+
+        var settings = SettingsOf(slot);
+        if (choices is { } wanted)
         {
-            Tell(slot, $"There is no mode '{modeId}'. Modes: {List(ModeRegistry.Shared.Modes.Select(m => m.Id))}");
-            return;
-        }
-        var sets = _content.Sets.Where(s => s.Map == Server.MapName && s.Mode == mode.Id).ToList();
-        var set = setId is null ? sets.FirstOrDefault() : sets.FirstOrDefault(s => s.Id == setId);
-        if (set is null)
-        {
-            Tell(slot, $"No such arena set for {mode.DisplayName} on {Server.MapName}. Sets: {List(sets.Select(s => s.Id))}");
-            if (_content.Issues.Any(i => i.IsError)) Tell(slot, "Some arena files have errors, see the server log.");
-            return;
-        }
-        foreach (var arena in set.Arenas)
-            if (mode.Problem(arena) is { } problem) Logger.LogWarning("Set {Set}, arena {Arena} is skipped: {Problem}", set.Id, arena.Id, problem);
-        set = set with { Arenas = set.Arenas.Where(a => mode.Problem(a) is null).ToList() };
-        if (set.Arenas.Count == 0)
-        {
-            Tell(slot, $"{set.Name} has no arena that works with {mode.DisplayName}, see the server log.");
-            return;
-        }
-        if (Utilities.GetPlayerFromSlot(slot)?.Team is not (CsTeam.Terrorist or CsTeam.CounterTerrorist))
-        {
-            Tell(slot, "Join a team first.");
-            return;
-        }
-        if (_session is { } running && running.Slot != slot)
-        {
-            Tell(slot, "Another player is practising. Only one session can run at a time.");
-            return;
+            settings = new();
+            if (settings.Use(wanted.Preset, _presets, mode) is { } refused) return refused;
+            foreach (var (name, value) in wanted.Changes) settings.Put(name, value);
+            if (settings.Check(mode) is { } conflict) return conflict;
+            _settings[slot] = settings;
         }
         // Looked up here, because BotController may load after this plugin.
         _driver ??= BotApi.Get() is { } api ? new BotControllerDriver(api) : throw new InvalidOperationException("BotController is not loaded.");
@@ -111,9 +104,10 @@ public sealed partial class PeekLabPlugin : BasePlugin
         Stop("a new session starts");
         var seed = _nextSeed > 0 ? _nextSeed : Random.Shared.Next(1, int.MaxValue);
         _nextSeed = 0;
-        _session = new(slot, mode, set, seed, ChangesOf(slot), _driver, _hud, Logger) { Debug = _debug.Contains(slot) };
+        _session = new(slot, mode, choice, seed, settings, _driver, _hud, Logger) { Debug = _debug.Contains(slot) };
         _session.Start();
-        Tell(slot, $"{mode.DisplayName}: {set.Name}. Use !stop to end, !restart to try the same rep again.");
+        Tell(slot, $"{mode.DisplayName}: {choice.Set.Name}. Use !stop to end, !restart to try the same rep again.");
+        return null;
     }
 
     private void Stop(string reason)
@@ -129,6 +123,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     {
         if (_session is { } session) Guard(() => { if (session.Tick() is { } problem) Fail(problem); });
         TickSelfTest();
+        TickLink();
     }
 
     /// <summary>An error in a mode or in our own code ends the session, but never the plugin.</summary>
@@ -177,14 +172,14 @@ public sealed partial class PeekLabPlugin : BasePlugin
 
     // ---- commands ----
 
-    [ConsoleCommand("css_start", "Start a session: !start <mode> [set]")]
+    [ConsoleCommand("css_start", "Start a session: !start <mode> [set] [arena,arena]")]
     public void StartCommand(CCSPlayerController? player, CommandInfo cmd)
     {
-        var (mode, set) = (cmd.GetArg(1), cmd.ArgCount > 2 ? cmd.GetArg(2) : null);
+        var (mode, set, only) = (cmd.GetArg(1), cmd.GetArg(2), cmd.GetArg(3).Split(',', StringSplitOptions.RemoveEmptyEntries));
         Later(player, slot =>
         {
-            if (mode == "") Tell(slot, $"Use !start <mode> [set]. Modes: {List(ModeRegistry.Shared.Modes.Select(m => m.Id))}");
-            else Start(slot, mode, set);
+            if (mode == "") Tell(slot, $"Use !start <mode> [set] [arena,arena]. Modes: {List(ModeRegistry.Shared.Modes.Select(m => m.Id))}");
+            else TellIfAny(slot, Start(slot, mode, set == "" ? [] : only.Length == 0 ? [new(set)] : only.Select(a => new ArenaRef(set, a)).ToList()));
         });
     }
 
@@ -210,7 +205,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     public void RepeatCommand(CCSPlayerController? player, CommandInfo cmd)
     {
         var times = cmd.ArgCount > 1 ? cmd.GetArg(1) : "0";
-        WithSession(player, s => { if (Change(s.Slot, "repeatCount", times)) s.ResetRepeats(); });
+        WithSession(player, s => TellIfAny(s.Slot, Repeat(s, times)));
     }
 
     [ConsoleCommand("css_set", "Change a setting: !set <setting> <value>")]
@@ -219,25 +214,62 @@ public sealed partial class PeekLabPlugin : BasePlugin
         var (name, value) = (cmd.GetArg(1), cmd.GetArg(2));
         Later(player, slot =>
         {
-            if (name != "" && value != "") { Change(slot, name, value); return; }
-            var now = _session?.Slot == slot ? _session.Resolve(null) : Settings.Resolve(new(), ChangesOf(slot));
+            if (name != "" && value != "") { TellIfAny(slot, Change(slot, name, value)); return; }
+            var now = _session?.Slot == slot ? _session.Resolve(_session.Arena) : SettingsOf(slot).Resolve(null, null);
             Tell(slot, "Use !set <setting> <value>. Changes start with the next rep.");
             foreach (var line in Settings.All.Select(s => $"{s.Name} {s.Read(now)}").Chunk(5)) Tell(slot, string.Join(", ", line));
         });
     }
 
-    private bool Change(int slot, string name, string value)
+    [ConsoleCommand("css_reset", "Undo !set for one setting, or for all: !reset [setting]")]
+    public void ResetCommand(CCSPlayerController? player, CommandInfo cmd)
     {
-        if (Settings.Find(name) is not { } setting) { Tell(slot, $"There is no setting '{name}'. Type !set to see them all."); return false; }
-        if (setting.Write(new(), value) is null) { Tell(slot, $"{setting.Name} must be {setting.Allowed}."); return false; }
-        var changes = ChangesOf(slot);
-        var after = new Dictionary<string, string>(changes) { [setting.Name] = value };
-        var defaults = _session?.Slot == slot ? _session.Mode.Defaults : new ModeSettings();
-        if (Settings.Conflict(Settings.Resolve(defaults, after)) is { } conflict) { Tell(slot, $"Not changed: {conflict}."); return false; }
-        changes[setting.Name] = value;
-        Tell(slot, $"{setting.Name} is now {value}, starting with the next rep.");
-        return true;
+        var name = cmd.GetArg(1);
+        Later(player, slot => TellIfAny(slot, Reset(slot, name == "" ? null : name)));
     }
+
+    [ConsoleCommand("css_preset", "Use a preset: !preset <name>, or !preset none")]
+    public void PresetCommand(CCSPlayerController? player, CommandInfo cmd)
+    {
+        var name = cmd.GetArg(1);
+        Later(player, slot =>
+        {
+            if (name == "") Tell(slot, $"Use !preset <name>. Presets: none, {List(_presets.Select(p => p.Id))}");
+            else TellIfAny(slot, UsePreset(slot, name == "none" ? null : name));
+        });
+    }
+
+    // Each of these returns what to tell the player when it did not work.
+
+    private string? Repeat(Session session, string times)
+    {
+        if (Change(session.Slot, "repeatCount", times) is { } problem) return problem;
+        session.ResetRepeats();
+        return null;
+    }
+
+    private string? Change(int slot, string name, string value)
+    {
+        if (SettingsOf(slot).Change(name, value, ModeOf(slot)) is { } problem) return problem;
+        Tell(slot, $"{Settings.Find(name)!.Name} is now {value}, starting with the next rep.");
+        return null;
+    }
+
+    private string? Reset(int slot, string? name)
+    {
+        if (SettingsOf(slot).Reset(name, ModeOf(slot)) is { } problem) return problem;
+        Tell(slot, $"{(name is null ? "All settings are" : $"{Settings.Find(name)!.Name} is")} back to normal, starting with the next rep.");
+        return null;
+    }
+
+    private string? UsePreset(int slot, string? id)
+    {
+        if (SettingsOf(slot).Use(id, _presets, ModeOf(slot)) is { } problem) return problem;
+        Tell(slot, $"Preset: {SettingsOf(slot).Preset?.Name ?? "none"}, starting with the next rep.");
+        return null;
+    }
+
+    private IPracticeMode? ModeOf(int slot) => _session?.Slot == slot ? _session.Mode : null;
 
     [ConsoleCommand("css_debug", "Show bot states, sightings, reaction timers and the seed")]
     public void DebugCommand(CCSPlayerController? player, CommandInfo cmd) => Later(player, slot =>
@@ -272,8 +304,13 @@ public sealed partial class PeekLabPlugin : BasePlugin
         else Tell(slot, "No session is running. Use !start <mode>.");
     });
 
-    private Dictionary<string, string> ChangesOf(int slot) =>
-        _changes.TryGetValue(slot, out var changes) ? changes : _changes[slot] = [];
+    private PlayerSettings SettingsOf(int slot) =>
+        _settings.TryGetValue(slot, out var settings) ? settings : _settings[slot] = new();
+
+    private void TellIfAny(int slot, string? text)
+    {
+        if (text is not null) Tell(slot, text);
+    }
 
     private void Tell(int slot, string text)
     {

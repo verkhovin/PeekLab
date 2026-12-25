@@ -1,0 +1,103 @@
+using System.Text.Json.Nodes;
+using PeekLab.Api;
+using PeekLab.Domain;
+
+namespace PeekLab.Panel;
+
+public enum ContentKind { ArenaSet, Preset }
+
+/// <param name="BuiltIn">Shipped with PeekLab, so it cannot be changed or deleted.</param>
+public sealed record Stored<T>(T Item, JsonObject Json, bool BuiltIn);
+
+public sealed record Library(IReadOnlyList<Stored<ArenaSet>> Sets, IReadOnlyList<Stored<Preset>> Presets, IReadOnlyList<ContentIssue> Issues)
+{
+    /// <summary>Whether an ID is taken, and if so whether by built-in content.</summary>
+    public bool? BuiltIn(ContentKind kind, string id) => kind == ContentKind.ArenaSet
+        ? Sets.FirstOrDefault(s => s.Item.Id == id)?.BuiltIn
+        : Presets.FirstOrDefault(p => p.Item.Id == id)?.BuiltIn;
+}
+
+/// <summary>Where arenas and presets are kept. Files now, maybe a database later.</summary>
+public interface IContentStore
+{
+    Library Load(string user);
+    void Save(string user, ArenaSet set, JsonObject json);
+    void Save(string user, Preset preset, JsonObject json);
+    /// <summary>Returns false when the user has no such item.</summary>
+    bool Delete(string user, ContentKind kind, string id);
+}
+
+/// <summary>Files of the one local user. File names come only from checked IDs, never from a request.</summary>
+public sealed class FileContentStore(PanelOptions options) : IContentStore
+{
+    private string Arenas => Path.Combine(options.DataDir, "arenas");
+    private string Presets => Path.Combine(options.DataDir, "presets");
+
+    public Library Load(string user)
+    {
+        var issues = new List<ContentIssue>();
+        return new(
+            Read(Path.Combine(options.ContentDir, "arenas"), Arenas, ArenaLoader.Parse, s => s.Id, issues).Select(s => s.Stored).ToList(),
+            Read(Path.Combine(options.ContentDir, "presets"), Presets, Preset.Parse, p => p.Id, issues).Select(p => p.Stored).ToList(), issues);
+    }
+
+    public void Save(string user, ArenaSet set, JsonObject json) =>
+        Write(Path.Combine(Arenas, set.Map, set.Mode, $"{set.Id}.json"), json, PathOf(Arenas, ArenaLoader.Parse, s => s.Id, set.Id));
+
+    public void Save(string user, Preset preset, JsonObject json) =>
+        Write(Path.Combine(Presets, $"{preset.Id}.json"), json, PathOf(Presets, Preset.Parse, p => p.Id, preset.Id));
+
+    public bool Delete(string user, ContentKind kind, string id)
+    {
+        var path = kind == ContentKind.ArenaSet ? PathOf(Arenas, ArenaLoader.Parse, s => s.Id, id) : PathOf(Presets, Preset.Parse, p => p.Id, id);
+        if (path is null) return false;
+        File.Delete(path);
+        return true;
+    }
+
+    /// <summary>The user may have put the file there under any name.</summary>
+    private static string? PathOf<T>(string folder, Func<string, string, (T?, IReadOnlyList<ContentIssue>)> parse, Func<T, string> id, string wanted) where T : class =>
+        ReadFolder(folder, false, parse, []).FirstOrDefault(f => id(f.Stored.Item) == wanted).Path;
+
+    private static void Write(string path, JsonObject json, string? old)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        // A crash in the middle must not leave half a file.
+        File.WriteAllText(path + ".tmp", Pack.Write(json));
+        File.Move(path + ".tmp", path, overwrite: true);
+        if (old is not null && !Path.GetFullPath(old).Equals(Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase)) File.Delete(old);
+    }
+
+    private static List<(Stored<T> Stored, string Path)> Read<T>(string builtIn, string own,
+        Func<string, string, (T?, IReadOnlyList<ContentIssue>)> parse, Func<T, string> id, List<ContentIssue> issues) where T : class
+    {
+        var all = new List<(Stored<T> Stored, string Path)>();
+        foreach (var found in ReadFolder(builtIn, true, parse, issues).Concat(ReadFolder(own, false, parse, issues)))
+        {
+            if (all.Any(a => id(a.Stored.Item) == id(found.Stored.Item)))
+                issues.Add(new(true, Path.GetFileName(found.Path), null, "id", $"another file already uses '{id(found.Stored.Item)}'"));
+            else all.Add(found);
+        }
+        return all;
+    }
+
+    private static List<(Stored<T> Stored, string Path)> ReadFolder<T>(string folder, bool builtIn,
+        Func<string, string, (T?, IReadOnlyList<ContentIssue>)> parse, List<ContentIssue> issues) where T : class
+    {
+        var all = new List<(Stored<T>, string)>();
+        if (!Directory.Exists(folder)) return all;
+        foreach (var path in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            var file = Path.GetRelativePath(folder, path);
+            try
+            {
+                var text = File.ReadAllText(path);
+                var (item, found) = parse(file, text);
+                issues.AddRange(found);
+                if (item is not null) all.Add((new(item, JsonNode.Parse(text)!.AsObject(), builtIn), path));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { issues.Add(new(true, file, null, "file", e.Message)); }
+        }
+        return all;
+    }
+}

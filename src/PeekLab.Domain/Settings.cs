@@ -3,8 +3,15 @@ using PeekLab.Api;
 
 namespace PeekLab.Domain;
 
-/// <summary>One setting that files and commands can change by name.</summary>
-public sealed record Setting(string Name, Func<ModeSettings, string> Read, Func<ModeSettings, string, ModeSettings?> Write, string Allowed);
+public enum SettingKind { Whole, Number, Switch, Weapon }
+
+/// <summary>One setting that files, commands and the control panel can change by name.</summary>
+/// <param name="Label">What the player reads.</param>
+/// <param name="Group">Settings with the same group are shown together.</param>
+/// <param name="Unit">Shown after the value.</param>
+public sealed record Setting(
+    string Name, SettingKind Kind, string Group, string Label, string Unit, double Min, double Max,
+    Func<ModeSettings, string> Read, Func<ModeSettings, string, ModeSettings?> Write, string Allowed);
 
 public static class Settings
 {
@@ -18,27 +25,27 @@ public static class Settings
 
     public static readonly IReadOnlyList<Setting> All =
     [
-        Int("reactionMs", 0, 5000, s => s.ReactionMs, (s, v) => s with { ReactionMs = v }),
-        Int("repeekReactionMs", 0, 5000, s => s.RepeekReactionMs, (s, v) => s with { RepeekReactionMs = v }),
-        Int("reactionSpreadMs", 0, 1000, s => s.ReactionSpreadMs, (s, v) => s with { ReactionSpreadMs = v }),
-        Float("aimErrorDeg", 0, 20, s => s.AimErrorDeg, (s, v) => s with { AimErrorDeg = v }),
-        Int("shotIntervalMs", 60, 5000, s => s.ShotIntervalMs, (s, v) => s with { ShotIntervalMs = v }),
-        Int("botCount", 1, PeekLabApi.MaxBots, s => s.BotCount, (s, v) => s with { BotCount = v }),
-        Float("spotShare", 0.1f, 1, s => s.SpotShare, (s, v) => s with { SpotShare = v }),
-        Float("swingShare", 0, 1, s => s.SwingShare, (s, v) => s with { SwingShare = v }),
-        Int("areaRadius", 32, 2000, s => s.AreaRadius, (s, v) => s with { AreaRadius = v }),
-        Bool("showRoute", s => s.ShowRoute, (s, v) => s with { ShowRoute = v }),
-        Int("maxActiveSwingers", 1, 9, s => s.MaxActiveSwingers, (s, v) => s with { MaxActiveSwingers = v }),
-        Int("swingMinMs", 50, 5000, s => s.SwingMinMs, (s, v) => s with { SwingMinMs = v }),
-        Int("swingMaxMs", 50, 5000, s => s.SwingMaxMs, (s, v) => s with { SwingMaxMs = v }),
-        Int("jiggleMinMs", 50, 2000, s => s.JiggleMinMs, (s, v) => s with { JiggleMinMs = v }),
-        Int("jiggleMaxMs", 50, 2000, s => s.JiggleMaxMs, (s, v) => s with { JiggleMaxMs = v }),
-        Float("jiggleChance", 0, 1, s => s.JiggleChance, (s, v) => s with { JiggleChance = v }),
-        Bool("headshotOnly", s => s.HeadshotOnly, (s, v) => s with { HeadshotOnly = v }),
-        Weapon("playerWeapon", s => s.PlayerWeapon, (s, v) => s with { PlayerWeapon = v }),
-        Weapon("botWeapon", s => s.BotWeapon, (s, v) => s with { BotWeapon = v }),
-        Int("repeatCount", 0, 10000, s => s.RepeatCount, (s, v) => s with { RepeatCount = v }),
-        Bool("shuffleArenas", s => s.ShuffleArenas, (s, v) => s with { ShuffleArenas = v }),
+        Int("reactionMs", "Skill", "First reaction", "ms", 0, 5000, s => s.ReactionMs, (s, v) => s with { ReactionMs = v }),
+        Int("repeekReactionMs", "Skill", "Later reactions", "ms", 0, 5000, s => s.RepeekReactionMs, (s, v) => s with { RepeekReactionMs = v }),
+        Int("reactionSpreadMs", "Skill", "Random change in reaction", "ms", 0, 1000, s => s.ReactionSpreadMs, (s, v) => s with { ReactionSpreadMs = v }),
+        Float("aimErrorDeg", "Skill", "Aim error", "degrees", 0, 20, s => s.AimErrorDeg, (s, v) => s with { AimErrorDeg = v }),
+        Int("shotIntervalMs", "Skill", "Time between shots", "ms", 60, 5000, s => s.ShotIntervalMs, (s, v) => s with { ShotIntervalMs = v }),
+        Int("botCount", "Situation", "Bots", "", 1, PeekLabApi.MaxBots, s => s.BotCount, (s, v) => s with { BotCount = v }),
+        Float("spotShare", "Situation", "Share of spots used", "", 0.1f, 1, s => s.SpotShare, (s, v) => s with { SpotShare = v }),
+        Float("swingShare", "Situation", "Share of bots that swing", "", 0, 1, s => s.SwingShare, (s, v) => s with { SwingShare = v }),
+        Int("areaRadius", "Situation", "How far you may move", "units", 32, 2000, s => s.AreaRadius, (s, v) => s with { AreaRadius = v }),
+        Bool("showRoute", "Situation", "Show the route", s => s.ShowRoute, (s, v) => s with { ShowRoute = v }),
+        Int("maxActiveSwingers", "Situation", "Bots swinging at once", "", 1, 9, s => s.MaxActiveSwingers, (s, v) => s with { MaxActiveSwingers = v }),
+        Int("swingMinMs", "Movement", "Shortest swing", "ms", 50, 5000, s => s.SwingMinMs, (s, v) => s with { SwingMinMs = v }),
+        Int("swingMaxMs", "Movement", "Longest swing", "ms", 50, 5000, s => s.SwingMaxMs, (s, v) => s with { SwingMaxMs = v }),
+        Int("jiggleMinMs", "Movement", "Shortest jiggle", "ms", 50, 2000, s => s.JiggleMinMs, (s, v) => s with { JiggleMinMs = v }),
+        Int("jiggleMaxMs", "Movement", "Longest jiggle", "ms", 50, 2000, s => s.JiggleMaxMs, (s, v) => s with { JiggleMaxMs = v }),
+        Float("jiggleChance", "Movement", "Chance of a jiggle", "", 0, 1, s => s.JiggleChance, (s, v) => s with { JiggleChance = v }),
+        Bool("headshotOnly", "Weapons", "Only headshots count", s => s.HeadshotOnly, (s, v) => s with { HeadshotOnly = v }),
+        Weapon("playerWeapon", "Weapons", "Your weapon", s => s.PlayerWeapon, (s, v) => s with { PlayerWeapon = v }),
+        Weapon("botWeapon", "Weapons", "Bot weapon", s => s.BotWeapon, (s, v) => s with { BotWeapon = v }),
+        Int("repeatCount", "Order", "Reps per arena, 0 is endless", "", 0, 10000, s => s.RepeatCount, (s, v) => s with { RepeatCount = v }),
+        Bool("shuffleArenas", "Order", "Random arena order", s => s.ShuffleArenas, (s, v) => s with { ShuffleArenas = v }),
     ];
 
     public static Setting? Find(string name) =>
@@ -63,19 +70,19 @@ public static class Settings
         : s.JiggleMinMs > s.JiggleMaxMs ? "jiggleMinMs is above jiggleMaxMs"
         : null;
 
-    private static Setting Int(string name, int min, int max, Func<ModeSettings, int> get, Func<ModeSettings, int, ModeSettings> set) =>
-        new(name, s => get(s).ToString(CultureInfo.InvariantCulture),
+    private static Setting Int(string name, string group, string label, string unit, int min, int max, Func<ModeSettings, int> get, Func<ModeSettings, int, ModeSettings> set) =>
+        new(name, SettingKind.Whole, group, label, unit, min, max, s => get(s).ToString(CultureInfo.InvariantCulture),
             (s, text) => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) && v >= min && v <= max ? set(s, v) : null,
             $"a whole number from {min} to {max}");
 
-    private static Setting Float(string name, float min, float max, Func<ModeSettings, float> get, Func<ModeSettings, float, ModeSettings> set) =>
-        new(name, s => get(s).ToString(CultureInfo.InvariantCulture),
+    private static Setting Float(string name, string group, string label, string unit, float min, float max, Func<ModeSettings, float> get, Func<ModeSettings, float, ModeSettings> set) =>
+        new(name, SettingKind.Number, group, label, unit, Math.Round(min, 3), max, s => get(s).ToString(CultureInfo.InvariantCulture),
             (s, text) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && v >= min && v <= max ? set(s, v) : null,
             $"a number from {min} to {max}");
 
-    private static Setting Bool(string name, Func<ModeSettings, bool> get, Func<ModeSettings, bool, ModeSettings> set) =>
-        new(name, s => get(s) ? "true" : "false", (s, text) => bool.TryParse(text, out var v) ? set(s, v) : null, "true or false");
+    private static Setting Bool(string name, string group, string label, Func<ModeSettings, bool> get, Func<ModeSettings, bool, ModeSettings> set) =>
+        new(name, SettingKind.Switch, group, label, "", 0, 0, s => get(s) ? "true" : "false", (s, text) => bool.TryParse(text, out var v) ? set(s, v) : null, "true or false");
 
-    private static Setting Weapon(string name, Func<ModeSettings, string> get, Func<ModeSettings, string, ModeSettings> set) =>
-        new(name, get, (s, text) => Weapons.Contains(text) ? set(s, text) : null, "a weapon name such as ak47 or usp_silencer");
+    private static Setting Weapon(string name, string group, string label, Func<ModeSettings, string> get, Func<ModeSettings, string, ModeSettings> set) =>
+        new(name, SettingKind.Weapon, group, label, "", 0, 0, get, (s, text) => Weapons.Contains(text) ? set(s, text) : null, "a weapon name such as ak47 or usp_silencer");
 }

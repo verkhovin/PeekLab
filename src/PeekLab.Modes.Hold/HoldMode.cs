@@ -9,6 +9,8 @@ public sealed class HoldMode : IPracticeMode
 
     public string Id => "hold";
     public string DisplayName => "Hold";
+    public string Description => "Hold a position while hidden bots swing out.";
+    public bool Uses(string setting) => setting is not ("spotShare" or "swingShare" or "showRoute");
     public ModeSettings Defaults { get; } = new() { BotCount = 4 };
 
     public string? Problem(ArenaDefinition arena) =>

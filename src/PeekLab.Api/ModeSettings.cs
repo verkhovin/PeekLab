@@ -4,11 +4,11 @@ namespace PeekLab.Api;
 public sealed record ModeSettings
 {
     /// <summary>From first seeing the player to the first shot.</summary>
-    public int ReactionMs { get; init; } = 450;
+    public int ReactionMs { get; init; } = 600;
     /// <summary>The same, for later sightings in one rep.</summary>
-    public int RepeekReactionMs { get; init; } = 250;
-    public int ReactionSpreadMs { get; init; } = 60;
-    public float AimErrorDeg { get; init; } = 1f;
+    public int RepeekReactionMs { get; init; } = 400;
+    public int ReactionSpreadMs { get; init; } = 100;
+    public float AimErrorDeg { get; init; } = 2f;
     /// <summary>Time between the bot's shots while it sees the player. Much less than 400 lets recoil build up.</summary>
     public int ShotIntervalMs { get; init; } = 400;
     public int BotCount { get; init; } = 1;
@@ -21,8 +21,8 @@ public sealed record ModeSettings
     /// <summary>Draws the route on the ground.</summary>
     public bool ShowRoute { get; init; } = true;
     public int MaxActiveSwingers { get; init; } = 1;
-    public int SwingMinMs { get; init; } = 350;
-    public int SwingMaxMs { get; init; } = 900;
+    public int SwingMinMs { get; init; } = 450;
+    public int SwingMaxMs { get; init; } = 1100;
     public int JiggleMinMs { get; init; } = 120;
     public int JiggleMaxMs { get; init; } = 250;
     public float JiggleChance { get; init; } = 0.25f;

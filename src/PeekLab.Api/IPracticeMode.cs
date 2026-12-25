@@ -9,7 +9,12 @@ public interface IPracticeMode
     /// <summary>Used in commands and files, for example "repeek".</summary>
     string Id { get; }
     string DisplayName { get; }
+    /// <summary>One short sentence for the control panel.</summary>
+    string Description => "";
     ModeSettings Defaults { get; }
+    /// <summary>Whether a setting does anything in this mode. The control panel hides the others.</summary>
+    /// <param name="setting">A name as in files and commands, for example "spotShare".</param>
+    bool Uses(string setting) => true;
 
     /// <summary>Says why this mode cannot use an arena, or returns null when it can.</summary>
     string? Problem(ArenaDefinition arena) => null;

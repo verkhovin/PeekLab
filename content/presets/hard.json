@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "id": "hard",
+  "name": "Hard",
+  "settings": {
+    "reactionMs": 450,
+    "repeekReactionMs": 250,
+    "reactionSpreadMs": 60,
+    "aimErrorDeg": 1,
+    "swingMinMs": 350,
+    "swingMaxMs": 900
+  }
+}
