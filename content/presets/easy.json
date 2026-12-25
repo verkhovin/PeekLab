@@ -7,6 +7,7 @@
     "repeekReactionMs": 650,
     "reactionSpreadMs": 150,
     "aimErrorDeg": 3.2,
+    "trackingDelayMs": 240,
     "swingMinMs": 600,
     "swingMaxMs": 1400
   }

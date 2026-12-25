@@ -10,7 +10,7 @@ namespace PeekLab.Domain;
 public static class Link
 {
     /// <summary>Goes up when an older plugin and a newer backend would misunderstand each other.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
     public const string Path = "/link", VersionHeader = "X-PeekLab-Link";
     /// <summary>Environment variables that the backend sets for the server that it starts.</summary>
     public const string UrlVariable = "PEEKLAB_LINK_URL", KeyVariable = "PEEKLAB_LINK_KEY";
@@ -26,7 +26,10 @@ public static class Link
 public enum PanelAction { Start, Stop, Next, Prev, Restart, Repeat, Set, Reset, Preset }
 
 /// <summary>From the backend. One of the parts is filled in.</summary>
-public sealed record ToPlugin(PanelCommand? Command = null, PluginContent? Content = null);
+public sealed record ToPlugin(PanelCommand? Command = null, PluginContent? Content = null, PluginRatings? Ratings = null);
+
+/// <summary>Sent once for each connection. After that the plugin keeps count and reports every change.</summary>
+public sealed record PluginRatings(string Rules, IReadOnlyDictionary<string, ModeRating> Modes);
 
 /// <summary>All arena sets and presets, as JSON text. The plugin checks them again and forgets its earlier ones.</summary>
 public sealed record PluginContent(IReadOnlyList<string> Sets, IReadOnlyList<string> Presets);
@@ -54,6 +57,7 @@ public sealed record GameState(string Map, PlayerState Player, IReadOnlyList<Mod
 public sealed record ModeInfo(string Id, string Name, string Description, IReadOnlyDictionary<string, string> Settings);
 
 /// <param name="Current">The position in Arenas, or null while the first one loads.</param>
+/// <param name="Preset">A preset ID, or "rating".</param>
 /// <param name="Changes">Settings that the player changed.</param>
 /// <param name="Values">The values that count for the next rep in this arena.</param>
 public sealed record SessionInfo(
@@ -62,4 +66,4 @@ public sealed record SessionInfo(
 
 public sealed record SessionArena(string Set, string Id, string Name);
 
-public sealed record RepReport(string Mode, string Set, string Arena, bool Won, double Seconds, int Kills, int Bots);
+public sealed record RepReport(string Mode, string Set, string Arena, bool Won, double Seconds, int Kills, int Bots, RatingChange? Rating = null);

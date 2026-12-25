@@ -14,6 +14,7 @@ public sealed record Preset(string Id, string Name, string? Mode, IReadOnlyDicti
         ContentNode.ReadFile(file, json, root =>
         {
             var mode = root.Has("mode") ? root.Id("mode") : null;
+            if (root.Text("id") is RatingRules.Id or "none") root.Error("id", "is reserved");
             var preset = new Preset(root.Id("id"), root.Text("name"), mode, root.Settings("settings"));
             // The order of the two limits matters more than the defaults of a mode, which are not known here.
             if (Domain.Settings.Conflict(Domain.Settings.Resolve(new(), preset.Settings)) is { } conflict) root.Error("settings", conflict);

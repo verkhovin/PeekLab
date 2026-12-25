@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "start": 1000,
+  "targetWinShare": 0.6,
+  "firstK": 100,
+  "firstReps": 20,
+  "laterK": 20,
+  "levels": [
+    { "rating": 600, "settings": { "reactionMs": 900, "repeekReactionMs": 700, "aimErrorDeg": 3.5, "trackingDelayMs": 250 } },
+    { "rating": 1000, "settings": { "reactionMs": 650, "repeekReactionMs": 450, "aimErrorDeg": 2.2, "trackingDelayMs": 160 } },
+    { "rating": 1400, "settings": { "reactionMs": 450, "repeekReactionMs": 280, "aimErrorDeg": 1.2, "trackingDelayMs": 90 } },
+    { "rating": 1800, "settings": { "reactionMs": 320, "repeekReactionMs": 200, "aimErrorDeg": 0.6, "trackingDelayMs": 40 } }
+  ]
+}

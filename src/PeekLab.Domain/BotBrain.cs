@@ -26,6 +26,7 @@ public sealed class BotBrain
     private readonly ModeSettings _settings;
     private readonly IRandom _random;
     private readonly SightTracker _sight = new();
+    private readonly TargetMemory _target;
 
     private float _pitch, _yaw;
     private (float Pitch, float Yaw)? _lastTarget;
@@ -40,6 +41,7 @@ public sealed class BotBrain
         if (plan.Swings && plan.Spot.Swing is null)
             throw new ArgumentException($"Spot '{plan.Spot.Id}' has no swing data.", nameof(plan));
         (_spot, _settings, _random, Home, _yaw) = (plan.Spot, settings, random, position, plan.Spot.Yaw);
+        _target = new(settings.TrackingDelayMs / 1000.0);
         Swings = plan.Swings;
         State = Swings ? BotState.Hidden : BotState.Holding;
         _waiting = Swings && plan.Waits;
@@ -85,6 +87,9 @@ public sealed class BotBrain
             // The mode may end the rep in that event.
             if (State == BotState.Dead) return new(_pitch, _yaw, 0, 0, false, false);
         }
+
+        if (_sight.Visible) _target.See(now, input.Head, input.Chest);
+        else _target.Forget();
 
         var (forward, left, reset) = Move(input);
 
@@ -194,7 +199,7 @@ public sealed class BotBrain
             _lastTarget = null;
             return false;
         }
-        var (pitch, yaw) = AimMath.AnglesTo(input.Eyes, input.SeesHead ? input.Head : input.Chest);
+        var (pitch, yaw) = AimMath.AnglesTo(input.Eyes, _target.Guess(input.Now, input.SeesHead));
         // Follow a moving player, then close the remaining gap with an eased turn.
         if (_lastTarget is { } last)
         {

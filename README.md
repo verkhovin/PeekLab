@@ -2,7 +2,7 @@
 
 Open source peek and aim practice for CS2, built to be extended. You run a server on your own PC and practise against bots on real maps.
 
-**Status: milestone 3.** Three modes with test arenas on Mirage, and a control panel in the browser. Next come a rating that sets the difficulty, and a 2D arena editor. See the [build spec](SPEC.md) for the plan.
+**Status: milestone 3b.** Three modes with test arenas on Mirage, a control panel in the browser, and a rating for each mode that sets the difficulty. Next comes a 2D arena editor. See the [build spec](SPEC.md) for the plan.
 
 Windows only.
 
@@ -35,7 +35,7 @@ Everything also works in chat, and without the panel if you start the server wit
 | `!repeat [n]` | Repeat this arena n times, or endlessly |
 | `!set [setting] [value]` | Change a setting, or list them all |
 | `!reset [setting]` | Undo `!set` for one setting, or for all |
-| `!preset [name]` | Use Easy, Normal, Hard or your own preset |
+| `!preset [name]` | Use Easy, Normal, Hard, your own preset, or `rating` |
 | `!debug` | Show bot states, sightings, reaction timers and the seed |
 
 ## Folders
@@ -62,13 +62,13 @@ Everything also works in chat, and without the panel if you start the server wit
 
 `scripts\start-server.ps1 -SelfTest 50 -Mode hold` plays 50 reps on the server without a person, checks the cleanup, and quits. `-CheckArenas -Mode clear` checks that every bot spot of a mode comes into view. Look for `SELFTEST` in the output.
 
-- [How to test milestone 3](docs/test-plan-3.md)
+- How to test [the control panel](docs/test-plan-3.md) and [the rating](docs/test-plan-3b.md)
 - [The web API](docs/web-api.md)
 - [What we learned about CS2 and its plugins](docs/findings.md)
 
 C# modes are normal server plugins and can run any code on your PC, so only install ones you trust. Arenas, presets and packs are data and cannot run anything.
 
-The control panel listens only on your own PC, and other websites cannot use it. Your arenas, presets and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
+The control panel listens only on your own PC, and other websites cannot use it. Your arenas, presets, ratings and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
 
 ## Licence
 

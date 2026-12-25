@@ -27,13 +27,15 @@ internal sealed class Session
         public void Activate() => brain.Activate(rep.Now);
     }
 
-    private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan, IHud hud, int slot) : IRepContext
+    private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan, IHud hud, int slot, bool counts) : IRepContext
     {
         public ArenaDefinition Arena => arena;
         public ModeSettings Settings => settings;
         public int Seed => seed;
         public SeededRandom Random => random;
         public RepPlan Plan => plan;
+        /// <summary>Whether the rating changes at the end.</summary>
+        public bool Counts => counts;
         public List<Bot> Active { get; } = [];
         public IReadOnlyList<IPracticeBot> Bots => Active;
         public RepRecorder Recorder { get; set; } = new(0);
@@ -94,6 +96,9 @@ internal sealed class Session
         _log.LogInformation("Session started: slot {Slot}, mode {Mode}, set {Set}, seed {Seed}", slot, mode.Id, set.Id, seed);
     }
 
+    /// <summary>After each rep. The rating change is null when the rep did not count.</summary>
+    public event Action<RepResult, RatingChange?>? RepEnded;
+
     public int Slot { get; }
     public ArenaSet Set => _choice.Set;
     public IPracticeMode Mode => _mode;
@@ -137,7 +142,7 @@ internal sealed class Session
         get
         {
             var values = Resolve(Arena);
-            return new(_mode.Id, _choice.Origins, Arena is { } arena ? IndexOf(arena.Id) : null, _settings.Preset?.Id,
+            return new(_mode.Id, _choice.Origins, Arena is { } arena ? IndexOf(arena.Id) : null, _settings.Difficulty,
                 _settings.Changes, Settings.All.ToDictionary(s => s.Name, s => s.Read(values)),
                 _results.Count, _results.Count(r => r.Outcome == RepOutcome.Success));
         }
@@ -263,6 +268,8 @@ internal sealed class Session
         var avoid = _replaySeed || _lastArena != arena.Id ? [] : _lastSpots;
         var plan = _replaySeed ? _rep!.Plan : null;
         if (!_replaySeed) _seed = _random.NextSeed();
+        // In a replay the player knows where the bots are.
+        var counts = _settings.Counts && !_replaySeed;
         _replaySeed = false;
 
         var random = new SeededRandom(_seed);
@@ -271,7 +278,7 @@ internal sealed class Session
         var fresh = _mode.PlanRep(new(arena, settings, random, avoid));
         plan ??= fresh;
         if (plan.Bots.Count == 0) throw new InvalidOperationException($"Mode '{_mode.Id}' planned a rep without bots.");
-        _rep = new Rep(arena, settings, _seed, random, plan, _hud, Slot);
+        _rep = new Rep(arena, settings, _seed, random, plan, _hud, Slot, counts);
         _lastSpots = plan.Bots.Select(b => b.Spot.Id).ToArray();
     }
 
@@ -405,11 +412,14 @@ internal sealed class Session
         _endedAt = now;
         var result = rep.Recorder.Finish(now, rep.Arena.Id, outcome, rep.KilledBy);
         _results.Add(result);
-        _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}",
-            _results.Count, outcome, result.Duration.TotalSeconds, result.Kills, result.Bots, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots);
+        var rating = rep.Counts ? _settings.Record(_mode.Id, outcome == RepOutcome.Success) : null;
+        var ratingText = rating is null ? "" : FormattableString.Invariant($"{_mode.DisplayName} {rating.Now.Value:F0} ({rating.By:+0;-0;0})");
+        _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}. {Rating}",
+            _results.Count, outcome, result.Duration.TotalSeconds, result.Kills, result.Bots, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots, ratingText);
         if (!Debug)
             _hud.Flash(Slot, $"{(outcome == RepOutcome.Success ? "Success" : "You died")}\n" +
-                FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won"));
+                FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won") + (rating is null ? "" : $"\n{ratingText}"));
+        RepEnded?.Invoke(result, rating);
         _mode.OnRepEnded(rep, result);
     }
 

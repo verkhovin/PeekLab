@@ -25,7 +25,11 @@ export interface Session {
   won: number
 }
 export interface Game { map: string; player: 'none' | 'noTeam' | 'ready'; modes: Mode[]; session?: Session }
-export interface Live { server: Server; game?: Game }
+/** The history has the rating before the first of its reps, and after each of them. */
+export interface Rating { value: number; reps: number; history: number[]; settings: Values }
+/** Modes without a rated rep are missing, and have the start rating. */
+export interface Ratings { start: Rating; modes: Record<string, Rating> }
+export interface Live { server: Server; game?: Game; ratings?: Ratings }
 
 export interface Setting {
   name: string
@@ -35,6 +39,7 @@ export interface Setting {
   unit: string
   min: number
   max: number
+  affectsDifficulty: boolean
 }
 export interface ArenaSet {
   id: string; name: string; author: string; map: string; mode: string; builtIn: boolean

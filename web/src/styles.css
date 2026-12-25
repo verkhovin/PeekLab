@@ -63,6 +63,9 @@ nav { display: flex; gap: 4px; }
 .mode { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 14px 16px 16px; text-align: left; background: var(--raised); border-radius: 10px; }
 .mode strong { font-size: 19px; }
 .mode span { color: var(--quiet); font-size: 14px; }
+/* Beside the drawing, so that the text below keeps its place. */
+.mode { position: relative; }
+.mode em { position: absolute; top: 14px; right: 16px; font-style: normal; font-size: 17px; font-variant-numeric: tabular-nums; }
 .mode svg { width: 112px; margin-bottom: 8px; }
 .wall { fill: #4b5659; }
 .you { fill: var(--you); }
@@ -84,6 +87,14 @@ nav { display: flex; gap: 4px; }
 .settings { display: grid; gap: 14px; align-content: start; }
 .settings .row { margin-top: 10px; }
 .levels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.levels button { padding-inline: 6px; }
+.rating { display: grid; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--raised); font-size: 14px; }
+.rating .row { margin: 0; align-items: baseline; }
+.rating strong { font: 600 26px/1.1 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.rating svg { display: block; width: 100%; touch-action: pan-y; }
+.rating polyline { fill: none; stroke: var(--you); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.rating circle { fill: var(--you); stroke: var(--raised); stroke-width: 2; }
+.rating .cross { stroke: var(--line); }
 .settings details { border-top: 1px solid var(--line); padding-top: 10px; }
 summary { padding: 4px 0; }
 summary .badge { margin-left: 10px; color: var(--you); }

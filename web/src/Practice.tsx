@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ArenaSet, type Library, type Live, type Setting } from './api'
 import type { Act } from './App'
-import { baseValue, chosen, key, mapName, presetsFor, readPlan, setsFor, toggle, usableChanges, type Plan } from './plan'
+import { baseValue, chosen, difficultyOf, key, mapName, presetsFor, ratingOf, readPlan, setsFor, toggle, usableChanges, type Plan } from './plan'
 import { SettingsPanel } from './SettingsPanel'
 
-const saved = 'peeklab.plan'
+// The number went up when My rating became the first choice.
+const saved = 'peeklab.plan.2'
 
 interface Props { live: Live; library: Library; settings: Setting[]; weapons: string[]; act: Act }
 
@@ -12,7 +13,7 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
   const [plan, setPlan] = useState<Plan>(() => readPlan(localStorage.getItem(saved)))
   useEffect(() => localStorage.setItem(saved, JSON.stringify(plan)), [plan])
 
-  const { game } = live
+  const { game, ratings } = live
   const session = game?.session
   // Chat commands can start a session too. The page then shows that one.
   const playing = session && JSON.stringify([session.mode, session.arenas.map(a => key(a.set, a.id))])
@@ -32,7 +33,7 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
   const map = game?.map ?? ''
   const sets = useMemo(() => setsFor(library.sets, mode?.id ?? '', map), [library, mode?.id, map])
   const presets = presetsFor(library.presets, mode?.id ?? '')
-  const preset = presets.find(p => p.id === plan.preset)
+  const preset = difficultyOf(plan, presets, ratings, mode?.id ?? '')
 
   if (!game || !mode) {
     return (
@@ -87,6 +88,7 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
               <button key={m.id} className="mode" aria-pressed={m.id === mode.id} onClick={() => setPlan(p => p.mode === m.id ? p : { ...p, mode: m.id, arenas: null })}>
                 <Glyph mode={m.id} />
                 <strong>{m.name}</strong>
+                {ratings && <em title={`Your rating in ${m.name}`}>{Math.round(ratingOf(ratings, m.id).value)}</em>}
                 <span>{m.description}</span>
               </button>
             ))}
@@ -99,7 +101,8 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
             ))}
           </section>
         </div>
-        <SettingsPanel settings={settings} weapons={weapons} defaults={mode.settings} presets={presets} preset={preset} changes={usableChanges(plan.changes, mode.settings)}
+        <SettingsPanel settings={settings} weapons={weapons} defaults={mode.settings} presets={presets} preset={preset}
+          mode={mode.name} rating={ratings && ratingOf(ratings, mode.id)} changes={usableChanges(plan.changes, mode.settings)}
           base={name => baseValue(name, mode.settings, preset)} onChange={setChange} onPreset={setPreset} onResetAll={resetAll} />
       </div>
       <footer className="play">

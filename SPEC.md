@@ -205,6 +205,7 @@ Settings are resolved in this order, where later wins:
 | `repeekReactionMs` | 400 | The same, for later sightings in the same rep |
 | `reactionSpreadMs` | 100 | Random plus or minus added to each reaction |
 | `aimErrorDeg` | 2.0 | Random aim error, in degrees |
+| `trackingDelayMs` | 160 | How late a bot notices that the player stops or turns |
 | `botCount` | per mode | Number of bots in a rep |
 | `maxActiveSwingers` | 1 | How many bots may swing at once |
 | `swingMinMs`, `swingMaxMs` | 450, 1100 | How long a wide swing lasts |
@@ -241,9 +242,9 @@ The first players said that the bots react too fast and aim too well. No fixed s
 ### How it works
 
 - Every mode has its own rating. A player can be strong in Hold and weak in Clear.
-- It starts at 1000. The bots play at the level of the rating, so a win raises it and a loss lowers it.
+- It starts at 1000 and stays between the lowest and the highest level of the table below, because the bots do not change beyond them. The bots play at the level of the rating, so a win raises it and a loss lowers it.
 - The target is to win 60% of the reps. At that rate the rating stays where it is: a win gives `K x 0.4`, a loss takes `K x 0.6`.
-- `K` is 40 for the first 20 rated reps in a mode, to find the level quickly, and 16 after that.
+- `K` is 100 for the first 20 rated reps in a mode, to find the level quickly, and 20 after that. The first plan had 40 and 16. With those, a strong player still won 9 of 10 reps after 20 reps.
 - The level only changes between reps.
 
 ### What the level changes
@@ -255,22 +256,23 @@ The first players said that the bots react too fast and aim too well. No fixed s
 | 1400 | 450 ms | 280 ms | 1.2 degrees | 90 ms |
 | 1800 | 320 ms | 200 ms | 0.6 degrees | 40 ms |
 
-Values in between are interpolated. All numbers are first guesses and live in a file.
+Values in between are interpolated. All numbers are first guesses and live in `content/rating.json`.
 
-- **The delay is new.** Bots now follow a moving player perfectly once they have reacted, which feels like an aimbot. It becomes a setting, `trackingDelayMs`, and the presets use it too.
+- **The delay is new in milestone 3b.** Before, bots followed a moving player perfectly once they had reacted, which felt like an aimbot. It is a setting, `trackingDelayMs`, and the presets use it too.
 - The level never changes the number of bots, the places or the weapons. The situation stays the same, only the opponent gets better.
 
 ### What counts
 
 - A rep counts when difficulty is set to **My rating**, and the player has not changed a setting that makes it easier or harder.
+- Only `showRoute`, `repeatCount` and `shuffleArenas` can be changed freely. All other settings make a rep easier or harder.
 - Restarted reps, skipped reps and reps cut short by Stop do not count.
 - Easy, Normal, Hard and own settings stay available. They are practice without a rating.
 
 ### Where it is
 
-- The backend stores ratings, together with the last 200 changes for each mode. The plugin gets the level at the start and reports each result over the live link.
-- The panel shows the rating next to each mode, with a small graph. In the game, the end of a rep shows the change, such as "Hold 1042 (+6)".
-- Without the backend there is no rating, and Normal is used.
+- The backend stores ratings, together with the last 200 changes for each mode, in `ratings.json` in the user's data folder. The plugin gets the rules and the ratings when it connects, changes the rating after each rep, and reports it over the live link.
+- The panel shows the rating next to each mode. The chosen mode also has a small graph. In the game, the end of a rep shows the change, such as "Hold 1042 (+8)".
+- In chat, `!preset rating` chooses it. Without the backend there is no rating.
 
 ### Not decided by this plan
 
@@ -322,7 +324,7 @@ Static bots start in `Holding` instead of `Hidden`, and go to `Fighting` when th
 1. Check line of sight from the bot's eyes to the player's head and chest at a fixed rate.
 2. The first sighting in a rep uses `reactionMs`. Later ones, after the player was fully hidden for at least 150 ms, use `repeekReactionMs`.
 3. If the player hides before the reaction time ends, cancel the shot.
-4. Aim at the head or chest with `aimErrorDeg` added. Turn over several ticks, do not snap.
+4. Aim at the head or chest with `aimErrorDeg` added. The bot knows where the player was `trackingDelayMs` ago, and expects 80% of that movement to go on. So an even strafe is followed closely, and a sudden stop or turn is not. Turn over several ticks, do not snap.
 5. Fire with injected attack input so that the normal game handles bullets, recoil and damage.
 6. A bot must never react to a player it cannot see.
 
@@ -398,7 +400,7 @@ Not in the first version: live statistics, installing and updating, and a log vi
 | `!repeat <n>` | Repeat this arena n times. No number means endless |
 | `!set <setting> <value>` | Change a setting |
 | `!reset [setting]` | Back to the value of the preset or the mode. Without a name, all settings |
-| `!preset <name>` | Use a preset. `none` for no preset |
+| `!preset <name>` | Use a preset. `rating` for the own rating, `none` for no preset |
 
 ### Safety
 
@@ -605,9 +607,9 @@ Small throwaway plugins that answer the open questions. Write the results in `do
 
 Small, and it needs only the backend and the live link from milestone 3. It can come before or after the editor.
 
-- [ ] `trackingDelayMs`, used by the rating and the presets
-- [ ] Rating rules from section 6a, with tests
-- [ ] My rating as the default difficulty in the panel, and the change shown after each rep
+- [x] `trackingDelayMs`, used by the rating and the presets
+- [x] Rating rules from section 6a, with tests
+- [x] My rating as the default difficulty in the panel, and the change shown after each rep
 
 **Done when:** after about 30 reps in a mode, the human wins roughly 60% of them, and says that the bots feel like people.
 

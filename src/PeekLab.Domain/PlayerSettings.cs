@@ -3,23 +3,35 @@ using PeekLab.Api;
 namespace PeekLab.Domain;
 
 /// <summary>The preset and the changed settings of one player. Chat commands and the control panel both change it.</summary>
-public sealed class PlayerSettings
+/// <param name="book">Leave it out when there are no ratings.</param>
+public sealed class PlayerSettings(RatingBook? book = null)
 {
     private readonly Dictionary<string, string> _changes = [];
 
     public Preset? Preset { get; private set; }
+    /// <summary>The bots follow the player's rating instead of a preset.</summary>
+    public bool Rated { get; private set; }
+    /// <summary>The preset ID, "rating" or null.</summary>
+    public string? Difficulty => Rated ? RatingRules.Id : Preset?.Id;
+    /// <summary>Whether the next rep counts for the rating.</summary>
+    public bool Counts => Rated && !_changes.Keys.Any(Settings.AffectsDifficulty);
     public IReadOnlyDictionary<string, string> Changes => _changes;
+
+    /// <summary>Changes the rating after a rep that counted.</summary>
+    public RatingChange? Record(string mode, bool won) => book?.Rules is null ? null : book.Record(mode, won);
 
     /// <summary>Sets a value without checks. Call <see cref="Check"/> afterwards.</summary>
     public void Put(string name, string value) => _changes[name] = value;
 
     /// <summary>The settings for an arena. A preset for another mode is left out.</summary>
-    public ModeSettings Resolve(IPracticeMode? mode, ArenaDefinition? arena) => Resolve(mode, arena, Preset, _changes);
+    public ModeSettings Resolve(IPracticeMode? mode, ArenaDefinition? arena) => Resolve(mode, arena, (Preset, Rated), _changes);
 
-    private static ModeSettings Resolve(IPracticeMode? mode, ArenaDefinition? arena, Preset? preset, IReadOnlyDictionary<string, string> changes)
+    private ModeSettings Resolve(IPracticeMode? mode, ArenaDefinition? arena, (Preset? Preset, bool Rated) level, IReadOnlyDictionary<string, string> changes)
     {
         var none = new Dictionary<string, string>();
-        return Settings.Resolve(mode?.Defaults ?? new(), preset is not null && (mode is null || preset.IsFor(mode.Id)) ? preset.Settings : none, arena?.Overrides ?? none, changes);
+        var chosen = level.Rated && mode is not null && book?.Rules is { } rules ? rules.SettingsAt(book.Of(mode.Id).Value)
+            : level.Preset is { } preset && (mode is null || preset.IsFor(mode.Id)) ? preset.Settings : none;
+        return Settings.Resolve(mode?.Defaults ?? new(), chosen, arena?.Overrides ?? none, changes);
     }
 
     // The methods below change nothing when they return a problem.
@@ -27,7 +39,7 @@ public sealed class PlayerSettings
     public string? Change(string name, string value, IPracticeMode? mode)
     {
         if (Settings.Find(name) is not { } setting) return $"There is no setting '{name}'. Type !set to see them all.";
-        return Try(mode, Preset, new(_changes) { [setting.Name] = value });
+        return Try(mode, (Preset, Rated), new(_changes) { [setting.Name] = value });
     }
 
     /// <param name="name">Null means all settings.</param>
@@ -40,31 +52,33 @@ public sealed class PlayerSettings
             left = new(_changes);
             left.Remove(setting.Name);
         }
-        return Try(mode, Preset, left);
+        return Try(mode, (Preset, Rated), left);
     }
 
-    /// <param name="id">Null means no preset.</param>
+    /// <param name="id">Null means no preset, and "rating" means the player's own rating.</param>
     public string? Use(string? id, IReadOnlyList<Preset> presets, IPracticeMode? mode)
     {
+        if (id == RatingRules.Id)
+            return book?.Rules is null ? "Your rating needs the control panel. Use another difficulty." : Try(mode, (null, true), new(_changes));
         var preset = presets.FirstOrDefault(p => p.Id == id);
         if (id is not null && preset is null) return $"There is no preset '{id}'. Presets: {string.Join(", ", presets.Select(p => p.Id))}";
         if (preset is not null && mode is not null && !preset.IsFor(mode.Id)) return $"{preset.Name} is not for {mode.DisplayName}.";
-        return Try(mode, preset, new(_changes));
+        return Try(mode, (preset, false), new(_changes));
     }
 
     /// <summary>Finds the first problem in the changed settings.</summary>
-    public string? Check(IPracticeMode? mode) => Check(mode, Preset, _changes);
+    public string? Check(IPracticeMode? mode) => Check(mode, (Preset, Rated), _changes);
 
-    private string? Try(IPracticeMode? mode, Preset? preset, Dictionary<string, string> changes)
+    private string? Try(IPracticeMode? mode, (Preset? Preset, bool Rated) level, Dictionary<string, string> changes)
     {
-        if (Check(mode, preset, changes) is { } problem) return problem;
-        Preset = preset;
+        if (Check(mode, level, changes) is { } problem) return problem;
+        (Preset, Rated) = level;
         _changes.Clear();
         foreach (var (name, value) in changes) _changes[name] = value;
         return null;
     }
 
-    private static string? Check(IPracticeMode? mode, Preset? preset, IReadOnlyDictionary<string, string> changes)
+    private string? Check(IPracticeMode? mode, (Preset? Preset, bool Rated) level, IReadOnlyDictionary<string, string> changes)
     {
         foreach (var (name, value) in changes)
         {
@@ -72,6 +86,6 @@ public sealed class PlayerSettings
             if (Settings.All.FirstOrDefault(s => s.Name == name) is not { } setting) return $"There is no setting '{name}'.";
             if (setting.Write(new(), value) is null) return $"{setting.Label} must be {setting.Allowed}.";
         }
-        return Settings.Conflict(Resolve(mode, null, preset, changes)) is { } conflict ? $"Not changed: {conflict}." : null;
+        return Settings.Conflict(Resolve(mode, null, level, changes)) is { } conflict ? $"Not changed: {conflict}." : null;
     }
 }

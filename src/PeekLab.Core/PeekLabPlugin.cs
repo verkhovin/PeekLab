@@ -22,6 +22,8 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private readonly IHud _hud = new ChatHud();
     private readonly Dictionary<int, PlayerSettings> _settings = [];
     private readonly HashSet<int> _debug = [];
+    // Only the control panel fills it, and it belongs to the one local user.
+    private readonly RatingBook _ratings = new();
     private ArenaLoadResult _content = new([], []);
     private IReadOnlyList<Preset> _presets = [];
     private IBotDriver? _driver;
@@ -92,7 +94,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
         var settings = SettingsOf(slot);
         if (choices is { } wanted)
         {
-            settings = new();
+            settings = new(_ratings);
             if (settings.Use(wanted.Preset, _presets, mode) is { } refused) return refused;
             foreach (var (name, value) in wanted.Changes) settings.Put(name, value);
             if (settings.Check(mode) is { } conflict) return conflict;
@@ -104,7 +106,9 @@ public sealed partial class PeekLabPlugin : BasePlugin
         Stop("a new session starts");
         var seed = _nextSeed > 0 ? _nextSeed : Random.Shared.Next(1, int.MaxValue);
         _nextSeed = 0;
-        _session = new(slot, mode, choice, seed, settings, _driver, _hud, Logger) { Debug = _debug.Contains(slot) };
+        var session = new Session(slot, mode, choice, seed, settings, _driver, _hud, Logger) { Debug = _debug.Contains(slot) };
+        session.RepEnded += (rep, rating) => Report(session, rep, rating);
+        _session = session;
         _session.Start();
         Tell(slot, $"{mode.DisplayName}: {choice.Set.Name}. Use !stop to end, !restart to try the same rep again.");
         return null;
@@ -234,7 +238,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
         var name = cmd.GetArg(1);
         Later(player, slot =>
         {
-            if (name == "") Tell(slot, $"Use !preset <name>. Presets: none, {List(_presets.Select(p => p.Id))}");
+            if (name == "") Tell(slot, $"Use !preset <name>. Presets: none, {(_ratings.Rules is null ? "" : "rating, ")}{List(_presets.Select(p => p.Id))}");
             else TellIfAny(slot, UsePreset(slot, name == "none" ? null : name));
         });
     }
@@ -251,7 +255,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private string? Change(int slot, string name, string value)
     {
         if (SettingsOf(slot).Change(name, value, ModeOf(slot)) is { } problem) return problem;
-        Tell(slot, $"{Settings.Find(name)!.Name} is now {value}, starting with the next rep.");
+        Tell(slot, $"{Settings.Find(name)!.Name} is now {value}, starting with the next rep.{(SettingsOf(slot) is { Rated: true, Counts: false } ? " Your rating stays as it is until you undo this with !reset." : "")}");
         return null;
     }
 
@@ -265,7 +269,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private string? UsePreset(int slot, string? id)
     {
         if (SettingsOf(slot).Use(id, _presets, ModeOf(slot)) is { } problem) return problem;
-        Tell(slot, $"Preset: {SettingsOf(slot).Preset?.Name ?? "none"}, starting with the next rep.");
+        Tell(slot, $"Preset: {(SettingsOf(slot).Rated ? "my rating" : SettingsOf(slot).Preset?.Name ?? "none")}, starting with the next rep.");
         return null;
     }
 
@@ -305,7 +309,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     });
 
     private PlayerSettings SettingsOf(int slot) =>
-        _settings.TryGetValue(slot, out var settings) ? settings : _settings[slot] = new();
+        _settings.TryGetValue(slot, out var settings) ? settings : _settings[slot] = new(_ratings);
 
     private void TellIfAny(int slot, string? text)
     {

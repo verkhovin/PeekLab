@@ -25,7 +25,8 @@ public static class PanelApi
     {
         var (game, link, library, live) = (app.Services.GetRequiredService<GameServer>(), app.Services.GetRequiredService<PluginLink>(),
             app.Services.GetRequiredService<LibraryService>(), app.Services.GetRequiredService<LiveFeed>());
-        live.State = () => new { server = game.View, game = link.State };
+        var ratings = app.Services.GetRequiredService<RatingStore>();
+        live.State = () => new { server = game.View, game = link.State, ratings = ratings.View };
         link.Content = () => library.ForPlugin(OnlyUser);
 
         app.MapGet(RequestGuard.PingPath, () => "peeklab");
@@ -33,7 +34,7 @@ public static class PanelApi
 
         var api = app.MapGroup("/api");
         api.MapGet("/live", (HttpContext http, IHostApplicationLifetime life) => live.Handle(http, life.ApplicationStopping));
-        api.MapGet("/settings", () => Settings.All.Select(s => new { s.Name, s.Kind, s.Group, s.Label, s.Unit, s.Min, s.Max }));
+        api.MapGet("/settings", () => Settings.All.Select(s => new { s.Name, s.Kind, s.Group, s.Label, s.Unit, s.Min, s.Max, affectsDifficulty = Settings.AffectsDifficulty(s.Name) }));
         api.MapGet("/weapons", () => Settings.Weapons);
 
         var server = api.MapGroup("/servers/{server}").AddEndpointFilter(async (context, next) =>

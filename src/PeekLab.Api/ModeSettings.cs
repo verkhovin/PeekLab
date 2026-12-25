@@ -9,6 +9,8 @@ public sealed record ModeSettings
     public int RepeekReactionMs { get; init; } = 400;
     public int ReactionSpreadMs { get; init; } = 100;
     public float AimErrorDeg { get; init; } = 2f;
+    /// <summary>How late a bot notices that the player stops or turns.</summary>
+    public int TrackingDelayMs { get; init; } = 160;
     /// <summary>Time between the bot's shots while it sees the player. Much less than 400 lets recoil build up.</summary>
     public int ShotIntervalMs { get; init; } = 400;
     public int BotCount { get; init; } = 1;

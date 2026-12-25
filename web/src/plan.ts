@@ -1,4 +1,4 @@
-import type { ArenaRef, ArenaSet, Preset, Setting, Values } from './api'
+import type { ArenaRef, ArenaSet, Preset, Ratings, Setting, Values } from './api'
 
 // What the player prepared on the Practice page. No React in here, so it is easy to test.
 
@@ -10,7 +10,7 @@ export interface Plan {
   changes: Values
 }
 
-export const emptyPlan: Plan = { mode: '', arenas: null, preset: 'normal', changes: {} }
+export const emptyPlan: Plan = { mode: '', arenas: null, preset: 'rating', changes: {} }
 
 export const key = (set: string, arena: string) => `${set}/${arena}`
 
@@ -44,6 +44,28 @@ export function toggle(plan: Plan, sets: ArenaSet[], keys: string[]): Plan {
   const add = keys.some(k => !now.has(k))
   for (const k of keys) if (add) now.add(k); else now.delete(k)
   return { ...plan, arenas: [...now] }
+}
+
+export const ratingOf = (ratings: Ratings, mode: string) => ratings.modes[mode] ?? ratings.start
+
+/** The rating looks like a preset whose values change after each rep. */
+export const ratingPreset = (ratings: Ratings, mode: string): Preset =>
+  ({ id: 'rating', name: 'My rating', settings: ratingOf(ratings, mode).settings, builtIn: true })
+
+/** The chosen difficulty. Normal takes the place of the rating when there is none. */
+export function difficultyOf(plan: Plan, presets: Preset[], ratings: Ratings | undefined, mode: string): Preset | undefined {
+  if (plan.preset !== 'rating') return presets.find(p => p.id === plan.preset)
+  return ratings ? ratingPreset(ratings, mode) : presets.find(p => p.id === 'normal')
+}
+
+/** Points of a line graph. It covers at least 100 rating points, so that small changes look small. */
+export function graph(values: number[], width: number, height: number, edge = 6): { x: number; y: number }[] {
+  const [low, high] = [Math.min(...values), Math.max(...values)]
+  const middle = (low + high) / 2, range = Math.max(100, high - low)
+  return values.map((v, i) => ({
+    x: Math.round((edge + (values.length > 1 ? i / (values.length - 1) : 0) * (width - 2 * edge)) * 10) / 10,
+    y: Math.round((height / 2 - (v - middle) / range * (height - 2 * edge)) * 10) / 10,
+  }))
 }
 
 /** The value that a setting has without the player's change. */

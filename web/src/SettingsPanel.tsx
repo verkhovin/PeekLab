@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
-import type { Preset, Setting, Values } from './api'
+import type { Preset, Rating, Setting, Values } from './api'
 import { parse, weaponName } from './plan'
+import { RatingPanel } from './RatingPanel'
 
 interface Props {
   settings: Setting[]
@@ -9,6 +10,9 @@ interface Props {
   defaults: Values
   presets: Preset[]
   preset?: Preset
+  /** The name of the mode, and the player's rating in it. */
+  mode: string
+  rating?: Rating
   changes: Values
   base(name: string): string
   onChange(name: string, value: string | null): void
@@ -19,19 +23,22 @@ interface Props {
 const difficulty = ['easy', 'normal', 'hard']
 const open = ['Weapons', 'Situation']
 
-export function SettingsPanel({ settings, weapons, defaults, presets, preset, changes, base, onChange, onPreset, onResetAll }: Props) {
+export function SettingsPanel({ settings, weapons, defaults, presets, preset, mode, rating, changes, base, onChange, onPreset, onResetAll }: Props) {
   const used = settings.filter(s => s.name in defaults)
   const groups = [...new Set(used.map(s => s.group))].sort((a, b) => Number(open.includes(b)) - Number(open.includes(a)))
   const levels = difficulty.flatMap(id => presets.filter(p => p.id === id && p.builtIn))
   const others = presets.filter(p => !levels.includes(p))
+  const rated = preset?.id === 'rating'
   const count = Object.keys(changes).length
 
   return (
     <section className="settings" aria-label="Difficulty and settings">
       <h2>Difficulty</h2>
       <div className="levels">
+        {rating && <button aria-pressed={rated} onClick={() => onPreset('rating')}>My rating</button>}
         {levels.map(p => <button key={p.id} aria-pressed={preset === p} onClick={() => onPreset(p.id)}>{p.name}</button>)}
       </div>
+      {rated && rating && <RatingPanel mode={mode} rating={rating} blocked={used.filter(s => s.affectsDifficulty && s.name in changes).map(s => s.label.toLowerCase())} />}
       {(others.length > 0 || !preset) && (
         <label className="field">Other preset
           <select value={preset && others.includes(preset) ? preset.id : ''} onChange={e => onPreset(e.target.value || (levels[1]?.id ?? null))}>

@@ -9,7 +9,7 @@ The page in `web/` uses only this. It is not stable yet.
 
 | Request | Body | Action |
 |---|---|---|
-| `GET /api/live` | | Server-sent events: `state` (everything about the server and the session, at every change), `rep` (a finished rep), `library` (load the library again) |
+| `GET /api/live` | | Server-sent events: `state` (everything about the server, the session and the ratings, at every change), `rep` (a finished rep), `library` (load the library again) |
 | `GET /api/settings`, `GET /api/weapons` | | Names, labels and limits of all settings |
 | `POST /api/servers/local/start` | `{ map }` | Start the CS2 server |
 | `POST /api/servers/local/stop` | | Stop it |
@@ -18,7 +18,7 @@ The page in `web/` uses only this. It is not stable yet.
 | `POST .../practice/repeat` | `{ times }` | 0 is endless |
 | `POST .../practice/set` | `{ name, value }` | Change a setting. The value is text |
 | `POST .../practice/reset` | `{ name }` | Undo a change. `null` undoes all |
-| `POST .../practice/preset` | `{ id }` | Use a preset, or `null` for none |
+| `POST .../practice/preset` | `{ id }` | Use a preset, `rating` for the player's rating, or `null` for none |
 | `GET /api/library` | | Arena sets, presets, and files with errors |
 | `POST /api/library/check` | `{ file, text }` | What is inside a pack. Changes nothing |
 | `POST /api/library/import` | `{ file, text, choices: [{ kind, id, action }] }` | Actions: `add`, `replace`, `keepBoth`, `skip` |

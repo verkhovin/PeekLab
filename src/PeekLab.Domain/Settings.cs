@@ -29,6 +29,7 @@ public static class Settings
         Int("repeekReactionMs", "Skill", "Later reactions", "ms", 0, 5000, s => s.RepeekReactionMs, (s, v) => s with { RepeekReactionMs = v }),
         Int("reactionSpreadMs", "Skill", "Random change in reaction", "ms", 0, 1000, s => s.ReactionSpreadMs, (s, v) => s with { ReactionSpreadMs = v }),
         Float("aimErrorDeg", "Skill", "Aim error", "degrees", 0, 20, s => s.AimErrorDeg, (s, v) => s with { AimErrorDeg = v }),
+        Int("trackingDelayMs", "Skill", "Delay in following you", "ms", 0, 1000, s => s.TrackingDelayMs, (s, v) => s with { TrackingDelayMs = v }),
         Int("shotIntervalMs", "Skill", "Time between shots", "ms", 60, 5000, s => s.ShotIntervalMs, (s, v) => s with { ShotIntervalMs = v }),
         Int("botCount", "Situation", "Bots", "", 1, PeekLabApi.MaxBots, s => s.BotCount, (s, v) => s with { BotCount = v }),
         Float("spotShare", "Situation", "Share of spots used", "", 0.1f, 1, s => s.SpotShare, (s, v) => s with { SpotShare = v }),
@@ -47,6 +48,9 @@ public static class Settings
         Int("repeatCount", "Order", "Reps per arena, 0 is endless", "", 0, 10000, s => s.RepeatCount, (s, v) => s with { RepeatCount = v }),
         Bool("shuffleArenas", "Order", "Random arena order", s => s.ShuffleArenas, (s, v) => s with { ShuffleArenas = v }),
     ];
+
+    /// <summary>Whether a change makes the practice easier or harder, so that a rating would no longer be fair.</summary>
+    public static bool AffectsDifficulty(string name) => name is not ("showRoute" or "repeatCount" or "shuffleArenas");
 
     public static Setting? Find(string name) =>
         All.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase));

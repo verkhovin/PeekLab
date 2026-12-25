@@ -185,3 +185,43 @@ Measured on a real server on 26 December 2026.
 | Clear with 9 bots at once, in 2 arenas, and 3 Hold arenas | Every bot came into view |
 
 With the softer defaults, the stand-in wins 12 of 15 Clear reps. With the old ones it won 3 of 60.
+
+# Milestone 3b findings
+
+Measured on 26 December 2026.
+
+## What we learned
+
+- **A plain delay does not look human.** A bot that aims where the player was 160 ms ago can never hit someone who strafes. So the bot expects 80% of the movement to go on. An even strafe is followed to within half a body, and a sudden turn throws the aim off.
+- **The planned rating steps were too small.** In a simulation, a strong player still won 9 of 10 reps after the first 20. On the server, the rating in Hold still went up after 59 reps. The steps are now 100 instead of 40 for the first 20 reps, and 20 instead of 16 after that.
+- **A bot test cannot say whether the bots feel human.** The stand-in reacts in 80 ms and never gets tired. Its rating only shows that the mechanism works.
+
+## Changes to the spec, for the owner to accept or refuse
+
+1. **Larger rating steps,** as described above. In return, the rating moves more from rep to rep.
+2. **The rating stays between 600 and 1800,** because the bots do not change beyond those levels.
+3. **Another weapon also pauses the rating,** because it makes reps easier or harder. If you always play with another weapon, this rule should change.
+4. **Only the chosen mode has a graph.** The other modes show just the number.
+
+## Not done yet
+
+- Every arena counts the same, though some are harder. The plan leaves that open until it is a problem in play.
+- One Re-peek spot, `apartments/bombsite-b-2`, is at the edge of what the stand-in can see, because it steps out only 140 units. Its reps can take 25 seconds or more, with and without the aim delay, and one passed the test's limit of 60 seconds. A person can step out further.
+
+## Automatic test results
+
+| Test | Result |
+|---|---|
+| Unit tests | 171 passed |
+| Tests of the page's logic | 8 passed |
+| Self-test: Re-peek 20 reps, Hold 15, Clear 15 | 1 failed check, the Re-peek spot described above |
+
+Rated reps on a real server, with the stand-in as the player, for about 7 minutes in each mode:
+
+| Mode | Reps | Rating at the end | Won after the first 20 reps |
+|---|---|---|---|
+| Hold | 67 | 1356 | 66% (74% with the smaller steps) |
+| Re-peek | 46 | 1028 | 65% |
+| Clear | 41 | 1208 | 38% |
+
+The target is 60%. Clear went too high in the first 20 reps, and was still coming down at the end. So few reps leave a lot to chance: 20 to 50 reps can easily be 10 to 20 points off.

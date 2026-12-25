@@ -72,7 +72,7 @@ public static class PanelApp
             foreach (var converter in Link.Json.Converters) j.SerializerOptions.Converters.Add(converter);
         });
         builder.Services.Configure<HostOptions>(h => h.ShutdownTimeout = TimeSpan.FromSeconds(4));
-        builder.Services.AddSingleton(options).AddSingleton(secrets).AddSingleton<LiveFeed>().AddSingleton<PluginLink>()
+        builder.Services.AddSingleton(options).AddSingleton(secrets).AddSingleton<LiveFeed>().AddSingleton<RatingStore>().AddSingleton<PluginLink>()
             .AddSingleton<GameServer>().AddSingleton<IContentStore, FileContentStore>().AddSingleton<LibraryService>();
         if (launcher is null) builder.Services.AddSingleton<IGameLauncher, Cs2Launcher>();
         else builder.Services.AddSingleton(launcher);

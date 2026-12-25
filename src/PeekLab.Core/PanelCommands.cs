@@ -13,8 +13,7 @@ public sealed partial class PeekLabPlugin
     private static readonly TimeSpan QuitAfter = TimeSpan.FromSeconds(15);
 
     private PanelLink? _link;
-    private int _linkSeen, _linkTick, _repsReported;
-    private Session? _sessionReported;
+    private int _linkSeen, _linkTick;
     private string _stateSent = "";
     private bool _quitting;
 
@@ -30,7 +29,6 @@ public sealed partial class PeekLabPlugin
             return;
         }
         while (_link.TryRead(out var message)) Handle(message);
-        ReportReps();
         if (_link.Connections != _linkSeen) (_linkSeen, _stateSent) = (_link.Connections, "");
         else if (++_linkTick % 8 != 0) return;
         SendState();
@@ -39,6 +37,7 @@ public sealed partial class PeekLabPlugin
     private void Handle(ToPlugin message)
     {
         if (message.Content is { } content) Use(content);
+        if (message.Ratings is { } ratings) Use(ratings);
         if (message.Command is not { } command) return;
         string? error;
         try { error = Run(command); }
@@ -62,6 +61,13 @@ public sealed partial class PeekLabPlugin
         _content = new(sets.Select(s => s.Set).OfType<ArenaSet>().ToList(), []);
         _presets = presets.Select(p => p.Preset).OfType<Preset>().ToList();
         Logger.LogInformation("The control panel sent {Sets} arena sets and {Presets} presets", _content.Sets.Count, _presets.Count);
+    }
+
+    private void Use(PluginRatings ratings)
+    {
+        var (rules, issues) = RatingRules.Parse("the rating rules of the control panel", ratings.Rules);
+        foreach (var issue in issues.Where(i => i.IsError)) Logger.LogError("{Issue}", issue.ToString());
+        _ratings.Open(rules, ratings.Modes);
     }
 
     private string? Run(PanelCommand command)
@@ -90,17 +96,11 @@ public sealed partial class PeekLabPlugin
     private int? PanelPlayer() =>
         _session?.Slot ?? (_standIn >= 0 ? _standIn : Utilities.GetPlayers().FirstOrDefault(p => p is { IsValid: true, IsBot: false, IsHLTV: false })?.Slot);
 
-    private void ReportReps()
+    private void Report(Session session, RepResult rep, RatingChange? rating)
     {
-        if (_session != _sessionReported) (_sessionReported, _repsReported) = (_session, 0);
-        if (_session is not { } session) return;
-        for (; _repsReported < session.Results.Count; _repsReported++)
-        {
-            var rep = session.Results[_repsReported];
-            var origin = session.Origin(rep.ArenaId);
-            _link!.Send(new(Rep: new(session.Mode.Id, origin.Set, origin.Id, rep.Outcome == RepOutcome.Success,
-                Math.Round(rep.Duration.TotalSeconds, 2), rep.Kills, rep.Bots)));
-        }
+        var origin = session.Origin(rep.ArenaId);
+        _link?.Send(new(Rep: new(session.Mode.Id, origin.Set, origin.Id, rep.Outcome == RepOutcome.Success,
+            Math.Round(rep.Duration.TotalSeconds, 2), rep.Kills, rep.Bots, rating)));
     }
 
     private void SendState()

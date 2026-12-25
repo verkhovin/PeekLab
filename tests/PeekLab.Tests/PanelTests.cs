@@ -47,6 +47,7 @@ public sealed class PanelTests : IAsyncLifetime
     private WebApplication _app = null!;
     private Uri _url = null!;
     private HttpClient _http = null!;
+    private PluginRatings _ratings = null!;
     private const string Local = "/api/servers/local";
 
     public async Task InitializeAsync()
@@ -100,11 +101,11 @@ public sealed class PanelTests : IAsyncLifetime
         Assert.True(done());
     }
 
-    private async Task<ClientWebSocket> Plugin(string? key = null, string version = "1", string? origin = null)
+    private async Task<ClientWebSocket> Plugin(string? key = null, string? version = null, string? origin = null)
     {
         var socket = new ClientWebSocket();
         socket.Options.SetRequestHeader("Authorization", $"Bearer {key ?? _game.Env[Link.KeyVariable]}");
-        socket.Options.SetRequestHeader(Link.VersionHeader, version);
+        socket.Options.SetRequestHeader(Link.VersionHeader, version ?? $"{Link.Version}");
         if (origin is not null) socket.Options.SetRequestHeader("Origin", origin);
         await socket.ConnectAsync(new($"ws://{_url.Authority}{Link.Path}"), default);
         return socket;
@@ -120,6 +121,7 @@ public sealed class PanelTests : IAsyncLifetime
         await Say(plugin, new(State: Mirage));
         await Until(() => View.Status == ServerStatus.Ready);
         Assert.NotNull((await plugin.ReadMessage<ToPlugin>(default))!.Content);
+        _ratings = (await plugin.ReadMessage<ToPlugin>(default))!.Ratings!;
         return plugin;
     }
 
@@ -289,8 +291,55 @@ public sealed class PanelTests : IAsyncLifetime
         await Wait("state", d => d["server"]!["status"]!.GetValue<string>() == "ready" && d["game"]!["player"]!.GetValue<string>() == "ready");
         await Say(plugin, new(Rep: new("hold", "s", "a", true, 1.5, 4, 4)));
         Assert.Equal(4, (await Wait("rep", _ => true))["kills"]!.GetValue<int>());
+        await Say(plugin, new(Rep: new("hold", "s", "a", true, 1.5, 4, 4, new(new(1016, 1), 16))));
+        var hold = (await Wait("state", d => d["ratings"]!["modes"]!["hold"] is not null))["ratings"]!["modes"]!["hold"]!;
+        Assert.Equal((1016, "[1000,1016]"), (hold["value"]!.GetValue<double>(), hold["history"]!.ToJsonString()));
         Assert.Null(await Post("/api/library/copy", new { kind = "preset", id = "easy" }));
         await Wait("library", _ => true);
+    }
+
+    // ---- rating ----
+
+    private RatingStore Store(string folder = "data") => new(new() { DataDir = Path.Combine(_folder, folder), ContentDir = Path.Combine(AppContext.BaseDirectory, "content") },
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<RatingStore>.Instance);
+
+    [Fact]
+    public async Task Ratings_are_kept_and_go_to_the_next_server()
+    {
+        using (var plugin = await Ready())
+        {
+            Assert.Empty(_ratings.Modes);
+            Assert.NotNull(RatingRules.Parse("rules", _ratings.Rules).Rules);
+            // Without a rating change the rep did not count.
+            await Say(plugin, new(Rep: new("clear", "s", "a", true, 1.5, 4, 4)));
+            await Say(plugin, new(Rep: new("hold", "s", "a", false, 1.5, 0, 4, new(new(976, 1), -24))));
+            await Until(() => Store().ForPlugin()!.Modes.Count == 1);
+        }
+        await Post($"{Local}/stop");
+        using var next = await Ready();
+        Assert.Equal(new ModeRating(976, 1), _ratings.Modes["hold"]);
+    }
+
+    [Fact]
+    public void Only_the_last_changes_are_kept()
+    {
+        var store = Store();
+        for (var i = 1; i <= 250; i++) store.Record("hold", new(new(1000 + i, i), 1));
+        var hold = Store().View!.Modes["hold"];
+        Assert.Equal((1250, 250, 201, 1050), (hold.Value, hold.Reps, hold.History.Count, hold.History[0]));
+        Assert.True(int.Parse(hold.Settings["reactionMs"]) < int.Parse(store.View!.Start.Settings["reactionMs"]));
+    }
+
+    [Theory]
+    [InlineData("{ broken")]
+    [InlineData("""{ "hold": { "value": 5 } }""")]
+    [InlineData("""{ "hold": null }""")]
+    public void A_broken_rating_file_is_set_aside(string text)
+    {
+        var path = Path.Combine(_folder, "data", "ratings.json");
+        File.WriteAllText(path, text);
+        Assert.Empty(Store().View!.Modes);
+        Assert.Equal(text, File.ReadAllText(path + ".broken"));
     }
 
     // ---- library ----

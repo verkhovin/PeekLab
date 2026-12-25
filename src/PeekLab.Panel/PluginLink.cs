@@ -6,7 +6,7 @@ using PeekLab.Domain;
 namespace PeekLab.Panel;
 
 /// <summary>The backend's end of the live link. The newest connection counts.</summary>
-public sealed class PluginLink(LiveFeed live, ILogger<PluginLink> log)
+public sealed class PluginLink(LiveFeed live, RatingStore ratings, ILogger<PluginLink> log)
 {
     private static readonly TimeSpan ReplyLimit = TimeSpan.FromSeconds(5);
 
@@ -45,12 +45,17 @@ public sealed class PluginLink(LiveFeed live, ILogger<PluginLink> log)
         try
         {
             await SendContent();
+            if (ratings.ForPlugin() is { } known) await Send(new(Ratings: known));
             while (await socket.ReadMessage<FromPlugin>(http.RequestAborted) is { } message)
             {
                 if (_socket != socket) return;
                 if (message.State is { } state) Set(state, null);
                 if (message.Reply is { } reply && _waiting.TryRemove(reply.Id, out var waiting)) waiting.TrySetResult(reply.Error);
-                if (message.Rep is { } rep) live.Rep(rep);
+                if (message.Rep is not { } rep) continue;
+                live.Rep(rep);
+                if (rep.Rating is null) continue;
+                ratings.Record(rep.Mode, rep.Rating);
+                live.Changed();
             }
         }
         catch (Exception e) when (e is WebSocketException or OperationCanceledException or JsonException or InvalidDataException)

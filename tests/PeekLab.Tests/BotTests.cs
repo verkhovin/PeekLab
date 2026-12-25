@@ -66,7 +66,7 @@ public class BotTests
 
     private static readonly ModeSettings Exact = new()
     {
-        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, SwingMinMs = 350, SwingMaxMs = 900,
+        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, TrackingDelayMs = 0, SwingMinMs = 350, SwingMaxMs = 900,
     };
     private static SwingData Swing(SwingStyle style, params Side[] sides) => new(sides, [style], 200, 400, 96);
 
@@ -152,6 +152,36 @@ public class BotTests
         var w = new World(Exact with { ShotIntervalMs = 200 }) { Visible = true, Player = new(300, -150, 0) };
         for (var i = 0; i < 90; i++) { w.Player = new(300, w.Player.Y + 215 * Dt, 0); w.Run(Dt / 2); }
         Assert.InRange(w.Shots.Count, 4, 6);
+    }
+
+    /// <summary>How far the aim is from the player, in units, while the player strafes and then does something else.</summary>
+    private static (float Strafing, float After) Miss(int delayMs, float speedAfter)
+    {
+        var w = new World(Exact with { TrackingDelayMs = delayMs }) { Visible = true, Player = new(600, -200, 0) };
+        float Off() => MathF.Abs(MathF.Tan(w.Last.Yaw * MathF.PI / 180) * 600 - w.Player.Y);
+        var (strafing, after) = (0f, 0f);
+        for (var i = 0; i < 110; i++)
+        {
+            w.Player = w.Player with { Y = w.Player.Y + (i < 90 ? 215 : speedAfter) * Dt };
+            w.Run(Dt / 2);
+            if (i is >= 75 and < 90) strafing = Math.Max(strafing, Off());
+            if (i >= 90) after = Math.Max(after, Off());
+        }
+        return (strafing, after);
+    }
+
+    [Fact]
+    public void A_delay_lets_the_player_shake_off_the_aim()
+    {
+        var (perfect, easy, hard) = (Miss(0, -215), Miss(250, -215), Miss(40, -215));
+        Assert.True(perfect.Strafing < 4 && perfect.After < 4, $"{perfect}");
+        // An even strafe is followed closely, but not exactly. Half a body is 16 units.
+        Assert.InRange(easy.Strafing, 6, 16);
+        Assert.True(hard.Strafing < easy.Strafing);
+        // Turning around throws the aim off the body, and more so with a longer delay.
+        Assert.True(easy.After > 60, $"{easy}");
+        Assert.True(hard.After < easy.After / 3, $"{hard}");
+        Assert.True(Miss(160, 0).After > 16);
     }
 
     [Fact]
