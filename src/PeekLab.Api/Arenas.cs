@@ -1,0 +1,39 @@
+namespace PeekLab.Api;
+
+/// <summary>A point in map units.</summary>
+public readonly record struct Vec3(float X, float Y, float Z)
+{
+    public static Vec3 operator -(Vec3 a, Vec3 b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+    public float FlatLength => MathF.Sqrt(X * X + Y * Y);
+}
+
+public enum Stance { Stand, Crouch }
+
+/// <summary>From the bot's own point of view.</summary>
+public enum Side { Left, Right }
+
+/// <summary>Wide: step out and fight. Jiggle: step out and straight back.</summary>
+public enum SwingStyle { Wide, Jiggle }
+
+public sealed record ArenaSet(
+    string Id, string Name, string Author, string Map, string Mode, IReadOnlyList<ArenaDefinition> Arenas);
+
+public sealed record ArenaDefinition(
+    string Id, string Name,
+    IReadOnlyList<PlayerSpawn> PlayerSpawns,
+    IReadOnlyList<BotSpot> BotSpots,
+    IReadOnlyList<RouteZone> Route,
+    IReadOnlyDictionary<string, string> Overrides);
+
+/// <summary>Position is the player origin, at the feet.</summary>
+public sealed record PlayerSpawn(Vec3 Position, float Yaw, float Pitch);
+
+/// <summary>A place where a bot can stand. Without swing data the bot is static.</summary>
+public sealed record BotSpot(
+    string Id, Vec3 Position, float Yaw, Stance Stance, SwingData? Swing, float Weight, float JitterRadius);
+
+public sealed record SwingData(
+    IReadOnlyList<Side> Directions, IReadOnlyList<SwingStyle> Styles,
+    int MinDelayMs, int MaxDelayMs, float MaxDistance);
+
+public sealed record RouteZone(Vec3 Position, float Radius, IReadOnlyList<string> Activates);

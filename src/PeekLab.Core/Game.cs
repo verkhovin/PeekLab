@@ -1,0 +1,117 @@
+using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
+using CounterStrikeSharp.API.Modules.Cvars;
+using CounterStrikeSharp.API.Modules.Utils;
+using PeekLab.Api;
+
+namespace PeekLab.Core;
+
+/// <summary>Small wrappers around engine calls. Main thread only.</summary>
+internal static class Game
+{
+    public static CCSPlayerPawn? Pawn(int slot) =>
+        Utilities.GetPlayerFromSlot(slot) is { IsValid: true, PawnIsAlive: true } c
+        && c.PlayerPawn.Value is { IsValid: true, AbsOrigin: not null } pawn ? pawn : null;
+
+    public static IEnumerable<CCSPlayerController> Bots() =>
+        Utilities.GetPlayers().Where(p => p is { IsValid: true, IsBot: true, IsHLTV: false });
+
+    public static Vec3 ToVec3(Vector v) => new(v.X, v.Y, v.Z);
+    public static Vector ToVector(Vec3 v) => new(v.X, v.Y, v.Z);
+
+    public static Vec3 Position(CCSPlayerPawn pawn) => ToVec3(pawn.AbsOrigin!);
+
+    public static Vec3 Eyes(CCSPlayerPawn pawn) => Above(pawn, pawn.ViewOffset.Z);
+
+    /// <summary>The middle of the head. The eyes are at its back edge, so shots at the eyes can miss from the side.</summary>
+    public static Vec3 Head(CCSPlayerPawn pawn)
+    {
+        const float forward = 5; // Measured, see docs/findings.md
+        var (sin, cos) = MathF.SinCos(pawn.EyeAngles.Y * MathF.PI / 180);
+        var eyes = Eyes(pawn);
+        return eyes with { X = eyes.X + cos * forward, Y = eyes.Y + sin * forward };
+    }
+
+    public static Vec3 Chest(CCSPlayerPawn pawn) => Above(pawn, pawn.ViewOffset.Z - 16);
+
+    private static Vec3 Above(CCSPlayerPawn pawn, float height)
+    {
+        var o = Position(pawn);
+        return o with { Z = o.Z + height };
+    }
+
+    public static void Teleport(CCSPlayerPawn pawn, Vec3 to, float pitch, float yaw) =>
+        pawn.Teleport(ToVector(to), new QAngle(pitch, yaw, 0), new Vector(0, 0, 0));
+
+    /// <summary>True when nothing solid is between two points. Players do not block the view.</summary>
+    public static bool Sees(CCSPlayerPawn viewer, Vec3 from, Vec3 to) =>
+        !Trace.TraceEndShape(ToVector(from), ToVector(to), viewer, new TraceOptions
+        {
+            InteractsWith = Contents.Solid | Contents.BlockLos | Contents.CsgoOpaque,
+            InteractsExclude = Contents.Player,
+        }).DidHit();
+
+    /// <summary>True when a player can stand at a place and get there in a straight line.</summary>
+    public static bool CanStandAt(CCSPlayerPawn pawn, Vec3 from, Vec3 to)
+    {
+        var options = new TraceOptions { InteractsWith = Contents.Solid | Contents.PlayerClip, InteractsExclude = Contents.Player };
+        // Raised a little, so that the floor and small steps do not count as walls.
+        Vector Up(Vec3 v) => new(v.X, v.Y, v.Z + 18);
+        var (mins, maxs) = (new Vector(-16, -16, 0), new Vector(16, 16, 54));
+        if (Trace.TraceHullShape(Up(from), Up(to), mins, maxs, pawn, options).DidHit()) return false;
+        // No drop below it either. Slopes and the small gap under the feet are fine.
+        return Trace.TraceEndShape(Up(to), new Vector(to.X, to.Y, to.Z - 12), pawn, options).DidHit();
+    }
+
+    /// <summary>Full health, armour and ammo. Gives the weapon only when it is missing, which avoids the draw animation.</summary>
+    public static void Equip(CCSPlayerController player, CCSPlayerPawn pawn, string weapon)
+    {
+        var name = $"weapon_{weapon}";
+        if (Weapons(pawn).All(w => WeaponName(w) != name))
+        {
+            player.RemoveWeapons();
+            player.GiveNamedItem(name);
+            player.GiveNamedItem("weapon_knife");
+        }
+        player.GiveNamedItem("item_assaultsuit");
+        pawn.Health = pawn.MaxHealth;
+        Utilities.SetStateChanged(pawn, "CBaseEntity", "m_iHealth");
+        foreach (var w in Weapons(pawn))
+        {
+            if (w.As<CCSWeaponBase>().VData is not { MaxClip1: > 0 } data) continue;
+            w.Clip1 = data.MaxClip1;
+            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_iClip1");
+            w.ReserveAmmo[0] = data.PrimaryReserveAmmoMax;
+            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_pReserveAmmo");
+        }
+    }
+
+    private static List<CBasePlayerWeapon> Weapons(CCSPlayerPawn pawn) =>
+        pawn.WeaponServices?.MyWeapons.Select(h => h.Value).Where(w => w is { IsValid: true }).Select(w => w!).ToList() ?? [];
+
+    // Variants such as the USP-S and M4A1-S share an entity name, so the item number decides.
+    private static string WeaponName(CBasePlayerWeapon w) => w.AttributeManager.Item.ItemDefinitionIndex switch
+    {
+        60 => "weapon_m4a1_silencer",
+        61 => "weapon_usp_silencer",
+        63 => "weapon_cz75a",
+        64 => "weapon_revolver",
+        23 => "weapon_mp5sd",
+        _ => w.DesignerName,
+    };
+
+    public static void Freeze(CCSPlayerPawn pawn, bool frozen)
+    {
+        var type = frozen ? MoveType_t.MOVETYPE_NONE : MoveType_t.MOVETYPE_WALK;
+        if (pawn.ActualMoveType == type) return;
+        pawn.MoveType = pawn.ActualMoveType = type;
+        Utilities.SetStateChanged(pawn, "CBaseEntity", "m_MoveType");
+    }
+
+    public static string? ReadCvar(string name) => name switch
+    {
+        "bot_quota" => ConVar<int>.Find(name)?.Value.ToString(),
+        "bot_join_after_player" => ConVar<bool>.Find(name)?.Value is { } on ? (on ? "1" : "0") : null,
+        _ => ConVar<string>.Find(name)?.Value,
+    };
+}

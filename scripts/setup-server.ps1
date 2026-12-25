@@ -1,5 +1,5 @@
 <#
-Creates a CS2 dedicated server for the milestone 0 spikes, in its own folder.
+Creates a CS2 dedicated server for PeekLab, in its own folder.
 
   -LinkFrom <CS2 folder>  Reuse the big .vpk files of an installed game through hard links and copy the rest.
                           Needs a few GB, not a full download. Must be on the same drive. The installed game is only read.
@@ -70,5 +70,5 @@ if ($text -notmatch 'csgo/addons/metamod') {
     [IO.File]::WriteAllText($gi, $patched)
 }
 
-& (Join-Path $PSScriptRoot 'deploy-spikes.ps1') -ServerDir $ServerDir
-Write-Host "Server is ready in $ServerDir. Start it with scripts\start-spike-server.ps1"
+& (Join-Path $PSScriptRoot 'deploy.ps1') -ServerDir $ServerDir
+Write-Host "Server is ready in $ServerDir. Start it with scripts\start-server.ps1"

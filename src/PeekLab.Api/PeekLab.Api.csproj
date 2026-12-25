@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- No game references here: modes and the game-free rules both build on this. -->
+</Project>

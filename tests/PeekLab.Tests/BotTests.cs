@@ -1,0 +1,253 @@
+using PeekLab.Api;
+using PeekLab.Domain;
+using Xunit;
+
+namespace PeekLab.Tests;
+
+public class BotTests
+{
+    private const float Dt = 1 / 64f;
+
+    /// <summary>A bot in a world with CS2-like ground movement: 8 directions, 215 u/s, acceleration and friction.</summary>
+    private sealed class World
+    {
+        public readonly BotBrain Brain;
+        public readonly List<double> Shots = [];
+        public readonly List<int> Sightings = [];
+        public readonly List<string> Warnings = [];
+        public double Now;
+        public Vec3 Position, Velocity, Player = new(600, 0, 0);
+        public bool Visible, Blocked, MaySwing = true;
+        public int Resets;
+        public BotOutput Last;
+        public double Farthest;
+
+        public World(ModeSettings settings, SwingData? swing = null, float yaw = 0)
+        {
+            var spot = new BotSpot("a", default, yaw, Stance.Stand, swing, 1, 0);
+            Brain = new(new(spot, swing is not null), default, settings, new SeededRandom(7), 0);
+            Brain.Spotted += Sightings.Add;
+            Brain.Warning += Warnings.Add;
+        }
+
+        public void Run(double seconds, Func<bool>? until = null)
+        {
+            for (var end = Now + seconds; Now < end && until?.Invoke() != true;)
+            {
+                var head = new Vec3(Player.X, Player.Y, 64);
+                Last = Brain.Tick(new(Now, Dt, Visible, Visible, new(Position.X, Position.Y, 64), head, head, Position, Velocity, MaySwing));
+                if (Last.Fire) Shots.Add(Now);
+                if (Last.ResetToSpot) { Resets++; Position = default; Velocity = default; }
+                Move();
+                Now += Dt;
+            }
+        }
+
+        private void Move()
+        {
+            var speed = Velocity.FlatLength;
+            var keep = speed < 0.1f ? 0 : Math.Max(0, speed - Math.Max(speed, 80) * 5.2f * Dt) / speed;
+            var (vx, vy) = (Velocity.X * keep, Velocity.Y * keep);
+            if ((Last.Forward, Last.Left) != (0, 0))
+            {
+                var dir = Last.Yaw * MathF.PI / 180 + MathF.Atan2(Last.Left, Last.Forward);
+                var (dx, dy) = (MathF.Cos(dir), MathF.Sin(dir));
+                var add = Math.Clamp(215 - (vx * dx + vy * dy), 0, 5.5f * 215 * Dt);
+                (vx, vy) = (vx + dx * add, vy + dy * add);
+            }
+            Velocity = Blocked ? default : new(vx, vy, 0);
+            Position = new(Position.X + Velocity.X * Dt, Position.Y + Velocity.Y * Dt, 0);
+            Farthest = Math.Max(Farthest, Position.FlatLength);
+        }
+    }
+
+    private static readonly ModeSettings Exact = new() { ReactionSpreadMs = 0, AimErrorDeg = 0 };
+    private static SwingData Swing(SwingStyle style, params Side[] sides) => new(sides, [style], 200, 400, 96);
+
+    [Fact]
+    public void Static_bot_waits_for_the_player_and_then_for_its_reaction()
+    {
+        var w = new World(Exact);
+        w.Run(2);
+        Assert.Equal(BotState.Holding, w.Brain.State);
+        Assert.Empty(w.Shots);
+        w.Visible = true;
+        w.Run(1);
+        Assert.Equal(BotState.Fighting, w.Brain.State);
+        Assert.InRange(w.Shots[0] - 2, 0.45, 0.45 + 2 * Dt);
+        Assert.InRange(w.Shots[1] - w.Shots[0], 0.4, 0.4 + 2 * Dt);
+    }
+
+    [Fact]
+    public void Hiding_cancels_the_shot_and_the_second_sighting_is_faster()
+    {
+        var w = new World(Exact) { Visible = true };
+        w.Run(0.4);
+        w.Visible = false;
+        w.Run(1);
+        Assert.Empty(w.Shots);
+        Assert.Equal(BotState.Holding, w.Brain.State);
+        var again = w.Now;
+        w.Visible = true;
+        w.Run(0.5);
+        Assert.Equal([1, 2], w.Sightings);
+        Assert.InRange(w.Shots[0] - again, 0.25, 0.25 + 2 * Dt);
+    }
+
+    [Fact]
+    public void A_short_flicker_is_the_same_sighting_but_restarts_the_reaction()
+    {
+        var w = new World(Exact) { Visible = true };
+        w.Run(0.4);
+        w.Visible = false;
+        w.Run(0.1);
+        var again = w.Now;
+        w.Visible = true;
+        w.Run(0.6);
+        Assert.Equal([1], w.Sightings);
+        Assert.InRange(w.Shots[0] - again, 0.45, 0.45 + 2 * Dt);
+    }
+
+    [Fact]
+    public void Reaction_spread_stays_in_its_range()
+    {
+        var settings = Exact with { ReactionSpreadMs = 60, RepeekReactionMs = 450 };
+        var w = new World(settings);
+        var times = new List<double>();
+        for (var i = 0; i < 100; i++)
+        {
+            w.Visible = false; w.Run(0.3); w.Shots.Clear();
+            var seen = w.Now;
+            w.Visible = true; w.Run(1, () => w.Shots.Count > 0);
+            times.Add(w.Shots[0] - seen);
+        }
+        Assert.InRange(times.Min(), 0.39, 0.41);
+        Assert.InRange(times.Max(), 0.49, 0.51 + 2 * Dt);
+    }
+
+    [Fact]
+    public void Turns_over_several_ticks()
+    {
+        var w = new World(Exact, yaw: 40) { Visible = true };
+        float last = 40, biggest = 0;
+        for (var i = 0; i < 64; i++)
+        {
+            w.Run(Dt / 2);
+            biggest = Math.Max(biggest, Math.Abs(last - w.Last.Yaw));
+            last = w.Last.Yaw;
+        }
+        Assert.InRange(last, -0.1f, 0.1f);
+        Assert.InRange(biggest, 1, 10);
+    }
+
+    [Fact]
+    public void Keeps_shooting_at_a_strafing_player()
+    {
+        var w = new World(Exact with { ShotIntervalMs = 200 }) { Visible = true, Player = new(300, -150, 0) };
+        for (var i = 0; i < 90; i++) { w.Player = new(300, w.Player.Y + 215 * Dt, 0); w.Run(Dt / 2); }
+        Assert.InRange(w.Shots.Count, 4, 6);
+    }
+
+    [Fact]
+    public void Aim_error_is_used_and_limited()
+    {
+        var w = new World(Exact with { AimErrorDeg = 2, ShotIntervalMs = 200 }) { Visible = true };
+        var errors = new List<float>();
+        for (var i = 0; i < 1500; i++) { w.Run(Dt / 2); if (w.Last.Fire) errors.Add(MathF.Sqrt(w.Last.Yaw * w.Last.Yaw + w.Last.Pitch * w.Last.Pitch)); }
+        Assert.InRange(errors.Max(), 1.2f, 2.3f);
+        Assert.True(errors.Count > 50);
+    }
+
+    [Theory]
+    [InlineData(Side.Left, 0f)]
+    [InlineData(Side.Right, 0f)]
+    [InlineData(Side.Left, 37f)]
+    public void Wide_swing_stops_fights_hides_and_swings_again(Side side, float yaw)
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, side), yaw);
+        w.Run(3, () => w.Brain.State == BotState.Fighting);
+        Assert.Equal(BotState.Fighting, w.Brain.State);
+        Assert.InRange(w.Velocity.FlatLength, 0, 20);
+        Assert.InRange(w.Position.FlatLength, 40, 110);
+        var angle = MathF.Atan2(w.Position.Y, w.Position.X) * 180 / MathF.PI - yaw;
+        Assert.InRange(AimMath.NormalizeYaw(angle) * (side == Side.Left ? 1 : -1), 80, 100);
+
+        w.Visible = true;
+        w.Run(1);
+        Assert.NotEmpty(w.Shots);
+        w.Visible = false;
+        w.Run(4, () => w.Brain.State == BotState.Hidden);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        Assert.InRange(w.Position.FlatLength, 0, 12);
+        w.Run(2, () => w.Brain.State == BotState.Swinging);
+        Assert.Equal(BotState.Swinging, w.Brain.State);
+        Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Jiggle_returns_without_shooting()
+    {
+        var w = new World(Exact with { ReactionMs = 0, RepeekReactionMs = 0 }, Swing(SwingStyle.Jiggle, Side.Left)) { Visible = true };
+        w.Run(5);
+        Assert.Empty(w.Shots);
+        Assert.InRange(w.Farthest, 8, 70);
+        Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Waits_until_it_may_swing()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left)) { MaySwing = false };
+        w.Run(3);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        w.MaySwing = true;
+        w.Run(Dt / 2);
+        Assert.Equal(BotState.Swinging, w.Brain.State);
+        Assert.True(w.Brain.IsOut);
+    }
+
+    [Fact]
+    public void Stuck_bot_warns_and_goes_back_to_its_spot()
+    {
+        var w = new World(Exact with { SwingMinMs = 900 }, Swing(SwingStyle.Wide, Side.Left));
+        w.Run(2, () => w.Position.FlatLength > 40);
+        w.Blocked = true;
+        w.Run(2, () => w.Resets > 0);
+        Assert.Equal((1, BotState.Hidden, 2), (w.Resets, w.Brain.State, w.Warnings.Count));
+    }
+
+    [Fact]
+    public void Pushed_too_far_returns_with_a_warning()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left));
+        w.Run(2, () => w.Brain.State == BotState.Swinging);
+        w.Position = new(0, 200, 0);
+        w.Run(Dt / 2);
+        Assert.Equal(BotState.Returning, w.Brain.State);
+        Assert.Contains("limit is 96", Assert.Single(w.Warnings));
+    }
+
+    [Fact]
+    public void Dead_bot_does_nothing()
+    {
+        foreach (var swing in new[] { null, Swing(SwingStyle.Wide, Side.Left) })
+        {
+            var w = new World(Exact, swing) { Visible = true };
+            w.Run(0.3);
+            w.Brain.Die();
+            w.Run(2);
+            Assert.Equal(BotState.Dead, w.Brain.State);
+            Assert.Empty(w.Shots);
+            Assert.Equal((0f, 0f), (w.Last.Forward, w.Last.Left));
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0, 1, 0)]
+    [InlineData(90, 0, 0, 1)]
+    [InlineData(-90, 0, 0, -1)]
+    [InlineData(30, 0, 1, 1)]
+    [InlineData(179, -179, 1, 0)]
+    public void Keys_follow_the_view(float world, float view, float forward, float left) =>
+        Assert.Equal((forward, left), AimMath.KeysToward(world, view));
+}

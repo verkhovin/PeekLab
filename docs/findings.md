@@ -67,3 +67,37 @@ Fill in while following `test-plan-0.md`.
 | Hiding cancels the shot, smooth aim, returning after death | Yes |
 | Panel shows and clicks arrive | Not tested, needs the Workshop addon. The first `!sp_hud` disconnected the player, see "Custom HUD" |
 | Server and game run together on one PC | Yes |
+
+# Milestone 1 findings
+
+Measured on a real server on 25 December 2026, with a second bot in the place of the player.
+
+## What we learned
+
+- **Reading the game time during a map end crashes the server.** `Server.CurrentTime` is an access violation inside `OnMapEnd`, because the engine has already removed its globals. Do nothing with the engine there. The session is dropped, and bot settings go back when the next map starts.
+- **The middle of the head is about 5 units in front of the eyes.** The eyes are at the back edge of the head hitbox. CounterStrikeSharp has no call to read a bone position, so `Game.Head` uses this offset.
+- **Fast single shots build up recoil.** With 200 ms between AK shots, 16 of 128 bot shots hit. With 400 ms, 16 of 43 hit. The default is 400.
+- **A player origin is slightly above the floor.** A check for ground must reach a few units lower than the origin.
+- **The view angle of a bot can be out of date right after a teleport.** Use the angle that was asked for.
+- **CS2 protects respawned players during warmup, even with `mp_respawn_immunitytime 0`.** The model turns pale blue and takes no damage. Only `-1` turns it off, so our server settings use that. The self-test checks it. Found by the project owner while playing.
+- Respawning and reusing bots takes 0.48 seconds from the end of one rep to the start of the next, including 0.4 seconds of result message. Adding a bot takes about a second.
+
+## Changes to the spec, for the owner to accept or refuse
+
+1. **Bots are reused, not removed, between reps** (section 7, Loading). Removing and adding them would use up most of the 1.5 seconds. All bots are removed when the session stops.
+2. **A new setting, `shotIntervalMs`** (section 6), with a default of 400. The spec does not say how fast a bot keeps shooting.
+3. **The arena models are in `PeekLab.Api`**, not `PeekLab.Domain` (section 4), because modes need them and may only use the Api.
+4. **The mode interface changed** (section 12): `PlanRep` also gets the previous spots, to avoid repeats. `Summarize` turns results into stats. `OnZoneEntered` and commands to a single bot are left out until Hold and Clear need them.
+5. **`!restart` plays the same rep again**, with the same bot place.
+6. **One session at a time** on the server, because bot settings belong to the whole server. Player settings are kept per slot.
+
+## Not done yet
+
+- Presets from files. The order of settings already has a place for them.
+- Swinging bots are used only by the self-test, where the stand-in swings. Hold will be the first mode with them.
+
+## Automatic test result
+
+`start-server.ps1 -SelfTest 50`, final build: 50 reps in a row, 0 failed checks, no stuck or leftover bot. The longest pause between reps was 0.48 seconds. `!restart`, `!stop`, an error during a session, a map change and a leaving player all clean up.
+
+A person still has to play it: see [test-plan-1.md](test-plan-1.md).

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The mode's rules only, without its plugin class, so the tests need no game files. -->
+    <Compile Include="../../src/PeekLab.Modes.Repeek/RepeekMode.cs" />
+    <None Include="../../content/**/*.json" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../src/PeekLab.Domain/PeekLab.Domain.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game-free on purpose. Never reference CounterStrikeSharp from here. -->
+  <ItemGroup>
+    <ProjectReference Include="../PeekLab.Api/PeekLab.Api.csproj" />
+  </ItemGroup>
+</Project>

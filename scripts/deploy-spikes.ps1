@@ -3,7 +3,7 @@ param([string]$ServerDir = (Join-Path $HOME 'PeekLab-server'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $csgo = Join-Path $ServerDir 'game\csgo'
-if (-not (Test-Path $csgo)) { throw "No server in $ServerDir. Run setup-spike-server.ps1 first." }
+if (-not (Test-Path $csgo)) { throw "No server in $ServerDir. Run setup-server.ps1 first." }
 $running = Get-Process cs2 -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$ServerDir\*" }
 if ($running) { throw 'Close the test server window first. Your game can stay open.' }
 
