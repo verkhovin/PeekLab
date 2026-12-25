@@ -20,7 +20,7 @@ It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The commun
 
 ### Not in v1
 
-- Linux support, including Docker and Linux builds or tests
+- Linux builds, tests and Docker. Shared code stays portable, so that hosting on Linux is possible later
 - Remote use, hosted servers, accounts and payments. The design must allow them later, see section 10
 - A clickable menu or HUD inside CS2, and the Workshop addon it would need
 - Automatic difficulty (Elo or "smart" mode)
@@ -579,7 +579,7 @@ Small throwaway plugins that answer the open questions. Write the results in `do
 - Automatic difficulty
 - Two players
 - More maps
-- Linux support, if people ask for it
+- Linux, which hosting needs. Every dependency already has a Linux version. First run the self-test on a Linux server and measure memory and processor use per player
 
 ## 15. Testing
 
@@ -606,7 +606,7 @@ For each milestone, also write `docs/test-plan-<n>.md`: short numbered steps for
 5. Keep commits small. Run the tests before each one.
 6. If this spec turns out to be wrong or impractical, propose a change instead of quietly working around it.
 7. Do not add features outside the current milestone.
-8. Target Windows only. Write scripts in PowerShell, and do not add Linux code paths, Docker files or Linux CI jobs.
+8. Build and test on Windows only, and write scripts in PowerShell. Keep the C# and web code portable: no Windows-only APIs, `Path.Combine` for paths, and exact upper and lower case in file names. What differs per system, such as starting the CS2 server, goes behind one interface. Do not add Docker files or Linux CI jobs yet.
 
 ## 17. Open decisions for the project owner
 
