@@ -1,0 +1,15 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/custom_game/peeklab_spike.vcss_c" />
+	</styles>
+	<!-- The outer panel must not have an id. -->
+	<Panel class="spike-screen" hittest="false">
+		<Panel id="spike_window" class="spike-window" hittest="true">
+			<Label class="spike-title" text="PeekLab HUD spike" />
+			<Label id="spike_count" class="spike-text" text="{s:text}" />
+			<Panel class="spike-track"><Panel id="spike_bar" class="spike-bar" /></Panel>
+			<Button id="spike_click" class="spike-button"><Label class="spike-text" text="Click me" /></Button>
+			<Button id="spike_close" class="spike-button"><Label class="spike-text" text="Close" /></Button>
+		</Panel>
+	</Panel>
+</root>

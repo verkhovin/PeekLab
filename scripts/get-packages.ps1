@@ -1,0 +1,32 @@
+# Downloads the pinned packages to .cache, checks their hashes, and puts BotControllerApi.dll in lib for the build.
+param([switch]$ApiOnly)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+$root = Split-Path -Parent $PSScriptRoot
+$cache = Join-Path $root '.cache'
+New-Item -ItemType Directory -Force $cache, (Join-Path $root 'lib') | Out-Null
+
+foreach ($p in (Get-Content (Join-Path $root 'versions.json') -Raw | ConvertFrom-Json).packages) {
+    $isApi = $p.name -eq 'BotController (CSS API)'
+    if ($ApiOnly -and -not $isApi) { continue }
+    $zip = Join-Path $cache (Split-Path -Leaf $p.url)
+    if (-not (Test-Path $zip)) {
+        Write-Host "Downloading $($p.name) $($p.version)"
+        Invoke-WebRequest $p.url -OutFile $zip -UseBasicParsing
+    }
+    $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+    if ($hash -ne $p.sha256) {
+        Remove-Item $zip
+        throw "$($p.name): hash is $hash, expected $($p.sha256). The download was removed."
+    }
+    if ($isApi) {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+        try {
+            $entry = $archive.Entries | Where-Object Name -eq 'BotControllerApi.dll'
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $root 'lib\BotControllerApi.dll'), $true)
+        } finally { $archive.Dispose() }
+    }
+}
+Write-Host 'Packages are ready.'

@@ -1,0 +1,30 @@
+{
+  "checkedAgainst": { "cs2Build": "27459479", "cs2Patch": "1.42.0.2", "date": "2026-12-25" },
+  "packages": [
+    {
+      "name": "Metamod:Source", "version": "2.0.0-git1494",
+      "url": "https://mms.alliedmods.net/mmsdrop/2.0/mmsource-2.0.0-git1494-windows.zip",
+      "sha256": "ee8d163a67aa17b524f50b3b747d65865ca3337bd1d08ea14634e4556ca13f10"
+    },
+    {
+      "name": "CounterStrikeSharp", "version": "1.0.381",
+      "url": "https://github.com/roflmuffin/CounterStrikeSharp/releases/download/v1.0.381/counterstrikesharp-with-runtime-windows-1.0.381.zip",
+      "sha256": "df2167c937686b7f7e9612924f5ecf669be33a666dd7e4c690be6954d40944ac"
+    },
+    {
+      "name": "BotController (Metamod)", "version": "0.10.3",
+      "url": "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-MM-windows-0.10.3.zip",
+      "sha256": "7c09a5301ce02d153b800d9caf1a588378eb7d2b00949d44dca82137bb0c20e8"
+    },
+    {
+      "name": "BotController (CSS API)", "version": "0.10.3",
+      "url": "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-CSS-API-0.10.3.zip",
+      "sha256": "49d47a7311e5389d1c54e42d1ad59ac453a023d28528083f4f47a9f228f4f6ea"
+    },
+    {
+      "name": "MultiAddonManager", "version": "1.7.5",
+      "url": "https://github.com/Source2ZE/MultiAddonManager/releases/download/v1.7.5/MultiAddonManager-v1.7.5-windows.zip",
+      "sha256": "9bf94b8ce32fc13a9dcd062ac954518be9f59cf1abff78ebe0f1988c0c8a99e7"
+    }
+  ]
+}
