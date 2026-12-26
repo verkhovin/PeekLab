@@ -111,9 +111,17 @@ public sealed class LibraryService(IContentStore store, PluginLink link, LiveFee
         {
             if (store.Load(user).BuiltIn(item.Kind, item.Id) == true) return "Built-in content cannot be deleted.";
             if (!store.Delete(user, item.Kind, item.Id)) return "It does not exist any more.";
+            if (item.Kind == ContentKind.ArenaSet) store.DeleteDraft(user, item.Id);
         }
         await Changed();
         return null;
+    }
+
+    /// <summary>Adds or replaces a set of the user. The caller has checked it.</summary>
+    public async Task Put(string user, Api.ArenaSet set, JsonObject json)
+    {
+        lock (_lock) store.Save(user, set, json);
+        await Changed();
     }
 
     private async Task Changed()

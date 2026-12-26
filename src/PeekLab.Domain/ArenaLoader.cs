@@ -14,6 +14,9 @@ public sealed record ArenaLoadResult(IReadOnlyList<ArenaSet> Sets, IReadOnlyList
 
 public static class ArenaLoader
 {
+    /// <summary>Whether a text can be an ID. IDs are also file names.</summary>
+    public static bool IsId(string text) => ContentNode.IsId(text);
+
     /// <summary>Loads every arena set below a folder. A bad file is reported and skipped.</summary>
     public static ArenaLoadResult LoadFolder(string folder)
     {

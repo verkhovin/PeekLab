@@ -130,7 +130,7 @@ dialog h2 { font-size: 20px; overflow-wrap: anywhere; }
 dialog .field { justify-content: space-between; }
 dialog .field input { flex: 0 1 300px; min-width: 0; }
 .drop { position: fixed; inset: 12px; display: grid; place-items: center; border: 2px dashed var(--you); border-radius: 12px; background: #14181aee; font-size: 20px; pointer-events: none; z-index: 5; }
-.notes { position: fixed; left: 50%; bottom: 92px; translate: -50%; width: max-content; max-width: calc(100vw - 32px); z-index: 6; }
+.notes { position: fixed; left: 50%; bottom: 92px; translate: -50%; width: max-content; max-width: calc(100vw - 32px); z-index: 6; pointer-events: none; }
 .note { padding: 11px 18px; border-radius: 8px; background: var(--text); color: var(--ground); }
 .note.bad { background: #ffd9d0; color: #48150b; }
 
@@ -143,3 +143,78 @@ dialog .field input { flex: 0 1 300px; min-width: 0; }
   .notes { bottom: 170px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* The arena editor fills the window. */
+#root:has(> .editing:not([hidden])) { display: flex; flex-direction: column; height: 100dvh; }
+.editing { flex: 1; min-height: 0; }
+.editing:not([hidden]) ~ .notes { bottom: 20px; }
+.editing .blank button { justify-self: center; }
+.editor { height: 100%; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 340px; }
+.bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 28px; border-bottom: 1px solid var(--line); }
+.title { display: grid; min-width: 0; margin-inline: 6px 10px; }
+.title strong { font: 600 17px/1.2 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grow { flex: 1; }
+.tools { display: flex; align-items: center; gap: 6px; padding: 8px 16px 8px 28px; min-height: 53px; }
+.tools > button { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tools small { flex: 1; min-width: 0; margin-left: 8px; }
+kbd { font: 12px "Cascadia Mono", Consolas, monospace; color: var(--quiet); }
+.choice { display: flex; gap: 4px; margin-left: auto; }
+.choice button { padding-inline: 9px; white-space: nowrap; }
+.editor aside { grid-column: 2; grid-row: 2 / 4; overflow-y: auto; padding: 16px 20px 40px; border-left: 1px solid var(--line); display: grid; align-content: start; gap: 8px; }
+.editor aside section { display: grid; gap: 8px; padding-bottom: 16px; }
+.editor aside .field { flex-wrap: wrap; }
+.editor aside .field > input { flex: 1; width: 0; min-width: 120px; }
+.editor aside p { font-size: 14px; }
+h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.actions.left { justify-content: flex-start; margin-top: 6px; }
+.tabs { display: grid; gap: 4px; }
+.tabs button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.todo { display: grid; gap: 8px; font-size: 14px; }
+.todo li { padding-left: 12px; border-left: 3px solid var(--you); }
+.todo .error { border-color: var(--bot); }
+.todo .link, .todo .link:hover:not(:disabled) { color: var(--text); text-align: left; }
+
+.map { position: relative; min-height: 0; background: #0d1011; overflow: hidden; }
+.map svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+.map svg:active { cursor: grabbing; }
+.map svg.placing { cursor: crosshair; }
+.map svg.placing.no { cursor: not-allowed; }
+.ground path { fill: color-mix(in oklab, #2a3336, #a9b8b8 var(--height)); }
+.map .route { stroke-dasharray: 7 5; pointer-events: none; }
+.item .dot { stroke: #0d1011; stroke-width: 2; }
+.item.spawn .dot, .item.spawn .look { fill: var(--you); }
+.item.bot .dot, .item.bot .look { fill: var(--bot); }
+.item .look { stroke: #0d1011; stroke-width: 1.5; }
+.item .low { fill: none; stroke: #0d1011; stroke-width: 2.5; pointer-events: none; }
+.item text { fill: #0d1011; font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.item .hit { fill: transparent; stroke: none; }
+.item.on .dot { stroke: #fff; stroke-width: 2.5; }
+.item.away { opacity: .25; }
+.item.away:not(.on) { pointer-events: none; }
+.grab { cursor: move; }
+.item.zone .dot { fill: #5aa9e6; }
+.area { fill: #5aa9e6; fill-opacity: .14; stroke: #5aa9e6; stroke-width: 1.5; pointer-events: none; }
+.edge { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: nwse-resize; }
+.item.on .area { stroke-width: 2.5; }
+.alert { pointer-events: none; }
+.alert circle { fill: #fff; stroke: #b3261e; stroke-width: 2; }
+.item .alert text { fill: #b3261e; font-size: 11px; }
+.swing { stroke: var(--bot); stroke-width: 3; }
+.end { fill: var(--bot); stroke: #0d1011; }
+.handle { cursor: pointer; }
+.handle path { fill: #fff; stroke: #0d1011; stroke-width: 1; }
+.handle.turn path { stroke: #fff; stroke-width: 2; stroke-dasharray: 2 3; }
+.handle.turn circle:not(.hit) { fill: #fff; stroke: #0d1011; }
+.zoom { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 6px; }
+.zoom button:not(:last-child) { width: 40px; padding: 0; font-size: 19px; }
+.ask { position: absolute; display: grid; gap: 6px; width: 180px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); }
+.ask button { display: flex; justify-content: space-between; align-items: baseline; }
+dialog form { display: grid; gap: 14px; }
+dialog .field select { max-width: none; }
+@media (max-width: 960px) {
+  .editor { grid-template: auto auto minmax(240px, 1fr) minmax(0, 40%) / minmax(0, 1fr); }
+  .editor aside { grid-column: 1; grid-row: 4; border-left: 0; border-top: 1px solid var(--line); }
+  .tools small { display: none; }
+  .bar { flex-wrap: wrap; }
+}

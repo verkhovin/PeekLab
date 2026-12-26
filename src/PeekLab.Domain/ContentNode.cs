@@ -191,4 +191,6 @@ internal sealed partial class ContentNode(JsonElement json, string path, string 
 
     [GeneratedRegex("^[a-z0-9][a-z0-9_-]{0,63}$")]
     private static partial Regex IdPattern();
+
+    public static bool IsId(string id) => IdPattern().IsMatch(id);
 }

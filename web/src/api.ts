@@ -47,7 +47,22 @@ export interface ArenaSet {
 }
 export interface Preset { id: string; name: string; mode?: string | null; settings: Values; builtIn: boolean }
 export interface Issue { isError: boolean; text: string }
-export interface Library { sets: ArenaSet[]; presets: Preset[]; issues: Issue[] }
+/** Unsaved work of the editor. It has the ID of the set that it becomes. */
+export interface Draft { id: string; name: string; map: string; mode: string; arenas: number; isNew: boolean }
+export interface Library { sets: ArenaSet[]; presets: Preset[]; issues: Issue[]; drafts: Draft[] }
+
+/** A map seen from above. The pictures start at x, y in the game and are as wide and high as size. */
+export interface MapInfo {
+  id: string; x: number; y: number; size: number
+  floors: { name: string; min: number; max: number; hasPicture: boolean }[]
+  /** x, y, z, x, y, z, and so on. */
+  corners: number[]
+  /** Where somebody can walk. Each shape is a list of corners. */
+  shapes: number[][]
+}
+export interface EditorIssue { isError: boolean; arena?: string; field: string; message: string }
+/** The JSON can have fields that this page does not know. They must survive. */
+export interface EditorFile { json: unknown; isDraft: boolean; copyOf?: string; issues: EditorIssue[] }
 
 export type Kind = 'arenaSet' | 'preset'
 export interface ContentRef { kind: Kind; id: string }
@@ -63,10 +78,10 @@ export class Problem extends Error {}
 
 const local = '/api/servers/local'
 
-async function send(path: string, body: unknown = {}): Promise<Response> {
+async function send(path: string, body: unknown = {}, more: RequestInit = {}): Promise<Response> {
   let answer: Response
   try {
-    answer = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    answer = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), ...more })
   } catch {
     throw new Problem('PeekLab is not running any more. Start it again.')
   }
@@ -78,6 +93,7 @@ async function send(path: string, body: unknown = {}): Promise<Response> {
 
 async function get<T>(path: string): Promise<T> {
   const answer = await fetch(path)
+  if (answer.status === 409) throw new Problem(((await answer.json()) as { problem: string }).problem)
   if (!answer.ok) throw new Problem(`Could not load ${path} (${answer.status}).`)
   return (await answer.json()) as T
 }
@@ -86,6 +102,18 @@ export const api = {
   settings: () => get<Setting[]>('/api/settings'),
   weapons: () => get<string[]>('/api/weapons'),
   library: () => get<Library>('/api/library'),
+
+  /** The modes that come with PeekLab. Known without a server. */
+  modes: () => get<Mode[]>('/api/modes'),
+
+  map: (id: string) => get<MapInfo>(`/api/maps/${id}`),
+  picture: (id: string, floor: number) => `/api/maps/${id}/floors/${floor}`,
+  newArenas: async (map: string, mode: string, name: string, author: string) => (await (await send('/api/editor/new', { map, mode, name, author })).json()) as EditorFile,
+  openArenas: async (id: string) => (await (await send('/api/editor/open', { id })).json()) as EditorFile,
+  /** @param leaving The page is about to close, and the browser finishes the request. It does that only for small ones. */
+  keepDraft: async (text: string, leaving = false) => ((await (await send('/api/editor/keep', { text }, { keepalive: leaving && text.length < 50_000 })).json()) as { issues: EditorIssue[] }).issues,
+  saveArenas: (text: string) => send('/api/editor/save', { text }),
+  discardDraft: (id: string) => send('/api/editor/discard', { id }),
 
   startServer: (map: string) => send(`${local}/start`, { map }),
   stopServer: () => send(`${local}/stop`),

@@ -25,6 +25,11 @@ public interface IContentStore
     void Save(string user, Preset preset, JsonObject json);
     /// <summary>Returns false when the user has no such item.</summary>
     bool Delete(string user, ContentKind kind, string id);
+
+    /// <summary>Unfinished arena sets of the editor. The ID is the one of the file, whatever the JSON says.</summary>
+    IReadOnlyList<(string Id, JsonObject Json)> Drafts(string user);
+    void SaveDraft(string user, string id, JsonObject json);
+    void DeleteDraft(string user, string id);
 }
 
 /// <summary>Files of the one local user. File names come only from checked IDs, never from a request.</summary>
@@ -32,6 +37,7 @@ public sealed class FileContentStore(PanelOptions options) : IContentStore
 {
     private string Arenas => Path.Combine(options.DataDir, "arenas");
     private string Presets => Path.Combine(options.DataDir, "presets");
+    private string DraftFolder => Path.Combine(options.DataDir, "drafts");
 
     public Library Load(string user)
     {
@@ -53,6 +59,27 @@ public sealed class FileContentStore(PanelOptions options) : IContentStore
         if (path is null) return false;
         File.Delete(path);
         return true;
+    }
+
+    public IReadOnlyList<(string Id, JsonObject Json)> Drafts(string user)
+    {
+        var drafts = new List<(string, JsonObject)>();
+        if (!Directory.Exists(DraftFolder)) return drafts;
+        foreach (var path in Directory.EnumerateFiles(DraftFolder, "*.json").Order(StringComparer.Ordinal))
+        {
+            // A damaged draft stays on the disk, but cannot be opened.
+            try { if (ArenaLoader.IsId(Path.GetFileNameWithoutExtension(path)) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject json) drafts.Add((Path.GetFileNameWithoutExtension(path), json)); }
+            catch (Exception e) when (e is System.Text.Json.JsonException or IOException or UnauthorizedAccessException) { }
+        }
+        return drafts;
+    }
+
+    public void SaveDraft(string user, string id, JsonObject json) => Write(Path.Combine(DraftFolder, $"{id}.json"), json, null);
+
+    public void DeleteDraft(string user, string id)
+    {
+        var path = Path.Combine(DraftFolder, $"{id}.json");
+        if (File.Exists(path)) File.Delete(path);
     }
 
     /// <summary>The user may have put the file there under any name.</summary>

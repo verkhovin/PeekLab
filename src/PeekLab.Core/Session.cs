@@ -310,7 +310,7 @@ internal sealed class Session
         Game.Equip(player, human, rep.Settings.PlayerWeapon);
         Game.Freeze(human, false);
         var spawn = rep.Plan.PlayerSpawn;
-        Game.Teleport(human, spawn.Position, spawn.Pitch, spawn.Yaw);
+        Game.Teleport(human, Game.OnFloor(human, spawn.Position), spawn.Pitch, spawn.Yaw);
         _line.Show(rep.Settings.ShowRoute && rep.Arena.Route.Count > 0 ? rep.Arena : null);
     }
 
@@ -339,8 +339,9 @@ internal sealed class Session
     {
         var (sin, cos) = Math.SinCos(random.Range(0, 2 * Math.PI));
         var distance = random.Range(0, spot.JitterRadius);
-        var moved = spot.Position with { X = spot.Position.X + (float)(cos * distance), Y = spot.Position.Y + (float)(sin * distance) };
-        return Game.CanStandAt(pawn, spot.Position, moved) ? moved : spot.Position;
+        var place = Game.OnFloor(pawn, spot.Position);
+        var moved = place with { X = place.X + (float)(cos * distance), Y = place.Y + (float)(sin * distance) };
+        return Game.CanStandAt(pawn, place, moved) ? moved : place;
     }
 
     private void GoLive(double now)

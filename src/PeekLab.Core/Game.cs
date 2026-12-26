@@ -64,6 +64,29 @@ internal static class Game
     }
 
     /// <summary>
+    /// The same place on the real floor, or a small step away from it. Places from the arena editor come from the walkable
+    /// surface, which can be some units under the floor or touch a wall, and a player who starts inside something is stuck.
+    /// </summary>
+    public static Vec3 OnFloor(CCSPlayerPawn pawn, Vec3 place)
+    {
+        var options = new TraceOptions { InteractsWith = Contents.Solid | Contents.PlayerClip, InteractsExclude = Contents.Player };
+        var (mins, maxs) = (new Vector(-16, -16, 0), new Vector(16, 16, 54));
+        foreach (var away in (float[])[0, 4, 10, 18])
+            for (var turn = 0; turn < (away == 0 ? 1 : 8); turn++)
+            {
+                var (sin, cos) = MathF.SinCos(turn * MathF.PI / 4);
+                var (x, y) = (place.X + cos * away, place.Y + sin * away);
+                // From low to high, so that it does not end up on something above it.
+                foreach (var up in (float[])[1, 10, 20, 34])
+                {
+                    var down = Trace.TraceHullShape(new Vector(x, y, place.Z + up), new Vector(x, y, place.Z - 40), mins, maxs, pawn, options);
+                    if (!down.IsAllSolid && down.DidHit()) return new(x, y, down.EndPos.Z);
+                }
+            }
+        return place;
+    }
+
+    /// <summary>
     /// Full health, armour and ammo. Gives the weapon only when it is not in the hands, which avoids the draw animation.
     /// There is no knife next to it yet, because the game sometimes picks that one. See <see cref="GiveKnife"/>.
     /// </summary>

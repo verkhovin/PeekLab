@@ -85,10 +85,8 @@ Map data, checked in the installed game files:
 
 ### Not verified, do not assume
 
-The questions of milestone 0 are answered in `docs/findings.md`. Still open, to be tested at the start of milestone 4:
+The questions of milestone 0 are answered in `docs/findings.md`. The map questions were answered at the start of milestone 4: the backend turns the map image into a PNG and reads the walkable surface, for all 17 maps of the server. Three of them (Debris, Eldorado and Poseidon) have no image, so the editor draws the surface instead. Still open:
 
-- Converting the map image to PNG on the user's PC
-- Reading floor heights from the walkable surface in the backend. A throwaway tool did this for Mirage in milestone 1
 - Whether checking walls and views without the running game is practical. Until then, those checks need the server
 
 If an API is not found in the docs or source, say so and stop. Never invent a method name.
@@ -430,7 +428,7 @@ A 2D map seen from above, in the control panel. Creating a simple arena should t
 
 - The map image is taken from the user's own CS2 files. We do not ship Valve's images in the repository or in packs.
 - Zoom and pan with the mouse. Maps with several floors have a floor switch.
-- Clicking a place sets X and Y. The height comes from the walkable surface. If there are several floors at that point, the editor asks which one.
+- Clicking a place sets X and Y. The height comes from the walkable surface. If there are several floors at that point, the editor asks which one. The surface can be some units off, so the plugin puts players and bots on the real floor at the start of a rep.
 - Places where nobody can stand are refused, with the reason.
 
 ### Editing
@@ -615,8 +613,8 @@ Small, and it needs only the backend and the live link from milestone 3. It can 
 
 ### Milestone 4: 2D editor
 
-- [ ] First, answer the open questions about map data in section 3
-- [ ] Map, editing, drafts and sharing, working without the server
+- [x] First, answer the open questions about map data in section 3
+- [x] Map, editing, drafts and sharing, working without the server
 - [ ] You are here, Add my position, Test, and checks by the game
 
 **Done when:** the human makes 10 arenas, with at least two for each mode, without opening a JSON file, and a simple one takes under two minutes.

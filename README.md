@@ -2,7 +2,7 @@
 
 Open source peek and aim practice for CS2, built to be extended. You run a server on your own PC and practise against bots on real maps.
 
-**Status: milestone 3b.** Three modes with test arenas on Mirage, a control panel in the browser, and a rating for each mode that sets the difficulty. Next comes a 2D arena editor. See the [build spec](SPEC.md) for the plan.
+**Status: milestone 4, first part.** Three modes with test arenas on Mirage, a control panel in the browser, a rating for each mode that sets the difficulty, and a 2D arena editor. Next, the editor will work together with the running server. See the [build spec](SPEC.md) for the plan.
 
 Windows only.
 
@@ -24,7 +24,9 @@ Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press 
 | `hold` | Hold a position while four hidden bots swing out | 6 |
 | `clear` | Follow the blue line and clear every angle. Some bots swing | 5 |
 
-Everything also works in chat, and without the panel if you start the server with `scripts\start-server.ps1`:
+To make your own arenas, open the Library and press New arena. The editor works for every map of your server, also while the server is off.
+
+Playing also works in chat, and without the panel if you start the server with `scripts\start-server.ps1`:
 
 | Command | Action |
 |---|---|
@@ -62,13 +64,13 @@ Everything also works in chat, and without the panel if you start the server wit
 
 `scripts\start-server.ps1 -SelfTest 50 -Mode hold` plays 50 reps on the server without a person, checks the cleanup, and quits. `-CheckArenas -Mode clear` checks that every bot spot of a mode comes into view. Look for `SELFTEST` in the output.
 
-- How to test [the control panel](docs/test-plan-3.md) and [the rating](docs/test-plan-3b.md)
+- How to test [the control panel](docs/test-plan-3.md), [the rating](docs/test-plan-3b.md) and [the editor](docs/test-plan-4.md)
 - [The web API](docs/web-api.md)
 - [What we learned about CS2 and its plugins](docs/findings.md)
 
 C# modes are normal server plugins and can run any code on your PC, so only install ones you trust. Arenas, presets and packs are data and cannot run anything.
 
-The control panel listens only on your own PC, and other websites cannot use it. Your arenas, presets, ratings and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
+The control panel listens only on your own PC, and other websites cannot use it. Your arenas, drafts, presets, ratings and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
 
 ## Licence
 

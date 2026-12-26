@@ -56,7 +56,7 @@ public sealed class PanelTests : IAsyncLifetime
         File.WriteAllText(Path.Combine(_folder, "web", "index.html"), "the page");
         var options = new PanelOptions
         {
-            Port = 0, GamePort = FreePort(), DataDir = Path.Combine(_folder, "data"), WebDir = Path.Combine(_folder, "web"),
+            Port = 0, GamePort = FreePort(), ServerDir = Path.Combine(_folder, "server"), DataDir = Path.Combine(_folder, "data"), WebDir = Path.Combine(_folder, "web"),
             ContentDir = Path.Combine(AppContext.BaseDirectory, "content"), StartLimit = TimeSpan.FromSeconds(3), ServerArgs = "+test 1",
         };
         var secrets = Secrets.LoadOrCreate(options.DataDir);
@@ -341,6 +341,121 @@ public sealed class PanelTests : IAsyncLifetime
         Assert.Empty(Store().View!.Modes);
         Assert.Equal(text, File.ReadAllText(path + ".broken"));
     }
+
+    // ---- editor ----
+
+    private async Task<(JsonObject? Body, string? Problem)> Ask(string path, object body)
+    {
+        var answer = await _http.PostAsync(path, JsonContent.Create(body));
+        var json = await answer.Content.ReadFromJsonAsync<JsonObject>();
+        return answer.StatusCode == HttpStatusCode.OK ? (json, null) : (null, json!["problem"]!.GetValue<string>());
+    }
+
+    private static void Finish(JsonObject set)
+    {
+        var arena = set["arenas"]![0]!;
+        arena["playerSpawns"] = JsonNode.Parse("""[{ "pos": [0, 0, 0], "yaw": 0 }]""");
+        arena["botSpots"] = JsonNode.Parse("""[{ "id": "a", "pos": [100, 0, 0], "yaw": 180, "fromTheFuture": 5 }]""");
+    }
+
+    [Fact]
+    public async Task New_arenas_are_kept_as_a_draft_until_they_are_saved()
+    {
+        var (file, _) = await Ask("/api/editor/new", new { map = "de_mirage", mode = "hold", name = "My Ünique spots!", author = "" });
+        var set = file!["json"]!.AsObject();
+        Assert.Equal("my-nique-spots", set["id"]!.GetValue<string>());
+        Assert.False(Directory.Exists(Path.Combine(_folder, "data", "drafts")));
+
+        // Half finished is fine for a draft, but not for the library.
+        var (kept, _) = await Ask("/api/editor/keep", new { text = set.ToJsonString() });
+        Assert.Contains(kept!["issues"]!.AsArray(), i => i!["field"]!.GetValue<string>() == "arenas[0].playerSpawns" && i["arena"]!.GetValue<string>() == "arena-1");
+        Assert.Equal("There are 2 problems to fix first.", await Post("/api/editor/save", new { text = set.ToJsonString() }));
+        Assert.True((await Library())["drafts"]![0]!["isNew"]!.GetValue<bool>());
+
+        // The rules of the mode count too.
+        Finish(set);
+        (kept, _) = await Ask("/api/editor/keep", new { text = set.ToJsonString() });
+        Assert.Contains("swing", kept!["issues"]!.AsArray().Single(i => i!["isError"]!.GetValue<bool>())!["message"]!.GetValue<string>());
+        set["mode"] = "repeek";
+        Assert.Null(await Post("/api/editor/save", new { text = set.ToJsonString() }));
+        Assert.Empty((await Library())["drafts"]!.AsArray());
+        Assert.Contains("my-nique-spots", await Ids("sets"));
+
+        // Fields that this version does not know survive.
+        (file, _) = await Ask("/api/editor/open", new { id = "my-nique-spots" });
+        Assert.Equal(5, file!["json"]!["arenas"]![0]!["botSpots"]![0]!["fromTheFuture"]!.GetValue<int>());
+        Assert.False(file["isDraft"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task A_draft_of_a_saved_set_can_be_opened_again_or_thrown_away()
+    {
+        var (file, _) = await Ask("/api/editor/new", new { map = "de_mirage", mode = "repeek", name = "Mine", author = "" });
+        var set = file!["json"]!.AsObject();
+        Finish(set);
+        await Post("/api/editor/save", new { text = set.ToJsonString() });
+        set["name"] = "Changed";
+        await Post("/api/editor/keep", new { text = set.ToJsonString() });
+        (file, _) = await Ask("/api/editor/open", new { id = "mine" });
+        Assert.Equal(("Changed", true), (file!["json"]!["name"]!.GetValue<string>(), file["isDraft"]!.GetValue<bool>()));
+        Assert.Equal("Mine", (await Library())["sets"]!.AsArray().Single(s => s!["id"]!.GetValue<string>() == "mine")!["name"]!.GetValue<string>());
+
+        Assert.Null(await Post("/api/editor/discard", new { id = "mine" }));
+        (file, _) = await Ask("/api/editor/open", new { id = "mine" });
+        Assert.Equal("Mine", file!["json"]!["name"]!.GetValue<string>());
+
+        await Post("/api/editor/keep", new { text = set.ToJsonString() });
+        await Post("/api/library/delete", new { kind = "arenaSet", id = "mine" });
+        Assert.Empty((await Library())["drafts"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task Built_in_arenas_open_as_a_copy()
+    {
+        var (file, _) = await Ask("/api/editor/open", new { id = "mirage-hold-starter" });
+        Assert.Equal(("mirage-hold-starter-2", "Mirage starter"), (file!["json"]!["id"]!.GetValue<string>(), file["copyOf"]!.GetValue<string>()));
+        Assert.DoesNotContain(file["issues"]!.AsArray(), i => i!["isError"]!.GetValue<bool>());
+        file["json"]!["id"] = "mirage-hold-starter";
+        Assert.Equal("Built-in content cannot be changed.", await Post("/api/editor/save", new { text = file["json"]!.ToJsonString() }));
+        Assert.Equal("Built-in content cannot be changed.", await Post("/api/editor/keep", new { text = file["json"]!.ToJsonString() }));
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("[]")]
+    [InlineData("""{ "id": "../secrets" }""")]
+    [InlineData("""{ "id": "a/b" }""")]
+    [InlineData("""{ "id": 5 }""")]
+    [InlineData("""{ "id": "a", "id": "b" }""")]
+    public async Task Drafts_cannot_leave_their_folder(string text)
+    {
+        Assert.Equal("This is not an arena set.", await Post("/api/editor/keep", new { text }));
+        Assert.Equal("This is not an arena set.", await Post("/api/editor/save", new { text }));
+        Assert.NotNull(await Post("/api/editor/discard", new { id = "../secrets" }));
+        Assert.True(File.Exists(Path.Combine(_folder, "data", "secrets.json")));
+    }
+
+    [Fact]
+    public async Task Maps_come_from_the_files_of_the_game()
+    {
+        var csgo = Path.Combine(_folder, "server", "game", "csgo");
+        Assert.Contains("could not be read", (await (await _http.GetAsync("/api/maps/de_nuke")).Content.ReadFromJsonAsync<JsonObject>())!["problem"]!.GetValue<string>());
+        MapFileTests.WriteMap(csgo, "de_nuke");
+        var map = (await _http.GetFromJsonAsync<JsonObject>("/api/maps/de_nuke"))!;
+        Assert.Equal((-3453, 7168, 2), (map["x"]!.GetValue<double>(), map["size"]!.GetValue<double>(), map["floors"]!.AsArray().Count));
+        Assert.Equal("[[0,1,2,3]]", map["shapes"]!.ToJsonString());
+        var picture = await _http.GetAsync("/api/maps/de_nuke/floors/0");
+        Assert.Equal("image/png", picture.Content.Headers.ContentType!.MediaType);
+        // This floor has no picture in the archive.
+        Assert.Equal((true, false), (map["floors"]![0]!["hasPicture"]!.GetValue<bool>(), map["floors"]![1]!["hasPicture"]!.GetValue<bool>()));
+        foreach (var bad in new[] { "/api/maps/de_nuke/floors/1", "/api/maps/de_nuke/floors/-1", "/api/maps/other/floors/0" })
+            Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync(bad)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await _http.GetAsync("/api/maps/..%2F..%2Fsecrets")).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_built_in_modes_are_known_without_a_server() =>
+        Assert.Equal(["clear", "hold", "repeek"], (await _http.GetFromJsonAsync<JsonArray>("/api/modes"))!.Select(m => m!["id"]!.GetValue<string>()));
 
     // ---- library ----
 

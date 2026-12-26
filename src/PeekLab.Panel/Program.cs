@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.FileProviders;
 using PeekLab.Domain;
 using PeekLab.Panel;
+using PeekLab.Panel.Maps;
 
 var options = new ConfigurationBuilder().AddCommandLine(args).Build().Get<PanelOptions>() ?? new();
 var secrets = Secrets.LoadOrCreate(options.DataDir);
@@ -73,7 +74,8 @@ public static class PanelApp
         });
         builder.Services.Configure<HostOptions>(h => h.ShutdownTimeout = TimeSpan.FromSeconds(4));
         builder.Services.AddSingleton(options).AddSingleton(secrets).AddSingleton<LiveFeed>().AddSingleton<RatingStore>().AddSingleton<PluginLink>()
-            .AddSingleton<GameServer>().AddSingleton<IContentStore, FileContentStore>().AddSingleton<LibraryService>();
+            .AddSingleton<GameServer>().AddSingleton<IContentStore, FileContentStore>().AddSingleton<LibraryService>()
+            .AddSingleton<EditorService>().AddSingleton<MapLibrary>();
         if (launcher is null) builder.Services.AddSingleton<IGameLauncher, Cs2Launcher>();
         else builder.Services.AddSingleton(launcher);
 

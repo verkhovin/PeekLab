@@ -19,11 +19,21 @@ The page in `web/` uses only this. It is not stable yet.
 | `POST .../practice/set` | `{ name, value }` | Change a setting. The value is text |
 | `POST .../practice/reset` | `{ name }` | Undo a change. `null` undoes all |
 | `POST .../practice/preset` | `{ id }` | Use a preset, `rating` for the player's rating, or `null` for none |
-| `GET /api/library` | | Arena sets, presets, and files with errors |
+| `GET /api/library` | | Arena sets, presets, drafts of the editor, and files with errors |
 | `POST /api/library/check` | `{ file, text }` | What is inside a pack. Changes nothing |
 | `POST /api/library/import` | `{ file, text, choices: [{ kind, id, action }] }` | Actions: `add`, `replace`, `keepBoth`, `skip` |
 | `POST /api/library/export` | `{ items: [{ kind, id }], name, author }` | Returns the pack |
 | `POST /api/library/copy`, `delete` | `{ kind, id }` | `kind` is `arenaSet` or `preset` |
+| `GET /api/modes` | | The modes that come with PeekLab. Works without a server |
+| `GET /api/maps/<map>` | | Position and size of the map pictures, the floors, and the walkable surface |
+| `GET /api/maps/<map>/floors/<number>` | | The picture of a floor as PNG, read from the user's own CS2 files |
+| `POST /api/editor/new` | `{ map, mode, name, author }` | An empty arena set with a free ID. Nothing is stored yet |
+| `POST /api/editor/open` | `{ id }` | The draft or the arena set. Built-in sets open as a copy. Returns `{ json, isDraft, copyOf, issues }` |
+| `POST /api/editor/keep` | `{ text }` | Store the set as a draft, also when it has problems. Returns `{ issues }` |
+| `POST /api/editor/save` | `{ text }` | Put it in the library and remove the draft. Refused when it has errors |
+| `POST /api/editor/discard` | `{ id }` | Delete the draft |
+
+Fields that the page does not know must be sent back unchanged. Drafts are in `PeekLab-data/drafts`.
 
 ## The live link
 

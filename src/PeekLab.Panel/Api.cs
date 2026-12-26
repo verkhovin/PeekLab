@@ -11,6 +11,9 @@ public sealed record ChoosePreset(string? Id);
 public sealed record RepeatArena(int Times);
 public sealed record ExportRequest(IReadOnlyList<ContentRef> Items, string Name, string Author);
 public sealed record PackFile(string File, string Text);
+public sealed record NewArenas(string Map, string Mode, string Name, string Author);
+public sealed record OpenArenas(string Id);
+public sealed record EditedArenas(string Text);
 public sealed record ImportRequest(string File, string Text, IReadOnlyList<ImportChoice> Choices);
 
 /// <summary>
@@ -56,7 +59,35 @@ public static class PanelApi
         practice.MapPost("/reset", async (ResetValue body) => Answer(await link.Run(PanelAction.Reset, name: body.Name)));
         practice.MapPost("/preset", async (ChoosePreset body) => Answer(await link.Run(PanelAction.Preset, name: body.Id)));
 
-        api.MapGet("/library", () => Show(library.Load(OnlyUser)));
+        var (editor, maps) = (app.Services.GetRequiredService<EditorService>(), app.Services.GetRequiredService<Maps.MapLibrary>());
+        api.MapGet("/modes", () => Results.Json(EditorService.ModeInfos, Link.Json));
+        api.MapGet("/maps/{map}", (string map) =>
+        {
+            var (info, problem) = maps.Find(map);
+            return info is null ? Answer(problem) : Results.Json(info, Link.Json);
+        });
+        api.MapGet("/maps/{map}/floors/{floor:int}", (string map, int floor, HttpContext http) =>
+        {
+            if (maps.Picture(map, floor) is not { } picture) return Results.NotFound();
+            // The picture belongs to Valve and changes with updates of the game.
+            http.Response.Headers.CacheControl = "private, no-cache";
+            return Results.Bytes(picture, "image/png");
+        });
+        api.MapPost("/editor/new", (NewArenas body) => Opened(editor.New(OnlyUser, body.Map ?? "", body.Mode ?? "", body.Name ?? "", body.Author ?? "")));
+        api.MapPost("/editor/open", (OpenArenas body) => Opened(editor.Open(OnlyUser, body.Id ?? "")));
+        api.MapPost("/editor/keep", (EditedArenas body) =>
+        {
+            var (issues, problem) = editor.Keep(OnlyUser, body.Text ?? "");
+            return issues is null ? Answer(problem) : Results.Json(new { issues }, Link.Json);
+        });
+        api.MapPost("/editor/save", async (EditedArenas body) => Answer(await editor.Save(OnlyUser, body.Text ?? "")));
+        api.MapPost("/editor/discard", (OpenArenas body) => Answer(editor.Discard(OnlyUser, body.Id ?? "")));
+
+        api.MapGet("/library", () =>
+        {
+            var content = library.Load(OnlyUser);
+            return Show(content, editor.Drafts(OnlyUser, content));
+        });
         api.MapPost("/library/check", (PackFile body) => Results.Json(library.Check(OnlyUser, FileName(body.File), body.Text ?? ""), Link.Json));
         api.MapPost("/library/import", async (ImportRequest body) =>
             body.Choices is null ? Results.BadRequest() : Answer(await library.Import(OnlyUser, FileName(body.File), body.Text ?? "", body.Choices)));
@@ -71,11 +102,15 @@ public static class PanelApi
     private static IResult Answer(string? problem) =>
         problem is null ? Results.Json(new { }, Link.Json) : Results.Json(new { problem }, Link.Json, statusCode: StatusCodes.Status409Conflict);
 
+    private static IResult Opened((EditorFile? File, string? Problem) result) =>
+        result.File is null ? Answer(result.Problem) : Results.Json(result.File, Link.Json);
+
     /// <summary>Only shown in messages.</summary>
     private static string FileName(string? file) => string.IsNullOrWhiteSpace(file) ? "file" : file.Length > 100 ? file[..100] : file;
 
-    private static object Show(Library library) => new
+    private static object Show(Library library, IReadOnlyList<DraftInfo> drafts) => new
     {
+        drafts,
         sets = library.Sets.Select(s => new
         {
             s.Item.Id, s.Item.Name, s.Item.Author, s.Item.Map, s.Item.Mode, s.BuiltIn,

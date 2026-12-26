@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, listen, Problem, type Library, type Live, type Mode, type Setting } from './api'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { api, listen, Problem, type EditorFile, type Library, type Live, type Mode, type Setting } from './api'
+import { Editor } from './editor/Editor'
 import { LibraryPage } from './LibraryPage'
 import { Practice } from './Practice'
 import { ServerBar } from './ServerBar'
@@ -8,8 +9,8 @@ import { ImportDialog, type ImportFile } from './ImportDialog'
 /** Runs an action, and shows its problem to the user when it fails. */
 export type Act = (action: () => Promise<unknown>, done?: string) => Promise<boolean>
 
-/** The modes of the server. Remembered, so that the Library can name them while the server is off. */
-function useModes(live: Live | undefined): Mode[] {
+/** The modes of PeekLab and of the server. Those of mods are remembered, so that the Library can name them while the server is off. */
+function useModes(live: Live | undefined, own: Mode[]): Mode[] {
   const [modes, setModes] = useState<Mode[]>(() => {
     try { return JSON.parse(localStorage.getItem('peeklab.modes') ?? '[]') as Mode[] } catch { return [] }
   })
@@ -19,26 +20,31 @@ function useModes(live: Live | undefined): Mode[] {
     localStorage.setItem('peeklab.modes', text)
     setModes(JSON.parse(text) as Mode[])
   }, [text])
-  return modes
+  return useMemo(() => [...own, ...modes.filter(m => !own.some(o => o.id === m.id))], [own, modes])
 }
+
+const noModes: Mode[] = []
 
 export function App() {
   const [live, setLive] = useState<Live>()
   const [lost, setLost] = useState(false)
   const [library, setLibrary] = useState<Library>()
-  const [fixed, setFixed] = useState<{ settings: Setting[]; weapons: string[] }>()
+  const [fixed, setFixed] = useState<{ settings: Setting[]; weapons: string[]; modes: Mode[] }>()
+  const [editing, setEditing] = useState<EditorFile>()
   const [page, setPage] = useState<'practice' | 'library'>('practice')
   const [note, setNote] = useState<{ text: string; bad: boolean }>()
   const [incoming, setIncoming] = useState<ImportFile>()
   const [dragging, setDragging] = useState(false)
   const timer = useRef<number>(undefined)
-  const modes = useModes(live)
+  const modes = useModes(live, fixed?.modes ?? noModes)
 
-  const show = useCallback((text: string, bad: boolean) => {
+  const show = useCallback((text: string, bad: boolean, long = bad) => {
     setNote({ text, bad })
     clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setNote(undefined), bad ? 9000 : 3500)
+    timer.current = window.setTimeout(() => setNote(undefined), long ? 9000 : 3500)
   }, [])
+
+  const say = useCallback((text: string, bad = false) => show(text, bad, false), [show])
 
   const act = useCallback<Act>(async (action, done) => {
     try {
@@ -55,8 +61,8 @@ export function App() {
     const loadLibrary = () => void act(async () => setLibrary(await api.library()))
     loadLibrary()
     void act(async () => {
-      const [settings, weapons] = await Promise.all([api.settings(), api.weapons()])
-      setFixed({ settings, weapons })
+      const [settings, weapons, modes] = await Promise.all([api.settings(), api.weapons(), api.modes()])
+      setFixed({ settings, weapons, modes })
     })
     return listen({
       state: state => { setLive(state); setLost(false) },
@@ -113,8 +119,13 @@ export function App() {
         <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span></p>
       )}
       {/* Both pages stay alive, so that nothing is lost when switching. */}
-      <main hidden={page !== 'practice'}><Practice live={live} library={library} {...fixed} act={act} /></main>
-      <main hidden={page !== 'library'}><LibraryPage library={library} modes={modes} act={act} onFile={open} /></main>
+      <main hidden={page !== 'practice'}><Practice live={live} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} /></main>
+      <main hidden={page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
+      {editing && (
+        <main className="editing" hidden={page !== 'library'}>
+          <Editor file={editing} modes={modes} settings={fixed.settings} weapons={fixed.weapons} visible={page === 'library'} act={act} say={say} onClose={() => setEditing(undefined)} />
+        </main>
+      )}
       {dragging && <div className="drop">Drop to look inside. Nothing is added yet.</div>}
       {incoming && <ImportDialog {...incoming} act={act} onClose={() => setIncoming(undefined)} />}
       <div className="notes" role="status">{note && <p className={note.bad ? 'note bad' : 'note'}>{note.text}</p>}</div>

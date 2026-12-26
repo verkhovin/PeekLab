@@ -225,3 +225,35 @@ Rated reps on a real server, with the stand-in as the player, for about 7 minute
 | Clear | 41 | 1208 | 38% |
 
 The target is 60%. Clear went too high in the first 20 reps, and was still coming down at the end. So few reps leave a lot to chance: 20 to 50 reps can easily be 10 to 20 points off.
+
+## Milestone 4, first part: map data and the editor
+
+### Map files
+
+Checked on 26 December 2026 with the 17 maps of the server.
+
+- **Archives (`.vpk`).** Version 2, with a list of names at the start. A file is either in the same archive or in a numbered part next to it, and its first bytes can be in the list itself.
+- **Pictures (`_radar_psd.vtex_c`).** All are 1024x1024, with the data as one LZ4 block. Most have plain colours (format 28). Italy has DXT5 (format 2). Debris, Eldorado and Poseidon have no picture.
+- **Position.** `pos_x` and `pos_y` in the overview file are the top left corner, and `scale` is map units per pixel. On the 14 maps with a picture, the walkable surface lies on the drawn area. Italy and Cobblestone leave parts of it transparent, so the editor draws the surface below the picture.
+- **Floors.** Nuke, Train and Vertigo have two pictures, with the height where they meet in the overview file.
+- **Walkable surface (`.nav`).** Versions 35 (Italy) and 36. Corners, then flat shapes with 3 or 4 corners. Version 36 has an extra block before them, which we skip. The rest of the file is not needed.
+- A CS2 update can change all of this. The editor then says that the map could not be read. Nothing else in PeekLab depends on it.
+
+### Heights
+
+The surface is not exactly the floor. Against 1267 places measured in the game on Mirage, it is typically 3 to 4 units too high, but in 5 to 10% of the places it is below the floor. A player who starts there is stuck.
+
+So the plugin now looks for the real floor when it places somebody, and moves up to 18 units sideways when the place touches a wall. Tested with 4000 random places on each of four maps, with the collision of the game:
+
+| Map | Stuck without this | Stuck with it |
+|---|---|---|
+| Mirage | 565 | 0 |
+| Nuke | 379 | 4 |
+| Debris | 982 | 0 |
+| Italy | 497 | 0 |
+
+The 4 on Nuke are in two very tight spots. At 14 more places, only a crouching player fits. The editor does not warn about these yet. That is part of the checks by the game, which come next.
+
+### Test limits
+
+- `peeklab_checkarenas repeek` places five bots at once in a mode that normally has one. The stand-in does not always kill them all within the limit of 35 seconds, mostly in `apartments`. The version before this milestone fails in the same way. All bots of all arenas come into view.

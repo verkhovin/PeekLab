@@ -70,7 +70,7 @@ export function SettingsPanel({ settings, weapons, defaults, presets, preset, mo
 
 interface FieldProps { setting: Setting; weapons: string[]; value: string; changed: boolean; onChange(value: string): void; onReset(): void }
 
-function Field({ setting, weapons, value, changed, onChange, onReset }: FieldProps) {
+export function Field({ setting, weapons, value, changed, onChange, onReset }: FieldProps) {
   const id = useId()
   const [typed, setTyped] = useState(value)
   useEffect(() => setTyped(value), [value])
