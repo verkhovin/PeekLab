@@ -29,7 +29,12 @@ public static class PanelApi
         var (game, link, library, live) = (app.Services.GetRequiredService<GameServer>(), app.Services.GetRequiredService<PluginLink>(),
             app.Services.GetRequiredService<LibraryService>(), app.Services.GetRequiredService<LiveFeed>());
         var ratings = app.Services.GetRequiredService<RatingStore>();
-        live.State = () => new { server = game.View, game = link.State, ratings = ratings.View };
+        live.State = () =>
+        {
+            // The plugin connects a moment before the server counts as ready.
+            var (view, state) = (game.View, link.State);
+            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View };
+        };
         link.Content = () => library.ForPlugin(OnlyUser);
 
         app.MapGet(RequestGuard.PingPath, () => "peeklab");

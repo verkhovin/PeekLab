@@ -9,11 +9,19 @@ namespace PeekLab.Panel;
 public sealed class LiveFeed
 {
     private readonly ConcurrentDictionary<Channel<string>, bool> _pages = new();
+    private readonly Lock _order = new();
 
     /// <summary>Makes the full current state.</summary>
     public Func<object>? State { get; set; }
 
-    public void Changed() => Send("state", State?.Invoke());
+    /// <summary>
+    /// Changes can come from several threads at once. One at a time, so that a state that was made earlier is never sent
+    /// after a newer one. The page would keep showing it.
+    /// </summary>
+    public void Changed()
+    {
+        lock (_order) Send("state", State?.Invoke());
+    }
     public void LibraryChanged() => Send("library", true);
     public void Rep(RepReport rep) => Send("rep", rep);
 
