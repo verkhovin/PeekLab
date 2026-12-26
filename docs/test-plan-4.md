@@ -17,7 +17,7 @@ Look at the clock: the goal is less than two minutes.
 | # | Do this | You should see |
 |---|---|---|
 | 3 | Library, New arena, Mirage and Hold, Create | The map from above |
-| 4 | Click where you want to start, keep the button down and drag | A yellow player start that turns with the mouse |
+| 4 | Click where you want to start, keep the button down and drag | An orange player start that turns with the mouse |
 | 5 | Click three places for bots | Red bots that look at you |
 | 6 | Select a bot and drag the small white arrow at its side | A red line. The bot swings that far |
 | 7 | Give the arena a name, and press Save to Library | It is in the list on the Practice page |

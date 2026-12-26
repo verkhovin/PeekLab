@@ -100,3 +100,7 @@ The control panel listens only on your own PC, and other websites cannot use it.
 ## Licence
 
 Not chosen yet. The plan is AGPL-3.0, because PeekLab uses [BotController](https://github.com/XBribo/CS2-Bot-Controller), which has that licence.
+
+## Pictures
+
+The pictures of the modes in `web/src/art` are our own renderings of CS2, but the map and the characters in them belong to Valve. PeekLab is not connected to Valve.

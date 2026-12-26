@@ -434,7 +434,7 @@ A 2D map seen from above, in the control panel. Creating a simple arena should t
 
 ### The map
 
-- The map image is taken from the user's own CS2 files. We do not ship Valve's images in the repository or in packs.
+- The map image is taken from the user's own CS2 files. We do not ship Valve's images in the repository or in packs. The only exception is the three pictures of the modes in `web/src/art`. They are our own renderings, but they show Valve's map and characters.
 - Zoom and pan with the mouse. Maps with several floors have a floor switch.
 - Clicking a place sets X and Y. The height comes from the walkable surface. If there are several floors at that point, the editor asks which one. The surface can be some units off, so the plugin puts players and bots on the real floor at the start of a rep.
 - Places where nobody can stand are refused, with the reason.

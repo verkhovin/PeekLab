@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, listen, Problem, type EditorFile, type Library, type Live, type Mode, type Setting } from './api'
 import { Editor } from './editor/Editor'
+import { Logo } from './Logo'
 import { LibraryPage } from './LibraryPage'
 import { mapName, mapOf } from './plan'
 import { Practice } from './Practice'
@@ -122,7 +123,7 @@ export function App() {
   return (
     <>
       <header className="top">
-        <div className="brand"><img src="/icon.svg" alt="" width="26" height="26" />PeekLab</div>
+        <Logo />
         <nav>
           <button className="tab" aria-current={page === 'practice' ? 'page' : undefined} onClick={() => setPage('practice')}>Practice</button>
           <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>

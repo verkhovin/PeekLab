@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import type { Mode, Ratings } from './api'
 import { mapName, ratingOf } from './plan'
+import clear from './art/clear.webp'
+import hold from './art/hold.webp'
+import repeek from './art/repeek.webp'
 
 interface Props {
   modes: Mode[]
@@ -8,8 +11,8 @@ interface Props {
   /** The mode of the session. */
   running?: string
   ratings?: Ratings
-  /** What Start would use in this mode. */
-  summary(mode: Mode): { arenas: number; difficulty: string; hasArenas: boolean }
+  /** What Start would use in this mode. Without a difficulty, the rating sets it. */
+  summary(mode: Mode): { arenas: number; difficulty?: string; hasArenas: boolean }
   /** What is missing before a rep can start. Start takes care of it, unless it is blocked. */
   hint: string | null
   blocked: boolean
@@ -25,17 +28,20 @@ interface Props {
 const about: Record<string, { bots: string; win: string }> = {
   clear: {
     bots: 'Most of them hold an angle. Some swing at you when you come close. Not every spot has a bot, so check them all.',
-    win: 'every bot is dead and you are at the end of the route.',
+    win: 'Every bot is dead and you are at the end of the route.',
   },
   hold: {
     bots: 'They start hidden and swing at random times. A bot that survives its swing hides, and can come back.',
-    win: 'every bot is dead. Stay close to your position, or the rep starts again.',
+    win: 'Every bot is dead. Stay close to your position, or the rep starts again.',
   },
   repeek: {
     bots: 'One bot waits, and you do not know where. Peek as often as you like, but it reacts faster after it has seen you once.',
-    win: 'the bot is dead.',
+    win: 'The bot is dead.',
   },
 }
+
+/** Scenes on Mirage, whatever map is chosen. A mode from a mod has none. */
+const pictures: Record<string, string> = { clear, hold, repeek }
 
 /** The first page of Practice: what each mode is, and a button to play it. */
 export function ModePicker({ modes, map, running, ratings, summary, hint, blocked, waiting, step, onStart, onOpen, onMake }: Props) {
@@ -48,29 +54,34 @@ export function ModePicker({ modes, map, running, ratings, summary, hint, blocke
       <ul className="modes">
         {modes.map(m => {
           const { arenas, difficulty, hasArenas } = summary(m)
+          const count = running === m.id ? 'running now' : map === '' ? '' : !hasArenas ? `no arenas for ${mapName(map)} yet` : arenas === 0 ? 'no arenas chosen'
+            : `${arenas} ${arenas === 1 ? 'arena' : 'arenas'}${difficulty ? ` on ${difficulty}` : ''}`
           return (
             <li key={m.id} className={running === m.id || waiting === m.id ? 'mode running' : 'mode'}>
-              <Glyph mode={m.id} />
-              <h2>{m.name}</h2>
-              <p>{m.description}</p>
+              <div className="shot">{pictures[m.id] && <img src={pictures[m.id]} alt="" width="960" height="600" />}</div>
+              <div>
+                <h2>{m.name}</h2>
+                <p>{m.description}</p>
+              </div>
+              <div className="begin">
+                {waiting === m.id ? step : <>
+                  <div className="yours">
+                    {ratings && <strong>{Math.round(ratingOf(ratings, m.id).value)}</strong>}
+                    <small>{[ratings && 'Your rating', count].filter(Boolean).join(', ')}</small>
+                  </div>
+                  {running === m.id
+                    ? <button className="main big" onClick={() => onOpen(m)}>Open dashboard</button>
+                    : map !== '' && arenas === 0
+                      ? <button className="big" onClick={() => hasArenas ? onOpen(m) : onMake(m)}>{hasArenas ? 'Choose arenas' : 'Make arenas'}</button>
+                      : <button className="main big" disabled={blocked} onClick={() => onStart(m)}><Play />{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
+                </>}
+              </div>
               {about[m.id] && (
                 <dl>
                   <dt>The bots</dt><dd>{about[m.id]!.bots}</dd>
                   <dt>You win when</dt><dd>{about[m.id]!.win}</dd>
                 </dl>
               )}
-              <div className="begin">
-                <small>
-                  {ratings && <span>Your rating: {Math.round(ratingOf(ratings, m.id).value)}</span>}
-                  {map !== '' && <span>{!hasArenas ? `No arenas for ${mapName(map)} yet` : arenas === 0 ? 'No arenas chosen' : `${arenas} ${arenas === 1 ? 'arena' : 'arenas'}, ${difficulty}`}</span>}
-                </small>
-                {running === m.id
-                  ? <button className="main big" onClick={() => onOpen(m)}>Running, open dashboard</button>
-                  : waiting === m.id ? step
-                  : map !== '' && arenas === 0
-                    ? <button className="big" onClick={() => hasArenas ? onOpen(m) : onMake(m)}>{hasArenas ? 'Choose arenas' : 'Make arenas'}</button>
-                    : <button className="main big" disabled={blocked} onClick={() => onStart(m)}>{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
-              </div>
             </li>
           )
         })}
@@ -90,23 +101,6 @@ export function NextStep({ text, join, onCancel }: { text: string; join?: string
   )
 }
 
-/** The situation of a mode seen from above: walls grey, you amber, bots red. Unknown modes get only a wall. */
-function Glyph({ mode }: { mode: string }) {
-  return (
-    <svg viewBox="0 0 96 48" aria-hidden="true">
-      {mode === 'repeek' && <>
-        <path className="wall" d="M34 4h10v26H34z" /><path className="sight" d="M22 38 82 14" />
-        <circle className="you" cx="22" cy="38" r="5" /><circle className="you ghost" cx="22" cy="18" r="5" /><path className="move" d="M22 26v5" /><circle className="bot" cx="82" cy="14" r="5" />
-      </>}
-      {mode === 'hold' && <>
-        <path className="wall" d="M58 4h8v13h-8zM58 31h8v13h-8z" /><path className="sight" d="M18 24h64" />
-        <circle className="you" cx="18" cy="24" r="5" /><circle className="bot" cx="80" cy="24" r="5" /><circle className="bot ghost" cx="80" cy="8" r="5" /><circle className="bot ghost" cx="80" cy="40" r="5" />
-      </>}
-      {mode === 'clear' && <>
-        <path className="wall" d="M30 4h8v18h-8zM56 26h8v18h-8z" /><path className="route" d="M12 40h34V10h36" />
-        <circle className="you" cx="12" cy="40" r="5" /><circle className="bot" cx="22" cy="10" r="5" /><circle className="bot" cx="74" cy="36" r="5" /><circle className="bot ghost" cx="88" cy="22" r="5" />
-      </>}
-      {!['repeek', 'hold', 'clear'].includes(mode) && <path className="wall" d="M43 8h10v32H43z" />}
-    </svg>
-  )
+function Play() {
+  return <svg className="play-sign" viewBox="0 0 9 10" aria-hidden="true"><path d="M0 0l9 5-9 5z" /></svg>
 }

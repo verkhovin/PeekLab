@@ -93,7 +93,7 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
         summary={m => ({
           arenas: arenasFor(m).length,
           hasArenas: setsFor(library.sets, m.id, map).length > 0,
-          difficulty: rated ? 'My rating' : difficultyOf(plan, presetsFor(library.presets, m.id), ratings, m.id)?.name ?? 'Custom',
+          difficulty: rated ? undefined : difficultyOf(plan, presetsFor(library.presets, m.id), ratings, m.id)?.name ?? 'Custom',
         })}
         onOpen={m => { setPlan(planFor(m)); setPicking(false) }} onMake={m => onMake(map, m.id)} />
     )
