@@ -257,3 +257,8 @@ The 4 on Nuke are in two very tight spots. At 14 more places, only a crouching p
 ### Test limits
 
 - `peeklab_checkarenas repeek` places five bots at once in a mode that normally has one. The stand-in does not always kill them all within the limit of 35 seconds, mostly in `apartments`. The version before this milestone fails in the same way. All bots of all arenas come into view.
+
+### Starting the server from the panel
+
+- Two changes at the same moment could reach the page in the wrong order, and it kept showing "Server starting". Now 17 of 18 starts of a real server ended as ready on three open pages.
+- In the other start, CS2 itself ended about 5 seconds after its start, right after "server module init ok". The panel reported that correctly. The cause is unknown, and it did not come back in 12 more starts. The backend log now has the exit code when the server ends by itself.

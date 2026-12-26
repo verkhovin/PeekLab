@@ -104,6 +104,7 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
         {
             if (_process != process || check() is not { } problem) return;
             _process = null;
+            if (process.Exited.IsCompleted) log.LogWarning("The server program ended by itself with code 0x{Code:X8}", process.ExitCode);
             process.Kill();
             await process.Exited;
             link.Drop();

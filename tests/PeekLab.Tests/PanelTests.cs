@@ -28,6 +28,7 @@ public sealed class PanelTests : IAsyncLifetime
         public IReadOnlyList<string> Args = [];
         public IReadOnlyDictionary<string, string> Env = new Dictionary<string, string>();
         public Task Exited => _exited.Task;
+        public int? ExitCode => null;
 
         public IGameProcess Start(IReadOnlyList<string> args, IReadOnlyDictionary<string, string> environment)
         {

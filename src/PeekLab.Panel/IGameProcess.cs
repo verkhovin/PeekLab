@@ -15,6 +15,8 @@ public interface IGameLauncher
 public interface IGameProcess
 {
     Task Exited { get; }
+    /// <summary>Only for the log. Null while it runs, or when it is not known.</summary>
+    int? ExitCode { get; }
     void Kill();
 }
 
@@ -56,6 +58,7 @@ public sealed class Cs2Launcher(PanelOptions options) : IGameLauncher
     private sealed class Running(Process process) : IGameProcess
     {
         public Task Exited { get; } = process.WaitForExitAsync();
+        public int? ExitCode => process.HasExited ? process.ExitCode : null;
 
         public void Kill()
         {
