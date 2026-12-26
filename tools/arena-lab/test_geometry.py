@@ -1,10 +1,11 @@
 """Checks geometry.py against known places. Run: python test_geometry.py
-The bot and player places come from the arenas in the last commit."""
+The bot and player places come from the first arenas, which were made and tested by hand in the game."""
 import json, pathlib, subprocess, sys
 import numpy as np
 import geometry
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+BY_HAND = "f219d07"  # The last commit that has them
 failures = []
 
 
@@ -25,8 +26,8 @@ def share(name, values, at_least=None):
 
 g = geometry.load("de_mirage")
 arenas = []
-for path in git("ls-tree", "-r", "--name-only", "HEAD", "content/arenas/de_mirage").split():
-    pack = json.loads(git("show", f"HEAD:{path}"))
+for path in git("ls-tree", "-r", "--name-only", BY_HAND, "content/arenas/de_mirage").split():
+    pack = json.loads(git("show", f"{BY_HAND}:{path}"))
     arenas += [(pack["mode"], arena) for arena in pack["arenas"]]
 
 if arenas:

@@ -282,12 +282,15 @@ internal sealed class Session
             _planAgain = true;
             Reload();
         }
-        else if (_key.Pressed(now, Game.MoveKeys(player)))
-        {
-            _machine.Begin(now);
-            GoLive(now);
-        }
+        else if (_key.Pressed(now, Game.MoveKeys(player))) Begin(now);
         else if (!Debug && _tick % 16 == 0) _hud.Flash(Slot, $"{_resultText}Move to start");
+    }
+
+    /// <summary>Starts a rep that is ready. The arena check uses it, because nobody presses a key there.</summary>
+    public void Begin(double now)
+    {
+        _machine.Begin(now);
+        GoLive(now);
     }
 
     // In a replay the player knows where the bots are.

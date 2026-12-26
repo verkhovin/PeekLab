@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.8, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena.
+Spec version: 0.9, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view.
 
 ## 1. What we are building
 
@@ -25,7 +25,7 @@ It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The commun
 - Remote use, hosted servers, accounts and payments. The design must allow them later, see section 10
 - A clickable menu or HUD inside CS2, and the Workshop addon it would need
 - Grenade practice, retakes, demo playback
-- Arena suggestions from pro match demos (planned later, see section 14)
+- Arena suggestions from pro match demos in the control panel. The built-in arenas are made from demos with separate tools, see [making arenas](docs/making-arenas.md)
 - Multiplayer. Design for one human, but key all state by player slot so a second player can be added later.
 
 ### Originality
@@ -134,8 +134,8 @@ One file per arena set, at `content/arenas/<map>/<mode>/<name>.json`.
 ```json
 {
   "formatVersion": 1,
-  "id": "mirage-repeek-starter",
-  "name": "Mirage starter",
+  "id": "mirage-repeek",
+  "name": "Mirage",
   "author": "your-name",
   "map": "de_mirage",
   "mode": "repeek",
@@ -209,16 +209,16 @@ Settings are resolved in this order, where later wins:
 | `trackingDelayMs` | 160 | How late a bot notices that the player stops or turns |
 | `botCount` | per mode | Number of bots in a rep |
 | `maxActiveSwingers` | 1 | How many bots may swing at once |
-| `swingMinMs`, `swingMaxMs` | 450, 1100 | How long a wide swing lasts |
-| `jiggleMinMs`, `jiggleMaxMs` | 120, 250 | How long a jiggle lasts |
-| `jiggleChance` | 0.25 | Chance of a jiggle when both styles are allowed |
+| `swingMinMs`, `swingMaxMs` | 50, 400 | How long a bot goes on after it comes into view in a wide swing |
+| `jiggleMinMs`, `jiggleMaxMs` | 50, 150 | The same for a jiggle, before it goes back |
+| `jiggleChance` | 0.2 | Chance of a jiggle when both styles are allowed |
 | `headshotOnly` | false | Only headshots damage bots |
 | `playerWeapon` | `ak47` | Weapon given to the player |
 | `botWeapon` | `ak47` | Weapon given to bots |
 | `repeatCount` | 1 | Reps of the same arena before moving on. 0 means endless |
 | `shuffleArenas` | true | Random arena order |
 
-These numbers are starting guesses, not measured values. Keep them all in config, because they will be tuned by playing.
+The swing and jiggle numbers come from pro matches, see [making arenas](docs/making-arenas.md). The others are starting guesses. Keep them all in config, because they will be tuned by playing.
 
 Difficulty presets for v1: Easy, Normal, Hard. They change only reaction, aim error and swing timing. Normal is the same as the defaults. Hard is what milestone 2 used for everyone, which was too hard in play.
 
@@ -319,8 +319,8 @@ Static bots start in `Holding` instead of `Hidden`, and go to `Fighting` when th
 1. Wait a random time between `minDelayMs` and `maxDelayMs`.
 2. Pick a direction and style from what the spot allows.
 3. Strafe with injected movement. Do not teleport the bot during a swing.
-4. For a wide swing, counter-strafe to stop before shooting. Counter-strafing means briefly pressing the opposite direction to stop quickly.
-5. For a jiggle, return to the spot at once without shooting.
+4. Go on until the player is in view, and then for a random time between `swingMinMs` and `swingMaxMs`, but never past `maxDistance`. For a wide swing, counter-strafe to stop before shooting. Counter-strafing means briefly pressing the opposite direction to stop quickly.
+5. For a jiggle, use `jiggleMinMs` and `jiggleMaxMs`, and return to the spot at once without shooting.
 6. If the bot is stuck, or goes past `maxDistance`, return it to the spot and log a warning with the arena and spot IDs.
 
 ### Seeing and shooting
@@ -641,9 +641,10 @@ Small, and it needs only the backend and the live link from milestone 3. It can 
 
 - Live statistics, updates and logs in the control panel
 - Remote use for one owner, then a public service, see section 10
-- Arena suggestions from pro demos: find common duel positions and turn them into drafts for a human to approve
+- Arena suggestions from pro demos in the control panel. The tools for it exist, see [making arenas](docs/making-arenas.md)
 - Two players
-- More maps
+- More maps, made with the same recipe
+- Bots that move to another place after a fight, as many pros do
 - Linux, which hosting needs. Every dependency already has a Linux version. First run the self-test on a Linux server and measure memory and processor use per player
 
 ## 15. Testing

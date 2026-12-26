@@ -32,7 +32,7 @@ Look at the clock: the goal is less than two minutes.
 | 11 | Shift-click two bots, then Ctrl+C, point somewhere else, Ctrl+V | Two copies, already selected |
 | 12 | Delete, then Ctrl+Z and Ctrl+Y a few times | Every step goes back and forth |
 | 13 | Change something, close the browser tab at once, and open PeekLab again | In the Library, the set has Unsaved changes. Edit shows your change |
-| 14 | Edit a copy of Mirage starter | Your own copy. The built-in one stays the same |
+| 14 | Edit a copy of Mirage | Your own copy. The built-in one stays the same |
 | 15 | New arena on Nuke | A switch for the lower level |
 
 ## Play it
@@ -46,7 +46,7 @@ Look at the clock: the goal is less than two minutes.
 
 - **How long did the first arena take?**
 - What did you look for and not find?
-- The starter arenas have some strange spots, such as bots behind you at the start. You can now fix them in a copy. If you like the result better, the exported file can become the new built-in set.
+- The first arenas had some strange spots. They were replaced, see [the new test plan](test-plan-5.md).
 
 ## Not done yet
 

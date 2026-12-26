@@ -2,7 +2,7 @@
 
 Open source peek and aim practice for CS2, built to be extended. You run a server on your own PC and practise against bots on real maps.
 
-**Status: milestone 4, first part.** Three modes with test arenas on Mirage, a control panel in the browser, a rating for each mode that sets the difficulty, and a 2D arena editor. Next, the editor will work together with the running server. See the [build spec](SPEC.md) for the plan.
+**Status: milestone 4, first part.** Three modes with arenas on Mirage made from pro matches, a control panel in the browser, a rating for each mode that sets the difficulty, and a 2D arena editor. Next, the editor will work together with the running server. See the [build spec](SPEC.md) for the plan.
 
 Windows only to play. You can also develop on Linux.
 
@@ -20,9 +20,11 @@ Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press 
 
 | Mode | What you do | Arenas |
 |---|---|---|
-| `repeek` | Peek a bot that holds an angle, as often as you like, then take the fight | 7 |
-| `hold` | Hold a position while hidden bots swing out. In one arena, a second bot trades the first | 7 |
-| `clear` | Follow the blue line and clear every angle. Some bots swing | 5 |
+| `repeek` | Peek a bot that holds an angle, as often as you like, then take the fight | 11 |
+| `hold` | Hold a position while hidden bots swing out. In two arenas, a second bot trades the first | 13 |
+| `clear` | Follow the blue line and clear every angle. Some bots swing | 7 |
+
+The positions come from 35 pro matches in the [OpenCS2 dataset](https://huggingface.co/datasets/blanchon/opencs2_dataset_demo) (CC BY 4.0, demos from HLTV.org). [How they were made, and how to do another map](docs/making-arenas.md).
 
 To make your own arenas, open the Library and press New arena. The editor works for every map of your server, also while the server is off.
 
@@ -57,6 +59,7 @@ Playing also works in chat, and without the panel if you start the server with `
 | `tests` | Unit tests |
 | `justfile` | Commands for developers |
 | `scripts` | Build, deploy, set up and start the server |
+| `tools/arena-lab` | Makes arenas from pro matches |
 | `spikes` | Milestone 0 test plugins. Not part of PeekLab |
 | `versions.json` | Pinned versions and hashes of everything the server needs |
 
@@ -86,6 +89,7 @@ Without `just`, use the scripts: `scripts\build.ps1` builds everything and runs 
 - How to test [the control panel](docs/test-plan-3.md), [the rating](docs/test-plan-3b.md) and [the editor](docs/test-plan-4.md)
 - [How to test the changes after the first play test](docs/test-plan-4b.md)
 - [UX review: what players practise and what to improve next](docs/ux-review.md)
+- [Making arenas from pro matches](docs/making-arenas.md), and [how to test the new Mirage arenas](docs/test-plan-5.md)
 - [The web API](docs/web-api.md)
 - [What we learned about CS2 and its plugins](docs/findings.md)
 

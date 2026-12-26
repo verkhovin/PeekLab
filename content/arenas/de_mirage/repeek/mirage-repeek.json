@@ -12,8 +12,8 @@
       "playerSpawns": [
         {
           "pos": [
-            304.0,
-            -1632.0,
+            320.0,
+            -1616.0,
             -176.0
           ],
           "yaw": -180.0,
@@ -63,19 +63,6 @@
         {
           "id": "ticket-4",
           "pos": [
-            -842.1,
-            -2531.4,
-            -36.0
-          ],
-          "yaw": 69.9,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.55,
-          "jitterRadius": 6
-        },
-        {
-          "id": "ticket-5",
-          "pos": [
             -1101.0,
             -2515.1,
             -168.0
@@ -113,16 +100,29 @@
           "jitterRadius": 6
         },
         {
-          "id": "ticket-6",
+          "id": "ramp",
           "pos": [
-            -982.4,
-            -2384.4,
-            -168.0
+            79.3,
+            -1622.1,
+            -169.0
           ],
-          "yaw": 26.4,
+          "yaw": 7.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.36,
+          "weight": 0.33,
+          "jitterRadius": 6
+        },
+        {
+          "id": "ramp-2",
+          "pos": [
+            -9.4,
+            -1627.7,
+            -168.5
+          ],
+          "yaw": 8.1,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.3,
           "jitterRadius": 6
         }
       ],
@@ -136,10 +136,10 @@
         {
           "pos": [
             32.0,
-            -2224.0,
+            -2240.0,
             -40.0
           ],
-          "yaw": 165.0,
+          "yaw": -180.0,
           "pitch": 0.0
         }
       ],
@@ -151,7 +151,7 @@
             -2163.5,
             -174.1
           ],
-          "yaw": 2.7,
+          "yaw": 1.7,
           "stance": "crouch",
           "swing": null,
           "weight": 1.0,
@@ -171,19 +171,6 @@
           "jitterRadius": 6
         },
         {
-          "id": "jungle",
-          "pos": [
-            -836.4,
-            -1330.8,
-            -168.0
-          ],
-          "yaw": -42.6,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.64,
-          "jitterRadius": 6
-        },
-        {
           "id": "ticket-2",
           "pos": [
             -917.8,
@@ -197,7 +184,7 @@
           "jitterRadius": 6
         },
         {
-          "id": "jungle-2",
+          "id": "jungle",
           "pos": [
             -1310.8,
             -1159.0,
@@ -236,7 +223,7 @@
           "jitterRadius": 6
         },
         {
-          "id": "jungle-3",
+          "id": "jungle-2",
           "pos": [
             -1232.8,
             -1225.8,
@@ -246,6 +233,19 @@
           "stance": "stand",
           "swing": null,
           "weight": 0.52,
+          "jitterRadius": 6
+        },
+        {
+          "id": "ticket-5",
+          "pos": [
+            -1100.4,
+            -2342.8,
+            -168.0
+          ],
+          "yaw": 10.2,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.51,
           "jitterRadius": 6
         }
       ],
@@ -258,11 +258,11 @@
       "playerSpawns": [
         {
           "pos": [
-            192.0,
+            176.0,
             -208.0,
-            -168.1
+            -152.0
           ],
-          "yaw": -165.0,
+          "yaw": -180.0,
           "pitch": 0.0
         }
       ],
@@ -359,14 +359,14 @@
           "jitterRadius": 6
         },
         {
-          "id": "mid",
+          "id": "cat-2",
           "pos": [
-            -617.2,
-            -809.8,
-            -264.0
+            -835.0,
+            -331.0,
+            -166.6
           ],
-          "yaw": 20.8,
-          "stance": "crouch",
+          "yaw": -2.6,
+          "stance": "stand",
           "swing": null,
           "weight": 0.25,
           "jitterRadius": 6
@@ -377,45 +377,19 @@
     },
     {
       "id": "mid",
-      "name": "Mid: window, connector and jungle",
+      "name": "Mid: peek into connector",
       "playerSpawns": [
         {
           "pos": [
-            -717.2,
-            -866.8,
-            -250.8
+            -544.0,
+            -784.0,
+            -258.3
           ],
           "yaw": -120.0,
           "pitch": 0.0
         }
       ],
       "botSpots": [
-        {
-          "id": "firebox",
-          "pos": [
-            -707.5,
-            -2130.4,
-            -180.0
-          ],
-          "yaw": 78.1,
-          "stance": "stand",
-          "swing": null,
-          "weight": 1.0,
-          "jitterRadius": 6
-        },
-        {
-          "id": "ticket",
-          "pos": [
-            -802.6,
-            -2226.0,
-            -179.7
-          ],
-          "yaw": 82.3,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.65,
-          "jitterRadius": 6
-        },
         {
           "id": "connector",
           "pos": [
@@ -426,24 +400,50 @@
           "yaw": 79.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.63,
+          "weight": 1.0,
           "jitterRadius": 6
         },
         {
-          "id": "firebox-2",
+          "id": "connector-2",
           "pos": [
-            -694.9,
-            -2162.6,
-            -180.0
+            -530.1,
+            -1235.7,
+            -168.0
           ],
-          "yaw": 84.8,
+          "yaw": 107.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.44,
+          "weight": 0.86,
           "jitterRadius": 6
         },
         {
-          "id": "ticket-2",
+          "id": "connector-3",
+          "pos": [
+            -520.2,
+            -1091.9,
+            -168.0
+          ],
+          "yaw": 118.1,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.74,
+          "jitterRadius": 6
+        },
+        {
+          "id": "connector-4",
+          "pos": [
+            -797.8,
+            -1034.7,
+            -168.0
+          ],
+          "yaw": 50.9,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.65,
+          "jitterRadius": 6
+        },
+        {
+          "id": "ticket",
           "pos": [
             -835.0,
             -2535.4,
@@ -452,20 +452,20 @@
           "yaw": 78.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.39,
+          "weight": 0.62,
           "jitterRadius": 6
         },
         {
-          "id": "ninja",
+          "id": "connector-5",
           "pos": [
-            -395.6,
-            -2385.6,
-            -165.0
+            -603.4,
+            -1323.2,
+            -168.0
           ],
-          "yaw": 97.8,
-          "stance": "crouch",
+          "yaw": 96.1,
+          "stance": "stand",
           "swing": null,
-          "weight": 0.39,
+          "weight": 0.57,
           "jitterRadius": 6
         },
         {
@@ -475,23 +475,23 @@
             -1685.2,
             -174.2
           ],
-          "yaw": 85.3,
+          "yaw": 77.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.34,
+          "weight": 0.54,
           "jitterRadius": 6
         },
         {
-          "id": "connector-2",
+          "id": "connector-6",
           "pos": [
-            -807.9,
-            -1213.4,
-            -168.0
+            -681.8,
+            -909.4,
+            -229.6
           ],
-          "yaw": 58.7,
+          "yaw": 52.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.32,
+          "weight": 0.54,
           "jitterRadius": 6
         }
       ],
@@ -508,24 +508,11 @@
             720.0,
             -48.0
           ],
-          "yaw": -90.0,
+          "yaw": -105.0,
           "pitch": 0.0
         }
       ],
       "botSpots": [
-        {
-          "id": "cat",
-          "pos": [
-            -737.1,
-            -21.0,
-            -144.0
-          ],
-          "yaw": 148.6,
-          "stance": "stand",
-          "swing": null,
-          "weight": 1.0,
-          "jitterRadius": 6
-        },
         {
           "id": "market",
           "pos": [
@@ -536,7 +523,7 @@
           "yaw": 72.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.98,
+          "weight": 1.0,
           "jitterRadius": 6
         },
         {
@@ -549,7 +536,7 @@
           "yaw": 45.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.81,
+          "weight": 0.82,
           "jitterRadius": 6
         },
         {
@@ -562,20 +549,7 @@
           "yaw": 72.2,
           "stance": "stand",
           "swing": null,
-          "weight": 0.8,
-          "jitterRadius": 6
-        },
-        {
-          "id": "short",
-          "pos": [
-            -862.5,
-            78.0,
-            -166.9
-          ],
-          "yaw": 146.8,
-          "stance": "crouch",
-          "swing": null,
-          "weight": 0.67,
+          "weight": 0.81,
           "jitterRadius": 6
         },
         {
@@ -586,6 +560,19 @@
             -168.0
           ],
           "yaw": 128.8,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.58,
+          "jitterRadius": 6
+        },
+        {
+          "id": "bench",
+          "pos": [
+            -2488.3,
+            382.9,
+            -119.0
+          ],
+          "yaw": 21.1,
           "stance": "stand",
           "swing": null,
           "weight": 0.57,
@@ -601,7 +588,7 @@
           "yaw": 131.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.52,
+          "weight": 0.53,
           "jitterRadius": 6
         },
         {
@@ -614,7 +601,20 @@
           "yaw": 121.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.48,
+          "weight": 0.49,
+          "jitterRadius": 6
+        },
+        {
+          "id": "b-back-3",
+          "pos": [
+            -1897.9,
+            -111.6,
+            -166.6
+          ],
+          "yaw": 73.8,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.37,
           "jitterRadius": 6
         }
       ],
@@ -728,16 +728,16 @@
           "jitterRadius": 6
         },
         {
-          "id": "market-window",
+          "id": "van-4",
           "pos": [
-            -2032.3,
-            -416.1,
-            -168.0
+            -2384.6,
+            601.7,
+            -79.0
           ],
-          "yaw": 36.2,
+          "yaw": 11.0,
           "stance": "stand",
           "swing": null,
-          "weight": 0.48,
+          "weight": 0.4,
           "jitterRadius": 6
         }
       ],
@@ -750,8 +750,8 @@
       "playerSpawns": [
         {
           "pos": [
-            -784.0,
-            -1216.0,
+            -768.0,
+            -1232.0,
             -168.0
           ],
           "yaw": -90.0,
@@ -812,19 +812,6 @@
           "jitterRadius": 6
         },
         {
-          "id": "firebox-2",
-          "pos": [
-            -694.9,
-            -2158.4,
-            -180.0
-          ],
-          "yaw": 89.0,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.5,
-          "jitterRadius": 6
-        },
-        {
           "id": "jungle",
           "pos": [
             -1003.7,
@@ -862,6 +849,19 @@
           "swing": null,
           "weight": 0.44,
           "jitterRadius": 6
+        },
+        {
+          "id": "ninja",
+          "pos": [
+            -382.6,
+            -2395.0,
+            -164.0
+          ],
+          "yaw": 97.0,
+          "stance": "crouch",
+          "swing": null,
+          "weight": 0.35,
+          "jitterRadius": 6
         }
       ],
       "route": [],
@@ -874,7 +874,7 @@
         {
           "pos": [
             80.0,
-            -2176.0,
+            -2192.0,
             -40.0
           ],
           "yaw": 0.0,
@@ -974,37 +974,11 @@
             -240.0,
             -167.9
           ],
-          "yaw": -105.0,
+          "yaw": -90.0,
           "pitch": 0.0
         }
       ],
       "botSpots": [
-        {
-          "id": "window",
-          "pos": [
-            -1039.9,
-            -716.0,
-            -264.0
-          ],
-          "yaw": 85.5,
-          "stance": "crouch",
-          "swing": null,
-          "weight": 1.0,
-          "jitterRadius": 6
-        },
-        {
-          "id": "mid-corner",
-          "pos": [
-            -477.7,
-            -788.9,
-            -256.0
-          ],
-          "yaw": 135.6,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.82,
-          "jitterRadius": 6
-        },
         {
           "id": "connector",
           "pos": [
@@ -1015,11 +989,11 @@
           "yaw": 100.2,
           "stance": "stand",
           "swing": null,
-          "weight": 0.78,
+          "weight": 1.0,
           "jitterRadius": 6
         },
         {
-          "id": "window-2",
+          "id": "window",
           "pos": [
             -1062.6,
             -731.8,
@@ -1028,7 +1002,7 @@
           "yaw": 86.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.71,
+          "weight": 0.9,
           "jitterRadius": 6
         },
         {
@@ -1041,7 +1015,7 @@
           "yaw": 96.8,
           "stance": "stand",
           "swing": null,
-          "weight": 0.5,
+          "weight": 0.64,
           "jitterRadius": 6
         }
       ],
@@ -1054,11 +1028,11 @@
       "playerSpawns": [
         {
           "pos": [
-            -960.0,
-            -2544.0,
+            -1056.0,
+            -2288.0,
             -168.0
           ],
-          "yaw": 15.0,
+          "yaw": 30.0,
           "pitch": 0.0
         }
       ],
@@ -1070,7 +1044,7 @@
             -2264.0,
             -171.2
           ],
-          "yaw": -133.8,
+          "yaw": -166.6,
           "stance": "stand",
           "swing": null,
           "weight": 1.0,
@@ -1087,19 +1061,6 @@
           "stance": "stand",
           "swing": null,
           "weight": 0.73,
-          "jitterRadius": 6
-        },
-        {
-          "id": "firebox-2",
-          "pos": [
-            -589.8,
-            -1981.7,
-            -180.0
-          ],
-          "yaw": -143.1,
-          "stance": "crouch",
-          "swing": null,
-          "weight": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1129,13 +1090,13 @@
           "jitterRadius": 6
         },
         {
-          "id": "firebox-3",
+          "id": "firebox-2",
           "pos": [
             -697.7,
             -2142.4,
             -180.0
           ],
-          "yaw": -126.5,
+          "yaw": -153.7,
           "stance": "stand",
           "swing": null,
           "weight": 0.35,
@@ -1177,11 +1138,11 @@
       "playerSpawns": [
         {
           "pos": [
-            -2288.0,
-            -352.0,
+            -2240.0,
+            -512.0,
             -168.0
           ],
-          "yaw": 30.0,
+          "yaw": 60.0,
           "pitch": 0.0
         }
       ],
@@ -1200,42 +1161,29 @@
           "jitterRadius": 6
         },
         {
-          "id": "market-door",
+          "id": "bench",
           "pos": [
-            -1553.5,
-            -136.8,
-            -166.9
+            -2279.3,
+            406.1,
+            -168.0
           ],
-          "yaw": -166.9,
+          "yaw": -67.9,
           "stance": "stand",
-          "swing": null,
-          "weight": 0.68,
-          "jitterRadius": 6
-        },
-        {
-          "id": "b-default",
-          "pos": [
-            -2001.1,
-            172.3,
-            -160.0
-          ],
-          "yaw": -127.5,
-          "stance": "crouch",
           "swing": null,
           "weight": 0.63,
           "jitterRadius": 6
         },
         {
-          "id": "b-back",
+          "id": "bench-2",
           "pos": [
-            -2148.0,
-            -247.9,
-            -163.3
+            -2434.3,
+            463.5,
+            -166.7
           ],
-          "yaw": -173.2,
+          "yaw": -81.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.58,
+          "weight": 0.52,
           "jitterRadius": 6
         },
         {
@@ -1247,19 +1195,6 @@
           ],
           "yaw": -77.9,
           "stance": "crouch",
-          "swing": null,
-          "weight": 0.45,
-          "jitterRadius": 6
-        },
-        {
-          "id": "b-front",
-          "pos": [
-            -1911.6,
-            422.9,
-            -90.0
-          ],
-          "yaw": -105.7,
-          "stance": "stand",
           "swing": null,
           "weight": 0.45,
           "jitterRadius": 6

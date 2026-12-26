@@ -180,6 +180,16 @@ class Geometry:
         seen[rest] = self.visible(eye[rest], chest)
         return seen
 
+    def surely_sees(self, feet_a, feet_b, crouch_a=False, crouch_b=False):
+        """Both see the head of the other, also when one of them is a little lower. The game can differ by a few units
+        from this model, so use this when somebody must come into view, and sees() when somebody must stay hidden."""
+        a, b = np.broadcast_arrays(_points(feet_a), _points(feet_b))
+        a, b = a.copy(), b.copy()
+        a[:, 2] += np.where(crouch_a, EYE_CROUCH, EYE)
+        b[:, 2] += np.where(crouch_b, EYE_CROUCH, EYE)
+        low = np.array([0, 0, 8.0])
+        return self.visible(a, b) & self.visible(a - low, b) & self.visible(a, b - low)
+
     def floor(self, xyz):
         """The height a standing player would drop to: the highest floor under the 32x32 hull. NaN when there is none
         within 100 units below."""

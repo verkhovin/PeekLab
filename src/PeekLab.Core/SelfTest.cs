@@ -17,6 +17,7 @@ public sealed partial class PeekLabPlugin
     private const double RepLimit = 60;
 
     private int _testReps, _standIn = -1, _liveRep = -1, _testFailures, _restartSeed;
+    private int _slowArenas;  // Skipped, so they have no result
     private List<string> _repSpots = [];
     private int _target = -1, _walkTo, _walkStep = 1, _blockedWays;
     private int _looseTicks, _linesBefore, _linesSeen;
@@ -64,9 +65,10 @@ public sealed partial class PeekLabPlugin
                 .Where(s => s.Arenas.Count > 0).ToList(),
         };
         _checkingArenas = _restarted = _skipped = true;
+        _slowArenas = 0;
         AddTimer(8, () => AddStandIn(slot =>
         {
-            foreach (var (name, value) in new[] { ("botCount", "9"), ("spotShare", "1"), ("swingShare", "1"), ("shuffleArenas", "false") })
+            foreach (var (name, value) in new[] { ("botCount", "9"), ("maxActiveSwingers", "3"), ("spotShare", "1"), ("swingShare", "1"), ("shuffleArenas", "false") })
                 SettingsOf(slot).Put(name, value);
             _standIn = slot;
             TellIfAny(slot, Start(slot, _testMode, []));
@@ -119,7 +121,7 @@ public sealed partial class PeekLabPlugin
             if (_standInBrain is not null) _driver!.Apply(_standIn, _standInLast with { Forward = 0, Left = 0, Fire = false });
             return;
         }
-        if (session.Results.Count >= _testReps) { if (_checkingArenas) FinishArenaCheck(); else FinishSelfTest(); return; }
+        if (session.Results.Count + _slowArenas >= _testReps) { if (_checkingArenas) FinishArenaCheck(); else FinishSelfTest(); return; }
 
         var now = (double)Server.CurrentTime;
         var enemies = session.Enemies.ToList();
@@ -151,6 +153,7 @@ public sealed partial class PeekLabPlugin
                 if (Game.Sees(pawn, Game.Eyes(pawn), Game.Head(me))) Check(false, $"the player starts hidden from {session.Arena.Id}/{spot}");
                 if (pawn.GunGameImmunity || me.GunGameImmunity) Check(false, "no spawn protection when a rep goes live");
             }
+            if (_checkingArenas && _testMode == "repeek") { CheckPeeks(session, me, enemies.Select(e => (e.Slot, e.SpotId))); return; }
             PrepareStandIn(session, me, target, now);
         }
         // Dead bots respawn on the map and must be taken away at once.
@@ -167,6 +170,12 @@ public sealed partial class PeekLabPlugin
         _linesSeen = Math.Max(_linesSeen, Lines());
         // A bot that is gone was shot, maybe before it saw anyone.
         foreach (var spot in _repSpots.Where(s => enemies.All(e => e.SpotId != s || e.Sightings > 0))) _coverage[(session.Arena!.Id, spot)] = true;
+        if (_checkingArenas)
+        {
+            // Who wins is not the question here, and a fight against many at once can take forever. The self-test has real fights.
+            foreach (var (slot, _, sightings) in enemies)
+                if (sightings > 0 && Game.Pawn(slot) is { } p && Game.Sees(me, Game.Eyes(me), Game.Head(p))) p.CommitSuicide(false, true);
+        }
         if (_liveRep == 1 && !_restarted && now - _repStart > 0.3)
         {
             (_restarted, _restartSeed, _liveRep) = (true, session.RepSeed, -1);
@@ -190,11 +199,18 @@ public sealed partial class PeekLabPlugin
             session.Skip(1);
             return;
         }
-        if (now - _repStart > (_checkingArenas ? 35 : RepLimit))
+        // At the end of a route, whoever is left had a few seconds to come out.
+        if (_walkStep < 0 && _checkingArenas && now - _walkedAt > 4 || now - _repStart > (_checkingArenas ? 35 : RepLimit))
         {
-            Check(false, $"rep {_liveRep + 1} ended in time. The stand-in is at {Game.Position(me)}, walking to zone {_walkTo}, {(_standInBrain!.SeesPlayer ? "sees" : "does not see")} "
+            // An arena with every bot at once can take long. What counts there is that all of them came into view.
+            foreach (var (slot, spot, sightings) in enemies)
+                if (Game.Pawn(slot) is { } p)
+                    Logger.LogInformation("SELFTEST {Spot}, slot {Slot}: at {Place}, health {Health}, saw the player {Count} times, player sees head {Head}, chest {Chest}, a shot stops at {Stop}",
+                        spot, slot, Game.Position(p), p.Health, sightings, Game.Sees(me, Game.Eyes(me), Game.Head(p)), Game.Sees(me, Game.Eyes(me), Game.Chest(p)), Game.ShotStops(me, Game.Head(p)));
+            var all = _checkingArenas && _repSpots.All(s => _coverage[(session.Arena!.Id, s)]);
+            Check(all, $"rep {_liveRep + 1} {session.Arena!.Id} ended in time{(all ? ", or every bot was in view" : "")}. The stand-in is at {Game.Position(me)}, walking to zone {_walkTo}, {(_standInBrain!.SeesPlayer ? "sees" : "does not see")} "
                 + $"slot {_target} at {Game.Position(target)}. {session.DebugText(now)}");
-            if (_checkingArenas) { FinishArenaCheck(); return; }
+            if (_checkingArenas) _slowArenas++;
             _liveRep = -1;
             session.Skip(1);
             return;
@@ -222,6 +238,7 @@ public sealed partial class PeekLabPlugin
             _driver!.Attach(_standIn, 0, session.PlayerSpawn.Yaw, Stance.Stand);
             foreach (var (slot, pawn) in enemies) _pausedAt[slot] = Game.Position(pawn!);
         }
+        if (_checkingArenas && _waited && now - _pauseSince > 0.3) { session.Begin(now); return; }
         var pause = _waited || _testReps == int.MaxValue ? 0.5 : 4;
         if (now - _pauseSince < pause) return;
         if (!_letGo)
@@ -243,6 +260,8 @@ public sealed partial class PeekLabPlugin
             if (_walkTo + _walkStep < 0 || _walkTo + _walkStep >= route.Count) _walkStep = -_walkStep;
             _walkTo = Math.Clamp(_walkTo + _walkStep, 0, route.Count - 1);
         }
+        // There may be no way back up. The arena check waits at the end.
+        if (_checkingArenas && _walkStep < 0) { _standInLast = _standInLast with { Forward = 0, Left = 0, Fire = false }; return; }
         if ((at - _walkedFrom).FlatLength > 20) (_walkedFrom, _walkedAt) = (at, now);
         else if (now - _walkedAt > 8)
         {
@@ -267,8 +286,8 @@ public sealed partial class PeekLabPlugin
             _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
             return;
         }
-        // The shortest way into view, out of 24 directions. Something invisible can still block it, and then it tries the next one.
-        var ways = Enumerable.Range(0, 24).Select(i => i * 15f).Select(turn => (Turn: turn, Steps: StepsUntilSeen(turn))).OrderBy(w => w.Steps).ToList();
+        // The shortest way into view. Something invisible can still block it, and then it tries the next one.
+        var ways = PeekWays(me, target, yaw);
         var way = ways[_blockedWays % ways.Count].Turn;
         // It strafes to its left, so it looks to the right of its way.
         var spot = new BotSpot("stand-in", home, yaw + way - 90, Stance.Stand,
@@ -278,17 +297,35 @@ public sealed partial class PeekLabPlugin
         _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
         _standInBrain.Warning += _ => _blocked = true;
         _driver!.Attach(_standIn, 0, spot.Yaw, Stance.Stand);
+    }
 
-        // How far must the stand-in walk until the enemy comes into view? A large number when it never does.
+    /// <summary>In Re-peek, every bot must come into view after a short step in some direction. This needs no fight.</summary>
+    private void CheckPeeks(Session session, CCSPlayerPawn me, IEnumerable<(int Slot, string Spot)> enemies)
+    {
+        foreach (var (slot, spot) in enemies)
+            if (PeekWays(me, Game.Pawn(slot)!, session.PlayerSpawn.Yaw)[0].Steps < 99) _coverage[(session.Arena!.Id, spot)] = true;
+        _slowArenas++;
+        _liveRep = -1;
+        session.Skip(1);
+    }
+
+    /// <summary>24 directions, the one with the fewest steps of 10 units until the enemy comes into view first. 99 when it never does.</summary>
+    private static List<(float Turn, int Steps)> PeekWays(CCSPlayerPawn me, CCSPlayerPawn target, float yaw)
+    {
+        var home = Game.Position(me);
+        return Enumerable.Range(0, 24).Select(i => i * 15f).Select(turn => (turn, StepsUntilSeen(turn))).OrderBy(w => w.Item2).ToList();
+
         int StepsUntilSeen(float turn)
         {
             var rad = (yaw + turn) * MathF.PI / 180;
-            var eyes = Game.Eyes(me);
-            return Enumerable.Range(1, 18)
-                .Select(i => new Vec3(MathF.Cos(rad) * i * 10, MathF.Sin(rad) * i * 10, 0))
-                .TakeWhile(d => Game.CanStandAt(me, home, new(home.X + d.X, home.Y + d.Y, home.Z)))
-                .Select((d, i) => Game.Sees(me, new(eyes.X + d.X, eyes.Y + d.Y, eyes.Z), Game.Eyes(target)) ? i : 99)
-                .Append(99).Min();
+            var at = home;
+            for (var i = 1; i <= 18; i++)
+            {
+                if (Game.StepTo(me, at, home.X + MathF.Cos(rad) * i * 10, home.Y + MathF.Sin(rad) * i * 10) is not { } next) return 99;
+                at = next;
+                if (Game.Sees(me, at with { Z = at.Z + me.ViewOffset.Z }, Game.Eyes(target))) return i;
+            }
+            return 99;
         }
     }
 

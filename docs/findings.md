@@ -276,3 +276,13 @@ Measured on a real server on 26 December 2026.
 - A real map change with two sessions, one before and one after it, never brought the warmup back.
 - **Keys of a frozen player still arrive.** The button state changes while the player cannot move, so a rep can wait for a move key. Seen with a bot that its own AI controls, not yet with a person. Keys that BotController presses do not show up there.
 - **The next rep is ready 0.48 seconds after the last one ends.** Before, it was 0.98, with a countdown that is gone now.
+
+## Arenas from pro matches
+
+Measured on 26 December 2026. [Making arenas](making-arenas.md) has the numbers about how pros play.
+
+- **Collision without the game.** The walls and floors in the server's map file are good enough to test views and steps outside the game: 128 of 132 places that were tested in the game before had the right floor height, and 131 had room. Doors, glass and moving parts are missing.
+- **Small differences matter.** Views that only just worked in the model failed in the game, and the other way round. Both heads now need a margin of 8 units to count as in view.
+- **A step of 23 units stops a strafing bot,** although the slope next to it can be walked. Seen on A ramp.
+- **Several servers from one folder can run at the same time** on different ports. They must start some seconds apart, because CounterStrikeSharp writes its `gamedata.json` at every start. When three started together, two came up without plugins.
+- **The arena check does not fight any more.** Nine bots at once against one that cannot die often took longer than the limit. Now a bot is taken away as soon as both have seen each other, and in Re-peek the check only looks for a way into view. It takes about a minute per mode. Real fights are in the self-test.

@@ -60,6 +60,16 @@ internal static class Game
             InteractsExclude = Contents.Player,
         }).DidHit();
 
+    /// <summary>Where a shot at a point would stop, or null when nothing is in its way. For looking into fights that never end.</summary>
+    public static string? ShotStops(CCSPlayerPawn shooter, Vec3 at)
+    {
+        var hit = Trace.TraceEndShape(ToVector(Eyes(shooter)), ToVector(at), shooter, new TraceOptions
+        {
+            InteractsWith = Contents.Solid | Contents.Window | Contents.Hitbox | Contents.Player | Contents.Debris | Contents.PhysicsProp | Contents.CsgoMoveable,
+        });
+        return hit.DidHit() ? $"{ToVec3(hit.HitPoint)} by {hit.HitEntity()?.DesignerName}, {hit.Contents}" : null;
+    }
+
     /// <summary>True when a player can stand at a place and get there in a straight line.</summary>
     public static bool CanStandAt(CCSPlayerPawn pawn, Vec3 from, Vec3 to)
     {
@@ -70,6 +80,15 @@ internal static class Game
         if (Trace.TraceHullShape(Up(from), Up(to), mins, maxs, pawn, options).DidHit()) return false;
         // No drop below it either. Slopes and the small gap under the feet are fine.
         return Trace.TraceEndShape(Up(to), new Vector(to.X, to.Y, to.Z - 12), pawn, options).DidHit();
+    }
+
+    /// <summary>The floor a short step away, up or down a slope or a stair, or null when something is in the way.</summary>
+    public static Vec3? StepTo(CCSPlayerPawn pawn, Vec3 from, float x, float y)
+    {
+        var options = new TraceOptions { InteractsWith = Contents.Solid | Contents.PlayerClip, InteractsExclude = Contents.Player };
+        if (Trace.TraceHullShape(new(from.X, from.Y, from.Z + 18), new(x, y, from.Z + 18), new(-16, -16, 0), new(16, 16, 54), pawn, options).DidHit()) return null;
+        var floor = Trace.TraceEndShape(new(x, y, from.Z + 18), new(x, y, from.Z - 18), pawn, options);
+        return floor.DidHit() ? new(x, y, floor.HitPoint.Z) : null;
     }
 
     /// <summary>

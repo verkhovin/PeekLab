@@ -117,12 +117,19 @@ class Builder:
         """Whether either of the two sees the other."""
         return self.g.sees(a, b, crouch_a, crouch_b) | self.g.sees(b, a, crouch_b, crouch_a)
 
+    @staticmethod
+    def flat(start, line):
+        """No high step in a swing. A strafing bot gets stuck at some that the model lets through."""
+        return np.abs(np.diff(np.concatenate([[start[2]], line[:, 2]]))) <= 10
+
     def hidden_around(self, p, others, radius=24):
         """Hidden also when one of the two moves a little."""
         ring = np.array([p] + [p + unit(a) * radius for a in range(0, 360, 60)])
-        others = np.atleast_2d(others)
+        # The game moves a player who touches a wall, so the other place is not exact either.
+        others = np.concatenate([np.atleast_2d(others)] + [np.atleast_2d(others) + unit(a) * 14 for a in range(0, 360, 90)])
         a, b = np.repeat(ring, len(others), 0), np.tile(others, (len(ring), 1))
-        return not self.views(a, b).any()
+        # A little higher too: the place in the game is not exact, and the edge of a box is.
+        return not (self.views(a, b) | self.views(a + [0, 0, 1.5], b + [0, 0, 1.5])).any()
 
     def name(self, p, used):
         """The callout that players know, from the plan, or the name of the game."""
@@ -219,8 +226,8 @@ class Builder:
                     line = start + way * steps[:, None]
                     line[:, 2] = np.where(np.isnan(z := g.floor(line + [0, 0, 20])), start[2], z)
                     walk = g.can_walk(np.broadcast_to(start, line.shape), line)
-                    walk = np.logical_and.accumulate(walk)
-                    seen = self.views(np.broadcast_to(home, line.shape), line, crouch) & walk
+                    walk = np.logical_and.accumulate(walk & self.flat(start, line))
+                    seen = self.g.surely_sees(np.broadcast_to(home, line.shape), line, crouch) & walk
                     # In view for at least 40 units in a row, so that it is a real fight.
                     run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
                     if not run:
@@ -245,7 +252,7 @@ class Builder:
         # A jiggle goes back at once, so it needs a corner close by.
         styles = ["wide", "jiggle"] if jiggle and first <= 80 else ["wide"]
         return {"id": self.name(start, used), "pos": place(start), "yaw": round((side[1] + 180) % 360 - 180, 1), "stance": "stand",
-                "swing": {"directions": [side[0]], "styles": styles, "minDelayMs": delay[0], "maxDelayMs": delay[1], "maxDistance": round(last + 8)},
+                "swing": {"directions": [side[0]], "styles": styles, "minDelayMs": delay[0], "maxDelayMs": delay[1], "maxDistance": round(last)},
                 "weight": weight(count, most), "jitterRadius": 4}
 
     # ---- the three modes ----
@@ -271,15 +278,17 @@ class Builder:
             c = self.stand(c)
             if c is None:
                 continue
-            hidden = np.array([not self.views(c, s, False, k)[0] for s, k in zip(at, crouch)])
+            hidden = ~np.array([self.views(c + unit(w) * r, at, False, crouch) for w, r in ((0, 0), (0, 8), (90, 8), (180, 8), (270, 8))]).any(0)
             popular = (near(from_, c) < 80).sum() / len(from_)
             # All 24 directions at once
             steps, ways = np.arange(10, PEEK + 1, 10), np.array([unit(w) for w in range(0, 360, 15)])
             line = (c + ways[:, None] * steps[None, :, None]).reshape(-1, 3)
             walk = self.g.can_walk(np.broadcast_to(c, line.shape), line).reshape(len(ways), -1)
             line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 10])), c[2], z)
-            views = self.g.sees(np.repeat(line, len(at), 0), np.tile(at, (len(line), 1)), False, np.tile(crouch, len(line)))
+            views = self.g.surely_sees(np.repeat(line, len(at), 0), np.tile(at, (len(line), 1)), False, np.tile(crouch, len(line)))
             views = views.reshape(len(ways), len(steps), -1) & np.logical_and.accumulate(walk, 1)[:, :, None]
+            # A gap of one step is luck, not a peek.
+            views = views[:, :-2] & views[:, 1:-1] & views[:, 2:]
             first = np.where(views.any(1), steps[views.argmax(1)], 999)
             for axis in range(0, 180, 15):
                 reach = np.minimum(first[axis // 15], first[axis // 15 + 12])
@@ -337,7 +346,9 @@ class Builder:
             bots.append(b)
             note.append((b["id"], e["count"], f"in view after {s[3]:.0f} units"))
         if a.get("trade"):
-            bots += self.partners(a, home, bots, used, taken)
+            partners = self.partners(a, home, bots, used, taken)
+            traded = {p["swing"]["afterDeathOf"] for p in partners}
+            bots = [b for b in bots if b["id"] in traded] + partners  # Every bot here gets traded
         self.note(a, len(m), note, f"your place: {count} pros held here")
         if not bots:
             raise ValueError(f"no swing works, from {place(home)} with {len(entries)} entries")
@@ -372,8 +383,8 @@ class Builder:
         steps = np.arange(8, 330, 8)
         line = start + d * steps[:, None]
         line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 20])), start[2], z)
-        walk = np.logical_and.accumulate(self.g.can_walk(np.broadcast_to(start, line.shape), line))
-        seen = self.views(np.broadcast_to(home, line.shape), line) & walk
+        walk = np.logical_and.accumulate(self.g.can_walk(np.broadcast_to(start, line.shape), line) & self.flat(start, line))
+        seen = self.g.surely_sees(np.broadcast_to(home, line.shape), line) & walk
         run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
         if not run:
             return None
@@ -383,7 +394,7 @@ class Builder:
         return (float(steps[run[0]]), start, way, float(steps[run[0]]), float(steps[j]))
 
     def path(self, a):
-        """The way that most pros take, as one real walk of one player."""
+        """Real walks of one player, the one that is most like the others first."""
         r, team = a["route"], TEAMS[a["you"]["team"]]
         t = self.tracks.filter(pl.col("team_num") == team)
         if a.get("planted") is not None:
@@ -424,7 +435,7 @@ class Builder:
         w = np.array(walks)
         apart = np.array([[np.hypot(*(x - y)[:, :2].T).mean() for y in w] for x in w])
         # The walk with the most others close to it. A detour of one player cannot win.
-        return w[np.sort(apart, 1)[:, :max(3, len(w) // 2)].mean(1).argmin()], len(walks)
+        return w[np.sort(apart, 1)[:, :max(3, len(w) // 2)].mean(1).argsort()], len(walks)
 
     def zones(self, path, wide):
         """As few straight parts as possible that can all be walked."""
@@ -463,13 +474,26 @@ class Builder:
             height = low
         return abs(height - b[2]) < 30
 
+    def stays_in_view(self, swing, ahead):
+        """The player walks on while the bot comes out, so the bot must be in view from there too."""
+        _, start, way, _, last = swing
+        out = start + unit(way) * last
+        out[2] = z if not np.isnan(z := self.g.floor(out + [0, 0, 20])[0]) else out[2]
+        return self.g.surely_sees(ahead, np.broadcast_to(out, ahead.shape)).mean() > 0.7 and self.g.surely_sees(ahead[-1:], out[None])[0]
+
     def clear(self, a):
-        path, walks = self.path(a)
-        # A pro can start in a jump or against a wall.
-        first = next((i for i, p in enumerate(path[:10]) if self.stand(p) is not None), None)
-        if first is None:
-            raise ValueError("no room at the start")
-        corners = self.zones(path[first:], a.get("wide", 40))
+        paths, walks = self.path(a)
+        for path in paths:
+            # A pro can start in a jump or against a wall.
+            first = next((i for i, p in enumerate(path[:10]) if self.stand(p) is not None), None)
+            if first is None:
+                continue
+            corners = self.zones(path[first:], a.get("wide", 40))
+            # Pros jump through windows, but a route must work for somebody who only walks.
+            if all(self.walkable(p, q) for p, q in zip(corners[:-1], corners[1:])):
+                break
+        else:
+            raise ValueError(f"none of {walks} walks works without a jump")
         start, corners = self.stand(corners[0]), corners[1:]
         line = dense(np.vstack([start, corners]), 10)
         line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 24])), line[:, 2], z)
@@ -481,10 +505,11 @@ class Builder:
         for s in spots:
             if len(bots) >= a.get("spots", 10):
                 break
-            seen = self.views(np.broadcast_to(s["at"], line.shape), line, s["crouch"])
+            seen = self.g.surely_sees(np.broadcast_to(s["at"], line.shape), line, s["crouch"])
+            early = self.views(np.broadcast_to(s["at"], line[:3].shape), line[:3], s["crouch"]).any()
             close = near(line, s["at"])
-            if seen[:3].any() or seen.sum() * 10 < IN_VIEW or close.min() < 40 or any(near(s["at"], t) < 80 for t in taken):
-                note.append(("left out near " + self.name(s["at"], set()), s["count"], "in view at the start" if seen[:3].any() else f"in view for {seen.sum() * 10} units"))
+            if early or seen.sum() * 10 < IN_VIEW or close.min() < 40 or any(near(s["at"], t) < 80 for t in taken):
+                note.append(("left out near " + self.name(s["at"], set()), s["count"], "in view at the start" if early else f"in view for {seen.sum() * 10} units"))
                 continue
             first = seen.argmax()
             taken.append(s["at"])
@@ -504,7 +529,7 @@ class Builder:
                 break
             until = line[along <= reach[i] + 1][::4]
             s = self.swing_bot(e, corners[i], False, hide_from=until)
-            if s is None or any(near(s[1], t) < 90 for t in taken) or near(line, s[1]).min() < 60 or sum(len(x) for x in activates[i:i + 1]) >= 2:
+            if s is None or not self.stays_in_view(s, line[(along > reach[i]) & (along < reach[i] + 250)]) or any(near(s[1], t) < 90 for t in taken) or near(line, s[1]).min() < 60 or sum(len(x) for x in activates[i:i + 1]) >= 2:
                 continue
             taken.append(s[1])
             b = self.swing(s, corners[i], used, max(f[0] for f in found), count, a.get("delay", [100, 900]))
