@@ -1,16 +1,21 @@
-import type { Game, Mode, Ratings, Server } from './api'
+import type { ReactNode } from 'react'
+import type { Mode, Ratings } from './api'
 import { mapName, ratingOf } from './plan'
 
 interface Props {
   modes: Mode[]
-  server: Server
-  /** Missing while the server is off or loads a map. */
-  game?: Game
+  map: string
+  /** The mode of the session. */
+  running?: string
   ratings?: Ratings
   /** What Start would use in this mode. */
   summary(mode: Mode): { arenas: number; difficulty: string; hasArenas: boolean }
-  /** Why nothing can start now. */
+  /** What is missing before a rep can start. Start takes care of it, unless it is blocked. */
   hint: string | null
+  blocked: boolean
+  /** The mode that starts by itself when nothing is missing, and what the player sees until then. */
+  waiting?: string
+  step: ReactNode
   onStart(mode: Mode): void
   onOpen(mode: Mode): void
   onMake(mode: Mode): void
@@ -33,19 +38,18 @@ const about: Record<string, { bots: string; win: string }> = {
 }
 
 /** The first page of Practice: what each mode is, and a button to play it. */
-export function ModePicker({ modes, server, game, ratings, summary, hint, onStart, onOpen, onMake }: Props) {
-  const running = game?.session?.mode
+export function ModePicker({ modes, map, running, ratings, summary, hint, blocked, waiting, step, onStart, onOpen, onMake }: Props) {
   return (
     <div className="picker">
       <div className="intro">
         <h1>What do you want to practise?</h1>
-        <p className={hint ? 'warn' : 'quiet'} role="status">{hint ?? `You are on ${mapName(server.map ?? '')}. Each rep waits until you move.`}</p>
+        <p className={blocked ? 'warn' : 'quiet'}>{hint ?? `You are on ${mapName(map)}. Each rep waits until you move.`}</p>
       </div>
       <ul className="modes">
         {modes.map(m => {
           const { arenas, difficulty, hasArenas } = summary(m)
           return (
-            <li key={m.id} className={running === m.id ? 'mode running' : 'mode'}>
+            <li key={m.id} className={running === m.id || waiting === m.id ? 'mode running' : 'mode'}>
               <Glyph mode={m.id} />
               <h2>{m.name}</h2>
               <p>{m.description}</p>
@@ -58,21 +62,33 @@ export function ModePicker({ modes, server, game, ratings, summary, hint, onStar
               <div className="begin">
                 <small>
                   {ratings && <span>Your rating: {Math.round(ratingOf(ratings, m.id).value)}</span>}
-                  {game && <span>{!hasArenas ? `No arenas for ${mapName(game.map)} yet` : arenas === 0 ? 'No arenas chosen' : `${arenas} ${arenas === 1 ? 'arena' : 'arenas'}, ${difficulty}`}</span>}
+                  {map !== '' && <span>{!hasArenas ? `No arenas for ${mapName(map)} yet` : arenas === 0 ? 'No arenas chosen' : `${arenas} ${arenas === 1 ? 'arena' : 'arenas'}, ${difficulty}`}</span>}
                 </small>
                 {running === m.id
                   ? <button className="main big" onClick={() => onOpen(m)}>Running, open dashboard</button>
+                  : waiting === m.id ? step
                   : <>
-                      {game && arenas === 0
+                      {map !== '' && arenas === 0
                         ? <button className="big" onClick={() => hasArenas ? onOpen(m) : onMake(m)}>{hasArenas ? 'Choose arenas' : 'Make arenas'}</button>
-                        : <button className="main big" disabled={hint !== null} onClick={() => onStart(m)}>{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
-                      {game && arenas > 0 && <button className="link" onClick={() => onOpen(m)}>Set up first</button>}
+                        : <button className="main big" disabled={blocked} onClick={() => onStart(m)}>{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
+                      {arenas > 0 && <button className="link" onClick={() => onOpen(m)}>Set up first</button>}
                     </>}
               </div>
             </li>
           )
         })}
       </ul>
+    </div>
+  )
+}
+
+/** Takes the place of the Start button until the player is on the server. */
+export function NextStep({ text, join, onCancel }: { text: string; join?: string; onCancel(): void }) {
+  return (
+    <div className="step">
+      <p role="status">{text}</p>
+      {join && <a className="button main big" href={`steam://connect/${join}`}>Join</a>}
+      <button className="link" onClick={onCancel}>Cancel</button>
     </div>
   )
 }

@@ -70,6 +70,10 @@ nav { display: flex; gap: 4px; }
 .begin { margin-top: auto; display: grid; gap: 12px; }
 .begin small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-variant-numeric: tabular-nums; }
 .begin .link { justify-self: center; }
+.step { display: grid; gap: 12px; }
+.step .button { justify-content: center; }
+.play .step { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.play .step p { margin-right: auto; }
 
 .practice { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px 32px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 26px 28px 60px; }
 .practice > .intro, .play { grid-column: 1 / -1; }

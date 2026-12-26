@@ -1,4 +1,4 @@
-import type { ArenaRef, ArenaResults, ArenaSet, Preset, Ratings, Setting, Values } from './api'
+import type { ArenaRef, ArenaResults, ArenaSet, Preset, Ratings, Server, Setting, Values } from './api'
 
 // What the player prepared on the Practice page. No React in here, so it is easy to test.
 
@@ -126,6 +126,12 @@ const weaponNames: Record<string, string> = {
   ump45: 'UMP-45', p90: 'P90', bizon: 'PP-Bizon', nova: 'Nova', xm1014: 'XM1014', mag7: 'MAG-7', sawedoff: 'Sawed-Off', m249: 'M249', negev: 'Negev',
 }
 export const weaponName = (id: string) => weaponNames[id] ?? id
+
+export const isOff = (server: Server) => server.status === 'stopped' || server.status === 'failed'
+
+/** The map that the server has or gets, or the player's choice while it is off. Empty when there is none. */
+export const mapOf = (server: Server, choice: string) =>
+  isOff(server) ? (server.maps.includes(choice) ? choice : '') : server.nextMap ?? server.map ?? ''
 
 export const mapName = (map: string) => {
   const name = map.replace(/^(de|cs)_/, '').replaceAll('_', ' ')

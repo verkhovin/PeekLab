@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ArenaResults, type ArenaSet, type Library, type Live, type Mode, type Setting } from './api'
 import type { Act } from './App'
-import { activeChanges, baseValue, chosen, difficultyOf, follow, key, mapName, presetsFor, ratingOf, readPlan, resultText, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
-import { ModePicker } from './ModePicker'
+import { activeChanges, baseValue, chosen, difficultyOf, follow, isOff, key, mapName, presetsFor, ratingOf, readPlan, resultText, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
+import { ModePicker, NextStep } from './ModePicker'
 import { RatingPanel } from './RatingPanel'
 import { SettingsPanel } from './SettingsPanel'
 
 // The number went up when My rating and Custom became separate.
 const saved = 'peeklab.plan.3'
 
-interface Props { live: Live; modes: Mode[]; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void }
+interface Props { live: Live; map: string; modes: Mode[]; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void }
 
-export function Practice({ live, modes, library, settings, weapons, act, onMake }: Props) {
+export function Practice({ live, map, modes: known, library, settings, weapons, act, onMake }: Props) {
   const [plan, setPlan] = useState<Plan>(() => readPlan(localStorage.getItem(saved)))
   useEffect(() => localStorage.setItem(saved, JSON.stringify(plan)), [plan])
 
   const [picking, setPicking] = useState(true)
+  /** The mode that starts as soon as the player is on the server. */
+  const [waiting, setWaiting] = useState<string>()
 
   const { game, ratings } = live
   const session = game?.session
@@ -27,7 +29,7 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
     setPlan(p => ({ ...p, mode, arenas }))
   }, [playing])
   const running = session?.mode
-  useEffect(() => { if (running) setPicking(false) }, [running])
+  useEffect(() => { if (running) { setPicking(false); setWaiting(undefined) } }, [running])
   const choices = session && JSON.stringify([session.preset ?? null, session.changes])
   useEffect(() => {
     if (!choices) return
@@ -35,8 +37,8 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
     setPlan(p => follow(p, preset, changes, settings))
   }, [choices, settings])
 
-  const mode = game?.modes.find(m => m.id === plan.mode) ?? game?.modes[0]
-  const map = game?.map ?? ''
+  const modes = game?.modes ?? known
+  const mode = modes.find(m => m.id === plan.mode) ?? modes[0]
   const sets = useMemo(() => setsFor(library.sets, mode?.id ?? '', map), [library, mode?.id, map])
   const presets = presetsFor(library.presets, mode?.id ?? '')
   const preset = difficultyOf(plan, presets, ratings, mode?.id ?? '')
@@ -44,11 +46,13 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
   const rated = plan.rated && ratings !== undefined
 
   const { server } = live
-  const hint = server.nextMap ? `${mapName(server.nextMap)} is loading. You stay on the server. Choose a team again when your game has loaded the map.`
-    : server.status === 'starting' ? 'The server is starting. This takes about half a minute.'
-    : !game ? 'First choose a map at the top right and press Start server. It runs on this PC, and only you can join.'
-    : game.player === 'none' ? 'Press Join at the top, and choose a team in the game.'
-    : game.player === 'noTeam' ? 'Choose a team in the game first.'
+  const hint = server.nextMap ? `${mapName(server.nextMap)} is loading. Choose a team again when your game has loaded it.`
+    : server.status === 'starting' ? 'The server is starting, which takes about half a minute.'
+    : server.status === 'stopping' ? 'The server is stopping.'
+    : isOff(server) ? (map === '' ? 'Choose a map at the top right.' : `Start also starts the server on ${mapName(map)}. It runs on this PC, and only you can join.`)
+    : !game ? 'Waiting for the server.'
+    : game.player === 'none' ? 'Join the server, then choose a team in the game.'
+    : game.player === 'noTeam' ? 'Choose a team in the game.'
     : null
 
   /** The plan with this mode. The arenas of another mode do not fit. */
@@ -60,9 +64,30 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
     void act(() => api.startPractice(m.id, arenasFor(m), difficulty?.id ?? null, usableChanges(activeChanges(plan, rated, settings), m.settings)))
   }
 
-  if (picking || !game || !mode || server.nextMap) {
+  // When the server stops or fails, nothing starts by itself any more.
+  const { status } = server
+  useEffect(() => { if (status !== 'starting' && status !== 'ready') setWaiting(undefined) }, [status])
+  useEffect(() => {
+    if (!waiting || hint !== null) return
+    setWaiting(undefined)
+    const next = modes.find(m => m.id === waiting)
+    if (next && arenasFor(next).length > 0) start(next)
+  }, [waiting, hint])
+
+  /** Starts the mode, or first what is missing for it. */
+  const play = (m: Mode) => {
+    if (hint === null) { start(m); return }
+    setPlan(planFor(m))
+    setWaiting(m.id)
+    if (isOff(server)) void act(() => api.startServer(map)).then(ok => { if (!ok) setWaiting(undefined) })
+  }
+  const blocked = map === '' || status === 'stopping'
+  const step = <NextStep text={isOff(server) ? 'Starting the server…' : hint ? `${hint}${game && !server.nextMap ? ' Practice then starts by itself.' : ''}` : 'Starting…'} onCancel={() => setWaiting(undefined)}
+    join={game?.player === 'none' && !server.nextMap ? server.address : undefined} />
+
+  if (picking || !mode) {
     return (
-      <ModePicker modes={game?.modes ?? modes} server={server} game={server.nextMap ? undefined : game} ratings={ratings} hint={hint} onStart={start}
+      <ModePicker modes={modes} map={map} running={running} ratings={ratings} hint={hint} blocked={blocked} waiting={waiting} step={step} onStart={play}
         summary={m => ({
           arenas: arenasFor(m).length,
           hasArenas: setsFor(library.sets, m.id, map).length > 0,
@@ -113,8 +138,9 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
   const stay = () => session?.values.repeatCount !== '0' ? api.repeat(0)
     : session.changes.repeatCount === '0' && baseValue('repeatCount', mode.settings, preset) !== '0' ? api.reset('repeatCount') : api.repeat(1)
 
-  const problem = hint ?? (arenas.length > 0 ? null : sets.length === 0 ? `There are no ${mode.name} arenas for ${mapName(map)}.` : 'Choose at least one arena.')
-  const other = session && !isLive ? game.modes.find(m => m.id === session.mode)?.name ?? session.mode : undefined
+  const problem = map === '' ? 'Choose a map at the top right.' : arenas.length > 0 ? null
+    : sets.length === 0 ? `There are no ${mode.name} arenas for ${mapName(map)}.` : 'Choose at least one arena.'
+  const other = session && !isLive ? modes.find(m => m.id === session.mode)?.name ?? session.mode : undefined
 
   return (
     <div className="practice">
@@ -142,12 +168,13 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
                 <button className="stop" onClick={() => act(() => api.practice('stop'))}>Stop practice</button>
               </div>
             </>
+          : waiting === mode.id ? step
           : <>
               <div className="now">
                 <small>{other ? `${other} is running` : 'Not running'}</small>
                 <strong>{problem ?? `${arenas.length} ${arenas.length === 1 ? 'arena' : 'arenas'} chosen`}</strong>
               </div>
-              <button className="main big" disabled={problem !== null} onClick={() => start(mode)}>{other ? `Switch to ${mode.name}` : `Start ${mode.name}`}</button>
+              <button className="main big" disabled={problem !== null || blocked} onClick={() => play(mode)}>{other ? `Switch to ${mode.name}` : `Start ${mode.name}`}</button>
             </>}
       </section>
       <section aria-label="Arenas" className="arenas">
@@ -157,7 +184,7 @@ export function Practice({ live, modes, library, settings, weapons, act, onMake 
             <button className="main" disabled={problem !== null} onClick={() => start(mode)}>Play these arenas</button>
           </div>
         )}
-        {sets.length === 0 && (
+        {sets.length === 0 && map !== '' && (
           <div className="none">
             <p>There are no {mode.name} arenas for {mapName(map)} yet. Make your own, import some in the Library, or choose another map at the top.</p>
             <button className="main" onClick={() => onMake(map, mode.id)}>Make arenas for {mapName(map)}</button>

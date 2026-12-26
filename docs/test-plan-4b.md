@@ -28,7 +28,7 @@ About 15 minutes.
 
 | # | Do this | You should see |
 |---|---|---|
-| 7b | Open Practice, and press Start Hold | First only the three modes with explanations. After the start, a dashboard with the arena, the score and your rating |
+| 7b | Stop the server, open Practice, and press Start Hold. Press Join on the card, and choose a team | First only the three modes with explanations. The server starts, and practice begins without another click. Then a dashboard with the arena, the score and your rating |
 | 7c | Press All modes, then Start on another mode | Hold is marked as running, and the other mode takes over |
 | 7a | Look at the arenas after some reps | "3 of 5 won" next to each one. Reps after Restart rep do not count |
 | 8 | Open Advanced settings with My rating | No bot settings, only the order of the arenas |

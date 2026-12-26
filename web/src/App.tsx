@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, listen, Problem, type EditorFile, type Library, type Live, type Mode, type Setting } from './api'
 import { Editor } from './editor/Editor'
 import { LibraryPage } from './LibraryPage'
-import { mapName } from './plan'
+import { mapName, mapOf } from './plan'
 import { Practice } from './Practice'
 import { ServerBar } from './ServerBar'
 import { ImportDialog, type ImportFile } from './ImportDialog'
@@ -33,6 +33,7 @@ export function App() {
   const [fixed, setFixed] = useState<{ settings: Setting[]; weapons: string[]; modes: Mode[] }>()
   const [editing, setEditing] = useState<EditorFile>()
   const [page, setPage] = useState<'practice' | 'library'>('practice')
+  const [mapChoice, setMapChoice] = useState(() => localStorage.getItem('peeklab.map') ?? 'de_mirage')
   const [note, setNote] = useState<{ text: string; bad: boolean }>()
   const [incoming, setIncoming] = useState<ImportFile>()
   const [dragging, setDragging] = useState(false)
@@ -112,6 +113,12 @@ export function App() {
     return <main className="blank"><p>{note?.bad ? note.text : lost ? 'PeekLab is not running. Start it again, and this page comes back by itself.' : 'Loading…'}</p></main>
   }
 
+  const map = mapOf(live.server, mapChoice)
+  const chooseMap = (next: string) => {
+    setMapChoice(next)
+    localStorage.setItem('peeklab.map', next)
+  }
+
   return (
     <>
       <header className="top">
@@ -120,14 +127,14 @@ export function App() {
           <button className="tab" aria-current={page === 'practice' ? 'page' : undefined} onClick={() => setPage('practice')}>Practice</button>
           <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>
         </nav>
-        <ServerBar server={live.server} game={live.game} sets={library.sets} act={act} />
+        <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />
       </header>
       {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
       {live.server.status === 'failed' && !lost && (
         <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span></p>
       )}
       {/* Both pages stay alive, so that nothing is lost when switching. */}
-      <main hidden={page !== 'practice'}><Practice live={live} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
+      <main hidden={page !== 'practice'}><Practice live={live} map={map} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
       <main hidden={page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
       {editing && (
         <main className="editing" hidden={page !== 'library'}>
