@@ -15,12 +15,8 @@ if ($LASTEXITCODE) { throw 'Tests failed' }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'The web page needs Node. Install it from https://nodejs.org' }
 Push-Location (Join-Path $root 'web')
 try {
-    # The exact versions from package-lock.json. Skipped when they are already there.
-    $have = 'node_modules\.package-lock.json'
-    if (-not (Test-Path $have) -or (Get-Item $have).LastWriteTime -lt (Get-Item 'package-lock.json').LastWriteTime) {
-        npm ci --ignore-scripts --no-fund --no-audit
-        if ($LASTEXITCODE) { throw 'npm could not install the packages of the web page' }
-    }
+    node (Join-Path $PSScriptRoot 'web-packages.mjs')
+    if ($LASTEXITCODE) { throw 'The packages of the web page are missing' }
     npm test --silent
     if ($LASTEXITCODE) { throw 'The tests of the web page failed' }
     npm run build --silent

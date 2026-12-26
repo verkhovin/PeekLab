@@ -4,7 +4,7 @@ Open source peek and aim practice for CS2, built to be extended. You run a serve
 
 **Status: milestone 4, first part.** Three modes with test arenas on Mirage, a control panel in the browser, a rating for each mode that sets the difficulty, and a 2D arena editor. Next, the editor will work together with the running server. See the [build spec](SPEC.md) for the plan.
 
-Windows only.
+Windows only to play. You can also develop on Linux.
 
 ## Try it
 
@@ -55,13 +55,31 @@ Playing also works in chat, and without the panel if you start the server with `
 | `schemas` | JSON Schemas for arena sets, presets and packs |
 | `server` | Server settings |
 | `tests` | Unit tests |
+| `justfile` | Commands for developers |
 | `scripts` | Build, deploy, set up and start the server |
 | `spikes` | Milestone 0 test plugins. Not part of PeekLab |
 | `versions.json` | Pinned versions and hashes of everything the server needs |
 
 ## Develop
 
-`scripts\build.ps1` builds everything and runs the unit tests. `scripts\deploy.ps1` also copies it to the server.
+Install [just](https://just.systems), for example with `winget install Casey.Just`. It works in PowerShell and in Git Bash. `just` alone lists all commands.
+
+| Command | What it does | Works on |
+|---|---|---|
+| `just dev` | Runs the panel and the web page, and reloads both when you edit | Windows, Linux |
+| `just test` | Unit tests of the C# code and the web page | Windows, Linux |
+| `just build` | Release build of everything, with all tests | Windows, Linux |
+| `just setup` | Creates the CS2 server from your installed game, or updates it | Windows |
+| `just deploy` | Builds and copies to the CS2 server | Windows |
+| `just up` | Starts the built panel, like `PeekLab.cmd` | Windows |
+| `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
+| `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
+
+`just dev` uses your own `PeekLab-data`, unless you add `--DataDir <folder>`. When an edit needs a restart of the panel, the CS2 server also stops. Changes to the plugins still need `just deploy`.
+
+On Linux you need the .NET 10 SDK, Node 22 or newer, `curl` and `unzip`. In WSL, use a separate clone inside the Linux file system, because build output and Node packages differ per system. The CS2 server does not run on Linux yet.
+
+Without `just`, use the scripts: `scripts\build.ps1` builds everything and runs the unit tests. `scripts\deploy.ps1` also copies it to the server.
 
 `scripts\start-server.ps1 -SelfTest 50 -Mode hold` plays 50 reps on the server without a person, checks the cleanup, and quits. `-CheckArenas -Mode clear` checks that every bot spot of a mode comes into view. Look for `SELFTEST` in the output.
 

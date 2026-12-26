@@ -21,7 +21,7 @@ It ships as a **core** plus three **modes**: Re-peek, Hold and Clear. The commun
 
 ### Not in v1
 
-- Linux builds, tests and Docker. Shared code stays portable, so that hosting on Linux is possible later
+- Running the CS2 server on Linux, and Docker. The code already builds, passes its tests and runs in development on Linux, so that hosting there is possible later
 - Remote use, hosted servers, accounts and payments. The design must allow them later, see section 10
 - A clickable menu or HUD inside CS2, and the Workshop addon it would need
 - Grenade practice, retakes, demo playback
@@ -60,7 +60,8 @@ Do not copy arenas, bot positions, text, names, logos or UI artwork from Refrag 
 | Backend | ASP.NET Core on .NET 10 | The same language as the plugins, so it reuses `PeekLab.Domain` to check arenas |
 | Frontend | TypeScript, React and Vite | Built to static files that the backend serves. Users do not need Node |
 | Data | JSON through System.Text.Json | No database in v1 |
-| Tests | xUnit | For everything that does not need the game |
+| Tests | xUnit and Vitest | For everything that does not need the game |
+| Developer commands | just | The `justfile` in the root. `build`, `test` and `dev` work on Windows and Linux. Players do not need it |
 
 Pin exact versions of every dependency in `versions.json`. CS2 updates often break plugins, so the installer must install a set known to work together, not "latest".
 
@@ -670,7 +671,7 @@ For each milestone, also write `docs/test-plan-<n>.md`: short numbered steps for
 5. Keep commits small. Run the tests before each one.
 6. If this spec turns out to be wrong or impractical, propose a change instead of quietly working around it.
 7. Do not add features outside the current milestone.
-8. Build and test on Windows only, and write scripts in PowerShell. Keep the C# and web code portable: no Windows-only APIs, `Path.Combine` for paths, and exact upper and lower case in file names. What differs per system, such as starting the CS2 server, goes behind one interface. Do not add Docker files or Linux CI jobs yet.
+8. `just build`, `just test` and `just dev` must work on Windows and Linux. Everything that needs the CS2 server is Windows only for now. Write scripts for players in PowerShell. Scripts for developers must work on both systems, or have a version for each. Keep the C# and web code portable: no Windows-only APIs, `Path.Combine` for paths, and exact upper and lower case in file names. What differs per system, such as starting the CS2 server, goes behind one interface. Do not add Docker files or Linux CI jobs yet.
 
 ## 17. Open decisions for the project owner
 
