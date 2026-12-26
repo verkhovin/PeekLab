@@ -23,6 +23,11 @@ test('deleted arenas are forgotten', () => {
   expect(chosen({ ...emptyPlan, arenas: ['s/a', 'gone/x'] }, sets)).toEqual([{ set: 's', arena: 'a' }])
 })
 
+test('on another map all arenas count again, but choosing none stays none', () => {
+  expect(chosen({ ...emptyPlan, arenas: ['gone/x'] }, sets)).toHaveLength(3)
+  expect(chosen({ ...emptyPlan, arenas: [] }, sets)).toEqual([])
+})
+
 test('a damaged saved plan is ignored', () => {
   expect(readPlan(null)).toEqual(emptyPlan)
   expect(readPlan('{')).toEqual(emptyPlan)

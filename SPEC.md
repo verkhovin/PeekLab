@@ -382,7 +382,8 @@ A web page for everything around playing. It is dark, clear and made for a secon
 
 - **Server:** start and stop it, choose the map, also while it runs, and see whether it is stopped, starting, ready or failed. A failure shows one readable sentence and where the log is.
 - **Join:** a button that opens CS2 and connects, plus the console command to copy.
-- **Practice:** choose a mode, one or more arenas and the difficulty, then start. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. Each arena shows how many of the last 20 reps there were won. Restarted reps do not count. While playing: next arena, previous arena, restart, repeat and stop.
+- **Practice, choosing a mode:** the first view has only the modes. Each one says what it is, what the bots do and how to win, and has a button that starts it at once with the last choices. "Set up first" opens the dashboard without starting.
+- **Practice, dashboard:** the view of one mode. It opens by itself when a session starts, also from the chat. It shows the current arena, the score, the rating and the arenas. Everything else is under **Advanced settings**, which is closed at first. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. Each arena shows how many of the last 20 reps there were won. Restarted reps do not count. While playing: next arena, previous arena, restart, repeat and stop.
 - **Library:** all arenas and presets, with import, export, copy and delete. The editor opens from here.
 
 Not in the first version: live statistics, installing and updating, and a log viewer. Stats stay in chat, and installing stays in scripts (section 13). The live link carries session events, so statistics can be added without changing the design.
@@ -484,8 +485,8 @@ The editor works without the server. When the server runs, it also offers:
 2. Press Start server. The status changes to Ready.
 3. Press Join. CS2 opens and connects.
 4. Join a team in the game.
-5. Choose Re-peek in the panel and press Start practice. If the player has no team yet, the panel says so.
-6. Play. Change arena or settings from the panel or in chat.
+5. Press Start Re-peek in the panel. If the player has no team yet, the panel says so.
+6. Play. The panel shows the dashboard. Change arena or settings there or in chat.
 7. Press Stop. The server keeps running for the next session.
 
 **Make an arena**

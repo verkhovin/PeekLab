@@ -127,7 +127,7 @@ export function App() {
         <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span></p>
       )}
       {/* Both pages stay alive, so that nothing is lost when switching. */}
-      <main hidden={page !== 'practice'}><Practice live={live} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
+      <main hidden={page !== 'practice'}><Practice live={live} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
       <main hidden={page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
       {editing && (
         <main className="editing" hidden={page !== 'library'}>

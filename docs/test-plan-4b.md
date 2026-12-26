@@ -28,8 +28,10 @@ About 15 minutes.
 
 | # | Do this | You should see |
 |---|---|---|
+| 7b | Open Practice, and press Start Hold | First only the three modes with explanations. After the start, a dashboard with the arena, the score and your rating |
+| 7c | Press All modes, then Start on another mode | Hold is marked as running, and the other mode takes over |
 | 7a | Look at the arenas after some reps | "3 of 5 won" next to each one. Reps after Restart rep do not count |
-| 8 | Look at Difficulty with My rating | No settings, only your rating and what it means |
+| 8 | Open Advanced settings with My rating | No bot settings, only the order of the arenas |
 | 9 | Choose Custom, then Easy and Hard | The values below the levels change |
 | 10 | Change First reaction, then choose My rating, then Custom again | Your value is still there |
 | 11 | Edit a copy of the Hold arenas, and add a second player start | The starts have numbers, and the side panel says what happens in a rep |

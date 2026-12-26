@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from 'react'
-import type { Preset, Rating, Setting, Values } from './api'
+import type { Preset, Setting, Values } from './api'
 import { parse, weaponName } from './plan'
-import { RatingPanel } from './RatingPanel'
 
 interface Props {
   settings: Setting[]
@@ -10,9 +9,8 @@ interface Props {
   defaults: Values
   presets: Preset[]
   preset?: Preset
-  /** The name of the mode, and the player's rating in it. */
-  mode: string
-  rating?: Rating
+  /** Without ratings there is only Custom. */
+  canRate: boolean
   rated: boolean
   changes: Values
   base(name: string): string
@@ -25,9 +23,9 @@ interface Props {
 const difficulty = ['easy', 'normal', 'hard']
 const open = ['Weapons', 'Situation']
 
-export function SettingsPanel({ settings, weapons, defaults, presets, preset, mode, rating, rated, changes, base, onRated, onChange, onPreset, onReset }: Props) {
-  // The others are next to the arenas, because they are not about difficulty.
+export function SettingsPanel({ settings, weapons, defaults, presets, preset, canRate, rated, changes, base, onRated, onChange, onPreset, onReset }: Props) {
   const used = settings.filter(s => s.name in defaults && s.affectsDifficulty)
+  const order = settings.filter(s => s.name in defaults && !s.affectsDifficulty)
   const levels = difficulty.flatMap(id => presets.filter(p => p.id === id && p.builtIn))
   const others = presets.filter(p => !levels.includes(p))
   // What a level sets is directly below the levels, so that everybody sees what they do.
@@ -41,16 +39,17 @@ export function SettingsPanel({ settings, weapons, defaults, presets, preset, mo
   )
 
   return (
-    <section className="settings" aria-label="Difficulty">
-      <h2>Difficulty</h2>
-      {rating && (
+    <div className="settings">
+      {order.length > 0 && <div>{order.map(field)}</div>}
+      <h3>Difficulty</h3>
+      {canRate && (
         <div className="ways">
           <button aria-pressed={rated} onClick={() => onRated(true)}><strong>My rating</strong><small>The bots adapt to you</small></button>
           <button aria-pressed={!rated} onClick={() => onRated(false)}><strong>Custom</strong><small>You choose everything</small></button>
         </div>
       )}
-      {rated && rating
-        ? <RatingPanel mode={mode} rating={rating} blocked={used.filter(s => s.name in changes).map(s => s.label.toLowerCase())} onFair={() => onRated(true)} />
+      {rated
+        ? <p className="quiet">Your rating sets the bots. Choose Custom to set them yourself. Custom reps do not change your rating.</p>
         : <>
             <div className="row">
               <h3>Bot skill</h3>
@@ -72,7 +71,7 @@ export function SettingsPanel({ settings, weapons, defaults, presets, preset, mo
               )
             })}
           </>}
-    </section>
+    </div>
   )
 }
 

@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type ArenaResults, type ArenaSet, type Library, type Live, type Setting } from './api'
+import { api, type ArenaResults, type ArenaSet, type Library, type Live, type Mode, type Setting } from './api'
 import type { Act } from './App'
 import { activeChanges, baseValue, chosen, difficultyOf, follow, key, mapName, presetsFor, ratingOf, readPlan, resultText, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
-import { Field, SettingsPanel } from './SettingsPanel'
+import { ModePicker } from './ModePicker'
+import { RatingPanel } from './RatingPanel'
+import { SettingsPanel } from './SettingsPanel'
 
 // The number went up when My rating and Custom became separate.
 const saved = 'peeklab.plan.3'
 
-interface Props { live: Live; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void }
+interface Props { live: Live; modes: Mode[]; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void }
 
-export function Practice({ live, library, settings, weapons, act, onMake }: Props) {
+export function Practice({ live, modes, library, settings, weapons, act, onMake }: Props) {
   const [plan, setPlan] = useState<Plan>(() => readPlan(localStorage.getItem(saved)))
   useEffect(() => localStorage.setItem(saved, JSON.stringify(plan)), [plan])
+
+  const [picking, setPicking] = useState(true)
 
   const { game, ratings } = live
   const session = game?.session
@@ -22,6 +26,8 @@ export function Practice({ live, library, settings, weapons, act, onMake }: Prop
     const [mode, arenas] = JSON.parse(playing) as [string, string[]]
     setPlan(p => ({ ...p, mode, arenas }))
   }, [playing])
+  const running = session?.mode
+  useEffect(() => { if (running) setPicking(false) }, [running])
   const choices = session && JSON.stringify([session.preset ?? null, session.changes])
   useEffect(() => {
     if (!choices) return
@@ -37,22 +43,32 @@ export function Practice({ live, library, settings, weapons, act, onMake }: Prop
 
   const rated = plan.rated && ratings !== undefined
 
-  if (live.server.nextMap) {
-    return (
-      <section className="empty">
-        <h1>{mapName(live.server.nextMap)} is loading</h1>
-        <p>You stay on the server. When your game has loaded the map, choose a team again.</p>
-      </section>
-    )
+  const { server } = live
+  const hint = server.nextMap ? `${mapName(server.nextMap)} is loading. You stay on the server. Choose a team again when your game has loaded the map.`
+    : server.status === 'starting' ? 'The server is starting. This takes about half a minute.'
+    : !game ? 'First choose a map at the top right and press Start server. It runs on this PC, and only you can join.'
+    : game.player === 'none' ? 'Press Join at the top, and choose a team in the game.'
+    : game.player === 'noTeam' ? 'Choose a team in the game first.'
+    : null
+
+  /** The plan with this mode. The arenas of another mode do not fit. */
+  const planFor = (m: Mode): Plan => plan.mode === m.id ? plan
+    : { ...plan, mode: m.id, arenas: session?.mode === m.id ? session.arenas.map(a => key(a.set, a.id)) : null }
+  const arenasFor = (m: Mode) => chosen(planFor(m), setsFor(library.sets, m.id, map))
+  const start = (m: Mode) => {
+    const difficulty = difficultyOf(plan, presetsFor(library.presets, m.id), ratings, m.id)
+    void act(() => api.startPractice(m.id, arenasFor(m), difficulty?.id ?? null, usableChanges(activeChanges(plan, rated, settings), m.settings)))
   }
-  if (!game || !mode) {
+
+  if (picking || !game || !mode || server.nextMap) {
     return (
-      <section className="empty">
-        <h1>{live.server.status === 'starting' ? 'The server is starting' : 'Start the server to practise'}</h1>
-        <p>{live.server.status === 'starting'
-          ? 'This takes about half a minute. Then you can join and choose what to practise.'
-          : 'Choose a map at the top right and press Start server. It runs on this PC, and only you can join.'}</p>
-      </section>
+      <ModePicker modes={game?.modes ?? modes} server={server} game={server.nextMap ? undefined : game} ratings={ratings} hint={hint} onStart={start}
+        summary={m => ({
+          arenas: arenasFor(m).length,
+          hasArenas: setsFor(library.sets, m.id, map).length > 0,
+          difficulty: rated ? 'My rating' : difficultyOf(plan, presetsFor(library.presets, m.id), ratings, m.id)?.name ?? 'Custom',
+        })}
+        onOpen={m => { setPlan(planFor(m)); setPicking(false) }} onMake={m => onMake(map, m.id)} />
     )
   }
 
@@ -90,79 +106,81 @@ export function Practice({ live, library, settings, weapons, act, onMake }: Prop
   // In a session these come from the game, so that a change in the chat shows up too.
   const changes = usableChanges(isLive ? session.changes : activeChanges(plan, rated, settings), mode.settings)
   const base = (name: string) => baseValue(name, mode.settings, preset)
-  const order = settings.filter(s => !s.affectsDifficulty && s.name in mode.settings)
-  const start = () => act(() => api.startPractice(mode.id, arenas, preset?.id ?? null, usableChanges(activeChanges(plan, rated, settings), mode.settings)))
+  const changed = settings.filter(s => s.name in changes)
+  const difficult = changed.filter(s => s.affectsDifficulty)
 
   // Turning it off goes back to normal, unless that is endless too.
   const stay = () => session?.values.repeatCount !== '0' ? api.repeat(0)
     : session.changes.repeatCount === '0' && baseValue('repeatCount', mode.settings, preset) !== '0' ? api.reset('repeatCount') : api.repeat(1)
 
-  const hint = game.player === 'none' ? 'Press Join, and choose a team in the game.'
-    : game.player === 'noTeam' ? 'Choose a team in the game first.'
-    : arenas.length === 0 ? (sets.length === 0 ? `There are no ${mode.name} arenas for ${mapName(map)}.` : 'Choose at least one arena.')
-    : null
+  const problem = hint ?? (arenas.length > 0 ? null : sets.length === 0 ? `There are no ${mode.name} arenas for ${mapName(map)}.` : 'Choose at least one arena.')
+  const other = session && !isLive ? game.modes.find(m => m.id === session.mode)?.name ?? session.mode : undefined
 
   return (
-    <>
-      <div className="practice">
-        <div className="left">
-          <section aria-label="Mode" className="modes">
-            {game.modes.map(m => (
-              <button key={m.id} className="mode" aria-pressed={m.id === mode.id} onClick={() => setPlan(p => p.mode === m.id ? p : { ...p, mode: m.id, arenas: null })}>
-                <Glyph mode={m.id} />
-                <strong>{m.name}</strong>
-                {ratings && <em title={`Your rating in ${m.name}`}>{Math.round(ratingOf(ratings, m.id).value)}</em>}
-                <span>{m.description}</span>
-              </button>
-            ))}
-          </section>
-          <section aria-label="Arenas" className="arenas">
-            {sets.length === 0
-              ? <div className="none">
-                  <p>There are no {mode.name} arenas for {mapName(map)} yet. Make your own, import some in the Library, or choose another map at the top.</p>
-                  <button className="main" onClick={() => onMake(map, mode.id)}>Make arenas for {mapName(map)}</button>
-                </div>
-              : <div className="order">
-                  {order.map(s => (
-                    <Field key={s.name} setting={s} weapons={weapons} value={changes[s.name] ?? base(s.name)} changed={s.name in changes}
-                      onChange={value => setChange(s.name, value === base(s.name) ? null : value)} onReset={() => setChange(s.name, null)} />
-                  ))}
-                </div>}
-            {sets.map(set => (
-              <ArenaGroup key={set.id} set={set} picked={picked} results={live.results} now={current && current.set === set.id ? current.id : undefined}
-                onToggle={keys => setPlan(p => toggle({ ...p, mode: mode.id }, sets, keys))} />
-            ))}
-          </section>
-        </div>
-        <SettingsPanel settings={settings} weapons={weapons} defaults={mode.settings} presets={presets} preset={preset}
-          mode={mode.name} rating={ratings && ratingOf(ratings, mode.id)} rated={rated} changes={changes}
-          base={base} onRated={setRated} onChange={setChange} onPreset={setLevel} onReset={undo} />
+    <div className="practice">
+      <div className="intro">
+        <button className="link" onClick={() => setPicking(true)}>All modes</button>
+        <h1>{mode.name}</h1>
+        <p className="quiet">{mode.description}</p>
       </div>
-      <footer className="play">
-        {session
+      <section className="play" aria-label="Session">
+        {isLive
           ? <>
               <div className="now">
+                <small>Now playing</small>
                 <strong>{current?.name ?? 'Getting ready…'}</strong>
-                <span className="quiet">
-                  {game.modes.find(m => m.id === session.mode)?.name}, {session.reps === 0 ? 'no reps yet' : `${session.won} of ${session.reps} won`}
-                </span>
               </div>
-              {!same && <button className="main" disabled={hint !== null} onClick={start}>Switch to this selection</button>}
-              <button onClick={() => act(() => api.practice('prev'))}>Previous arena</button>
-              <button onClick={() => act(() => api.practice('next'))}>Next arena</button>
-              <button onClick={() => act(() => api.practice('restart'))}>Restart rep</button>
-              <button aria-pressed={session.values.repeatCount === '0'} onClick={() => act(stay)}>Stay on this arena</button>
-              <button className="stop" onClick={() => act(() => api.practice('stop'))}>Stop practice</button>
+              <div className="now score">
+                <small>This session</small>
+                <strong>{session.reps === 0 ? 'No reps yet' : `${session.won} of ${session.reps} won`}</strong>
+              </div>
+              <div className="actions">
+                <button onClick={() => act(() => api.practice('prev'))}>Previous arena</button>
+                <button onClick={() => act(() => api.practice('next'))}>Next arena</button>
+                <button onClick={() => act(() => api.practice('restart'))}>Restart rep</button>
+                <button aria-pressed={session.values.repeatCount === '0'} onClick={() => act(stay)}>Stay on this arena</button>
+                <button className="stop" onClick={() => act(() => api.practice('stop'))}>Stop practice</button>
+              </div>
             </>
           : <>
               <div className="now">
-                <strong>{mode.name}</strong>
-                <span className="quiet">{hint ?? `${arenas.length} ${arenas.length === 1 ? 'arena' : 'arenas'}, ${rated ? 'My rating' : `Custom${preset ? `, ${preset.name}` : ''}`}`}</span>
+                <small>{other ? `${other} is running` : 'Not running'}</small>
+                <strong>{problem ?? `${arenas.length} ${arenas.length === 1 ? 'arena' : 'arenas'} chosen`}</strong>
               </div>
-              <button className="main big" disabled={hint !== null} onClick={start}>Start practice</button>
+              <button className="main big" disabled={problem !== null} onClick={() => start(mode)}>{other ? `Switch to ${mode.name}` : `Start ${mode.name}`}</button>
             </>}
-      </footer>
-    </>
+      </section>
+      <section aria-label="Arenas" className="arenas">
+        {isLive && !same && (
+          <div className="row pending">
+            <span>{problem ?? 'You chose other arenas than the ones you play now.'}</span>
+            <button className="main" disabled={problem !== null} onClick={() => start(mode)}>Play these arenas</button>
+          </div>
+        )}
+        {sets.length === 0 && (
+          <div className="none">
+            <p>There are no {mode.name} arenas for {mapName(map)} yet. Make your own, import some in the Library, or choose another map at the top.</p>
+            <button className="main" onClick={() => onMake(map, mode.id)}>Make arenas for {mapName(map)}</button>
+          </div>
+        )}
+        {sets.map(set => (
+          <ArenaGroup key={set.id} set={set} picked={picked} results={live.results} now={isLive && current?.set === set.id ? current.id : undefined}
+            onToggle={keys => setPlan(p => toggle({ ...p, mode: mode.id }, sets, keys))} />
+        ))}
+      </section>
+      <section aria-label="Difficulty" className="side">
+        <h2>{rated ? 'My rating' : 'Custom difficulty'}</h2>
+        {rated
+          ? <RatingPanel mode={mode.name} rating={ratingOf(ratings, mode.id)} blocked={difficult.map(s => s.label.toLowerCase())} onFair={() => setRated(true)} />
+          : <p className="quiet">{preset?.name ?? 'Your own values'}{difficult.length > 0 && `, with ${difficult.length} ${difficult.length === 1 ? 'change' : 'changes'}`}. These reps do not change your rating.</p>}
+        <details className="advanced">
+          <summary>Advanced settings{changed.length > 0 && <span className="badge">{changed.length} changed</span>}</summary>
+          <SettingsPanel settings={settings} weapons={weapons} defaults={mode.settings} presets={presets} preset={preset}
+            canRate={ratings !== undefined} rated={rated} changes={changes}
+            base={base} onRated={setRated} onChange={setChange} onPreset={setLevel} onReset={undo} />
+        </details>
+      </section>
+    </div>
   )
 }
 
@@ -190,26 +208,5 @@ function ArenaGroup({ set, picked, results, now, onToggle }: { set: ArenaSet; pi
         })}
       </ul>
     </div>
-  )
-}
-
-/** The situation of a mode seen from above: walls grey, you amber, bots red. Unknown modes get only a wall. */
-function Glyph({ mode }: { mode: string }) {
-  return (
-    <svg viewBox="0 0 96 48" aria-hidden="true">
-      {mode === 'repeek' && <>
-        <path className="wall" d="M34 4h10v26H34z" /><path className="sight" d="M22 38 82 14" />
-        <circle className="you" cx="22" cy="38" r="5" /><circle className="you ghost" cx="22" cy="18" r="5" /><path className="move" d="M22 26v5" /><circle className="bot" cx="82" cy="14" r="5" />
-      </>}
-      {mode === 'hold' && <>
-        <path className="wall" d="M58 4h8v13h-8zM58 31h8v13h-8z" /><path className="sight" d="M18 24h64" />
-        <circle className="you" cx="18" cy="24" r="5" /><circle className="bot" cx="80" cy="24" r="5" /><circle className="bot ghost" cx="80" cy="8" r="5" /><circle className="bot ghost" cx="80" cy="40" r="5" />
-      </>}
-      {mode === 'clear' && <>
-        <path className="wall" d="M30 4h8v18h-8zM56 26h8v18h-8z" /><path className="route" d="M12 40h34V10h36" />
-        <circle className="you" cx="12" cy="40" r="5" /><circle className="bot" cx="22" cy="10" r="5" /><circle className="bot" cx="74" cy="36" r="5" /><circle className="bot ghost" cx="88" cy="22" r="5" />
-      </>}
-      {!['repeek', 'hold', 'clear'].includes(mode) && <path className="wall" d="M43 8h10v32H43z" />}
-    </svg>
   )
 }

@@ -35,10 +35,12 @@ export const setsFor = (sets: ArenaSet[], mode: string, map: string) => sets.fil
 
 export const presetsFor = (presets: Preset[], mode: string) => presets.filter(p => !p.mode || p.mode === mode)
 
-/** The chosen arenas that still exist. */
+/** The chosen arenas that still exist. When none does, for example on another map, all count again. */
 export function chosen(plan: Plan, sets: ArenaSet[]): ArenaRef[] {
   const all = sets.flatMap(s => s.arenas.map(a => ({ set: s.id, arena: a.id })))
-  return plan.arenas === null ? all : all.filter(a => plan.arenas!.includes(key(a.set, a.arena)))
+  if (!plan.arenas?.length) return plan.arenas === null ? all : []
+  const kept = all.filter(a => plan.arenas!.includes(key(a.set, a.arena)))
+  return kept.length > 0 ? kept : all
 }
 
 /** Adds the arenas when at least one is missing, or else removes them. */

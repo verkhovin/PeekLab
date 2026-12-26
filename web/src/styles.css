@@ -7,7 +7,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--ground); color: var(--text); }
-h1, h2, .brand, .mode strong, .now strong { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; font-weight: 600; }
+h1, h2, .brand, .now strong { font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; font-weight: 600; }
 h1 { font-size: 26px; margin: 0; line-height: 1.2; }
 h2 { font-size: 17px; margin: 0; }
 p { margin: 0; }
@@ -54,19 +54,28 @@ nav { display: flex; gap: 4px; }
 .banner { background: #3a221d; color: #ffd9d0; padding: 11px 28px; overflow-wrap: anywhere; }
 .banner .quiet { color: #cfa399; }
 
-.empty, .blank { max-width: 520px; margin: 14vh auto; padding: 0 28px; display: grid; gap: 10px; text-align: center; color: var(--quiet); }
-.empty h1 { color: var(--text); }
+.blank { max-width: 520px; margin: 14vh auto; padding: 0 28px; display: grid; gap: 10px; text-align: center; color: var(--quiet); }
 
-.practice { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; max-width: 1280px; margin: 0 auto; padding: 26px 28px 120px; }
-.left { display: grid; gap: 28px; align-content: start; }
-.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-.mode { display: grid; justify-items: start; align-content: start; gap: 4px; padding: 14px 16px 16px; text-align: left; background: var(--raised); border-radius: 10px; }
-.mode strong { font-size: 19px; }
-.mode span { color: var(--quiet); font-size: 14px; }
-/* Beside the drawing, so that the text below keeps its place. */
-.mode { position: relative; }
-.mode em { position: absolute; top: 14px; right: 16px; font-style: normal; font-size: 17px; font-variant-numeric: tabular-nums; }
-.mode svg { width: 112px; margin-bottom: 8px; }
+.intro { display: grid; justify-items: start; gap: 6px; }
+.picker { max-width: 1280px; margin: 0 auto; padding: 40px 28px 60px; display: grid; gap: 28px; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+.mode { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--raised); border: 1px solid transparent; border-radius: 10px; }
+.mode.running { border-color: var(--you); }
+.mode svg { width: 168px; margin-bottom: 6px; }
+.mode h2 { font-size: 23px; }
+.mode dl { margin: 4px 0 0; font-size: 14px; color: var(--quiet); }
+.mode dt { color: var(--text); font-weight: 600; }
+.mode dd { margin: 0 0 10px; }
+/* At the bottom, so that the buttons of all modes are in one line. */
+.begin { margin-top: auto; display: grid; gap: 12px; }
+.begin small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-variant-numeric: tabular-nums; }
+.begin .link { justify-self: center; }
+
+.practice { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px 32px; align-items: start; max-width: 1280px; margin: 0 auto; padding: 26px 28px 60px; }
+.practice > .intro, .play { grid-column: 1 / -1; }
+.side { display: grid; gap: 12px; }
+.advanced > summary { padding: 10px 0; font-weight: 600; }
+.pending { padding: 10px 14px; border: 1px solid var(--you); border-radius: 8px; }
 .wall { fill: #4b5659; }
 .you { fill: var(--you); }
 .bot { fill: var(--bot); }
@@ -76,8 +85,6 @@ nav { display: flex; gap: 4px; }
 .route { stroke: #5aa9e6; stroke-width: 2.5; }
 .move { stroke: var(--you); }
 .arenas { display: grid; gap: 24px; }
-.order { display: flex; flex-wrap: wrap; gap: 0 28px; }
-.order .field > label { flex: none; }
 .none { display: grid; justify-items: start; gap: 12px; }
 .group { display: grid; gap: 10px; }
 .group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
@@ -115,10 +122,12 @@ summary .badge { margin-left: 10px; color: var(--you); }
 .number input { width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
 input[aria-invalid=true] { border-color: var(--bot) !important; }
 
-.play { position: fixed; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 28px; background: var(--raised); border-top: 1px solid var(--line); }
-.now { display: grid; margin-right: auto; }
-.now strong { font-size: 18px; }
-.now .quiet { font-variant-numeric: tabular-nums; }
+/* Stays in view, because the settings can be long. */
+.play { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding: 16px 20px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; }
+.now { display: grid; }
+.now strong { font-size: 21px; line-height: 1.25; }
+.score { font-variant-numeric: tabular-nums; }
+.play .actions { margin-left: auto; }
 .big { min-height: 44px; padding: 9px 26px; font-size: 16px; }
 
 .library { max-width: 900px; margin: 0 auto; padding: 26px 28px 60px; display: grid; gap: 28px; }
@@ -138,24 +147,23 @@ dialog h2 { font-size: 20px; overflow-wrap: anywhere; }
 dialog .field { justify-content: space-between; }
 dialog .field input { flex: 0 1 300px; min-width: 0; }
 .drop { position: fixed; inset: 12px; display: grid; place-items: center; border: 2px dashed var(--you); border-radius: 12px; background: #14181aee; font-size: 20px; pointer-events: none; z-index: 5; }
-.notes { position: fixed; left: 50%; bottom: 92px; translate: -50%; width: max-content; max-width: calc(100vw - 32px); z-index: 6; pointer-events: none; }
+.notes { position: fixed; left: 50%; bottom: 24px; translate: -50%; width: max-content; max-width: calc(100vw - 32px); z-index: 6; pointer-events: none; }
 .note { padding: 11px 18px; border-radius: 8px; background: var(--text); color: var(--ground); }
 .note.bad { background: #ffd9d0; color: #48150b; }
 
 @media (max-width: 960px) {
-  .practice { grid-template-columns: minmax(0, 1fr); padding-bottom: 190px; }
+  .practice { grid-template-columns: minmax(0, 1fr); }
   .server { margin-left: 0; }
 }
 @media (max-width: 560px) {
-  .top, .practice, .library, .play, .banner { padding-left: 16px; padding-right: 16px; }
-  .notes { bottom: 170px; }
+  .top, .picker, .practice, .library, .banner { padding-left: 16px; padding-right: 16px; }
+  .play { position: static; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
 /* The arena editor fills the window. */
 #root:has(> .editing:not([hidden])) { display: flex; flex-direction: column; height: 100dvh; }
 .editing { flex: 1; min-height: 0; }
-.editing:not([hidden]) ~ .notes { bottom: 20px; }
 .editing .blank button { justify-self: center; }
 .editor { height: 100%; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 340px; }
 .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 10px 28px; border-bottom: 1px solid var(--line); }
