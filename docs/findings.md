@@ -309,3 +309,15 @@ What the player saw, and what was behind it.
 - **A swing must also work for a player who moved a little.** 11 units to the side were enough for bots to come out again and again where nobody saw them.
 - **"The paths in Clear feel empty."** 5 of 14 bots played, picked by chance, and some routes began with a long empty walk. Now 7 play. A pick with a long empty part is made again in three of four reps, the last one is left to chance so that no corner is sure. The builder starts the route near the first bot and fills empty parts with rarer positions. A simulation of the old arenas had more than half of the way empty in 2 to 49% of the reps, now it is almost never.
 - **Clear is harder now.** The stand-in wins 37 to 52% instead of 56 to 72%. The rating evens that out for a person.
+
+## More pressure in Clear
+
+The player compared Clear with a similar mode elsewhere: "On PeekLab it just feels weak." What was behind it, on 26 December 2026:
+
+- **The player started nearly every fight.** 5 of 7 bots stood still, a kill had no answer, and only the corners of a route could call a swing. Two bots never came out together on purpose.
+- **Losing made it emptier.** At a rating of 600 only one bot could swing at a time. Now at least two can at every rating. The rating has a new lowest level, 200, for reaction and aim.
+- **The builder took the most used places first,** and those are all on the bomb site. Now every part of the route gets its share.
+- **Bots called at the same moment do not arrive together.** Their ways to the corner differ by up to 200 units, almost a second. The one with the longer way now starts earlier.
+- **An arena from the community works without zones for its bots.** The Mirage arenas with every zone link and setting removed gave the same pressure in the self-test.
+- **A route along a wall gets people stuck.** The corners of a route now keep 16 units of room where they can.
+- **Some spots are at the edge of something low that the map model does not know.** The bot is placed 16 to 20 units too high and slides about 5 units while it lands. That is over before the rep starts.

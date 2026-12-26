@@ -116,6 +116,7 @@ export function describe(arena: Arena, mode: string, defaults: Record<string, st
     if (still > 0) lines.push(`${still === 1 ? '1 bot never plays' : `${still} bots never play`}, because Hold needs a swing.`)
   } else if (mode === 'repeek') lines.push(`${some(Math.min(leaders.length, value('botCount')), leaders.length, 'bot', 'bots')}.`)
   else if (mode === 'clear') lines.push(`${some(Math.max(1, Math.round(leaders.length * value('spotShare'))), leaders.length, 'bot', 'bots')}.`)
+  if (mode === 'clear' && !bots.some(b => b.swing)) lines.push('No bot swings, so nobody attacks the player. About half of the bots should swing.')
   if (partners > 0) lines.push(partners === 1 ? '1 more bot swings when another one dies.' : `${partners} more bots swing when another one dies.`)
   if (starts > 1) lines.push(`Every start has the same bots${(arena.route?.length ?? 0) > 0 ? ' and the same route' : ''}, so all of them should make sense from each start.`)
   return lines

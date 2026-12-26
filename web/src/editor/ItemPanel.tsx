@@ -108,7 +108,7 @@ function ZoneFields({ arena, zone, set, children }: { arena: Arena; zone: Zone; 
       <NumberField label="Size" unit="units" value={zone.radius} min={1} max={10000} onChange={radius => set({ radius })} />
       {children}
       <h3>Bots that swing when the player gets here</h3>
-      {bots.length === 0 && <p className="quiet">No bot in this arena swings yet.</p>}
+      <p className="quiet">{bots.length === 0 ? 'No bot in this arena swings yet.' : 'Two bots in one zone come out together. A bot without a zone comes out when the player gets near it.'}</p>
       {bots.map(b => (
         <label key={b.id} className="check"><input type="checkbox" checked={active.includes(b.id)} onChange={() => set({ activates: active.includes(b.id) ? active.filter(a => a !== b.id) : [...active, b.id] })} />{b.id}</label>
       ))}

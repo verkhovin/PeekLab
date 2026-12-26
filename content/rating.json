@@ -6,8 +6,10 @@
   "firstReps": 20,
   "laterK": 20,
   "levels": [
+    { "rating": 200, "settings": { "reactionMs": 1300, "repeekReactionMs": 1050, "aimErrorDeg": 5, "trackingDelayMs": 350,
+      "maxActiveSwingers": 2, "peekGapMinMs": 500, "peekGapMaxMs": 1800, "doublePeekChance": 0.2 } },
     { "rating": 600, "settings": { "reactionMs": 900, "repeekReactionMs": 700, "aimErrorDeg": 3.5, "trackingDelayMs": 250,
-      "maxActiveSwingers": 1, "peekGapMinMs": 800, "peekGapMaxMs": 2200, "doublePeekChance": 0.1 } },
+      "maxActiveSwingers": 2, "peekGapMinMs": 400, "peekGapMaxMs": 1650, "doublePeekChance": 0.25 } },
     { "rating": 1000, "settings": { "reactionMs": 650, "repeekReactionMs": 450, "aimErrorDeg": 2.2, "trackingDelayMs": 160,
       "maxActiveSwingers": 2, "peekGapMinMs": 300, "peekGapMaxMs": 1500, "doublePeekChance": 0.3 } },
     { "rating": 1400, "settings": { "reactionMs": 450, "repeekReactionMs": 280, "aimErrorDeg": 1.2, "trackingDelayMs": 90,

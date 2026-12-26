@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.9, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view.
+Spec version: 0.10, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread.
 
 ## 1. What we are building
 
@@ -183,7 +183,7 @@ Field rules:
 - `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot, on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 9 bots.
 - `weight` is how often the spot is picked compared with the others.
 - `jitterRadius` moves the bot slightly at random. Skip the shift if the new place is blocked.
-- `route` is an ordered list of `{ "pos": [x, y, z], "radius": n, "activates": ["botSpotId"] }`. Only Clear uses it.
+- `route` is an ordered list of `{ "pos": [x, y, z], "radius": n, "activates": ["botSpotId"] }`. Only Clear uses it. `activates` can be empty.
 - `overrides` can replace any mode setting for this arena.
 - With several `playerSpawns`, each rep picks one at random. All of them share the same bots and route.
 
@@ -210,7 +210,7 @@ Settings are resolved in this order, where later wins:
 | `trackingDelayMs` | 160 | How late a bot notices that the player stops or turns |
 | `botCount` | per mode | Number of bots in a rep |
 | `maxActiveSwingers` | 2 | How many bots may swing at once |
-| `peekGapMinMs`, `peekGapMaxMs` | 300, 1500 | Hold: from one peek to the next |
+| `peekGapMinMs`, `peekGapMaxMs` | 300, 1500 | Hold: from one peek to the next. Clear: until a bot comes out again |
 | `doublePeekChance` | 0.3 | Hold: chance that a second bot comes out with the first |
 | `swingMinMs`, `swingMaxMs` | 50, 400 | How long a bot goes on after it comes into view in a wide swing |
 | `jiggleMinMs`, `jiggleMaxMs` | 50, 150 | The same for a jiggle, before it goes back |
@@ -259,6 +259,7 @@ The first players said that the bots react too fast and aim too well. No fixed s
 
 | Rating | First reaction | Later reaction | Aim error | Follows a moving player with a delay of |
 |---|---|---|---|---|
+| 200 | 1300 ms | 1050 ms | 5 degrees | 350 ms |
 | 600 | 900 ms | 700 ms | 3.5 degrees | 250 ms |
 | 1000 | 650 ms | 450 ms | 2.2 degrees | 160 ms |
 | 1400 | 450 ms | 280 ms | 1.2 degrees | 90 ms |
@@ -375,9 +376,12 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 **Trains:** clearing a path while some enemies peek.
 
 - The player follows a `route` of zones. An optional line on the ground shows the path.
-- Most bots are static. Around 30% swing, picked only from spots that have swing data.
-- Swinging bots become active when the player enters the zone that lists them.
-- Each rep uses a random share of the spots, 70% by default and about half in the Mirage arenas, so the player has to clear every angle. In most reps they are spread along the route, so that no long part is empty.
+- About 60% of the bots swing, picked only from spots that have swing data. The others are static.
+- Each rep uses a random share of the spots, 70% by default and about half in the Mirage arenas, so the player has to clear every angle. In most reps they are spread along the route, so that no quarter of it is empty.
+- Swinging bots come out when the player enters the zone that lists them. A bot that no zone lists comes when the player gets near it.
+- **Together:** two bots listed in the same zone come out at the same time. Two in zones within 300 units of each other do it in 60% of the reps. The one with the longer way starts earlier, so both arrive together, however far away they are. Never more than `maxActiveSwingers`.
+- **Trades:** when a bot dies, one that was called, or that is within 300 units along the route, comes out 0.2 to 0.7 seconds later. This happens after 80% of the kills if somebody is there. A bot with a partner (`afterDeathOf`) is traded by that one instead.
+- A bot that went back into cover comes again after `peekGapMinMs` to `peekGapMaxMs`.
 - **Success:** the last zone is reached with all spawned bots dead. **Failure:** the player dies.
 - **Stats:** clear time, bots killed, spots where the player died, first-bullet accuracy.
 

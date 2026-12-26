@@ -22,11 +22,11 @@ Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press 
 |---|---|---|
 | `repeek` | Peek a bot that holds an angle, as often as you like, then take the fight | 11 |
 | `hold` | Hold a position while hidden bots swing out. In two arenas, a second bot trades the first | 13 |
-| `clear` | Follow the blue line and clear every angle. Some bots swing | 7 |
+| `clear` | Follow the blue line and clear every angle. About half of the bots swing, trade kills and come out together | 7 |
 
 The positions come from 35 pro matches in the [OpenCS2 dataset](https://huggingface.co/datasets/blanchon/opencs2_dataset_demo) (CC BY 4.0, demos from HLTV.org). [How they were made, and how to do another map](docs/making-arenas.md).
 
-To make your own arenas, open the Library and press New arena. The editor works for every map of your server, also while the server is off.
+To make your own arenas, open the Library and press New arena. The editor works for every map of your server, also while the server is off. [What you decide, and what the bots do by themselves](docs/your-own-arenas.md).
 
 Playing also works in chat, and without the panel if you start the server with `scripts\start-server.ps1`:
 

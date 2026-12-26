@@ -35,6 +35,10 @@ public sealed partial class PeekLabPlugin
     private Listeners.OnMapStart? _afterMapChange;
     // What each bot should do, since when, and from where.
     private readonly Dictionary<int, (bool Crouches, double Since, bool Slides, Vec3 From, float Top)> _stances = [];
+    // How hard the bots press: seconds between two fights, and fights with two or more in view.
+    private readonly List<double> _quiet = [];
+    private double _calmSince;
+    private int _alone, _together, _lastSeen;
     private int _slides, _crouches, _wrongStances, _standInReaction = 80;
 
     [ConsoleCommand("peeklab_selftest", "Play reps with a bot as the player, then quit: peeklab_selftest <reps> [mode] [reaction of the player in ms]")]
@@ -141,6 +145,14 @@ public sealed partial class PeekLabPlugin
         }
         // Stay with the same enemy while it is in view.
         var seen = enemies.Where(e => Game.Pawn(e.Slot) is { } p && Game.Sees(me, Game.Eyes(me), Game.Head(p))).Select(e => e.Slot).ToList();
+        if (_liveRep == session.Results.Count)
+        {
+            if (seen.Count > 0 && _lastSeen == 0) { _quiet.Add(now - _calmSince); _alone++; }
+            if (seen.Count > 1 && _lastSeen < 2) _together++;
+            if (seen.Count > 0) _calmSince = now;
+            _lastSeen = seen.Count;
+        }
+        else (_calmSince, _lastSeen) = (now, 0);
         if (!seen.Contains(_target)) _target = seen.Count > 0 ? seen[0] : enemies.Any(e => e.Slot == _target) ? _target : enemies[0].Slot;
         if (Game.Pawn(_target) is not { } target) return;
 
@@ -249,10 +261,12 @@ public sealed partial class PeekLabPlugin
         }
         if (_checkingArenas && _waited && now - _pauseSince > 0.3) { session.Begin(now); return; }
         var pause = _waited || _testReps == int.MaxValue ? 0.5 : 4;
+        // A bot at the edge of a step first slides down from it.
+        if (!_waited && now - _pauseSince < 1) foreach (var (slot, pawn) in enemies) _pausedAt[slot] = Game.Position(pawn!);
         if (now - _pauseSince < pause) return;
         if (!_letGo)
         {
-            if (!_waited) Check(enemies.All(e => (Game.Position(e.Pawn!) - _pausedAt[e.Slot]).FlatLength < 5), "the rep waits for the player, and no bot moves");
+            if (!_waited) Check(enemies.All(e => (Game.Position(e.Pawn!) - _pausedAt[e.Slot]).FlatLength < 5), $"the rep waits for the player, and no bot moves. Moved in {session.Arena!.Id}: {List(enemies.Where(e => (Game.Position(e.Pawn!) - _pausedAt[e.Slot]).FlatLength >= 5).Select(e => $"{session.Enemies.First(x => x.Slot == e.Slot).SpotId} from {_pausedAt[e.Slot]} to {Game.Position(e.Pawn!)}"))}");
             (_waited, _letGo) = (true, true);
             _driver!.Release(_standIn);
         }
@@ -377,6 +391,12 @@ public sealed partial class PeekLabPlugin
         Logger.LogInformation("SELFTEST coverage: {Count} spots used in {Arenas} arenas, never in view: {Unseen}",
             _coverage.Count, _coverage.Keys.Select(k => k.Arena).Distinct().Count(), List(unseen));
         Logger.LogInformation("SELFTEST walks: bend in units: {Bends}. Crosshair off the head when a walking bot sees the player, in degrees: {Aim}", Spread(_bends), Spread(_aimOff));
+        if (_quiet.Count > 0)
+        {
+            _quiet.Sort();
+            Logger.LogInformation("SELFTEST pressure: {Fights:F1} fights per rep, {Together:F1} times per rep two or more in view, seconds without anyone in view: middle {Middle:F1}, one in ten over {Long:F1}, longest {Longest:F1}",
+                (double)_alone / results.Count, (double)_together / results.Count, _quiet[_quiet.Count / 2], _quiet[_quiet.Count * 9 / 10], _quiet[^1]);
+        }
         foreach (var line in _session.Mode.Summarize(results)) Logger.LogInformation("SELFTEST stat {Label}: {Value}", line.Label, line.Value);
         Stop("the test is over");
         AddTimer(1, () =>

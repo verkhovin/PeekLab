@@ -249,6 +249,7 @@ public partial class RulesTests
             public void Hide() => (Active, IsReady) = (false, true);
         }
         public string ActiveBots => string.Concat(Bots.Cast<Bot>().Where(b => b.Active).Select(b => b.SpotId));
+        public TimeSpan? WaitOf(string id) => Bots.Cast<Bot>().Single(b => b.SpotId == id).After;
         public RepOutcome? Ended;
         public List<string> Shown = [];
         public ArenaDefinition Arena { get; init; } = RulesTests.Arena("x", Spot("a"));

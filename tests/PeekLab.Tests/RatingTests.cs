@@ -27,7 +27,7 @@ public class RatingTests
     [InlineData("\"rating\": 1000", "\"rating\": 5", "levels")]
     [InlineData("\"start\": 1000", "\"start\": 99", "start")]
     [InlineData("\"reactionMs\": 450", "\"shotIntervalMs\": 450", "levels")]
-    [InlineData("\"reactionMs\": 450", "\"headshotOnly\": true", "levels[2].settings")]
+    [InlineData("\"reactionMs\": 450", "\"headshotOnly\": true", "levels[3].settings")]
     [InlineData("\"targetWinShare\": 0.6", "\"targetWinShare\": 1", "targetWinShare")]
     [InlineData("\"levels\"", "\"other\"", "levels")]
     public void Bad_rules_are_refused(string from, string to, string field)
@@ -53,20 +53,21 @@ public class RatingTests
     [Fact]
     public void The_rating_stays_within_the_levels()
     {
-        Assert.Equal((600, 0), (Rules.After(new(600, 5), false).Now.Value, Rules.After(new(600, 5), false).By));
+        Assert.Equal((200, 0), (Rules.After(new(200, 5), false).Now.Value, Rules.After(new(200, 5), false).By));
         Assert.Equal(1800, Rules.After(new(1799, 5), true).Now.Value);
     }
 
     [Fact]
     public void Levels_change_evenly()
     {
-        Assert.Equal("900", Rules.SettingsAt(0)["reactionMs"]);
+        Assert.Equal("1300", Rules.SettingsAt(0)["reactionMs"]);
+        Assert.Equal("900", Rules.SettingsAt(600)["reactionMs"]);
         Assert.Equal("650", Rules.SettingsAt(1000)["reactionMs"]);
         Assert.Equal(("550", "1.7", "125"), (Rules.SettingsAt(1200)["reactionMs"], Rules.SettingsAt(1200)["aimErrorDeg"], Rules.SettingsAt(1200)["trackingDelayMs"]));
         Assert.Equal("320", Rules.SettingsAt(9999)["reactionMs"]);
         // A better player never gets an easier game. More bots at once and more double peeks are harder, all other values are harder when lower.
         double At(int r, string name) => double.Parse(Rules.SettingsAt(r)[name], System.Globalization.CultureInfo.InvariantCulture);
-        for (var r = 600; r < 1800; r += 10)
+        for (var r = 200; r < 1800; r += 10)
             foreach (var name in Rules.Levels[0].Values.Keys)
                 Assert.True((At(r + 10, name) - At(r, name)) * (name is "maxActiveSwingers" or "doublePeekChance" ? 1 : -1) >= 0, $"{name} at {r}");
     }

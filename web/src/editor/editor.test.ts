@@ -108,6 +108,7 @@ test('a rep is described in words', () => {
   expect(describe(pair, 'hold', settings)).toEqual(['You begin at the player start.', 'The bot plays.', '1 more bot swings when another one dies.'])
   const starts = { ...arena, playerSpawns: [...arena.playerSpawns!, ...arena.playerSpawns!] }
   expect(describe(starts, 'clear', settings)).toEqual(['You begin at 1 of 2 player starts, picked at random.', '1 of 2 bots plays, picked at random.',
+    'No bot swings, so nobody attacks the player. About half of the bots should swing.',
     'Every start has the same bots and the same route, so all of them should make sense from each start.'])
   expect(describe(arena, 'hold', settings)[1]).toBe('2 bots never play, because Hold needs a swing.')
   expect(describe({ ...arena, overrides: { botCount: 1 } }, 'repeek', settings)[1]).toBe('1 of 2 bots plays, picked at random.')

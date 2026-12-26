@@ -136,9 +136,9 @@ public partial class RulesTests
         {
             var bots = mode.PlanRep(new(ClearArena, mode.Defaults, random, [])).Bots;
             Assert.Equal(7, bots.Select(b => b.Spot.Id).Distinct().Count());
-            Assert.Equal(2, bots.Count(b => b.Swings));
+            Assert.Equal(3, bots.Count(b => b.Swings));
             Assert.All(bots, b => Assert.Equal(b.Spot.Swing is not null, b.Swings));
-            Assert.All(bots, b => Assert.Equal(b.Spot.Id is "h" or "i", b.Waits));
+            Assert.All(bots, b => Assert.Equal((false, b.Swings), (b.Waits, b.OnCall)));
             used.UnionWith(bots.Select(b => b.Spot.Id));
         }
         Assert.Equal(10, used.Count);
@@ -159,7 +159,7 @@ public partial class RulesTests
             if (at.Contains(450)) sure++;
         }
         Assert.InRange(empty, 0, 60);
-        Assert.InRange(sure, 200, 370);
+        Assert.InRange(sure, 200, 390);
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public partial class RulesTests
     [Fact]
     public void Clear_activates_the_bots_of_a_zone()
     {
-        var rep = new Rep(true, true) { Arena = Arena("x", Swinger("a"), Swinger("b")) with { Route = [Zone(0, "a"), Zone(9, "b")] } };
+        var rep = new Rep(true, true) { Settings = new() { MaxActiveSwingers = 1 }, Arena = Arena("x", Swinger("a"), Swinger("b")) with { Route = [Zone(0, "a"), Zone(9, "b")] } };
         rep.ZonesEntered = 1;
         new ClearMode().OnZoneEntered(rep, 0);
         Assert.Equal("a", rep.ActiveBots);
@@ -197,6 +197,85 @@ public partial class RulesTests
         Assert.Equal("ab", rep.ActiveBots);
         Assert.Null(rep.Ended);
         Assert.Contains("2 still alive", Assert.Single(rep.Shown));
+    }
+
+    private static BotSpot Reaching(string id, float units) => Spot(id) with { Swing = Out with { MaxDistance = units } };
+
+    [Fact]
+    public void Clear_lets_two_bots_come_out_together()
+    {
+        var arena = Arena("x", Reaching("a", 50), Reaching("b", 275), Swinger("c")) with { Route = [Zone(100), Zone(300, "a", "b"), Zone(900, "c"), Zone(1000)] };
+        var (mode, rep) = (new ClearMode(), new Rep(true, true, true) { Arena = arena });
+        mode.OnRepStarted(rep);
+        mode.OnZoneEntered(rep, 0);
+        Assert.Equal("", rep.ActiveBots);
+        mode.OnZoneEntered(rep, 1);
+        Assert.Equal("ab", rep.ActiveBots);
+        // The one with the longer way starts a second earlier, so both are out at the same moment.
+        Assert.Equal(1, (rep.WaitOf("a") - rep.WaitOf("b"))!.Value.TotalSeconds, 3);
+        // The third one is too far along the route for that.
+        mode.OnZoneEntered(rep, 2);
+        Assert.Equal("abc", rep.ActiveBots);
+
+    }
+
+    [Fact]
+    public void Clear_often_joins_bots_of_two_zones_that_are_close()
+    {
+        var arena = Arena("x", Swinger("a"), Swinger("b")) with { Route = [Zone(100, "a"), Zone(300, "b"), Zone(1000)] };
+        int Joined(int most) => Enumerable.Range(1, 200).Count(seed =>
+        {
+            var rep = new Rep(true, true) { Arena = arena, Random = new SeededRandom(seed), Settings = new() { MaxActiveSwingers = most } };
+            new ClearMode().OnZoneEntered(rep, 0);
+            return rep.ActiveBots == "";
+        });
+        Assert.InRange(Joined(2), 100, 140);
+        Assert.Equal(0, Joined(1));
+    }
+
+    [Fact]
+    public void Clear_calls_a_bot_without_a_zone_when_the_player_comes_near()
+    {
+        var arena = Arena("x", Swinger("a") with { Position = new(950, 100, 0) }, Swinger("b") with { Position = new(100, 100, 0) })
+            with { Route = [Zone(200), Zone(500), Zone(800), Zone(1100)] };
+        var (mode, rep) = (new ClearMode(), new Rep(true, true) { Arena = arena, Settings = new() { MaxActiveSwingers = 1 } });
+        mode.OnRepStarted(rep);
+        Assert.Equal("b", rep.ActiveBots);
+        mode.OnZoneEntered(rep, 0);
+        Assert.Equal("b", rep.ActiveBots);
+        mode.OnZoneEntered(rep, 1);
+        Assert.Equal("ab", rep.ActiveBots);
+    }
+
+    [Fact]
+    public void Clear_trades_a_kill()
+    {
+        var arena = Arena("x", Spot("a"), Swinger("b"), Swinger("c")) with { Route = [Zone(100), Zone(300, "b"), Zone(900, "c"), Zone(1000)] };
+        var trades = 0;
+        for (var seed = 1; seed <= 200; seed++)
+        {
+            var rep = new Rep(false, true, true) { Arena = arena, ZonesEntered = 1, Random = new SeededRandom(seed), Settings = new() { MaxActiveSwingers = 1 } };
+            new ClearMode().OnBotKilled(rep, rep.Bots[0], new("ak47", true));
+            if (rep.ActiveBots == "") continue;
+            trades++;
+            Assert.Equal("b", rep.ActiveBots);
+            Assert.InRange(rep.WaitOf("b")!.Value.TotalMilliseconds, 200, 700);
+        }
+        Assert.InRange(trades, 140, 180);
+    }
+
+    [Fact]
+    public void Clear_sends_a_called_bot_out_again()
+    {
+        var arena = Arena("x", Swinger("a"), Swinger("b")) with { Route = [Zone(100, "a"), Zone(900, "b"), Zone(1000)] };
+        var (mode, rep) = (new ClearMode(), new Rep(true, true) { Arena = arena, Settings = new() { PeekGapMinMs = 300, PeekGapMaxMs = 600 } });
+        mode.OnRepStarted(rep);
+        mode.OnZoneEntered(rep, 0);
+        rep.Hide();
+        for (var ms = 0; ms < 300; ms += 15) mode.OnTick(rep, TimeSpan.FromMilliseconds(ms));
+        Assert.Equal("", rep.ActiveBots);
+        for (var ms = 300; ms < 630; ms += 15) mode.OnTick(rep, TimeSpan.FromMilliseconds(ms));
+        Assert.Equal("a", rep.ActiveBots);
     }
 
     [Fact]
