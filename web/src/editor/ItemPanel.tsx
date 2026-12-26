@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
+import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, toggleStyle, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
 import type { Surface } from './surface'
 import { levelName } from './MapView'
 
@@ -64,7 +64,10 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
         onChange={d => set({ swing: d === '' ? null : { ...swing ?? { styles: ['wide'], minDelayMs: 300, maxDelayMs: 1500, maxDistance: 80 }, directions: d.split(',') as Side[] } })} />
       {swing && (
         <>
-          <Choice label="How" value={[...swing.styles].sort().join(',')} options={[['wide', 'Wide'], ['jiggle', 'Jiggle'], ['jiggle,wide', 'Mixed']]} onChange={s => setSwing({ styles: s.split(',') as Style[] })} />
+          <div className="field" role="group" aria-label="How"><span>How</span>
+            <span className="choice">{styles.map(([id, name, title]) => <button key={id} title={title} aria-pressed={swing.styles.includes(id)} onClick={() => setSwing({ styles: toggleStyle(swing.styles, id) })}>{name}</button>)}</span>
+          </div>
+          <p className="quiet">{swing.styles.length > 1 ? 'The bot picks one of these for every swing. ' : ''}{styles.filter(([id]) => swing.styles.includes(id)).map(([, name, title]) => `${name}: ${title}.`).join(' ')}</p>
           {(leader || leaders.length > 0) && (
             <Choice label="When" value={leader ? 'after' : 'own'} options={[['own', 'By itself'], ['after', 'When a bot dies']]} onChange={w => w === 'own' ? leader && wait(null) : !leader && wait(leaders[0]!.id)} />
           )}
@@ -76,7 +79,8 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
               <p className="quiet">When {leader} dies, this bot swings to trade the kill. It only plays in reps with {leader}, on top of the usual number of bots.</p>
             </>
           )}
-          <NumberField label="Distance" unit="units" value={swing.maxDistance} min={1} max={1000} onChange={maxDistance => setSwing({ maxDistance })} />
+          <NumberField label="Farthest" unit="units" value={swing.maxDistance} min={1} max={1000} onChange={maxDistance => setSwing({ maxDistance })} />
+          <p className="quiet">The length of the arrow on the map. The bot usually stops earlier, soon after it comes into your view.</p>
           {/* The other one follows, so that they always fit. */}
           <NumberField label="Shortest wait" unit="ms" value={swing.minDelayMs} min={0} max={60000} whole onChange={n => setSwing({ minDelayMs: n, maxDelayMs: Math.max(n, swing.maxDelayMs) })} />
           <NumberField label="Longest wait" unit="ms" value={swing.maxDelayMs} min={0} max={60000} whole onChange={n => setSwing({ maxDelayMs: n, minDelayMs: Math.min(n, swing.minDelayMs) })} />
@@ -88,6 +92,11 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
     </>
   )
 }
+const styles: [Style, string, string][] = [
+  ['wide', 'Wide', 'steps out, stops and fights'],
+  ['jiggle', 'Jiggle', 'a quick look and straight back, without a shot'],
+  ['slide', 'Slide', 'steps out, starts to shoot, and crouches back into cover while shooting'],
+]
 const directions = (swing: Swing | null | undefined) => ['left', 'right'].filter(d => swing?.directions.includes(d as Side)).join(',')
 
 function ZoneFields({ arena, zone, set, children }: { arena: Arena; zone: Zone; set(fields: Partial<Zone>): void; children: React.ReactNode }) {

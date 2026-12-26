@@ -21,7 +21,7 @@ internal sealed class Session
         public nint Pawn => pawn;
         public BotBrain Brain => brain;
         public BotSpot Spot => spot;
-        public BotOutput Last { get; set; } = new(0, spot.Yaw, 0, 0, false, false);
+        public BotOutput Last { get; set; } = new(0, spot.Yaw, 0, 0, false, false, spot.Stance == Stance.Crouch);
         /// <summary>When it last came to see the player, and how far away the crosshair was then.</summary>
         public (double At, float Off)? Saw { get; set; }
         public string SpotId => spot.Id;
@@ -46,6 +46,8 @@ internal sealed class Session
         public double LiveSince { get; set; }
         public int BotShots { get; set; }
         public int BotHits { get; set; }
+        public int SlideShots { get; set; }
+        public int SlideHits { get; set; }
         public double Now { get; set; }
         public string? KilledBy { get; set; }
         public Death? Death { get; set; }
@@ -118,6 +120,9 @@ internal sealed class Session
     /// <summary>The living bots of this rep.</summary>
     public IEnumerable<(int Slot, string SpotId, int Sightings)> Enemies =>
         _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.SpotId, b.Brain.Sightings)) ?? [];
+    /// <summary>For tests: what the living bots should be doing.</summary>
+    public IEnumerable<(int Slot, bool Crouches, bool Slides)> Stances =>
+        _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
     /// <summary>Time from the end of the last rep until the current one was ready for the player.</summary>
@@ -460,8 +465,8 @@ internal sealed class Session
         _results.Add(result);
         var rating = rep.Counts ? _settings.Record(_mode.Id, outcome == RepOutcome.Success) : null;
         var ratingText = rating is null ? "" : FormattableString.Invariant($"{_mode.DisplayName} {rating.Now.Value:F0} ({rating.By:+0;-0;0})");
-        _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}. {Rating}",
-            _results.Count, outcome, result.Duration.TotalSeconds, result.Kills, result.Bots, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots, ratingText);
+        _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}, in slides {SlideHits}/{SlideShots}. {Rating}",
+            _results.Count, outcome, result.Duration.TotalSeconds, result.Kills, result.Bots, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots, rep.SlideHits, rep.SlideShots, ratingText);
         _resultText = $"{(outcome == RepOutcome.Success ? "Success" : rep.Death?.ToString() ?? "You died")}\n" +
                 FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won") + (rating is null ? "\n" : $"\n{ratingText}\n");
         if (rep.Death is not null) _log.LogInformation("{Death}", rep.Death.ToString().Replace('\n', ' '));
@@ -476,14 +481,22 @@ internal sealed class Session
     {
         if (State != SessionState.Live) return;
         if (slot == Slot) _rep!.Recorder.PlayerFired(Server.CurrentTime);
-        else if (Find(slot) is not null) _rep!.BotShots++;
+        else if (Find(slot) is { } bot)
+        {
+            _rep!.BotShots++;
+            if (bot.Brain.IsSliding) _rep.SlideShots++;
+        }
     }
 
     public void OnHurt(int victim, int attacker)
     {
         if (State != SessionState.Live) return;
         if (attacker == Slot && Find(victim) is not null) _rep!.Recorder.PlayerHit(Server.CurrentTime);
-        else if (victim == Slot && Find(attacker) is not null) _rep!.BotHits++;
+        else if (victim == Slot && Find(attacker) is { } bot)
+        {
+            _rep!.BotHits++;
+            if (bot.Brain.IsSliding) _rep.SlideHits++;
+        }
     }
 
     public void OnDeath(int victim, int attacker, string weapon, bool headshot)

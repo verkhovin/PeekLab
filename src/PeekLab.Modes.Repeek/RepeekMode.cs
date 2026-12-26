@@ -9,7 +9,7 @@ public sealed class RepeekMode : IPracticeMode
     public string DisplayName => "Re-peek";
     public string Description => "Peek a bot that holds an angle, then take the fight.";
     public bool Uses(string setting) => setting is not ("spotShare" or "swingShare" or "areaRadius" or "showRoute" or "maxActiveSwingers"
-        or "swingMinMs" or "swingMaxMs" or "jiggleMinMs" or "jiggleMaxMs" or "jiggleChance");
+        or "swingMinMs" or "swingMaxMs" or "jiggleMinMs" or "jiggleMaxMs" or "jiggleChance" or "slideChance");
     public ModeSettings Defaults { get; } = new() { BotCount = 1 };
 
     public RepPlan PlanRep(RepRequest request) => new(

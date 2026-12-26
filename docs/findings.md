@@ -287,3 +287,12 @@ Measured on 26 December 2026. [Making arenas](making-arenas.md) has the numbers 
 - **Several servers from one folder can run at the same time** on different ports. They must start some seconds apart, because CounterStrikeSharp writes its `gamedata.json` at every start. When three started together, two came up without plugins.
 - **The arena check does not fight any more.** Nine bots at once against one that cannot die often took longer than the limit. Now a bot is taken away as soon as both have seen each other, and in Re-peek the check only looks for a way into view. It takes about a minute per mode. Real fights are in the self-test.
 - **Self-tests with the new arenas,** 25 reps per mode: no failures in Re-peek and Clear, one in Hold. In "After the plant: hold B site", the stand-in had moved 11 units, behind its own cover, and a bot peeked 22 times without a fight. The stand-in does not step back out, a person does. Watch this arena in the play test.
+
+## Slides and crouching
+
+Measured on a real server on 26 December 2026.
+
+- **A bot can crouch and stand up during a rep.** The injected crouch key takes effect and lets go again. A crouching bot walks at most 73 units per second with an AK.
+- **A long spray hits nothing.** With 10 bullets per second all the way back, 1 of about 200 hit, because bots do not control recoil. In bursts it is 12 of 111. Standing bots with single shots hit 24 of 61.
+- **Some standing bots have lower eyes than others,** such as `short/cat` in Clear with 52 instead of 64 units. They never crouched. The cause is unknown, maybe a low ceiling.
+- **The self-test takes the reaction of the stand-in as a third value,** for example `peeklab_selftest 10 hold 1500`. With the usual 80 ms, most bots die before they can slide.

@@ -36,7 +36,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -60,7 +61,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -84,7 +86,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -131,7 +134,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -155,7 +159,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -179,7 +184,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -203,7 +209,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -248,7 +255,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -272,7 +280,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -319,7 +328,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -387,7 +397,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -411,7 +422,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -435,7 +447,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -482,7 +495,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -529,7 +543,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -553,7 +568,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -598,7 +614,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -645,7 +662,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -669,7 +687,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -693,7 +712,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -717,7 +737,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -808,7 +829,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -832,7 +854,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -856,7 +879,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -903,7 +927,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -927,7 +952,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -951,7 +977,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -975,7 +1002,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1020,7 +1048,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1067,7 +1096,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1135,7 +1165,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1182,7 +1213,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1206,7 +1238,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1230,7 +1263,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1298,7 +1332,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1322,7 +1357,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1346,7 +1382,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1370,7 +1407,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1394,7 +1432,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1418,7 +1457,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1442,7 +1482,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1466,7 +1507,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1511,7 +1553,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1535,7 +1578,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1559,7 +1603,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1583,7 +1628,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1607,7 +1653,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1631,7 +1678,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1655,7 +1703,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1679,7 +1728,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1724,7 +1774,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1748,7 +1799,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1841,7 +1893,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1865,7 +1918,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1889,7 +1943,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2006,7 +2061,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2030,7 +2086,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2054,7 +2111,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2078,7 +2136,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2125,7 +2184,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2193,7 +2253,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2217,7 +2278,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -2287,7 +2349,8 @@
             ],
             "styles": [
               "wide",
-              "jiggle"
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,

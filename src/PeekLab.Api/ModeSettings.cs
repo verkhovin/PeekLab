@@ -30,6 +30,10 @@ public sealed record ModeSettings
     public int JiggleMinMs { get; init; } = 50;
     public int JiggleMaxMs { get; init; } = 150;
     public float JiggleChance { get; init; } = 0.2f;
+    /// <summary>For spots that allow it. More often than pros do it, so that there is something to practice.</summary>
+    public float SlideChance { get; init; } = 0.15f;
+    /// <summary>How often a standing bot crouches shortly after its first shot.</summary>
+    public float CrouchChance { get; init; } = 0.4f;
     public bool HeadshotOnly { get; init; }
     public string PlayerWeapon { get; init; } = "ak47";
     public string BotWeapon { get; init; } = "ak47";

@@ -5,7 +5,7 @@ import type { Point, Surface } from './surface'
 // No React in here, so it is easy to test.
 
 export type Side = 'left' | 'right'
-export type Style = 'wide' | 'jiggle'
+export type Style = 'wide' | 'jiggle' | 'slide'
 export interface Swing { directions: Side[]; styles: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number; afterDeathOf?: string | null }
 export interface Spawn { pos: Point; yaw: number; pitch?: number }
 export interface Bot { id: string; pos: Point; yaw: number; stance?: 'stand' | 'crouch'; swing?: Swing | null; weight?: number; jitterRadius?: number }
@@ -171,6 +171,12 @@ export function swingTo(bot: Bot, side: Side, distance: number): Swing | null {
   } as Swing
 }
 
+/** Switches one style on or off. The last one stays, because a swing needs at least one. */
+export function toggleStyle(styles: Style[], style: Style): Style[] {
+  const next = (['wide', 'jiggle', 'slide'] as const).filter(s => styles.includes(s) !== (s === style))
+  return next.length > 0 ? next : styles
+}
+
 export type Clip = { kind: Kind; item: Item }[]
 
 /** In the order of the arena, whatever was selected first. */
@@ -246,7 +252,7 @@ export interface Mark { isError: boolean; text: string; arena?: number; ref?: Re
 
 const fieldNames: Record<string, string> = {
   playerSpawns: 'Player starts', botSpots: 'Bots', route: 'Route', name: 'Name', id: 'Name', pos: 'Place', yaw: 'Direction', pitch: 'Up and down angle',
-  radius: 'Size', weight: 'How often', jitterRadius: 'Random shift', minDelayMs: 'Shortest wait', maxDelayMs: 'Longest wait', maxDistance: 'Distance',
+  radius: 'Size', weight: 'How often', jitterRadius: 'Random shift', minDelayMs: 'Shortest wait', maxDelayMs: 'Longest wait', maxDistance: 'Farthest',
   directions: 'Directions', styles: 'Swing', activates: 'Bots that it starts', afterDeathOf: 'Waiting for a death:', arenas: 'Arenas',
 }
 

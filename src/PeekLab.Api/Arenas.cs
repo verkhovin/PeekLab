@@ -12,8 +12,8 @@ public enum Stance { Stand, Crouch }
 /// <summary>From the bot's own point of view.</summary>
 public enum Side { Left, Right }
 
-/// <summary>Wide: step out and fight. Jiggle: step out and straight back.</summary>
-public enum SwingStyle { Wide, Jiggle }
+/// <summary>Wide: step out and fight. Jiggle: step out and straight back. Slide: step out, start to shoot, and crouch back into cover while shooting.</summary>
+public enum SwingStyle { Wide, Jiggle, Slide }
 
 public sealed record ArenaSet(
     string Id, string Name, string Author, string Map, string Mode, IReadOnlyList<ArenaDefinition> Arenas);

@@ -158,7 +158,8 @@
                       "items": {
                         "enum": [
                           "wide",
-                          "jiggle"
+                          "jiggle",
+                          "slide"
                         ]
                       }
                     },

@@ -18,6 +18,8 @@ About 25 minutes. The old Mirage arenas are gone. Your own copies stay in your L
 | 4 | Play each Hold arena | You look at the angle you would hold. Bots come from real entrances, not from strange corners |
 | 5 | Watch how a bot swings | It comes **fully into view**, then stops and shoots. Before, some stopped behind the wall |
 | 6 | Watch the short peeks | The bot shows itself for a moment and goes back |
+| 6a | In Hold, change the setting "Chance of a slide" to 1 for a while | The bot steps out, shoots, and crouches back into cover while it shoots in bursts |
+| 6b | Fight bots that stand still | Some crouch just after their first shot, and stand up when you hide |
 | 7 | In "A site: two pairs that trade", kill the first bot | A second one comes from the same side, up to about 2 seconds later |
 | 8 | Play each Clear arena | The blue line is a way that you would take, and you can walk all of it |
 | 9 | Play the retakes and the two "After the plant" arenas | They feel different from the normal ones |

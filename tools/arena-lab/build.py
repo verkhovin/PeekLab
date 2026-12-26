@@ -244,13 +244,15 @@ class Builder:
                     break
         return best
 
-    def swing(self, found, target, used, most, count, delay, jiggle=True):
+    def swing(self, found, target, used, most, count, delay, jiggle=True, slide=False):
         _, start, way, first, last = found
         face = toward(start, target)
         # The bot strafes, so it looks across its way, on the side of the player.
         side = min((("left", way - 90), ("right", way + 90)), key=lambda s: off(s[1], face))
-        # A jiggle goes back at once, so it needs a corner close by.
+        # A jiggle goes back at once and a slide is slow, so they need a corner close by.
         styles = ["wide", "jiggle"] if jiggle and first <= 80 else ["wide"]
+        if slide and len(styles) > 1:
+            styles.append("slide")
         return {"id": self.name(start, used), "pos": place(start), "yaw": round((side[1] + 180) % 360 - 180, 1), "stance": "stand",
                 "swing": {"directions": [side[0]], "styles": styles, "minDelayMs": delay[0], "maxDelayMs": delay[1], "maxDistance": round(last)},
                 "weight": weight(count, most), "jitterRadius": 4}
@@ -342,7 +344,7 @@ class Builder:
                 note.append(("left out near " + self.name(e["at"], set()), e["count"], "no hidden start with a straight strafe" if s is None else "same start as another"))
                 continue
             taken.append(s[1])
-            b = self.swing(s, home, used, entries[0]["count"], e["count"], delay)
+            b = self.swing(s, home, used, entries[0]["count"], e["count"], delay, slide=True)
             bots.append(b)
             note.append((b["id"], e["count"], f"in view after {s[3]:.0f} units"))
         if a.get("trade"):

@@ -31,7 +31,7 @@ public partial class RulesTests
         Assert.Equal(properties, Settings.All.Select(s => s.Name.ToLowerInvariant()).Order());
         foreach (var setting in Settings.All)
         {
-            var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name == "jiggleChance" ? "0.5" : "99" };
+            var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name is "jiggleChance" or "slideChance" or "crouchChance" ? "0.5" : "99" };
             if (setting.Allowed.EndsWith(" 9")) value = "7";
             if (setting.Name == "aimErrorDeg") value = "2.5";
             if (setting.Name is "spotShare" or "swingShare") value = "0.5";

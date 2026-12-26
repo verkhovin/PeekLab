@@ -41,6 +41,7 @@ Do not copy arenas, bot positions, text, names, logos or UI artwork from Refrag 
 | Bot spot | A place in an arena where a bot can stand, plus how it may swing |
 | Swing | A bot stepping sideways out of cover to fight |
 | Jiggle | A quick step out and straight back |
+| Slide | A swing that ends by crouching back into cover while shooting. Also called a donk slide |
 | Rep | One attempt at an arena, from spawn to success or failure |
 | Preset | A JSON file that changes a mode's settings |
 | Rating | A number for how good the player is in one mode, in the style of Elo |
@@ -177,7 +178,7 @@ Field rules:
 - `pos` is the player origin at the feet, in map units.
 - `swing: null` means a static bot.
 - `directions` are `left` and `right` from the bot's own point of view.
-- `styles` are `wide` (step out and fight) and `jiggle` (step out and back).
+- `styles` are `wide` (step out and fight), `jiggle` (step out and back) and `slide` (step out, start to shoot, and crouch back into cover while shooting). With several, the bot picks one for every swing.
 - `maxDistance` limits how far the bot moves from its spot.
 - `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot, on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 9 bots.
 - `weight` is how often the spot is picked compared with the others.
@@ -211,7 +212,9 @@ Settings are resolved in this order, where later wins:
 | `maxActiveSwingers` | 1 | How many bots may swing at once |
 | `swingMinMs`, `swingMaxMs` | 50, 400 | How long a bot goes on after it comes into view in a wide swing |
 | `jiggleMinMs`, `jiggleMaxMs` | 50, 150 | The same for a jiggle, before it goes back |
-| `jiggleChance` | 0.2 | Chance of a jiggle when both styles are allowed |
+| `jiggleChance` | 0.2 | Chance of a jiggle when the spot allows it. The rest are wide swings |
+| `slideChance` | 0.15 | The same for a slide |
+| `crouchChance` | 0.4 | How often a standing bot crouches shortly after its first shot |
 | `headshotOnly` | false | Only headshots damage bots |
 | `playerWeapon` | `ak47` | Weapon given to the player |
 | `botWeapon` | `ak47` | Weapon given to bots |
@@ -321,7 +324,8 @@ Static bots start in `Holding` instead of `Hidden`, and go to `Fighting` when th
 3. Strafe with injected movement. Do not teleport the bot during a swing.
 4. Go on until the player is in view, and then for a random time between `swingMinMs` and `swingMaxMs`, but never past `maxDistance`. For a wide swing, counter-strafe to stop before shooting. Counter-strafing means briefly pressing the opposite direction to stop quickly.
 5. For a jiggle, use `jiggleMinMs` and `jiggleMaxMs`, and return to the spot at once without shooting.
-6. If the bot is stuck, or goes past `maxDistance`, return it to the spot and log a warning with the arena and spot IDs.
+6. For a slide, swing and stop like a wide swing. Soon after the first shot, crouch and walk back while shooting in bursts: 4 to 8 bullets up close, 3 to 5 from 600 units, 1 to 3 from 1400. Once the player is out of view, stand up and run the rest of the way. A bot that never gets to shoot goes back like after a wide swing.
+7. If the bot is stuck, or goes past `maxDistance`, return it to the spot and log a warning with the arena and spot IDs.
 
 ### Seeing and shooting
 
@@ -330,7 +334,8 @@ Static bots start in `Holding` instead of `Hidden`, and go to `Fighting` when th
 3. If the player hides before the reaction time ends, cancel the shot.
 4. Aim at the head or chest with `aimErrorDeg` added. The bot knows where the player was `trackingDelayMs` ago, and expects 80% of that movement to go on. So an even strafe is followed closely, and a sudden stop or turn is not. Turn over several ticks, do not snap.
 5. Fire with injected attack input so that the normal game handles bullets, recoil and damage.
-6. A bot must never react to a player it cannot see.
+6. A standing bot sometimes crouches 0.1 to 0.3 seconds after its first shot (`crouchChance`), and stands up when the player is gone. If it loses the player by crouching, its cover is too low, and it stays up for the rest of the rep.
+7. A bot must never react to a player it cannot see.
 
 ## 9. Modes
 
@@ -445,7 +450,7 @@ A 2D map seen from above, in the control panel. Creating a simple arena should t
 |---|---|---|
 | Player spawn | Click to place, drag to move, drag a handle to turn | Up and down angle |
 | Bot | The same | Stance, weight, random shift |
-| Swing | Drag an arrow out of the bot, to one side or both. Its length is the farthest the bot goes | Wide or jiggle, shortest and longest wait, and whether it waits for the death of another bot |
+| Swing | Drag an arrow out of the bot, to one side or both. Its length is the farthest the bot goes | Any of wide, jiggle and slide, shortest and longest wait, and whether it waits for the death of another bot |
 | Route zone, for Clear | Click to place in order, drag the edge to resize | Which bots it activates |
 | Arena | | Name, author, setting overrides |
 

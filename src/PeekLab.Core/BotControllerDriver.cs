@@ -18,7 +18,7 @@ internal sealed class BotControllerDriver(IBotControllerApi api) : IBotDriver
         Release(slot);
         var t = (Lock: api.AcquireLock(slot, LockKind.All), View: api.StartViewControl(slot, pitch, yaw),
             Move: api.StartUsercmdMovement(slot, 0, 0),
-            Duck: stance == Stance.Crouch ? api.InjectUsercmd(slot, (ulong)PlayerButtons.Duck, CrouchMs) : 0);
+            Duck: stance == Stance.Crouch ? Crouch(slot) : 0);
         _tokens[slot] = t;
         if (t.Lock >= 0 && t.View >= 0 && t.Move >= 0 && t.Duck >= 0) return true;
         Release(slot);
@@ -30,8 +30,17 @@ internal sealed class BotControllerDriver(IBotControllerApi api) : IBotDriver
         if (!_tokens.TryGetValue(slot, out var t)) return false;
         var ok = api.UpdateViewControl(slot, t.View, output.Pitch, output.Yaw)
             && api.UpdateUsercmdMovement(slot, t.Move, output.Forward, output.Left);
+        if (output.Crouch != t.Duck > 0)
+        {
+            if (!output.Crouch) api.CancelUsercmdInjection(slot, t.Duck);
+            t.Duck = output.Crouch ? Crouch(slot) : 0;
+            _tokens[slot] = t;
+            ok &= t.Duck >= 0;
+        }
         return ok && (!output.Fire || api.InjectUsercmd(slot, (ulong)PlayerButtons.Attack, TriggerMs) >= 0);
     }
+
+    private long Crouch(int slot) => api.InjectUsercmd(slot, (ulong)PlayerButtons.Duck, CrouchMs);
 
     public void Release(int slot)
     {

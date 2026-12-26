@@ -141,6 +141,18 @@
           "maximum": 1,
           "description": "Chance of a jiggle"
         },
+        "slideChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of a slide"
+        },
+        "crouchChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance to crouch in a fight"
+        },
         "headshotOnly": {
           "type": "boolean",
           "description": "Only headshots count"

@@ -42,6 +42,8 @@ public static class Settings
         Int("jiggleMinMs", "Behaviour", "Shortest jiggle once in view", "ms", 50, 2000, s => s.JiggleMinMs, (s, v) => s with { JiggleMinMs = v }),
         Int("jiggleMaxMs", "Behaviour", "Longest jiggle once in view", "ms", 50, 2000, s => s.JiggleMaxMs, (s, v) => s with { JiggleMaxMs = v }),
         Float("jiggleChance", "Behaviour", "Chance of a jiggle", "", 0, 1, s => s.JiggleChance, (s, v) => s with { JiggleChance = v }),
+        Float("slideChance", "Behaviour", "Chance of a slide", "", 0, 1, s => s.SlideChance, (s, v) => s with { SlideChance = v }),
+        Float("crouchChance", "Behaviour", "Chance to crouch in a fight", "", 0, 1, s => s.CrouchChance, (s, v) => s with { CrouchChance = v }),
         Bool("headshotOnly", "Weapons", "Only headshots count", s => s.HeadshotOnly, (s, v) => s with { HeadshotOnly = v }),
         Weapon("playerWeapon", "Weapons", "Your weapon", s => s.PlayerWeapon, (s, v) => s with { PlayerWeapon = v }),
         Weapon("botWeapon", "Weapons", "Bot weapon", s => s.BotWeapon, (s, v) => s with { BotWeapon = v }),

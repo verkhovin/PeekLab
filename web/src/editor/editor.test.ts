@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { MapInfo } from '../api'
-import { add, change, copyOf, degrees, describe, edit, freeName, look, moveZone, paste, place, possibleLeaders, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
+import { add, change, copyOf, degrees, describe, edit, freeName, look, moveZone, paste, place, possibleLeaders, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toggleStyle, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
 import { Surface } from './surface'
 
 /** A ramp from 0 to 100, a flat floor above its left half, and a second area far away. */
@@ -66,6 +66,12 @@ test('swings go sideways, and disappear when they are very short', () => {
   expect(both).toMatchObject({ directions: ['left', 'right'], maxDistance: 1000 })
   expect(swingTo({ ...bot('x'), swing: both }, 'left', 3)).toMatchObject({ directions: ['right'] })
   expect(swingTo({ ...bot('x'), swing: one }, 'right', -20)).toBeNull()
+})
+
+test('a swing keeps at least one style', () => {
+  expect(toggleStyle(['jiggle', 'wide'], 'slide')).toEqual(['wide', 'jiggle', 'slide'])
+  expect(toggleStyle(['wide', 'jiggle'], 'wide')).toEqual(['jiggle'])
+  expect(toggleStyle(['slide'], 'slide')).toEqual(['slide'])
 })
 
 test('copies get new names and wake each other', () => {

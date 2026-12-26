@@ -33,13 +33,18 @@ public sealed partial class PeekLabPlugin
     private readonly Dictionary<int, Vec3> _pausedAt = [];
     private readonly List<double> _gaps = [];
     private Listeners.OnMapStart? _afterMapChange;
+    // What each bot should do, since when, and from where.
+    private readonly Dictionary<int, (bool Crouches, double Since, bool Slides, Vec3 From, float Top)> _stances = [];
+    private int _slides, _crouches, _wrongStances, _standInReaction = 80;
 
-    [ConsoleCommand("peeklab_selftest", "Play reps with a bot as the player, then quit: peeklab_selftest <reps> [mode]")]
-    [CommandHelper(minArgs: 1, usage: "<reps> [mode]", whoCanExecute: CommandUsage.SERVER_ONLY)]
+    [ConsoleCommand("peeklab_selftest", "Play reps with a bot as the player, then quit: peeklab_selftest <reps> [mode] [reaction of the player in ms]")]
+    [CommandHelper(minArgs: 1, usage: "<reps> [mode] [reaction]", whoCanExecute: CommandUsage.SERVER_ONLY)]
     public void SelfTestCommand(CCSPlayerController? player, CommandInfo cmd)
     {
         if (!int.TryParse(cmd.GetArg(1), out _testReps) || _testReps < 1) return;
         if (cmd.ArgCount > 2) _testMode = cmd.GetArg(2);
+        // A slow player lets the bots finish what they do.
+        if (cmd.ArgCount > 3 && int.TryParse(cmd.GetArg(3), out var ms)) _standInReaction = ms;
         AddTimer(8, () => AddStandIn(slot =>
         {
             _standIn = slot;
@@ -143,6 +148,7 @@ public sealed partial class PeekLabPlugin
         {
             _liveRep = session.Results.Count;
             _repStart = now;
+            _stances.Clear();
             (_blocked, _blockedWays, _armed) = (false, 0, false);
             if (session.LastGap > 0) _gaps.Add(session.LastGap);
             _repSpots = enemies.Select(e => e.SpotId).ToList();
@@ -168,6 +174,7 @@ public sealed partial class PeekLabPlugin
             if (!Game.Holds(me, settings.PlayerWeapon) || !enemies.All(e => Game.Pawn(e.Slot) is { } p && Game.Holds(p, settings.BotWeapon))) Check(false, $"rep {_liveRep + 1}: everyone holds a gun");
         }
         _linesSeen = Math.Max(_linesSeen, Lines());
+        CheckStances(session, now);
         // A bot that is gone was shot, maybe before it saw anyone.
         foreach (var spot in _repSpots.Where(s => enemies.All(e => e.SpotId != s || e.Sightings > 0))) _coverage[(session.Arena!.Id, spot)] = true;
         if (_checkingArenas)
@@ -281,7 +288,7 @@ public sealed partial class PeekLabPlugin
         {
             var place = new BotSpot("stand-in", home, yaw, Stance.Stand, null, 1, 0);
             // Better than the bots, because it is alone.
-            var strong = new ModeSettings { ReactionMs = 80, RepeekReactionMs = 80, AimErrorDeg = 0.3f, TrackingDelayMs = 0, ShotIntervalMs = 300 };
+            var strong = new ModeSettings { ReactionMs = _standInReaction, RepeekReactionMs = _standInReaction, AimErrorDeg = 0.3f, TrackingDelayMs = 0, ShotIntervalMs = 300 };
             _standInBrain = new(new(place, false), home, strong, new SeededRandom(_liveRep + 1), now);
             _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
             return;
@@ -297,6 +304,31 @@ public sealed partial class PeekLabPlugin
         _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
         _standInBrain.Warning += _ => _blocked = true;
         _driver!.Attach(_standIn, 0, spot.Yaw, Stance.Stand);
+    }
+
+    /// <summary>The eyes must be low (46) when a bot crouches, and high again after it.</summary>
+    private void CheckStances(Session session, double now)
+    {
+        var all = session.Stances.ToList();
+        foreach (var gone in _stances.Keys.Except(all.Select(s => s.Slot)).ToList()) _stances.Remove(gone);
+        foreach (var (slot, crouches, slides) in all)
+        {
+            if (Game.Pawn(slot) is not { } pawn) continue;
+            var at = Game.Position(pawn);
+            var known = _stances.TryGetValue(slot, out var was);
+            if (!known || was.Crouches != crouches) was = was with { Crouches = crouches, Since = now };
+            if (known && crouches && was.Since == now) _crouches++;
+            if (slides && !was.Slides) was = was with { From = at, Top = 0 };
+            if (slides) was.Top = Math.Max(was.Top, Game.ToVec3(pawn.AbsVelocity).FlatLength);
+            if (known && was.Slides && !slides)
+            {
+                _slides++;
+                Logger.LogInformation("SELFTEST slide: {Units:F0} units back, top speed {Speed:F0}", (at - was.From).FlatLength, was.Top);
+            }
+            _stances[slot] = was with { Slides = slides };
+            if (now - was.Since > 0.6 && pawn.ViewOffset.Z < 47.5f != crouches && _wrongStances++ % 64 == 0)
+                Check(false, $"{session.Arena!.Id}/{session.Enemies.First(e => e.Slot == slot).SpotId}: a bot that should {(crouches ? "crouch" : "stand")} for {now - was.Since:F1} s has its eyes at {pawn.ViewOffset.Z:F1}, it is at {at}, {now - _repStart:F1} s into the rep");
+        }
     }
 
     /// <summary>In Re-peek, every bot must come into view after a short step in some direction. This needs no fight.</summary>
@@ -336,6 +368,7 @@ public sealed partial class PeekLabPlugin
         if (_gaps.Count > 0) Check(_gaps.Max() < 1.5, $"next rep under 1.5 s: longest {_gaps.Max():F2} s, average {_gaps.Average():F2} s");
         Check(results.Any(r => r.Outcome == RepOutcome.Success) && results.Any(r => r.Outcome == RepOutcome.Failure), "both sides win sometimes");
         Check(results.All(r => r.Peeks > 0), "a bot saw the player in every rep");
+        Logger.LogInformation("SELFTEST stances: {Crouches} crouches, {Slides} slides, wrong in {Wrong} ticks", _crouches, _slides, _wrongStances);
         var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();
         Logger.LogInformation("SELFTEST coverage: {Count} spots used in {Arenas} arenas, never in view: {Unseen}",
             _coverage.Count, _coverage.Keys.Select(k => k.Arena).Distinct().Count(), List(unseen));
