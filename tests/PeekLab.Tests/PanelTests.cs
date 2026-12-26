@@ -468,10 +468,10 @@ public sealed class PanelTests : IAsyncLifetime
     [Fact]
     public async Task Built_in_arenas_open_as_a_copy()
     {
-        var (file, _) = await Ask("/api/editor/open", new { id = "mirage-hold-starter" });
-        Assert.Equal(("mirage-hold-starter-2", "Mirage starter"), (file!["json"]!["id"]!.GetValue<string>(), file["copyOf"]!.GetValue<string>()));
+        var (file, _) = await Ask("/api/editor/open", new { id = "mirage-hold" });
+        Assert.Equal(("mirage-hold-2", "Mirage"), (file!["json"]!["id"]!.GetValue<string>(), file["copyOf"]!.GetValue<string>()));
         Assert.DoesNotContain(file["issues"]!.AsArray(), i => i!["isError"]!.GetValue<bool>());
-        file["json"]!["id"] = "mirage-hold-starter";
+        file["json"]!["id"] = "mirage-hold";
         Assert.Equal("Built-in content cannot be changed.", await Post("/api/editor/save", new { text = file["json"]!.ToJsonString() }));
         Assert.Equal("Built-in content cannot be changed.", await Post("/api/editor/keep", new { text = file["json"]!.ToJsonString() }));
     }
@@ -533,13 +533,13 @@ public sealed class PanelTests : IAsyncLifetime
     {
         var export = await _http.PostAsync("/api/library/export", JsonContent.Create(new
         {
-            items = new[] { new { kind = "arenaSet", id = "mirage-hold-starter" }, new { kind = "preset", id = "easy" } }, name = "Für Freunde / v1", author = "me",
+            items = new[] { new { kind = "arenaSet", id = "mirage-hold" }, new { kind = "preset", id = "easy" } }, name = "Für Freunde / v1", author = "me",
         }));
         Assert.Equal("f-r-freunde-v1.peeklab.json", export.Content.Headers.ContentDisposition!.FileName);
         var text = await export.Content.ReadAsStringAsync();
 
         // The other PC has none of it.
-        text = text.Replace("mirage-hold-starter", "from-a-friend").Replace("\"easy\"", "\"easy-friend\"");
+        text = text.Replace("mirage-hold", "from-a-friend").Replace("\"easy\"", "\"easy-friend\"");
         var check = await (await _http.PostAsync("/api/library/check", JsonContent.Create(new { file = "f", text }))).Content.ReadFromJsonAsync<JsonObject>();
         Assert.Equal(2, check!["items"]!.AsArray().Count);
         Assert.DoesNotContain("from-a-friend", await Ids("sets"));
@@ -572,9 +572,9 @@ public sealed class PanelTests : IAsyncLifetime
     public async Task The_plugin_gets_new_content_at_once()
     {
         using var plugin = await Ready();
-        Assert.Null(await Post("/api/library/copy", new { kind = "arenaSet", id = "mirage-clear-starter" }));
+        Assert.Null(await Post("/api/library/copy", new { kind = "arenaSet", id = "mirage-clear" }));
         var content = (await plugin.ReadMessage<ToPlugin>(default))!.Content!;
-        Assert.Contains(content.Sets, s => ArenaLoader.Parse("x", s).Set is { Id: "mirage-clear-starter-2", Name: var n } && n.EndsWith("(copy)"));
+        Assert.Contains(content.Sets, s => ArenaLoader.Parse("x", s).Set is { Id: "mirage-clear-2", Name: var n } && n.EndsWith("(copy)"));
     }
 
     [Fact]

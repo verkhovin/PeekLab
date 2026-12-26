@@ -3,7 +3,7 @@ using PeekLab.Api;
 namespace PeekLab.Domain;
 
 /// <summary>Strafes along a line and counter-strafes to a stop, using only keyboard directions.</summary>
-public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, double start, double maxSeconds = double.MaxValue)
+public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, double start)
 {
     public enum Status { Moving, Braking, Done, Stuck }
 
@@ -12,12 +12,17 @@ public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, doub
     private const float BrakeLead = 0.07f;
     private const double BrakeTimeout = 0.4, StuckAfter = 0.4;
 
-    private readonly double _start = start;
     private double _progressAt = start, _brakeStart;
     private float _progress;
 
     public Status State { get; private set; } = Status.Moving;
     public float Travelled { get; private set; }
+
+    /// <summary>Starts to brake, before the whole distance is done.</summary>
+    public void Stop(double now)
+    {
+        if (State == Status.Moving) (State, _brakeStart) = (Status.Braking, now);
+    }
 
     public (float Forward, float Left) Step(double now, Vec3 position, Vec3 velocity, float viewYaw)
     {
@@ -34,10 +39,9 @@ public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, doub
         {
             if (Travelled > _progress + 1f) (_progress, _progressAt) = (Travelled, now);
             if (now - _progressAt > StuckAfter) { State = Status.Stuck; return (0, 0); }
-            if (Travelled + speed * BrakeLead < distance && now - _start < maxSeconds)
+            if (Travelled + speed * BrakeLead < distance)
                 return AimMath.KeysToward(worldYaw - Math.Clamp(drift * 5f, -45f, 45f), viewYaw);
-            State = Status.Braking;
-            _brakeStart = now;
+            Stop(now);
         }
 
         if (velocity.FlatLength <= StoppedSpeed || now - _brakeStart > BrakeTimeout) { State = Status.Done; return (0, 0); }

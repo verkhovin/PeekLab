@@ -115,25 +115,25 @@
           "type": "integer",
           "minimum": 50,
           "maximum": 5000,
-          "description": "Shortest swing"
+          "description": "Shortest swing once in view"
         },
         "swingMaxMs": {
           "type": "integer",
           "minimum": 50,
           "maximum": 5000,
-          "description": "Longest swing"
+          "description": "Longest swing once in view"
         },
         "jiggleMinMs": {
           "type": "integer",
           "minimum": 50,
           "maximum": 2000,
-          "description": "Shortest jiggle"
+          "description": "Shortest jiggle once in view"
         },
         "jiggleMaxMs": {
           "type": "integer",
           "minimum": 50,
           "maximum": 2000,
-          "description": "Longest jiggle"
+          "description": "Longest jiggle once in view"
         },
         "jiggleChance": {
           "type": "number",

@@ -23,11 +23,13 @@ public sealed record ModeSettings
     /// <summary>Draws the route on the ground.</summary>
     public bool ShowRoute { get; init; } = true;
     public int MaxActiveSwingers { get; init; } = 1;
-    public int SwingMinMs { get; init; } = 450;
-    public int SwingMaxMs { get; init; } = 1100;
-    public int JiggleMinMs { get; init; } = 120;
-    public int JiggleMaxMs { get; init; } = 250;
-    public float JiggleChance { get; init; } = 0.25f;
+    /// <summary>How long a wide swing goes on after the bot and the player see each other. Then the bot brakes and fights.</summary>
+    public int SwingMinMs { get; init; } = 50;
+    public int SwingMaxMs { get; init; } = 400;
+    /// <summary>The same for a jiggle. Then the bot goes back.</summary>
+    public int JiggleMinMs { get; init; } = 50;
+    public int JiggleMaxMs { get; init; } = 150;
+    public float JiggleChance { get; init; } = 0.2f;
     public bool HeadshotOnly { get; init; }
     public string PlayerWeapon { get; init; } = "ak47";
     public string BotWeapon { get; init; } = "ak47";

@@ -1,0 +1,53 @@
+{
+  "map": "de_mirage",
+  "name": "Mirage",
+  "author": "PeekLab",
+  "behaviour": { "tradeDelayMs": [200, 1800] },
+  "callouts": {
+    "ticket": [[-1010, -2330], [-990, -2470]], "ct": [[-1650, -1850], [-1350, -2250], [-1500, -1500]], "triple": [[-260, -2330]],
+    "firebox": [[-600, -2050]], "default": [[-280, -2130]], "ninja": [[-430, -2380]], "site": [[-600, -1800], [-400, -1850]],
+    "under-palace": [[60, -2080, -168], [60, -1800, -168]], "balcony": [[60, -2100, -40]], "palace": [[600, -2150, -40], [300, -2300, -40]],
+    "tetris": [[-150, -1450]], "sandwich": [[-330, -1480]], "stairs": [[-480, -1560], [-560, -1480]], "jungle": [[-950, -1400], [-1200, -1350]],
+    "connector": [[-620, -1000], [-600, -1200], [-760, -950]], "ramp": [[400, -1580], [150, -1680]], "t-ramp": [[800, -1400]], "palace-alley": [[950, -1050]],
+    "window": [[-1200, -700], [-1200, -950]], "top-mid": [[350, -200], [300, 250]], "mid-boxes": [[420, -640]], "mid-corner": [[150, -900], [-300, -850]], "mid": [[-350, -650], [-650, -700]],
+    "ladder": [[-1120, -450, -168]], "underpass": [[-1020, -400, -360], [-1000, 100, -360]], "short": [[-800, 200], [-950, 250]], "cat": [[-780, -150], [-900, -300]],
+    "van": [[-2350, 700]], "bench": [[-2520, 300], [-2550, 520]], "b-default": [[-2050, 250]], "b-back": [[-2050, -100], [-2350, 50]], "b-arch": [[-1500, 200], [-1280, 420]],
+    "b-short": [[-1150, 200]], "b-apps": [[-1800, 780, -48], [-2150, 800, -48]], "apps": [[-1150, 550, -80], [-700, 600, -80]], "b-front": [[-1850, 520]],
+    "market-window": [[-1950, -420]], "market": [[-2050, -600], [-2250, -500]], "market-door": [[-1700, -250], [-1620, -450]], "kitchen": [[-1650, -600]], "ct-market": [[-1500, -900]]
+  },
+  "arenas": [
+    { "mode": "repeek", "id": "ramp", "name": "A ramp: peek the site", "you": { "team": "T", "places": [[80, -1780, 800, -1250]] }, "them": { "places": ["BombsiteA", "Stairs", "Jungle", "CTSpawn"] }, "planted": false },
+    { "mode": "repeek", "id": "palace", "name": "Palace: peek the site", "you": { "team": "T", "places": [[-60, -2420, 700, -1850, -80, 100]] }, "them": { "places": ["BombsiteA", "Stairs", "Jungle", "CTSpawn", "Connector"] }, "planted": false },
+    { "mode": "repeek", "id": "top-mid", "name": "Top mid: window, connector and short", "you": { "team": "T", "places": [[80, -950, 600, 100]] }, "them": { "places": ["SnipersNest", "Connector", "Catwalk", "Middle", "Ladder"] }, "planted": false },
+    { "mode": "repeek", "id": "mid", "name": "Mid: window, connector and jungle", "you": { "team": "T", "places": [[-900, -950, 80, -330]] }, "them": { "places": ["SnipersNest", "Connector", "Jungle", "Catwalk", "BombsiteA"] }, "planted": false },
+    { "mode": "repeek", "id": "apartments", "name": "Apartments: peek B site", "you": { "team": "T", "places": [[-2200, 600, -1250, 920, -100, 60]] }, "them": { "places": ["BombsiteB", "Truck", "Shop", "Catwalk"] }, "planted": false },
+    { "mode": "repeek", "id": "short", "name": "Short: peek B site", "you": { "team": "T", "places": [[-1500, -50, -900, 560, -250, -120]] }, "them": { "places": ["BombsiteB", "Truck", "Shop"] }, "planted": false },
+    { "mode": "repeek", "id": "connector", "name": "Connector: peek A site", "you": { "team": "T", "places": [[-900, -1550, -480, -900]] }, "them": { "places": ["BombsiteA", "Stairs", "Jungle", "CTSpawn"] }, "planted": false },
+    { "mode": "repeek", "id": "palace-ct", "name": "CT: peek into palace", "you": { "team": "CT", "places": [[-60, -2420, 330, -1850, -80, 100]] }, "them": { "places": ["PalaceInterior", "PalaceAlley"] }, "planted": false },
+    { "mode": "repeek", "id": "short-ct", "name": "CT short: peek mid", "you": { "team": "CT", "places": [[-1050, -350, -680, 330, -250, -100]] }, "them": { "places": ["TopofMid", "Middle"] }, "planted": false },
+    { "mode": "repeek", "id": "retake-a", "name": "Retake A: peek the planters", "you": { "team": "CT", "places": ["CTSpawn", "Jungle", "Stairs", "Connector"] }, "them": { "places": ["BombsiteA", "PalaceInterior", "TRamp", "Scaffolding"] }, "planted": true, "least": 3 },
+    { "mode": "repeek", "id": "retake-b", "name": "Retake B: peek the planters", "you": { "team": "CT", "places": ["Shop"] }, "them": { "places": ["BombsiteB", "Truck", "Apartments", "Catwalk"] }, "planted": true, "least": 3 },
+
+    { "mode": "hold", "id": "ticket", "name": "Ticket: hold ramp and palace", "you": { "team": "CT", "places": [[-1150, -2650, -780, -2250]] }, "them": { "places": ["BombsiteA", "TRamp", "PalaceInterior", "Scaffolding", "Connector", "Stairs"] }, "planted": false },
+    { "mode": "hold", "id": "a-site", "name": "A site: hold ramp and palace", "you": { "team": "CT", "places": [[-760, -2400, -200, -1950]] }, "them": { "places": ["BombsiteA", "TRamp", "PalaceInterior", "Scaffolding", "Connector", "Stairs"] }, "planted": false },
+    { "mode": "hold", "id": "jungle", "name": "Jungle: hold the site", "you": { "team": "CT", "places": [[-960, -1580, -740, -1290]], "yaw": -45 }, "them": { "places": ["BombsiteA", "TRamp", "PalaceInterior", "Scaffolding", "Connector", "Stairs", "Middle"] }, "planted": false },
+    { "mode": "hold", "id": "connector", "name": "Connector: hold mid", "you": { "team": "CT", "yaw": 90, "places": [[-900, -1350, -450, -850]] }, "them": { "places": ["Middle", "TopofMid", "Catwalk", "Underpass"] }, "planted": false },
+    { "mode": "hold", "id": "window", "name": "Window: hold mid", "you": { "team": "CT", "places": ["SnipersNest"] }, "them": { "places": ["Middle", "TopofMid", "Catwalk", "Connector"] }, "planted": false },
+    { "mode": "hold", "id": "short", "name": "Short: hold top mid", "you": { "team": "CT", "places": [[-1050, -350, -680, 330, -250, -100]] }, "them": { "places": ["Middle", "TopofMid", "Catwalk", "Connector", "Underpass"] }, "planted": false },
+    { "mode": "hold", "id": "van", "name": "Van: hold apartments", "you": { "team": "CT", "places": ["Truck"] }, "them": { "places": ["Apartments", "BombsiteB", "Catwalk"] }, "planted": false },
+    { "mode": "hold", "id": "bench", "name": "Bench: hold B site", "you": { "team": "CT", "places": [[-2720, 0, -2380, 620]] }, "them": { "places": ["Apartments", "BombsiteB", "Catwalk", "Truck"] }, "planted": false },
+    { "mode": "hold", "id": "market", "name": "Market window: hold apartments", "you": { "team": "CT", "places": ["Shop"] }, "them": { "places": ["Apartments", "BombsiteB", "Catwalk", "Truck"] }, "planted": false },
+    { "mode": "hold", "id": "a-site-trade", "name": "A site: two pairs that trade", "you": { "team": "CT", "places": [[-1150, -2650, -780, -2250]] }, "them": { "places": ["BombsiteA", "TRamp", "PalaceInterior", "Scaffolding", "Connector", "Stairs"] }, "planted": false, "spots": 3, "trade": 3, "bots": 2 },
+    { "mode": "hold", "id": "b-site-trade", "name": "B site: two pairs that trade", "you": { "team": "CT", "places": [[-2720, 0, -2380, 620]] }, "them": { "places": ["Apartments", "BombsiteB", "Catwalk", "Truck"] }, "planted": false, "spots": 3, "trade": 3, "bots": 2 },
+    { "mode": "hold", "id": "post-plant-a", "name": "After the plant: hold A site", "you": { "team": "T", "places": ["BombsiteA", "PalaceInterior", "TRamp", "Scaffolding"] }, "them": { "places": ["CTSpawn", "Jungle", "Stairs", "Connector", "BombsiteA"] }, "planted": true, "least": 3 },
+    { "mode": "hold", "id": "post-plant-b", "name": "After the plant: hold B site from apartments", "you": { "team": "T", "places": ["Apartments", "Truck"], "yaw": -90 }, "them": { "places": ["Shop", "Catwalk", "BombsiteB", "Underpass"] }, "planted": true, "least": 3 },
+
+    { "mode": "clear", "id": "ramp", "name": "A ramp to the site", "you": { "team": "T" }, "route": { "from": [[650, -1500, 900, -1200]], "via": [[[100, -1780, 350, -1400]]], "to": [[-850, -2350, -520, -2080]] }, "them": { "places": ["BombsiteA", "Stairs", "Jungle", "CTSpawn", "Scaffolding", "PalaceInterior", "Connector"] }, "planted": false },
+    { "mode": "clear", "id": "palace", "name": "Palace to the site", "you": { "team": "T" }, "route": { "from": [[800, -2300, 1100, -1950]], "via": [[[-60, -2300, 200, -1850, -80, 100]]], "to": [[-850, -2350, -450, -1900]] }, "them": { "places": ["PalaceInterior", "Scaffolding", "BombsiteA", "Stairs", "Jungle", "CTSpawn", "Connector"] }, "planted": false },
+    { "mode": "clear", "id": "apartments", "name": "Apartments to B site", "you": { "team": "T" }, "route": { "from": [[-900, 450, -500, 700]], "via": [[[-1950, 640, -1500, 920]]], "to": [[-2250, 80, -1850, 450]] }, "them": { "places": ["Apartments", "BombsiteB", "Truck", "Shop", "Catwalk"] }, "planted": false },
+    { "mode": "clear", "id": "connector", "name": "Mid to connector and A site", "you": { "team": "T" }, "route": { "from": [[100, -900, 500, -200]], "via": [[[-800, -1250, -480, -1000]]], "to": [[-700, -2100, -300, -1700]] }, "them": { "places": ["Middle", "Connector", "Jungle", "Stairs", "SnipersNest", "Catwalk", "BombsiteA", "CTSpawn"] }, "planted": false },
+    { "mode": "clear", "id": "short", "name": "Mid to short and B site", "you": { "team": "T" }, "route": { "from": [[0, -600, 500, 100]], "via": [[[-1000, -50, -680, 330, -250, -100]]], "to": [[-2250, 80, -1750, 450]] }, "them": { "places": ["Middle", "Connector", "SnipersNest", "Catwalk", "BombsiteB", "Truck", "Shop", "Underpass", "Ladder"] }, "planted": false },
+    { "mode": "clear", "id": "retake-a", "name": "Retake A from CT", "you": { "team": "CT" }, "route": { "from": [[-1800, -2100, -1350, -1600]], "to": [[-600, -2300, -250, -1950]] }, "them": { "places": ["BombsiteA", "PalaceInterior", "TRamp", "Scaffolding", "Stairs", "Connector", "Jungle", "CTSpawn"] }, "planted": true, "least": 3 },
+    { "mode": "clear", "id": "retake-b", "name": "Retake B from market", "you": { "team": "CT" }, "route": { "from": [[-1700, -1300, -1350, -780]], "to": [[-2250, 80, -1850, 450]] }, "them": { "places": ["BombsiteB", "Truck", "Apartments", "Catwalk", "Shop"] }, "planted": true, "least": 3 }
+  ]
+}

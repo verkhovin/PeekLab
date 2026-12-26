@@ -32,7 +32,7 @@ public sealed class BotBrain
     private float _pitch, _yaw;
     private (float Pitch, float Yaw)? _lastTarget;
     private (float Pitch, float Yaw) _error;
-    private double _reaction, _nextShot, _swingAt, _fightSince;
+    private double _reaction, _nextShot, _swingAt, _swingOn, _fightSince;
     private StrafeMotion? _motion;
     private bool _jiggle, _waiting, _heldBack;
 
@@ -134,6 +134,8 @@ public sealed class BotBrain
                 return Step(input);
 
             case BotState.Swinging:
+                // Pros stop soon after they come into view, no matter how far away the corner was.
+                if (_sight.Visible && now - _sight.VisibleSince >= _swingOn) _motion!.Stop(now);
                 var keys = Step(input);
                 if (_motion!.State == StrafeMotion.Status.Stuck)
                     return Return(input, $"stuck after {_motion.Travelled:F0} units of a swing");
@@ -190,10 +192,10 @@ public sealed class BotBrain
         var side = _random.Pick(swing.Directions);
         _jiggle = swing.Styles.Contains(SwingStyle.Jiggle)
             && (!swing.Styles.Contains(SwingStyle.Wide) || _random.Next() < _settings.JiggleChance);
-        var ms = _jiggle
+        _swingOn = (_jiggle
             ? _random.Range(_settings.JiggleMinMs, _settings.JiggleMaxMs)
-            : _random.Range(_settings.SwingMinMs, _settings.SwingMaxMs);
-        _motion = new StrafeMotion(Home, _spot.Yaw + (side == Side.Left ? 90 : -90), swing.MaxDistance, now, ms / 1000);
+            : _random.Range(_settings.SwingMinMs, _settings.SwingMaxMs)) / 1000;
+        _motion = new StrafeMotion(Home, _spot.Yaw + (side == Side.Left ? 90 : -90), swing.MaxDistance, now);
         State = BotState.Swinging;
     }
 

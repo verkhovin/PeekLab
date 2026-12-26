@@ -8,7 +8,7 @@
     "reactionSpreadMs": 100,
     "aimErrorDeg": 2,
     "trackingDelayMs": 160,
-    "swingMinMs": 450,
-    "swingMaxMs": 1100
+    "swingMinMs": 50,
+    "swingMaxMs": 400
   }
 }

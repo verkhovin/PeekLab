@@ -18,13 +18,13 @@ public sealed partial class PeekLabPlugin
 
     private int _testReps, _standIn = -1, _liveRep = -1, _testFailures, _restartSeed;
     private List<string> _repSpots = [];
-    private int _target = -1, _walkTo, _walkStep = 1;
+    private int _target = -1, _walkTo, _walkStep = 1, _blockedWays;
     private int _looseTicks, _linesBefore, _linesSeen;
     private double _walkedAt;
     private Vec3 _walkedFrom;
     private string _testMode = "repeek";
     private readonly Dictionary<(string Arena, string Spot), bool> _coverage = [];
-    private bool _restarted, _skipped, _checkingArenas, _blocked, _otherSide, _armed;
+    private bool _restarted, _skipped, _checkingArenas, _blocked, _armed;
     private BotBrain? _standInBrain;
     private BotOutput _standInLast;
     private double _repStart, _pauseSince;
@@ -141,7 +141,7 @@ public sealed partial class PeekLabPlugin
         {
             _liveRep = session.Results.Count;
             _repStart = now;
-            (_blocked, _otherSide, _armed) = (false, false, false);
+            (_blocked, _blockedWays, _armed) = (false, 0, false);
             if (session.LastGap > 0) _gaps.Add(session.LastGap);
             _repSpots = enemies.Select(e => e.SpotId).ToList();
             foreach (var (slot, spot, _) in enemies)
@@ -175,7 +175,7 @@ public sealed partial class PeekLabPlugin
         }
         if (_blocked)
         {
-            (_blocked, _otherSide) = (false, !_otherSide);
+            (_blocked, _blockedWays) = (false, _blockedWays + 1);
             Game.Teleport(me, session.PlayerSpawn.Position, 0, session.PlayerSpawn.Yaw);
             PrepareStandIn(session, me, target, now);
         }
@@ -267,25 +267,28 @@ public sealed partial class PeekLabPlugin
             _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
             return;
         }
-        // Something invisible can still block that side. Then it tries the other one.
-        var side = SeesAfter(90) != _otherSide ? Side.Left : Side.Right;
-        var spot = new BotSpot("stand-in", home, yaw, Stance.Stand,
-            new([side], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, 140), 1, 0);
-        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, SwingMinMs = 500, JiggleChance = 0.4f };
+        // The shortest way into view, out of 24 directions. Something invisible can still block it, and then it tries the next one.
+        var ways = Enumerable.Range(0, 24).Select(i => i * 15f).Select(turn => (Turn: turn, Steps: StepsUntilSeen(turn))).OrderBy(w => w.Steps).ToList();
+        var way = ways[_blockedWays % ways.Count].Turn;
+        // It strafes to its left, so it looks to the right of its way.
+        var spot = new BotSpot("stand-in", home, yaw + way - 90, Stance.Stand,
+            new([Side.Left], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, 190), 1, 0);
+        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, JiggleChance = 0.4f };
         _standInBrain = new(new(spot, true), home, settings, new SeededRandom(_liveRep + 1), now);
-        _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in on its {Side} side {Text}", _session?.Arena?.Id, side, text);
+        _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
         _standInBrain.Warning += _ => _blocked = true;
-        _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
+        _driver!.Attach(_standIn, 0, spot.Yaw, Stance.Stand);
 
-        // Can the stand-in walk to that side until the enemy comes into view?
-        bool SeesAfter(float turn)
+        // How far must the stand-in walk until the enemy comes into view? A large number when it never does.
+        int StepsUntilSeen(float turn)
         {
             var rad = (yaw + turn) * MathF.PI / 180;
             var eyes = Game.Eyes(me);
-            return Enumerable.Range(1, 14)
+            return Enumerable.Range(1, 18)
                 .Select(i => new Vec3(MathF.Cos(rad) * i * 10, MathF.Sin(rad) * i * 10, 0))
                 .TakeWhile(d => Game.CanStandAt(me, home, new(home.X + d.X, home.Y + d.Y, home.Z)))
-                .Any(d => Game.Sees(me, new(eyes.X + d.X, eyes.Y + d.Y, eyes.Z), Game.Eyes(target)));
+                .Select((d, i) => Game.Sees(me, new(eyes.X + d.X, eyes.Y + d.Y, eyes.Z), Game.Eyes(target)) ? i : 99)
+                .Append(99).Min();
         }
     }
 

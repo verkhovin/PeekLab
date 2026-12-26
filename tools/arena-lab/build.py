@@ -1,0 +1,607 @@
+"""Make arena sets for PeekLab from mined pro matches and a plan.
+
+    python build.py plans/de_mirage.json --out ../../content/arenas [--only arena-id]
+
+The plan says which situations are worth an arena: who you are, where you are and where they are. The places of the bots,
+their view, their swings and how often each one plays all come from the matches. Every place is checked with the map model.
+See docs/making-arenas.md.
+"""
+import argparse, concurrent.futures as cf, json, os, pathlib, sys, time
+os.environ.setdefault("POLARS_MAX_THREADS", "2")  # Several arenas are made at the same time
+import numpy as np
+import polars as pl
+import geometry
+from mine import MOVING, STEP, STILL
+from select_demos import data_dir
+
+TEAMS = {"T": 2, "CT": 3}
+SPREAD = 60            # Points closer than this are the same position
+CLOSE = 170            # Nearer than this is a fight without aiming
+LEAST = 5              # So many different pros in different rounds make a position
+LEVEL = 40             # ... when their height is also this close
+EVERYWHERE = [-1e5, -1e5, 1e5, 1e5]
+IN_VIEW = 110          # In Clear, a bot must stay in view for this much of the route
+PEEK = 150             # In Re-peek, every bot must come into view within this many units to the side
+AFTER_SEEN = 90        # Nine of ten pros stop within this distance after they come into view
+
+
+def near(a, b):
+    return np.hypot(*(np.asarray(a)[..., :2] - np.asarray(b)[..., :2]).T)
+
+
+def mean_yaw(yaw):
+    r = np.radians(np.asarray(yaw))
+    return float(np.degrees(np.arctan2(np.sin(r).mean(), np.cos(r).mean())))
+
+
+def toward(a, b):
+    return float(np.degrees(np.arctan2(b[1] - a[1], b[0] - a[0])))
+
+
+def off(a, b):
+    return abs((a - b + 180) % 360 - 180)
+
+
+def unit(yaw):
+    return np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0.0])
+
+
+def expr_in(places, x="x", y="y", place="place"):
+    """Places are names of the game, such as "TRamp", or boxes [x0, y0, x1, y1]. An optional 5th and 6th number are the lowest and highest z."""
+    names = [p for p in places if isinstance(p, str)]
+    e = pl.col(place).is_in(names)
+    for b in places:
+        if not isinstance(b, str):
+            box = pl.col(x).is_between(min(b[0], b[2]), max(b[0], b[2])) & pl.col(y).is_between(min(b[1], b[3]), max(b[1], b[3]))
+            if len(b) > 4:
+                box = box & pl.col(x[:-1] + "z").is_between(b[4], b[5])
+            e = e | box
+    return e
+
+
+def clusters(points, who, least=LEAST, spread=SPREAD):
+    """Groups of points, the most used first. Only different players in different rounds count, so nobody counts twice."""
+    points, who = np.asarray(points, float).reshape(-1, 3), np.asarray(who)
+    left, out = np.ones(len(points), bool), []
+    while left.any():
+        idx = np.flatnonzero(left)
+        p = points[idx]
+        close = (np.hypot(p[:, None, 0] - p[None, :, 0], p[:, None, 1] - p[None, :, 1]) < spread) & (np.abs(p[:, None, 2] - p[None, :, 2]) < LEVEL)
+        count = np.array([len(set(who[idx][c])) for c in close])
+        best = count.argmax()
+        if count[best] < least:
+            break
+        members = idx[close[best]]
+        middle = np.median(points[members], 0)
+        out.append((members, middle, int(count[best])))
+        left[members] = False
+    return out
+
+
+class Builder:
+    def __init__(self, plan):
+        self.plan, self.map = plan, plan["map"]
+        root = data_dir() / self.map
+        self.g = geometry.load(self.map)
+        self.holds = pl.read_parquet(root / "mined" / "holds.parquet").with_columns(who=pl.col("demo") + pl.col("round").cast(pl.Utf8) + pl.col("steamid"))
+        f = pl.read_parquet(root / "mined" / "fights.parquet").filter(~pl.col("whole") & ~pl.col("blind"))
+        sides = []
+        for me, foe in (("a", "b"), ("b", "a")):
+            s = f.rename({c: ("me_" if c.startswith(me + "_") else "foe_") + c[2:] for c in f.columns if c[:2] in ("a_", "b_") and c != "a_team"})
+            s = s.with_columns(me_team=pl.col("a_team") if me == "a" else 5 - pl.col("a_team"), won=pl.lit(me == "a"),
+                               who=pl.col("demo") + pl.col("round").cast(pl.Utf8) + pl.col(foe))
+            sides.append(s)
+        self.fights = pl.concat(sides, how="diagonal_relaxed")
+        cols = ["X", "Y", "Z", "yaw", "duck_amount", "tick", "steamid", "team_num", "last_place_name", "total_rounds_played", "is_bomb_planted"]
+        parts = [pl.read_parquet(d, columns=cols).with_columns(demo=pl.lit(d.parent.name)) for d in sorted((root / "parsed").glob("*/ticks.parquet"))]
+        t = pl.concat(parts).rename({"X": "x", "Y": "y", "Z": "z", "last_place_name": "place", "total_rounds_played": "round", "is_bomb_planted": "planted"})
+        t = t.with_columns(who=pl.col("demo") + pl.col("round").cast(pl.Utf8) + pl.col("steamid"), place=pl.col("place").fill_null("")).sort("who", "tick")
+        self.tracks = t
+        self.rounds = t.select(pl.struct("demo", "round").n_unique()).item()
+        self.report, self.cache = [], (None, None)
+
+    # ---- places ----
+
+    def stand(self, p, crouch=False):
+        """The same place on the floor, moved a little when it touches a wall. None when nobody fits."""
+        p = np.asarray(p, float)
+        tries = [p] + [p + unit(a) * r for r in (4, 8, 14, 20) for a in range(0, 360, 45)]
+        tries = np.array(tries)
+        z = self.g.floor(tries + [0, 0, 8])
+        ok = ~np.isnan(z) & (np.abs(z - p[2]) < 30)
+        tries[ok, 2] = z[ok]
+        ok[ok] = self.g.can_stand(tries[ok] + [0, 0, 1], crouch)
+        return tries[np.flatnonzero(ok)[0]] if ok.any() else None
+
+    def views(self, a, b, crouch_a=False, crouch_b=False):
+        """Whether either of the two sees the other."""
+        return self.g.sees(a, b, crouch_a, crouch_b) | self.g.sees(b, a, crouch_b, crouch_a)
+
+    def hidden_around(self, p, others, radius=24):
+        """Hidden also when one of the two moves a little."""
+        ring = np.array([p] + [p + unit(a) * radius for a in range(0, 360, 60)])
+        others = np.atleast_2d(others)
+        a, b = np.repeat(ring, len(others), 0), np.tile(others, (len(ring), 1))
+        return not self.views(a, b).any()
+
+    def name(self, p, used):
+        """The callout that players know, from the plan, or the name of the game."""
+        best = min(self.plan["callouts"].items(), key=lambda c: min(np.hypot(p[0] - q[0], p[1] - q[1]) + (abs(p[2] - q[2]) * 3 if len(q) > 2 else 0) for q in c[1]))[0]
+        n, i = best, 2
+        while n in used:
+            n, i = f"{best}-{i}", i + 1
+        used.add(n)
+        return n
+
+    # ---- what the matches say ----
+
+    def lane(self, a):
+        you, them = a["you"], a["them"]
+        f = self.fights.filter((pl.col("me_team") == TEAMS[you["team"]]) & expr_in(you.get("places") or [EVERYWHERE], "me_x", "me_y", "me_place") & expr_in(them["places"], "foe_x", "foe_y", "foe_place"))
+        return f if a.get("planted") is None else f.filter(pl.col("planted") == a["planted"])
+
+    def positions(self, a, least=LEAST):
+        """Where the other team stands: still for a while, or hardly moving when a fight starts."""
+        them, team = a["them"], 5 - TEAMS[a["you"]["team"]]
+        h = self.holds.filter((pl.col("team") == team) & expr_in(them["places"]))
+        f = self.lane(a).filter((pl.col("foe_speed") < 1.5 * MOVING) | (((pl.col("foe_x") - pl.col("foe_before_x")) ** 2 + (pl.col("foe_y") - pl.col("foe_before_y")) ** 2).sqrt() < 40))
+        if a.get("planted") is not None:
+            h = h.filter(pl.col("planted") == a["planted"])
+        rows = pl.concat([h.select("x", "y", "z", "yaw", "duck", "who"),
+                          f.select(x="foe_x", y="foe_y", z="foe_z", yaw="foe_yaw", duck="foe_duck", who="who")], how="vertical_relaxed")
+        p = rows.select("x", "y", "z").to_numpy()
+        out = []
+        for members, middle, count in clusters(p, rows["who"].to_numpy(), least):
+            m = rows[members]
+            crouch = m["duck"].mean() > 0.5
+            at = self.stand(middle, crouch)
+            if at is None:
+                at = next((s for i in near(p[members], middle).argsort() if (s := self.stand(p[members][i], crouch)) is not None), None)
+            if at is not None:
+                out.append({"at": at, "yaws": m["yaw"].to_numpy(), "crouch": bool(crouch), "count": count})
+        return out
+
+    def walkers(self, a):
+        """Every step of the other team in the places of this arena, and a moment before and after."""
+        if self.cache[0] is not a:
+            t = self.tracks.filter(pl.col("team_num") == 5 - TEAMS[a["you"]["team"]])
+            if a.get("planted") is not None:
+                t = t.filter(pl.col("planted") == a["planted"])
+            inside = t.select(expr_in(a["them"]["places"])).to_series().to_numpy()
+            keep = np.convolve(inside, np.ones(13), "same") > 0.5
+            self.cache = a, (t.filter(keep), inside[keep])
+        return self.cache[1]
+
+    def entries(self, a, home, crouch, least=LEAST):
+        """Where the other team walks into the view of somebody at one place, and in which direction. From every round, not only from fights."""
+        t, inside = self.walkers(a)
+        p = t.select("x", "y", "z").to_numpy().astype(float)
+        seen = self.views(np.broadcast_to(home, p.shape), p, crouch, t["duck_amount"].to_numpy() > 0.5)
+        who, tick = t["who"].to_numpy(), t["tick"].to_numpy()
+        same = lambda k: (who[k:] == who[:-k]) & (tick[k:] - tick[:-k] == 4 * k)
+        i = np.arange(6, len(p) - 6)
+        ok = seen[i] & seen[i + 2] & ~seen[i - 1] & ~seen[i - 4] & same(6)[i - 6] & same(6)[i]
+        i = i[ok & inside[i]]
+        way = p[i + 3] - p[i - 4]
+        i, way = i[np.hypot(way[:, 0], way[:, 1]) > 7 * STEP * MOVING], way[np.hypot(way[:, 0], way[:, 1]) > 7 * STEP * MOVING]
+        out = []
+        for members, middle, count in clusters(p[i], who[i], least, 90):
+            # Opposite ways through the same place are two different swings.
+            yaw = np.degrees(np.arctan2(way[members, 1], way[members, 0]))
+            main = max(yaw, key=lambda y: (np.abs((yaw - y + 180) % 360 - 180) < 40).sum())
+            like = members[np.abs((yaw - main + 180) % 360 - 180) < 40]
+            out.append({"at": np.median(p[i][like], 0), "way": mean_yaw(np.degrees(np.arctan2(way[like, 1], way[like, 0]))), "count": len(set(who[i][like])), "places": p[i][like]})
+        return sorted([e for e in out if e["count"] >= least], key=lambda e: -e["count"])
+
+    # ---- one bot ----
+
+    def still_bot(self, s, face, used, most):
+        """Looks where the pros looked, unless they looked somewhere else than at you."""
+        good = [y for y in s["yaws"] if off(y, face) < 45]
+        return {"id": self.name(s["at"], used), "pos": place(s["at"]), "yaw": round(mean_yaw(good) if len(good) >= 2 else face, 1),
+                "stance": "crouch" if s["crouch"] else "stand", "swing": None, "weight": weight(s["count"], most), "jitterRadius": 6}
+
+    def swing_bot(self, e, home, crouch, hide_from=None, back=(28, 200)):
+        """A start behind cover, on the line that pros walked, from which one straight strafe comes into view."""
+        g, hide = self.g, np.atleast_2d(home if hide_from is None else hide_from)
+        best = None
+        centres = [e["at"], *e["places"][near(e["places"], e["at"]).argsort()[:6]]]
+        for centre in centres:
+            for turn_by in (0, -15, 15, -30, 30, -45, 45):
+                if best and best[0] < abs(turn_by) + near(centre, e["at"]) / 4 - 10:
+                    continue  # Cannot get better than what was found
+                way = unit(e["way"] + turn_by)
+                for k in range(back[0], back[1], 12):
+                    start = self.stand(centre - way * k)
+                    if start is None or np.abs(start[2] - centre[2]) > 60 or not self.hidden_around(start, hide):
+                        continue
+                    steps = np.arange(8, k + 180, 8)
+                    line = start + way * steps[:, None]
+                    line[:, 2] = np.where(np.isnan(z := g.floor(line + [0, 0, 20])), start[2], z)
+                    walk = g.can_walk(np.broadcast_to(start, line.shape), line)
+                    walk = np.logical_and.accumulate(walk)
+                    seen = self.views(np.broadcast_to(home, line.shape), line, crouch) & walk
+                    # In view for at least 40 units in a row, so that it is a real fight.
+                    run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
+                    if not run:
+                        continue
+                    first = steps[run[0]]
+                    last = first
+                    for j in range(run[0], len(seen)):
+                        if not seen[j] or steps[j] - first > AFTER_SEEN:
+                            break
+                        last = steps[j]
+                    score = abs(turn_by) + abs(first - 70) / 4 - (last - first) / 4 + near(centre, e["at"]) / 4
+                    if best is None or score < best[0]:
+                        best = (score, start, e["way"] + turn_by, float(first), float(last))
+                    break
+        return best
+
+    def swing(self, found, target, used, most, count, delay, jiggle=True):
+        _, start, way, first, last = found
+        face = toward(start, target)
+        # The bot strafes, so it looks across its way, on the side of the player.
+        side = min((("left", way - 90), ("right", way + 90)), key=lambda s: off(s[1], face))
+        # A jiggle goes back at once, so it needs a corner close by.
+        styles = ["wide", "jiggle"] if jiggle and first <= 80 else ["wide"]
+        return {"id": self.name(start, used), "pos": place(start), "yaw": round((side[1] + 180) % 360 - 180, 1), "stance": "stand",
+                "swing": {"directions": [side[0]], "styles": styles, "minDelayMs": delay[0], "maxDelayMs": delay[1], "maxDistance": round(last + 8)},
+                "weight": weight(count, most), "jitterRadius": 4}
+
+    # ---- the three modes ----
+
+    def repeek(self, a):
+        f = self.lane(a)
+        spots = self.positions(a, a.get("least", LEAST))
+        moving = f.filter(pl.col("me_speed") > STILL)
+        lane = moving.select("me_x", "me_y", "me_z").to_numpy()
+        from_ = np.concatenate([moving.select(f"me_{k}x", f"me_{k}y", f"me_{k}z").to_numpy() for k in ("before_", "still_")])
+        inside = pl.DataFrame({"x": from_[:, 0], "y": from_[:, 1], "z": from_[:, 2]}).with_columns(place=pl.lit("")).select(
+            expr_in([b for b in a["you"]["places"] if not isinstance(b, str)] or [EVERYWHERE])).to_series().to_numpy()
+        from_ = from_[inside]
+        if not spots or not len(from_):
+            raise ValueError(f"only {len(f)} fights, {len(spots)} positions and {len(from_)} starts")
+        at, count = np.array([s["at"] for s in spots]), np.array([s["count"] for s in spots])
+        crouch = np.array([s["crouch"] for s in spots])
+        best = None
+        # The most used starts, on a grid of 16 units
+        grid = np.unique(np.round(from_ / 16) * 16, axis=0)
+        crowd = np.array([(near(from_, c) < 80).sum() for c in grid])
+        for c in grid[(-crowd).argsort()[:150]]:
+            c = self.stand(c)
+            if c is None:
+                continue
+            hidden = np.array([not self.views(c, s, False, k)[0] for s, k in zip(at, crouch)])
+            popular = (near(from_, c) < 80).sum() / len(from_)
+            # All 24 directions at once
+            steps, ways = np.arange(10, PEEK + 1, 10), np.array([unit(w) for w in range(0, 360, 15)])
+            line = (c + ways[:, None] * steps[None, :, None]).reshape(-1, 3)
+            walk = self.g.can_walk(np.broadcast_to(c, line.shape), line).reshape(len(ways), -1)
+            line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 10])), c[2], z)
+            views = self.g.sees(np.repeat(line, len(at), 0), np.tile(at, (len(line), 1)), False, np.tile(crouch, len(line)))
+            views = views.reshape(len(ways), len(steps), -1) & np.logical_and.accumulate(walk, 1)[:, :, None]
+            first = np.where(views.any(1), steps[views.argmax(1)], 999)
+            for axis in range(0, 180, 15):
+                reach = np.minimum(first[axis // 15], first[axis // 15 + 12])
+                seen = reach < 999
+                for yaw in (axis + 90, axis - 90):
+                    ahead = np.array([off(toward(c, p), yaw) < 60 for p in at])
+                    good = hidden & seen & ahead & (near(at, c) > CLOSE)
+                    # Most of the positions that pros use, from a start that pros use.
+                    score = count[good].sum() / count.sum() + 0.5 * popular + 0.02 * good.sum()
+                    if good.any() and (best is None or score > best[0]):
+                        best = (score, c, yaw, good, reach)
+        if best is None:
+            raise ValueError("no start is hidden from the bots and close to a peek")
+        _, c, yaw, good, reach = best
+        keep = [i for i in np.flatnonzero(good)][:a.get("spots", 8)]
+        used, most = set(), count[keep].max()
+        # From the spot, the player appears at the edge of cover, not at the start.
+        edge = c if not len(lane) else np.median(lane[near(lane, c).argsort()[:15]], 0)
+        bots = [self.still_bot(spots[i], toward(at[i], edge), used, most) for i in keep]
+        self.note(a, len(f), [(b["id"], spots[i]["count"], f"in view after {reach[i]:.0f} units") for b, i in zip(bots, keep)], f"{len(spots) - len(keep)} positions left out")
+        return spawn(c, yaw), bots, []
+
+    def hold(self, a):
+        you = a["you"]
+        team = TEAMS[you["team"]]
+        h = self.holds.filter((pl.col("team") == team) & expr_in(you["places"]))
+        if a.get("planted") is not None:
+            h = h.filter(pl.col("planted") == a["planted"])
+        if you.get("yaw") is not None:
+            h = h.filter(((pl.col("yaw") - you["yaw"] + 180) % 360 - 180).abs() < 60)
+        found = clusters(h.select("x", "y", "z").to_numpy(), h["who"].to_numpy(), a.get("least", LEAST))
+        if not found:
+            raise ValueError(f"nobody holds here, {len(h)} holds")
+        members, middle, count = found[you.get("choice", 0)]
+        m = h[members]
+        crouch = False  # The player decides, so the bots must work for somebody who stands
+        home = self.stand(middle, crouch)
+        if home is None:
+            raise ValueError("no room at the most used place")
+        entries = self.entries(a, home, crouch, a.get("least", LEAST))
+        yaw = mean_yaw(m["yaw"].to_numpy())
+        # Nobody comes from behind. In a match a teammate covers that side.
+        entries = [e for e in entries if off(toward(home, e["at"]), yaw) < 80 and near(home, e["at"]) > CLOSE]
+        delay = a.get("delay", [700, 3200])
+        bots, used, note, taken = [], set(), [], []
+        for e in entries:
+            if len(bots) >= a.get("spots", 8):
+                break
+            s = self.swing_bot(e, home, crouch)
+            if s is None or any(near(s[1], t) < 48 for t in taken):
+                note.append(("left out near " + self.name(e["at"], set()), e["count"], "no hidden start with a straight strafe" if s is None else "same start as another"))
+                continue
+            taken.append(s[1])
+            b = self.swing(s, home, used, entries[0]["count"], e["count"], delay)
+            bots.append(b)
+            note.append((b["id"], e["count"], f"in view after {s[3]:.0f} units"))
+        if a.get("trade"):
+            bots += self.partners(a, home, bots, used, taken)
+        self.note(a, len(m), note, f"your place: {count} pros held here")
+        if not bots:
+            raise ValueError(f"no swing works, from {place(home)} with {len(entries)} entries")
+        return spawn(home, yaw, float(np.clip(m["pitch"].median(), -20, 20))), bots, []
+
+    def partners(self, a, home, bots, used, taken):
+        """The second player of a trade starts near the first, and comes the same way."""
+        out = []
+        for b in bots[:a["trade"]]:
+            way = unit(b["yaw"] + (90 if b["swing"]["directions"][0] == "left" else -90))
+            across = np.array([-way[1], way[0], 0])
+            best = None
+            for k in range(24, 260, 12):
+                for s in (0, 36, -36, 60, -60, 90, -90):
+                    p = self.stand(np.array(b["pos"]) - way * k + across * s)
+                    if p is None or any(near(p, t) < 40 for t in taken) or not self.hidden_around(p, home):
+                        continue
+                    e = {"at": p + way * (k + b["swing"]["maxDistance"] - 40), "way": toward((0, 0), way), "places": np.empty((0, 3)), "count": 1}
+                    found = self.swing_bot_from(p, e["way"], home)
+                    if found and (best is None or found[0] < best[0]):
+                        best = found
+            if best:
+                taken.append(best[1])
+                p = self.swing(best, home, used, 1, 1, self.plan["behaviour"]["tradeDelayMs"], jiggle=False)
+                p["swing"]["afterDeathOf"] = b["id"]
+                p["id"] = b["id"] + "-trade"
+                out.append(p)
+        return out
+
+    def swing_bot_from(self, start, way, home):
+        d = unit(way)
+        steps = np.arange(8, 330, 8)
+        line = start + d * steps[:, None]
+        line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 20])), start[2], z)
+        walk = np.logical_and.accumulate(self.g.can_walk(np.broadcast_to(start, line.shape), line))
+        seen = self.views(np.broadcast_to(home, line.shape), line) & walk
+        run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
+        if not run:
+            return None
+        j = run[0]
+        while j + 1 < len(seen) and seen[j + 1] and steps[j + 1] - steps[run[0]] <= AFTER_SEEN:
+            j += 1
+        return (float(steps[run[0]]), start, way, float(steps[run[0]]), float(steps[j]))
+
+    def path(self, a):
+        """The way that most pros take, as one real walk of one player."""
+        r, team = a["route"], TEAMS[a["you"]["team"]]
+        t = self.tracks.filter(pl.col("team_num") == team)
+        if a.get("planted") is not None:
+            t = t.filter(pl.col("planted") == a["planted"])
+        stages = [r["from"], *r.get("via", []), r["to"]]
+        t = t.with_columns([expr_in(s).alias(f"s{i}") for i, s in enumerate(stages)])
+        walks = []
+        for (who,), rows in t.group_by(["who"], maintain_order=True):
+            s = rows.select([f"s{i}" for i in range(len(stages))]).to_numpy()
+            ends = np.flatnonzero(s[:, -1])
+            if not len(ends) or not s[:, 0].any():
+                continue
+            i, ok = 0, True
+            for k in range(1, len(stages)):
+                nxt = np.flatnonzero(s[i:, k])
+                before = np.flatnonzero(s[:, 0])
+                if k == 1:
+                    after = np.flatnonzero(s[:, 1])
+                    after = after[after > before[0]]
+                    if not len(after):
+                        ok = False
+                        break
+                    first = before[before < after[0]][-1]
+                    i = after[0]
+                    continue
+                if not len(nxt):
+                    ok = False
+                    break
+                i += nxt[0]
+            if not ok or i - first < 8:
+                continue
+            p = rows.select("x", "y", "z").to_numpy()[first:i + 1].astype(float)
+            if near(p[1:], p[:-1]).max() > 40:
+                continue
+            walks.append(resample(p, 40))
+        if len(walks) < 3:
+            raise ValueError(f"only {len(walks)} pros walked this way")
+        w = np.array(walks)
+        apart = np.array([[np.hypot(*(x - y)[:, :2].T).mean() for y in w] for x in w])
+        # The walk with the most others close to it. A detour of one player cannot win.
+        return w[np.sort(apart, 1)[:, :max(3, len(w) // 2)].mean(1).argmin()], len(walks)
+
+    def zones(self, path, wide):
+        """As few straight parts as possible that can all be walked."""
+        g, keep, i = self.g, [0], 0
+        path = path.copy()
+        z = g.floor(path + [0, 0, 10])
+        path[:, 2] = np.where(np.isnan(z), path[:, 2], z)
+        while i < len(path) - 1:
+            for j in range(len(path) - 1, i, -1):
+                a, b = path[i], path[j]
+                if j == i + 1:
+                    break
+                d, p = b - a, path[i:j + 1] - a
+                gap = np.abs(d[0] * p[:, 1] - d[1] * p[:, 0]) / max(near(b, a), 1)
+                if gap.max() < wide and self.walkable(a, b):
+                    break
+            keep.append(j)
+            i = j
+        return path[keep]
+
+    def walkable(self, a, b):
+        """Walking, or dropping down."""
+        if self.g.can_walk(a, b)[0]:
+            return True
+        if b[2] > a[2] - 18:
+            return False
+        flat = np.linspace(0, 1, int(near(a, b) // 12) + 2)[:, None]
+        line = a + (b - a) * flat
+        z = self.g.floor(line + [0, 0, 10])
+        height = a[2]
+        for p in line:
+            f = self.g.floor(np.array([p[0], p[1], height + 4]))[0]
+            low = self.g.floor(np.array([p[0], p[1], height - 90]))[0] if np.isnan(f) else f
+            if np.isnan(low) or low > height + 18 or not self.g.can_stand(np.array([p[0], p[1], max(low, height - 4) + 18]), True)[0]:
+                return False
+            height = low
+        return abs(height - b[2]) < 30
+
+    def clear(self, a):
+        path, walks = self.path(a)
+        # A pro can start in a jump or against a wall.
+        first = next((i for i, p in enumerate(path[:10]) if self.stand(p) is not None), None)
+        if first is None:
+            raise ValueError("no room at the start")
+        corners = self.zones(path[first:], a.get("wide", 40))
+        start, corners = self.stand(corners[0]), corners[1:]
+        line = dense(np.vstack([start, corners]), 10)
+        line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 24])), line[:, 2], z)
+        along = np.concatenate([[0], np.cumsum(near(line[1:], line[:-1]))])
+        reach = np.concatenate([[0], np.cumsum(near(corners, np.vstack([start, corners[:-1]])))])[1:]
+        used, note, bots, taken = set(), [], [], []
+        spots = self.positions(a, a.get("least", LEAST))
+        most = max([s["count"] for s in spots] or [1])
+        for s in spots:
+            if len(bots) >= a.get("spots", 10):
+                break
+            seen = self.views(np.broadcast_to(s["at"], line.shape), line, s["crouch"])
+            close = near(line, s["at"])
+            if seen[:3].any() or seen.sum() * 10 < IN_VIEW or close.min() < 40 or any(near(s["at"], t) < 80 for t in taken):
+                note.append(("left out near " + self.name(s["at"], set()), s["count"], "in view at the start" if seen[:3].any() else f"in view for {seen.sum() * 10} units"))
+                continue
+            first = seen.argmax()
+            taken.append(s["at"])
+            b = self.still_bot(s, toward(s["at"], line[first]), used, most)
+            bots.append(b)
+            note.append((b["id"], s["count"], f"in view for {seen.sum() * 10} units, from {along[first]:.0f}"))
+        activates = [[] for _ in corners]
+        want = a.get("swings", 4)
+        # Swings: where they walk into the view of somebody at a corner of the route.
+        found = []
+        for i, corner in enumerate(corners[:-1]):
+            for e in self.entries(a, corner, False, a.get("least", LEAST))[:6]:
+                found.append((e["count"], i, e))
+        done = 0
+        for count, i, e in sorted(found, key=lambda x: -x[0]):
+            if done >= want:
+                break
+            until = line[along <= reach[i] + 1][::4]
+            s = self.swing_bot(e, corners[i], False, hide_from=until)
+            if s is None or any(near(s[1], t) < 90 for t in taken) or near(line, s[1]).min() < 60 or sum(len(x) for x in activates[i:i + 1]) >= 2:
+                continue
+            taken.append(s[1])
+            b = self.swing(s, corners[i], used, max(f[0] for f in found), count, a.get("delay", [100, 900]))
+            bots.append(b)
+            activates[i].append(b["id"])
+            note.append((b["id"], count, f"swings at zone {i + 1}, in view after {s[3]:.0f} units"))
+            done += 1
+        if len(bots) < 4:
+            raise ValueError(f"only {len(bots)} bots on {along[-1]:.0f} units, {note}")
+        self.note(a, walks, note, f"{walks} pros walked this way, {along[-1]:.0f} units")
+        route = [{"pos": place(c), "radius": a.get("radius", 80), "activates": x} for c, x in zip(corners, activates)]
+        return spawn(start, toward(start, line[min(12, len(line) - 1)])), bots, route
+
+    def note(self, a, n, bots, text):
+        self.report.append((a, n, bots, text))
+
+    def arena(self, a):
+        start, bots, route = getattr(self, a["mode"])(a)
+        overrides = dict(a.get("overrides", {}))
+        if a["mode"] == "clear":
+            overrides.setdefault("spotShare", round(min(1, a.get("bots", 5) / len(bots)), 2))
+        elif a["mode"] == "hold":
+            leaders = sum("afterDeathOf" not in b["swing"] for b in bots)
+            overrides.setdefault("botCount", min(a.get("bots", 3), leaders))
+        return {"id": a["id"], "name": a["name"], "playerSpawns": [start], "botSpots": bots, "route": route, "overrides": overrides}
+
+
+def place(p):
+    return [round(float(x), 1) for x in p]
+
+
+def spawn(p, yaw, pitch=0.0):
+    return {"pos": place(p), "yaw": round((float(yaw) + 180) % 360 - 180, 1), "pitch": round(pitch, 1)}
+
+
+def weight(count, most):
+    """The most used place plays most, but a rare one still comes at least a quarter as often. The root keeps one place from winning every time."""
+    return round(max(0.25, min(1.0, (count / most) ** 0.5)), 2)
+
+
+def resample(p, n):
+    d = np.concatenate([[0], np.cumsum(near(p[1:], p[:-1]))])
+    s = np.linspace(0, d[-1], n)
+    return np.column_stack([np.interp(s, d, p[:, k]) for k in range(3)])
+
+
+def dense(p, step):
+    d = np.concatenate([[0], np.cumsum(near(p[1:], p[:-1]))])
+    s = np.arange(0, d[-1], step)
+    return np.column_stack([np.interp(s, d, p[:, k]) for k in range(3)])
+
+
+BUILDER = None
+
+
+def begin(plan):
+    global BUILDER
+    BUILDER = Builder(plan)
+
+
+def one(want):
+    """Returns the arena, or the reason why there is none, and what the matches said."""
+    BUILDER.report, start = [], time.time()
+    try:
+        arena, problem = BUILDER.arena(want), None
+    except ValueError as e:
+        arena, problem = None, str(e)
+    return arena, problem, BUILDER.report, time.time() - start
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("plan"); p.add_argument("--out", required=True); p.add_argument("--only"); p.add_argument("--workers", type=int, default=7)
+    a = p.parse_args()
+    plan = json.loads(pathlib.Path(a.plan).read_text(encoding="utf8"))
+    wanted = [w for w in plan["arenas"] if not a.only or a.only in (w["id"], f"{w['mode']}/{w['id']}")]
+    with cf.ProcessPoolExecutor(min(a.workers, len(wanted)), initializer=begin, initargs=(plan,)) as pool:
+        # Clear takes longest, so it goes first
+        jobs = {i: pool.submit(one, wanted[i]) for i in sorted(range(len(wanted)), key=lambda i: wanted[i]["mode"] != "clear")}
+        made = [jobs[i].result() for i in range(len(wanted))]
+    for mode in ("repeek", "hold", "clear"):
+        arenas = [m[0] for w, m in zip(wanted, made) if w["mode"] == mode and m[0]]
+        if arenas:
+            name = f"{plan['map'].split('_')[-1]}-{mode}"
+            file = pathlib.Path(a.out) / plan["map"] / mode / f"{name}.json"
+            file.parent.mkdir(parents=True, exist_ok=True)
+            content = {"formatVersion": 1, "id": name, "name": plan["name"], "author": plan["author"], "map": plan["map"], "mode": mode, "arenas": arenas}
+            file.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
+    for want, (arena, problem, report, took) in zip(wanted, made):
+        for _, n, bots, text in report:
+            print(f"\n{want['mode']}/{want['id']}: {n} samples, {text} ({took:.0f} s)")
+            for name, count, why in bots:
+                print(f"   {count:4} {name}: {why}")
+        if problem:
+            print(f"\nFAILED {want['mode']}/{want['id']}: {problem}")
+    return sum(m[0] is None for m in made)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -66,7 +66,7 @@ public class BotTests
 
     private static readonly ModeSettings Exact = new()
     {
-        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, TrackingDelayMs = 0, SwingMinMs = 350, SwingMaxMs = 900,
+        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, TrackingDelayMs = 0, SwingMinMs = 100, SwingMaxMs = 100, JiggleMinMs = 50, JiggleMaxMs = 50,
     };
     private static SwingData Swing(SwingStyle style, params Side[] sides) => new(sides, [style], 200, 400, 96);
 
@@ -220,6 +220,30 @@ public class BotTests
         Assert.Empty(w.Warnings);
     }
 
+    [Theory]
+    [InlineData(20)]
+    [InlineData(60)]
+    [InlineData(120)]
+    public void Wide_swing_goes_to_the_corner_and_stops_soon_after_it(float corner)
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left) with { MaxDistance = 300 }) { VisibleFrom = corner };
+        w.Run(3, () => w.Brain.State == BotState.Fighting);
+        // 100 ms at most 215 units per second, and then the brakes.
+        Assert.InRange(w.Position.FlatLength, corner + 5, corner + 50);
+        w.Run(1);
+        Assert.NotEmpty(w.Shots);
+    }
+
+    [Fact]
+    public void Jiggle_shows_itself_shortly_when_the_corner_is_far()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Jiggle, Side.Left) with { MaxDistance = 200 }) { VisibleFrom = 80 };
+        w.Run(0.4 + 1.5);
+        Assert.Single(w.Sightings);
+        Assert.InRange(w.Farthest, 85, 125);
+        Assert.Empty(w.Shots);
+    }
+
     [Fact]
     public void Jiggle_returns_without_shooting()
     {
@@ -286,7 +310,7 @@ public class BotTests
     [Fact]
     public void Stuck_bot_warns_and_goes_back_to_its_spot()
     {
-        var w = new World(Exact with { SwingMinMs = 900 }, Swing(SwingStyle.Wide, Side.Left));
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left));
         w.Run(2, () => w.Position.FlatLength > 40);
         w.Blocked = true;
         w.Run(2, () => w.Resets > 0);
