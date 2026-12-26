@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-server.ps1 -LinkFrom "C:\
 
 This makes a separate server folder that shares the big files with your game. Your game itself is not changed.
 
-Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press Start below a mode, press Join when the server is ready, and choose a team in the game. Each rep waits until you move.
+Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press Start below a mode, and press Join when the server is ready. Each rep waits until you move.
 
 | Mode | What you do | Arenas |
 |---|---|---|

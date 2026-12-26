@@ -45,8 +45,8 @@ Ranked by how much it helps, compared with the work.
 | 1 | **Only Mirage has arenas.** Players practise the maps that they play, and 16 of 17 maps are empty | Starter arenas for two or three more maps, made in the editor and judged by a person | Medium |
 | 2 | **The rating only works with the AK.** An AWPer or a pistol round cannot be practised with it. Players of similar tools [ask for a free choice of weapon](https://github.com/lengran/OpenPrefirePrac/issues/20) | Choose the weapon next to My rating. First decide whether each weapon gets its own rating | Medium |
 | 3 | **From editing to playing takes too many steps:** save, back, Practice, find the arena, start | The planned Test button | Medium |
-| 4 | **The first start has many steps:** start the server, join, choose a team, go back to the browser, start | "Start practice" does what is missing: starts the server and waits for you (**done**), and PeekLab puts you in a team (open) | Medium |
-| 5 | **Arena names say little** if you do not know the map well | A small map next to each arena, with the start and the bots | Small |
+| 4 | **The first start has many steps:** start the server, join, choose a team, go back to the browser, start | "Start practice" does what is missing: starts the server and waits for you, and PeekLab puts you in a team (**done**) | Medium |
+| 5 | **Arena names say little** if you do not know the map well | A small map next to each arena, with the start and the bots (**done**) | Small |
 | 6 | **Practice has no end** | An optional goal, such as 30 reps or 10 minutes, and a summary at the end | Small |
 | 7 | "Reps per arena, 0 is endless" is a riddle | A choice: 1, 3, 5, Endless | Tiny |
 | 8 | Switching to the browser during play is slow | Bind keys for next, restart and stop, and show how on the page | Small |

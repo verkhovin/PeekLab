@@ -1,4 +1,5 @@
 // The web API of the backend, described in docs/web-api.md. Nothing else in this folder talks to it.
+import type { Bot, Spawn, Zone } from './editor/model'
 
 export type ServerStatus = 'stopped' | 'starting' | 'ready' | 'stopping' | 'failed'
 export type Values = Record<string, string>
@@ -48,7 +49,8 @@ export interface Setting {
 }
 export interface ArenaSet {
   id: string; name: string; author: string; map: string; mode: string; builtIn: boolean
-  arenas: { id: string; name: string; spots: number; overrides: Values }[]
+  /** The places are only what a preview needs. The editor opens the whole file. */
+  arenas: { id: string; name: string; spots: number; overrides: Values; playerSpawns: Spawn[]; botSpots: Bot[]; route: Zone[] }[]
 }
 export interface Preset { id: string; name: string; mode?: string | null; settings: Values; builtIn: boolean }
 export interface Issue { isError: boolean; text: string }

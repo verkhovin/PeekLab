@@ -115,13 +115,22 @@ public static class PanelApi
     /// <summary>Only shown in messages.</summary>
     private static string FileName(string? file) => string.IsNullOrWhiteSpace(file) ? "file" : file.Length > 100 ? file[..100] : file;
 
+    private static float[] Place(PeekLab.Api.Vec3 p) => [p.X, p.Y, p.Z];
+
     private static object Show(Library library, IReadOnlyList<DraftInfo> drafts) => new
     {
         drafts,
         sets = library.Sets.Select(s => new
         {
             s.Item.Id, s.Item.Name, s.Item.Author, s.Item.Map, s.Item.Mode, s.BuiltIn,
-            arenas = s.Item.Arenas.Select(a => new { a.Id, a.Name, spots = a.BotSpots.Count, a.Overrides }),
+            arenas = s.Item.Arenas.Select(a => new
+            {
+                a.Id, a.Name, spots = a.BotSpots.Count, a.Overrides,
+                // For the previews, with the names of the arena format.
+                playerSpawns = a.PlayerSpawns.Select(p => new { pos = Place(p.Position), p.Yaw }),
+                botSpots = a.BotSpots.Select(b => new { b.Id, pos = Place(b.Position), b.Yaw, b.Swing }),
+                route = a.Route.Select(z => new { pos = Place(z.Position), z.Radius }),
+            }),
         }),
         presets = library.Presets.Select(p => new { p.Item.Id, p.Item.Name, p.Item.Mode, p.Item.Settings, p.BuiltIn }),
         issues = library.Issues.Select(i => new { i.IsError, text = i.ToString() }),

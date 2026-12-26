@@ -161,6 +161,19 @@ public sealed partial class PeekLabPlugin : BasePlugin
     public HookResult OnDeath(EventPlayerDeath e, GameEventInfo info) =>
         Forward(s => s.OnDeath(e.Userid?.Slot ?? -1, e.Attacker?.Slot ?? -1, e.Weapon, e.Headshot));
 
+    /// <summary>The server puts everybody in a team, see gamemode_casual_server.cfg. This is for when it does not.</summary>
+    [GameEventHandler]
+    public HookResult OnJoined(EventPlayerConnectFull e, GameEventInfo info)
+    {
+        if (e.Userid is not { IsValid: true, IsBot: false, IsHLTV: false } player) return HookResult.Continue;
+        var slot = player.Slot;
+        AddTimer(1, () =>
+        {
+            if (Utilities.GetPlayerFromSlot(slot) is { IsValid: true, IsBot: false, Team: CsTeam.None } waiting) waiting.ChangeTeam(CsTeam.Terrorist);
+        });
+        return HookResult.Continue;
+    }
+
     /// <summary>The round never starts again, so somebody who joins it late would have to wait forever.</summary>
     [GameEventHandler]
     public HookResult OnTeam(EventPlayerTeam e, GameEventInfo info)

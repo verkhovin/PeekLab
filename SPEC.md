@@ -382,8 +382,8 @@ A web page for everything around playing. It is dark, clear and made for a secon
 
 - **Server:** start and stop it, choose the map, also while it runs, and see whether it is stopped, starting, ready or failed. A failure shows one readable sentence and where the log is.
 - **Join:** a button that opens CS2 and connects, plus the console command to copy.
-- **Practice, choosing a mode:** the first view has only the modes. Each one says what it is, what the bots do and how to win, and has a button that starts it with the last choices. The button does what is missing: it starts the server, then asks the player to join and choose a team, and practice starts by itself after that. "Set up first" opens the dashboard without starting.
-- **Practice, dashboard:** the view of one mode. It opens by itself when a session starts, also from the chat. It shows the current arena, the score, the rating and the arenas. Everything else is under **Advanced settings**, which is closed at first. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. Each arena shows how many of the last 20 reps there were won. Restarted reps do not count. While playing: next arena, previous arena, restart, repeat and stop.
+- **Practice, choosing a mode:** the first view has only the modes. Each one says what it is, what the bots do and how to win, and has a button that starts it with the last choices. The button does what is missing: it starts the server, then asks the player to join, and practice starts by itself after that. The server puts the player in a team. Arenas and settings are changed in the dashboard, also while playing.
+- **Practice, dashboard:** the view of one mode. It opens by itself when a session starts, also from the chat. It shows the current arena, the score, the rating and the arenas. Each arena has a small still map with the player starts, the bots and the route, drawn like in the editor. Everything else is under **Advanced settings**, which is closed at first. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. Each arena shows how many of the last 20 reps there were won. Restarted reps do not count. While playing: next arena, previous arena, restart, repeat and stop.
 - **Library:** all arenas and presets, with import, export, copy and delete. The editor opens from here.
 
 Not in the first version: live statistics, installing and updating, and a log viewer. Stats stay in chat, and installing stays in scripts (section 13). The live link carries session events, so statistics can be added without changing the design.
@@ -484,7 +484,7 @@ The editor works without the server. When the server runs, it also offers:
 1. Start PeekLab. The panel opens in the browser.
 2. Press Start Re-peek. The server starts too.
 3. Press Join, which takes the place of the button. CS2 opens and connects.
-4. Join a team in the game. Practice starts by itself.
+4. The server puts the player in a team, and practice starts by itself.
 5. Play. The panel shows the dashboard. Change arena or settings there or in chat.
 6. Press Stop. The server keeps running for the next session.
 

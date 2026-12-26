@@ -92,10 +92,16 @@ nav { display: flex; gap: 4px; }
 .none { display: grid; justify-items: start; gap: 12px; }
 .group { display: grid; gap: 10px; }
 .group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
-.arena { display: flex; height: 100%; align-items: center; gap: 11px; padding: 9px 13px; min-height: 44px; border-radius: 6px; background: var(--raised); }
+.arena { display: flex; flex-wrap: wrap; align-content: start; overflow: hidden; height: 100%; align-items: center; gap: 11px; padding: 9px 13px; min-height: 44px; border-radius: 6px; background: var(--raised); }
+.preview { display: block; width: calc(100% + 26px); margin: -9px -13px 0; background: #0d1011; }
+.preview .picture { opacity: .75; }
+.preview .route { stroke-dasharray: 5 4; }
+.preview .dot { stroke-width: 1.5; }
+.preview .swing { stroke-width: 2; }
+.arena:has(input:not(:checked)) .preview { opacity: .45; }
 .arena:hover { background: var(--control); }
 .arena span { flex: 1; min-width: 0; }
-.arena.current { box-shadow: inset 3px 0 var(--you); }
+.arena.current { box-shadow: 0 0 0 2px var(--you); }
 .arena.current small { color: var(--you); }
 
 .settings { display: grid; gap: 14px; align-content: start; }

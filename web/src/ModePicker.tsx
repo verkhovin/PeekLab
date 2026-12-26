@@ -67,12 +67,9 @@ export function ModePicker({ modes, map, running, ratings, summary, hint, blocke
                 {running === m.id
                   ? <button className="main big" onClick={() => onOpen(m)}>Running, open dashboard</button>
                   : waiting === m.id ? step
-                  : <>
-                      {map !== '' && arenas === 0
-                        ? <button className="big" onClick={() => hasArenas ? onOpen(m) : onMake(m)}>{hasArenas ? 'Choose arenas' : 'Make arenas'}</button>
-                        : <button className="main big" disabled={blocked} onClick={() => onStart(m)}>{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
-                      {arenas > 0 && <button className="link" onClick={() => onOpen(m)}>Set up first</button>}
-                    </>}
+                  : map !== '' && arenas === 0
+                    ? <button className="big" onClick={() => hasArenas ? onOpen(m) : onMake(m)}>{hasArenas ? 'Choose arenas' : 'Make arenas'}</button>
+                    : <button className="main big" disabled={blocked} onClick={() => onStart(m)}>{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
               </div>
             </li>
           )

@@ -20,7 +20,7 @@ The page in `web/` uses only this. It is not stable yet.
 | `POST .../practice/set` | `{ name, value }` | Change a setting. The value is text |
 | `POST .../practice/reset` | `{ name }` | Undo a change. `null` undoes all |
 | `POST .../practice/preset` | `{ id }` | Use a preset, `rating` for the player's rating, or `null` for none. Undoes changes to what the preset sets |
-| `GET /api/library` | | Arena sets, presets, drafts of the editor, and files with errors |
+| `GET /api/library` | | Arena sets with the places for the previews, presets, drafts of the editor, and files with errors |
 | `POST /api/library/check` | `{ file, text }` | What is inside a pack. Changes nothing |
 | `POST /api/library/import` | `{ file, text, choices: [{ kind, id, action }] }` | Actions: `add`, `replace`, `keepBoth`, `skip` |
 | `POST /api/library/export` | `{ items: [{ kind, id }], name, author }` | Returns the pack |

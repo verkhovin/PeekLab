@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type ArenaResults, type ArenaSet, type Library, type Live, type Mode, type Setting } from './api'
+import { api, type ArenaResults, type ArenaSet, type Library, type Live, type MapInfo, type Mode, type Setting } from './api'
 import type { Act } from './App'
 import { activeChanges, baseValue, chosen, difficultyOf, follow, isOff, key, mapName, presetsFor, ratingOf, readPlan, resultText, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
+import { ArenaPreview, useMap } from './ArenaPreview'
 import { ModePicker, NextStep } from './ModePicker'
 import { RatingPanel } from './RatingPanel'
 import { SettingsPanel } from './SettingsPanel'
@@ -16,6 +17,7 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
   useEffect(() => localStorage.setItem(saved, JSON.stringify(plan)), [plan])
 
   const [picking, setPicking] = useState(true)
+  const ground = useMap(map)
   /** The mode that starts as soon as the player is on the server. */
   const [waiting, setWaiting] = useState<string>()
 
@@ -46,12 +48,12 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
   const rated = plan.rated && ratings !== undefined
 
   const { server } = live
-  const hint = server.nextMap ? `${mapName(server.nextMap)} is loading. Choose a team again when your game has loaded it.`
+  const hint = server.nextMap ? `${mapName(server.nextMap)} is loading.`
     : server.status === 'starting' ? 'The server is starting, which takes about half a minute.'
     : server.status === 'stopping' ? 'The server is stopping.'
     : isOff(server) ? (map === '' ? 'Choose a map at the top right.' : `Start also starts the server on ${mapName(map)}. It runs on this PC, and only you can join.`)
     : !game ? 'Waiting for the server.'
-    : game.player === 'none' ? 'Join the server, then choose a team in the game.'
+    : game.player === 'none' ? 'Join the server.'
     : game.player === 'noTeam' ? 'Choose a team in the game.'
     : null
 
@@ -191,7 +193,7 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
           </div>
         )}
         {sets.map(set => (
-          <ArenaGroup key={set.id} set={set} picked={picked} results={live.results} now={isLive && current?.set === set.id ? current.id : undefined}
+          <ArenaGroup key={set.id} set={set} map={ground} picked={picked} results={live.results} now={isLive && current?.set === set.id ? current.id : undefined}
             onToggle={keys => setPlan(p => toggle({ ...p, mode: mode.id }, sets, keys))} />
         ))}
       </section>
@@ -211,7 +213,7 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
   )
 }
 
-function ArenaGroup({ set, picked, results, now, onToggle }: { set: ArenaSet; picked: Set<string>; results: Record<string, ArenaResults>; now?: string; onToggle(keys: string[]): void }) {
+function ArenaGroup({ set, map, picked, results, now, onToggle }: { set: ArenaSet; map?: MapInfo; picked: Set<string>; results: Record<string, ArenaResults>; now?: string; onToggle(keys: string[]): void }) {
   const keys = set.arenas.map(a => key(set.id, a.id))
   const all = keys.every(k => picked.has(k))
   return (
@@ -226,6 +228,7 @@ function ArenaGroup({ set, picked, results, now, onToggle }: { set: ArenaSet; pi
           return (
             <li key={a.id}>
               <label className={now === a.id ? 'arena current' : 'arena'} title={result.long}>
+                <ArenaPreview arena={a} map={map} />
                 <input type="checkbox" checked={picked.has(keys[i]!)} onChange={() => onToggle([keys[i]!])} />
                 <span>{a.name}</span>
                 <small>{result.short}</small>

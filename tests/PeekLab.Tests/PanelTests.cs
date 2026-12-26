@@ -519,6 +519,16 @@ public sealed class PanelTests : IAsyncLifetime
     private async Task<string[]> Ids(string list) => (await Library())[list]!.AsArray().Select(s => s!["id"]!.GetValue<string>()).ToArray();
 
     [Fact]
+    public async Task The_library_has_what_a_preview_draws()
+    {
+        var arenas = (await Library())["sets"]!.AsArray().First(s => s!["mode"]!.GetValue<string>() == "hold")!["arenas"]!.AsArray();
+        Assert.All(arenas, a => Assert.Equal(3, a!["playerSpawns"]![0]!["pos"]!.AsArray().Count));
+        var swing = arenas.SelectMany(a => a!["botSpots"]!.AsArray()).First(b => b!["swing"] is not null)!["swing"]!;
+        Assert.Contains(swing["directions"]![0]!.GetValue<string>(), new[] { "left", "right" });
+        Assert.True(swing["maxDistance"]!.GetValue<double>() > 0);
+    }
+
+    [Fact]
     public async Task A_pack_from_one_pc_works_on_another()
     {
         var export = await _http.PostAsync("/api/library/export", JsonContent.Create(new

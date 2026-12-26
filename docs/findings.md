@@ -269,6 +269,7 @@ Measured on a real server on 26 December 2026.
 
 - **An endless round works without warmup.** `mp_ignore_round_win_conditions 1` and respawning keep it going, also after the round clock has run out. Do not add `mp_maxrounds 0`: CS2 then thinks that the game is over, and refuses bots.
 - **Somebody who joins such a round late would wait forever,** so the plugin brings them to life after they choose a team. Not tested with a real player yet.
+- **`sv_human_autojoin_team 2` puts people in T.** The help text of the server says "Force human players on to a team". The plugin does it a second after joining when that did not happen. Bots do not go through this, so it needs a test with a person.
 - **Blood and bullet marks are drawn by the player's own game.** `r_cleardecals` is not in the list of commands any more. The engine has a network message for it, `GE_ClearWorldDecalsEvent` (202), and the plugin sends that. The server cannot see whether the blood is gone, so a person must look.
 - **`changelevel` loads a map in about one second** on the server, and players stay connected. The game of the player needs longer. Bots are gone after it.
 - **Trades:** in 5 checks of the new arena, all 4 bots came into view each time. In the first check, one bot died without a shot from the player. That did not come back in the next 4. The log now says who did it.

@@ -312,9 +312,13 @@ export function MapView({ ref, map, surface, arena, arenaKey, refs, marks, floor
 /** From high to low. */
 export const levelName = (i: number, all: number) => i === 0 ? 'Upper' : i === all - 1 ? 'Lower' : all === 3 ? 'Middle' : `Level ${all - i}`
 
-/** The picture, on top of the walkable surface. That shows the parts that a picture leaves out, and maps without a picture. */
-const Ground = memo(function Ground({ map, floor }: { map: MapInfo; floor: number }) {
+/**
+ * The picture, on top of the walkable surface. That shows the parts that a picture leaves out, and maps without a picture.
+ * @param pictureOnly Leaves out the surface when there is a picture. Much faster, for many small maps on a page.
+ */
+export const Ground = memo(function Ground({ map, floor, pictureOnly = false }: { map: MapInfo; floor: number; pictureOnly?: boolean }) {
   const bands = useMemo(() => {
+    if (pictureOnly && map.floors[floor]!.hasPicture) return []
     const { min, max } = map.floors[floor]!
     const shapes = map.shapes.map(s => ({ s, z: s.reduce((sum, c) => sum + map.corners[c * 3 + 2]!, 0) / s.length })).filter(({ z }) => z >= min && z < max)
     const low = Math.min(...shapes.map(s => s.z)), high = Math.max(...shapes.map(s => s.z))
@@ -323,7 +327,7 @@ const Ground = memo(function Ground({ map, floor }: { map: MapInfo; floor: numbe
     for (const { s, z } of shapes)
       paths[Math.min(7, Math.floor((z - low) / (high - low || 1) * 8))]!.push(`M${s.map(c => `${Math.round(map.corners[c * 3]!)} ${Math.round(-map.corners[c * 3 + 1]!)}`).join('L')}Z`)
     return paths.map(p => p.join(''))
-  }, [map, floor])
+  }, [map, floor, pictureOnly])
   return (
     <>
       <g className="ground">{bands.map((d, i) => <path key={i} d={d} style={{ '--height': `${i * 5}%` } as React.CSSProperties} />)}</g>
