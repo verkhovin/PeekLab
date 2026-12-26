@@ -1,7 +1,7 @@
 // Runs the panel and the web page for development. Both reload when their code changes.
 // Options go to the panel, for example: node scripts/dev.mjs --DataDir /tmp/peeklab-data
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -37,7 +37,11 @@ catch (e) {
 const panel = spawn('dotnet', ['watch', '--non-interactive', '--project', join(root, 'src', 'PeekLab.Panel'), 'run', '--',
   '--ContentDir', join(root, 'content'), '--OpenBrowser', 'false', ...args], { stdio: 'inherit' })
 panel.on('error', e => { console.error(`dotnet did not start: ${e.message}`); process.exit(1) })
-panel.on('exit', code => process.exit(code ?? 1))
+panel.on('exit', (code, signal) => {
+  // Written directly, because process.exit can lose console output that goes to a pipe.
+  writeSync(2, `${new Date().toLocaleString('sv')} dotnet watch ended: exit code ${code ?? 'none'}, signal ${signal ?? 'none'}\n`)
+  process.exit(code ?? 1)
+})
 // Ctrl+C reaches the panel too, which then stops the CS2 server. `dotnet watch` can stay behind and wait for an edit, so we end it.
 const stop = async () => {
   while (await answers()) await wait(300)
