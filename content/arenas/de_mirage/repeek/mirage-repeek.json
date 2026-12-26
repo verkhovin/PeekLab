@@ -504,11 +504,11 @@
       "playerSpawns": [
         {
           "pos": [
-            -1760.0,
-            720.0,
+            -1776.0,
+            736.0,
             -48.0
           ],
-          "yaw": -105.0,
+          "yaw": -90.0,
           "pitch": 0.0
         }
       ],
@@ -540,16 +540,16 @@
           "jitterRadius": 6
         },
         {
-          "id": "b-back-2",
+          "id": "short",
           "pos": [
-            -1864.7,
-            -10.8,
-            -165.7
+            -862.5,
+            78.0,
+            -166.9
           ],
-          "yaw": 72.2,
-          "stance": "stand",
+          "yaw": 146.8,
+          "stance": "crouch",
           "swing": null,
-          "weight": 0.81,
+          "weight": 0.68,
           "jitterRadius": 6
         },
         {
@@ -566,26 +566,13 @@
           "jitterRadius": 6
         },
         {
-          "id": "bench",
-          "pos": [
-            -2488.3,
-            382.9,
-            -119.0
-          ],
-          "yaw": 21.1,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.57,
-          "jitterRadius": 6
-        },
-        {
           "id": "b-arch",
           "pos": [
             -1436.0,
             356.0,
             -167.9
           ],
-          "yaw": 131.3,
+          "yaw": 134.0,
           "stance": "stand",
           "swing": null,
           "weight": 0.53,
@@ -605,16 +592,16 @@
           "jitterRadius": 6
         },
         {
-          "id": "b-back-3",
+          "id": "b-default",
           "pos": [
-            -1897.9,
-            -111.6,
-            -166.6
+            -2038.3,
+            398.9,
+            -160.0
           ],
-          "yaw": 73.8,
+          "yaw": 45.6,
           "stance": "stand",
           "swing": null,
-          "weight": 0.37,
+          "weight": 0.45,
           "jitterRadius": 6
         }
       ],
@@ -627,11 +614,11 @@
       "playerSpawns": [
         {
           "pos": [
-            -1264.0,
+            -1392.0,
             272.0,
-            -165.8
+            -168.0
           ],
-          "yaw": -180.0,
+          "yaw": 135.0,
           "pitch": 0.0
         }
       ],
@@ -689,19 +676,6 @@
           "jitterRadius": 6
         },
         {
-          "id": "b-arch",
-          "pos": [
-            -1436.0,
-            356.0,
-            -167.9
-          ],
-          "yaw": -25.7,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.67,
-          "jitterRadius": 6
-        },
-        {
           "id": "b-front",
           "pos": [
             -1583.1,
@@ -725,6 +699,19 @@
           "stance": "stand",
           "swing": null,
           "weight": 0.54,
+          "jitterRadius": 6
+        },
+        {
+          "id": "b-arch",
+          "pos": [
+            -1430.3,
+            531.9,
+            -165.4
+          ],
+          "yaw": -46.8,
+          "stance": "stand",
+          "swing": null,
+          "weight": 0.51,
           "jitterRadius": 6
         },
         {
@@ -974,26 +961,26 @@
             -240.0,
             -167.9
           ],
-          "yaw": -90.0,
+          "yaw": -165.0,
           "pitch": 0.0
         }
       ],
       "botSpots": [
         {
-          "id": "connector",
+          "id": "window",
           "pos": [
-            -704.9,
-            -910.1,
-            -229.2
+            -1039.9,
+            -716.0,
+            -264.0
           ],
-          "yaw": 100.2,
-          "stance": "stand",
+          "yaw": 85.5,
+          "stance": "crouch",
           "swing": null,
           "weight": 1.0,
           "jitterRadius": 6
         },
         {
-          "id": "window",
+          "id": "window-2",
           "pos": [
             -1062.6,
             -731.8,
@@ -1002,20 +989,7 @@
           "yaw": 86.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.9,
-          "jitterRadius": 6
-        },
-        {
-          "id": "connector-2",
-          "pos": [
-            -816.2,
-            -788.9,
-            -222.0
-          ],
-          "yaw": 96.8,
-          "stance": "stand",
-          "swing": null,
-          "weight": 0.64,
+          "weight": 0.71,
           "jitterRadius": 6
         }
       ],

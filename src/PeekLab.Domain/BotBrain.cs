@@ -29,6 +29,8 @@ public sealed class BotBrain
     private const double CrouchMin = 0.1, CrouchMax = 0.3, StandUpAfter = 0.3, CoverTooLow = 0.5;
     // Sooner, so that the first burst goes on while it moves.
     private const double SlideMin = 0.03, SlideMax = 0.12;
+    // Pros come around a corner with the crosshair already about there. In half of the peeks it is within 2.5 degrees.
+    private const float PreAimError = 3f;
 
     private readonly BotSpot _spot;
     private readonly ModeSettings _settings;
@@ -46,6 +48,9 @@ public sealed class BotBrain
     private bool _slide, _sliding, _crouch, _shotInView, _staysUp;
     private int _burstLeft;
     private double _crouchAt = double.PositiveInfinity, _crouchedAt;
+    private readonly bool _onCall;
+    // Where the bot expects the player when it comes out, and how far off it is.
+    private (Vec3 Place, float Pitch, float Yaw)? _expected;
 
     /// <param name="position">Where the bot really stands, including the random shift.</param>
     public BotBrain(BotPlan plan, Vec3 position, ModeSettings settings, IRandom random, double now)
@@ -57,7 +62,8 @@ public sealed class BotBrain
         _target = new(settings.TrackingDelayMs / 1000.0);
         Swings = plan.Swings;
         State = Swings ? BotState.Hidden : BotState.Holding;
-        _waiting = Swings && plan.Waits;
+        _onCall = Swings && plan.OnCall;
+        _waiting = Swings && (plan.Waits || _onCall);
         if (Swings) PlanSwing(now);
         NewError();
     }
@@ -65,6 +71,9 @@ public sealed class BotBrain
     public BotState State { get; private set; }
     public bool Swings { get; }
     public Vec3 Home { get; }
+    public bool IsOnCall => _onCall;
+    /// <summary>On call, and free for the next swing.</summary>
+    public bool IsReady => _onCall && _waiting && State == BotState.Hidden;
     public int Sightings => _sight.Count;
     public bool SeesPlayer => _sight.Visible;
     /// <summary>When the current unbroken view of the player began.</summary>
@@ -86,12 +95,14 @@ public sealed class BotBrain
     /// <summary>The rep begins. The wait before the first swing starts now, and not when the bot was placed.</summary>
     public void Start(double now) => _swingAt += now - _madeAt;
 
-    /// <summary>Lets a waiting bot start to swing, after its usual random delay.</summary>
-    public void Activate(double now)
+    /// <summary>Lets a waiting bot start to swing.</summary>
+    /// <param name="after">Seconds. Null means its usual random delay.</param>
+    public void Activate(double now, double? after = null)
     {
         if (!_waiting) return;
         _waiting = false;
-        PlanSwing(now);
+        if (after is { } wait) _swingAt = now + wait;
+        else PlanSwing(now);
     }
 
     public void Die() => State = BotState.Dead;
@@ -178,10 +189,10 @@ public sealed class BotBrain
                 break;
 
             case BotState.Hidden when !_waiting && now >= _swingAt:
-                if (!input.MaySwing) { _heldBack = true; break; }
+                if (!input.MaySwing) { _heldBack = !_onCall; break; }
                 // Another bot was out. A new delay keeps this one from coming out at the same moment.
                 if (_heldBack) { _heldBack = false; PlanSwing(now); break; }
-                StartSwing(now);
+                StartSwing(now, input.Head);
                 return Step(input);
 
             case BotState.Swinging:
@@ -215,6 +226,7 @@ public sealed class BotBrain
                 State = BotState.Hidden;
                 _slide = _sliding = _crouch = false;
                 _burstLeft = 0;
+                _waiting |= _onCall;
                 PlanSwing(now);
                 return (0, 0, reset);
         }
@@ -239,8 +251,11 @@ public sealed class BotBrain
     private void PlanSwing(double now) =>
         _swingAt = now + _random.Range(_spot.Swing!.MinDelayMs, _spot.Swing.MaxDelayMs) / 1000;
 
-    private void StartSwing(double now)
+    private void StartSwing(double now, Vec3 player)
     {
+        var (sin, cos) = Math.SinCos(_random.Range(0, 2 * Math.PI));
+        var off = _random.Range(0, PreAimError);
+        _expected = (player, (float)(sin * off / 2), (float)(cos * off));
         var swing = _spot.Swing!;
         var side = _random.Pick(swing.Directions);
         var style = PickStyle(swing.Styles);
@@ -271,6 +286,12 @@ public sealed class BotBrain
             || State is not (BotState.Fighting or BotState.Swinging) && !IsSliding || (State == BotState.Swinging && _jiggle))
         {
             _lastTarget = null;
+            // Keeps the crosshair on the place where the player should be, also on the way back.
+            if (_expected is { } e && State is BotState.Swinging or BotState.Returning or BotState.Fighting)
+            {
+                var (p, y) = AimMath.AnglesTo(input.Eyes, e.Place);
+                (_pitch, _yaw, _) = AimMath.TurnStep(_pitch, _yaw, p + e.Pitch, y + e.Yaw, input.DeltaTime);
+            }
             return false;
         }
         var (pitch, yaw) = AimMath.AnglesTo(input.Eyes, _target.Guess(input.Now, input.SeesHead));

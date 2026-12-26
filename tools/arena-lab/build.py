@@ -20,8 +20,11 @@ CLOSE = 170            # Nearer than this is a fight without aiming
 LEAST = 5              # So many different pros in different rounds make a position
 LEVEL = 40             # ... when their height is also this close
 EVERYWHERE = [-1e5, -1e5, 1e5, 1e5]
+EMPTY = 0.2            # In Clear, a longer part of the route without a bot is filled with rarer positions
+LEAD_IN = 220          # In Clear, the first bot can be met after about so many units
 IN_VIEW = 110          # In Clear, a bot must stay in view for this much of the route
 PEEK = 150             # In Re-peek, every bot must come into view within this many units to the side
+BODY = (18, 24)        # Half the width of a body, and with a little more for the random shift of its place
 AFTER_SEEN = 90        # Nine of ten pros stop within this distance after they come into view
 
 
@@ -98,7 +101,7 @@ class Builder:
         t = t.with_columns(who=pl.col("demo") + pl.col("round").cast(pl.Utf8) + pl.col("steamid"), place=pl.col("place").fill_null("")).sort("who", "tick")
         self.tracks = t
         self.rounds = t.select(pl.struct("demo", "round").n_unique()).item()
-        self.report, self.cache = [], (None, None)
+        self.report, self.cache, self.moved = [], (None, None), 14
 
     # ---- places ----
 
@@ -122,14 +125,30 @@ class Builder:
         """No high step in a swing. A strafing bot gets stuck at some that the model lets through."""
         return np.abs(np.diff(np.concatenate([[start[2]], line[:, 2]]))) <= 10
 
-    def hidden_around(self, p, others, radius=24):
+    def hidden_around(self, p, others, way, radius=24):
         """Hidden also when one of the two moves a little."""
         ring = np.array([p] + [p + unit(a) * radius for a in range(0, 360, 60)])
         # The game moves a player who touches a wall, so the other place is not exact either.
         others = np.concatenate([np.atleast_2d(others)] + [np.atleast_2d(others) + unit(a) * 14 for a in range(0, 360, 90)])
+        # The gun points across the way, to the side of the player.
+        yaw = min((way - 90, way + 90), key=lambda y: off(y, toward(p, others[0])))
+        # A little higher too, because the edge of a box is not exact in the game.
+        if any(self.g.shows(others + [0, 0, up], p + [0, 0, up], yaw=yaw, half=w).any() for w in BODY for up in (0, 1.5)):
+            return False
         a, b = np.repeat(ring, len(others), 0), np.tile(others, (len(ring), 1))
         # A little higher too: the place in the game is not exact, and the edge of a box is.
         return not (self.views(a, b) | self.views(a + [0, 0, 1.5], b + [0, 0, 1.5])).any()
+
+    def comes_into_view(self, home, line, crouch=False, moved=None):
+        """Which points of a swing are in view, also when the player has moved a little. Otherwise a bot can come out
+        again and again where nobody sees it, and the player only waits."""
+        moved = self.moved if moved is None else moved
+        seen = self.g.surely_sees(np.broadcast_to(home, line.shape), line, crouch)
+        for a in range(0, 360, 90) if moved else ():
+            p = home + unit(a) * moved
+            if self.g.can_stand(p + [0, 0, 1])[0]:
+                seen &= self.g.surely_sees(np.broadcast_to(p, line.shape), line, crouch)
+        return seen
 
     def name(self, p, used):
         """The callout that players know, from the plan, or the name of the game."""
@@ -220,14 +239,14 @@ class Builder:
                 way = unit(e["way"] + turn_by)
                 for k in range(back[0], back[1], 12):
                     start = self.stand(centre - way * k)
-                    if start is None or np.abs(start[2] - centre[2]) > 60 or not self.hidden_around(start, hide):
+                    if start is None or np.abs(start[2] - centre[2]) > 60 or not self.hidden_around(start, hide, e["way"] + turn_by):
                         continue
                     steps = np.arange(8, k + 180, 8)
                     line = start + way * steps[:, None]
                     line[:, 2] = np.where(np.isnan(z := g.floor(line + [0, 0, 20])), start[2], z)
                     walk = g.can_walk(np.broadcast_to(start, line.shape), line)
                     walk = np.logical_and.accumulate(walk & self.flat(start, line))
-                    seen = self.g.surely_sees(np.broadcast_to(home, line.shape), line, crouch) & walk
+                    seen = self.comes_into_view(home, line, crouch, None if hide_from is None else 0) & walk
                     # In view for at least 40 units in a row, so that it is a real fight.
                     run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
                     if not run:
@@ -281,6 +300,7 @@ class Builder:
             if c is None:
                 continue
             hidden = ~np.array([self.views(c + unit(w) * r, at, False, crouch) for w, r in ((0, 0), (0, 8), (90, 8), (180, 8), (270, 8))]).any(0)
+            hidden &= ~np.any([self.g.shows(c, at, crouch, half=w) for w in BODY], 0)
             popular = (near(from_, c) < 80).sum() / len(from_)
             # All 24 directions at once
             steps, ways = np.arange(10, PEEK + 1, 10), np.array([unit(w) for w in range(0, 360, 15)])
@@ -314,7 +334,7 @@ class Builder:
         return spawn(c, yaw), bots, []
 
     def hold(self, a):
-        you = a["you"]
+        you, self.moved = a["you"], a.get("moved", 14)
         team = TEAMS[you["team"]]
         h = self.holds.filter((pl.col("team") == team) & expr_in(you["places"]))
         if a.get("planted") is not None:
@@ -366,7 +386,7 @@ class Builder:
             for k in range(24, 260, 12):
                 for s in (0, 36, -36, 60, -60, 90, -90):
                     p = self.stand(np.array(b["pos"]) - way * k + across * s)
-                    if p is None or any(near(p, t) < 40 for t in taken) or not self.hidden_around(p, home):
+                    if p is None or any(near(p, t) < 40 for t in taken) or not self.hidden_around(p, home, toward((0, 0), way)):
                         continue
                     e = {"at": p + way * (k + b["swing"]["maxDistance"] - 40), "way": toward((0, 0), way), "places": np.empty((0, 3)), "count": 1}
                     found = self.swing_bot_from(p, e["way"], home)
@@ -386,7 +406,7 @@ class Builder:
         line = start + d * steps[:, None]
         line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 20])), start[2], z)
         walk = np.logical_and.accumulate(self.g.can_walk(np.broadcast_to(start, line.shape), line) & self.flat(start, line))
-        seen = self.g.surely_sees(np.broadcast_to(home, line.shape), line) & walk
+        seen = self.comes_into_view(home, line) & walk
         run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
         if not run:
             return None
@@ -497,23 +517,40 @@ class Builder:
         else:
             raise ValueError(f"none of {walks} walks works without a jump")
         start, corners = self.stand(corners[0]), corners[1:]
+        made = self.clear_bots(a, start, corners, walks)
+        if made[0] > LEAD_IN + 80:
+            # A long walk before the first bot is no practice, so the route starts later.
+            line, along = made[2], made[3]
+            later = self.stand(line[np.searchsorted(along, made[0] - LEAD_IN)])
+            reach = np.concatenate([[0], np.cumsum(near(corners, np.vstack([start, corners[:-1]])))])[1:]
+            ahead = corners[reach > made[0] - LEAD_IN + 40]
+            if later is not None and len(ahead) and self.walkable(later, ahead[0]):
+                self.report.pop()
+                start, corners = later, ahead
+                made = self.clear_bots(a, start, corners, walks)
+        return made[1]
+
+    def clear_bots(self, a, start, corners, walks):
+        """Returns how far the player walks before the first bot, the arena, and the line of the route."""
         line = dense(np.vstack([start, corners]), 10)
         line[:, 2] = np.where(np.isnan(z := self.g.floor(line + [0, 0, 24])), line[:, 2], z)
         along = np.concatenate([[0], np.cumsum(near(line[1:], line[:-1]))])
         reach = np.concatenate([[0], np.cumsum(near(corners, np.vstack([start, corners[:-1]])))])[1:]
-        used, note, bots, taken = set(), [], [], []
-        spots = self.positions(a, a.get("least", LEAST))
+        used, note, bots, taken, meets, rare = set(), [], [], [], [], []
+        spots = self.positions(a, 2)
         most = max([s["count"] for s in spots] or [1])
         for s in spots:
-            if len(bots) >= a.get("spots", 10):
-                break
             seen = self.g.surely_sees(np.broadcast_to(s["at"], line.shape), line, s["crouch"])
-            early = self.views(np.broadcast_to(s["at"], line[:3].shape), line[:3], s["crouch"]).any()
+            early = (self.views(np.broadcast_to(s["at"], line[:3].shape), line[:3], s["crouch"]) | np.any([self.g.shows(line[:3], s["at"], s["crouch"], half=w) for w in BODY], 0)).any()
             close = near(line, s["at"])
             if early or seen.sum() * 10 < IN_VIEW or close.min() < 40 or any(near(s["at"], t) < 80 for t in taken):
                 note.append(("left out near " + self.name(s["at"], set()), s["count"], "in view at the start" if early else f"in view for {seen.sum() * 10} units"))
                 continue
             first = seen.argmax()
+            if len(bots) >= a.get("spots", 10) or s["count"] < a.get("least", LEAST):
+                rare.append((along[first], s, seen))
+                continue
+            meets.append(along[first])
             taken.append(s["at"])
             b = self.still_bot(s, toward(s["at"], line[first]), used, most)
             bots.append(b)
@@ -534,16 +571,34 @@ class Builder:
             if s is None or not self.stays_in_view(s, line[(along > reach[i]) & (along < reach[i] + 250)]) or any(near(s[1], t) < 90 for t in taken) or near(line, s[1]).min() < 60 or sum(len(x) for x in activates[i:i + 1]) >= 2:
                 continue
             taken.append(s[1])
+            meets.append(reach[i])
             b = self.swing(s, corners[i], used, max(f[0] for f in found), count, a.get("delay", [100, 900]))
             bots.append(b)
             activates[i].append(b["id"])
             note.append((b["id"], count, f"swings at zone {i + 1}, in view after {s[3]:.0f} units"))
             done += 1
+        # Parts of the route without anybody get the positions that fewer pros used.
+        for _ in range(4):
+            ends = np.sort([0, *meets, along[-1]])
+            order = np.diff(ends).argsort()[::-1]
+            for k in order:
+                low, high = ends[k], ends[k + 1]
+                middle = [(abs(m - (low + high) / 2), j) for j, (m, s, _) in enumerate(rare)
+                          if m > low + 60 and m < high - 60 and all(near(s["at"], t) >= 80 for t in taken)]
+                if high - low > EMPTY * along[-1] and middle:
+                    break
+            else:
+                break
+            m, s, seen = rare.pop(min(middle)[1])
+            meets.append(m)
+            taken.append(s["at"])
+            bots.append(self.still_bot(s, toward(s["at"], line[seen.argmax()]), used, most))
+            note.append((bots[-1]["id"], s["count"], f"fills an empty part, in view for {seen.sum() * 10} units, from {m:.0f}"))
         if len(bots) < 4:
             raise ValueError(f"only {len(bots)} bots on {along[-1]:.0f} units, {note}")
         self.note(a, walks, note, f"{walks} pros walked this way, {along[-1]:.0f} units")
         route = [{"pos": place(c), "radius": a.get("radius", 80), "activates": x} for c, x in zip(corners, activates)]
-        return spawn(start, toward(start, line[min(12, len(line) - 1)])), bots, route
+        return min(meets), (spawn(start, toward(start, line[min(12, len(line) - 1)])), bots, route), line, along
 
     def note(self, a, n, bots, text):
         self.report.append((a, n, bots, text))
@@ -552,7 +607,7 @@ class Builder:
         start, bots, route = getattr(self, a["mode"])(a)
         overrides = dict(a.get("overrides", {}))
         if a["mode"] == "clear":
-            overrides.setdefault("spotShare", round(min(1, a.get("bots", 5) / len(bots)), 2))
+            overrides.setdefault("spotShare", round(min(1, a.get("bots", 7) / len(bots)), 2))
         elif a["mode"] == "hold":
             leaders = sum("afterDeathOf" not in b["swing"] for b in bots)
             overrides.setdefault("botCount", min(a.get("bots", 3), leaders))

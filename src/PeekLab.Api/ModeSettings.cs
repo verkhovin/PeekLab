@@ -20,9 +20,14 @@ public sealed record ModeSettings
     public float SwingShare { get; init; } = 0.3f;
     /// <summary>How far the player may go from the start, for modes that hold a position.</summary>
     public int AreaRadius { get; init; } = 150;
-    /// <summary>Draws the route on the ground.</summary>
+    /// <summary>Draws the route, or the area to hold, on the ground.</summary>
     public bool ShowRoute { get; init; } = true;
-    public int MaxActiveSwingers { get; init; } = 1;
+    public int MaxActiveSwingers { get; init; } = 2;
+    /// <summary>From one peek to the next, for modes that decide when bots swing.</summary>
+    public int PeekGapMinMs { get; init; } = 300;
+    public int PeekGapMaxMs { get; init; } = 1500;
+    /// <summary>How often a second bot comes out with the first.</summary>
+    public float DoublePeekChance { get; init; } = 0.3f;
     /// <summary>How long a wide swing goes on after the bot and the player see each other. Then the bot brakes and fights.</summary>
     public int SwingMinMs { get; init; } = 50;
     public int SwingMaxMs { get; init; } = 400;

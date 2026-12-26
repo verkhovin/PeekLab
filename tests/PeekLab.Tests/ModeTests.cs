@@ -22,7 +22,7 @@ public partial class RulesTests
         var mode = new HoldMode();
         var plan = mode.PlanRep(new(arena, mode.Defaults, new SeededRandom(1), []));
         Assert.Equal(4, plan.Bots.Select(b => b.Spot.Id).Distinct().Count());
-        Assert.All(plan.Bots, b => Assert.True(b is { Swings: true, Waits: false } && b.Spot.Id != "static"));
+        Assert.All(plan.Bots, b => Assert.True(b is { Swings: true, Waits: false, OnCall: true } && b.Spot.Id != "static"));
         Assert.Null(mode.Problem(arena));
         Assert.NotNull(mode.Problem(Arena("y", Spot("static"))));
     }
@@ -38,7 +38,7 @@ public partial class RulesTests
             var hold = new HoldMode().PlanRep(new(arena, new() { BotCount = 1 }, new SeededRandom(seed), [])).Bots;
             var ids = string.Join(' ', hold.Select(b => b.Spot.Id));
             seen.Add(ids);
-            Assert.All(hold, b => Assert.Equal(b.Spot.IsPartner(), b.Waits));
+            Assert.All(hold, b => Assert.Equal((b.Spot.IsPartner(), !b.Spot.IsPartner()), (b.Waits, b.OnCall)));
             // They never play without the bot that they wait for, or the rep could not end.
             var clear = new ClearMode().PlanRep(new(arena, new() { SpotShare = 0.5f }, new SeededRandom(seed), [])).Bots.Select(b => b.Spot.Id).ToList();
             Assert.Equal(clear.Contains("a"), clear.Contains("a3"));
@@ -59,18 +59,45 @@ public partial class RulesTests
         Assert.Equal(PeekLabApi.MaxBots, new HoldMode().PlanRep(new(Arena("x", [.. spots]), new() { BotCount = 8 }, new SeededRandom(1), [])).Bots.Count);
     }
 
-    [Fact]
-    public void Hold_restarts_when_the_player_stays_away()
+    /// <summary>When each peek comes, in ms. A bot is back in cover after a second.</summary>
+    private static List<(int At, string Bots)> Peeks(ModeSettings settings, int seed, bool stayOut = false)
     {
-        var (mode, rep) = (new HoldMode(), new Rep(true));
-        void At(double seconds, float x) { rep.PlayerPosition = new(x, 0, 0); mode.OnTick(rep, TimeSpan.FromSeconds(seconds)); }
-        At(0, 149); At(1, 151); At(2.9, 200);
-        Assert.Equal((0, 1), (rep.Restarts, rep.Shown.Count));
-        At(3, 100); At(4, 200); At(5.9, 200);
-        Assert.Equal((0, 2), (rep.Restarts, rep.Shown.Count));
-        At(6.1, 200);
-        Assert.Equal(1, rep.Restarts);
-        Assert.Null(rep.Ended);
+        var (mode, rep, peeks, back) = (new HoldMode(), new Rep(true, true, true, true) { Settings = settings, Random = new SeededRandom(seed) }, new List<(int, string)>(), int.MaxValue);
+        for (var ms = 0; ms < 20000; ms += 15)
+        {
+            if (ms >= back) { rep.Hide(); back = int.MaxValue; }
+            var before = rep.ActiveBots;
+            mode.OnTick(rep, TimeSpan.FromMilliseconds(ms));
+            var now = rep.ActiveBots;
+            if (now == before) continue;
+            peeks.Add((ms, string.Concat(now.Except(before))));
+            if (!stayOut && back == int.MaxValue) back = ms + 1000;
+        }
+        return peeks;
+    }
+
+    [Fact]
+    public void Hold_never_leaves_the_player_waiting()
+    {
+        var settings = new ModeSettings { MaxActiveSwingers = 2, PeekGapMinMs = 300, PeekGapMaxMs = 1500, DoublePeekChance = 0.3f };
+        var (together, all) = (0, 0);
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var peeks = Peeks(settings, seed);
+            Assert.InRange(peeks[0].At, 400, 1215);
+            Assert.All(peeks.Zip(peeks.Skip(1)), p => Assert.InRange(p.Second.At - p.First.At, 300, 1515));
+            Assert.All(peeks, p => Assert.InRange(p.Bots.Length, 1, 2));
+            (together, all) = (together + peeks.Count(p => p.Bots.Length == 2), all + peeks.Count);
+        }
+        Assert.InRange((double)together / all, 0.1, 0.35);
+    }
+
+    [Fact]
+    public void Hold_waits_while_enough_bots_are_out()
+    {
+        Assert.Single(Peeks(new() { MaxActiveSwingers = 1, DoublePeekChance = 1 }, 1, stayOut: true));
+        Assert.Equal(3, Peeks(new() { MaxActiveSwingers = 3, DoublePeekChance = 0 }, 1, stayOut: true).Count);
+        Assert.All(Peeks(new() { MaxActiveSwingers = 3, DoublePeekChance = 1 }, 1), p => Assert.True(p.Bots.Length <= 2));
     }
 
     [Fact]
@@ -115,6 +142,24 @@ public partial class RulesTests
             used.UnionWith(bots.Select(b => b.Spot.Id));
         }
         Assert.Equal(10, used.Count);
+    }
+
+    [Fact]
+    public void Clear_spreads_the_bots_along_the_route()
+    {
+        // Nine places near the end and one in each of the other parts.
+        var spots = Enumerable.Range(0, 12).Select(i => Spot($"s{i}") with { Position = new(i switch { 0 => 200, 1 => 450, 2 => 700, _ => 900 + i * 5 }, 100, 0) }).ToArray();
+        var arena = Arena("x", spots) with { Route = [Zone(500), Zone(1000)] };
+        var (random, empty, sure) = (new SeededRandom(1), 0, 0);
+        for (var i = 0; i < 400; i++)
+        {
+            var at = new ClearMode().PlanRep(new(arena, new() { SpotShare = 0.5f, SwingShare = 0 }, random, [])).Bots.Select(b => b.Spot.Position.X).Append(0).Append(1000).Order().ToList();
+            Assert.Equal(8, at.Count);
+            if (at.Zip(at.Skip(1)).Max(p => p.Second - p.First) > 500) empty++;
+            if (at.Contains(450)) sure++;
+        }
+        Assert.InRange(empty, 0, 60);
+        Assert.InRange(sure, 200, 370);
     }
 
     [Fact]

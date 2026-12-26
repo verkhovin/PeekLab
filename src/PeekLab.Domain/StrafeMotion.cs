@@ -14,6 +14,7 @@ public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, doub
 
     private double _progressAt = start, _brakeStart;
     private float _progress;
+    private (float, float) _carry;
 
     public Status State { get; private set; } = Status.Moving;
     public float Travelled { get; private set; }
@@ -21,7 +22,7 @@ public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, doub
     /// <summary>Starts to brake, before the whole distance is done.</summary>
     public void Stop(double now)
     {
-        if (State == Status.Moving) (State, _brakeStart) = (Status.Braking, now);
+        if (State == Status.Moving) (State, _brakeStart, _carry) = (Status.Braking, now, default);
     }
 
     public (float Forward, float Left) Step(double now, Vec3 position, Vec3 velocity, float viewYaw)
@@ -40,11 +41,11 @@ public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, doub
             if (Travelled > _progress + 1f) (_progress, _progressAt) = (Travelled, now);
             if (now - _progressAt > StuckAfter) { State = Status.Stuck; return (0, 0); }
             if (Travelled + speed * BrakeLead < distance)
-                return AimMath.KeysToward(worldYaw - Math.Clamp(drift * 5f, -45f, 45f), viewYaw);
+                return AimMath.KeysToward(worldYaw - Math.Clamp(drift * 5f, -45f, 45f), viewYaw, ref _carry);
             Stop(now);
         }
 
         if (velocity.FlatLength <= StoppedSpeed || now - _brakeStart > BrakeTimeout) { State = Status.Done; return (0, 0); }
-        return AimMath.KeysToward(MathF.Atan2(-velocity.Y, -velocity.X) * 180f / MathF.PI, viewYaw);
+        return AimMath.KeysToward(MathF.Atan2(-velocity.Y, -velocity.X) * 180f / MathF.PI, viewYaw, ref _carry);
     }
 }

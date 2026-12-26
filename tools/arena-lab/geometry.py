@@ -190,6 +190,27 @@ class Geometry:
         low = np.array([0, 0, 8.0])
         return self.visible(a, b) & self.visible(a - low, b) & self.visible(a, b - low)
 
+    def shows(self, viewer, body, crouch=False, yaw=None, half=18.0):
+        """True where somebody standing at viewer sees any part of a body: a shoulder, a foot, the top of the head,
+        or the gun when the view of the body is known."""
+        a, b = np.broadcast_arrays(_points(viewer), _points(body))
+        n = len(a)
+        eye = a + [0, 0, EYE]
+        top = np.broadcast_to(np.where(crouch, EYE_CROUCH, EYE), n)
+        d = b[:, :2] - a[:, :2]
+        across = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.hypot(*d.T), 1e-9)[:, None]
+        seen = np.zeros(n, bool)
+        for height in (top * 0 + 4, top * 0.4, top * 0.75, top + 5):
+            for side in (-half, 0, half):
+                p = b.copy()
+                p[:, :2] += across * side
+                p[:, 2] += height
+                seen |= self.visible(eye, p)
+        if yaw is not None:
+            r = np.radians(np.broadcast_to(yaw, n))
+            seen |= self.visible(eye, b + np.column_stack([np.cos(r) * 30, np.sin(r) * 30, top - 8]))
+        return seen
+
     def floor(self, xyz):
         """The height a standing player would drop to: the highest floor under the 32x32 hull. NaN when there is none
         within 100 units below."""

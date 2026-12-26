@@ -48,7 +48,8 @@ public sealed record RepPlan(PlayerSpawn PlayerSpawn, IReadOnlyList<BotPlan> Bot
 
 /// <param name="Swings">True needs swing data on the spot.</param>
 /// <param name="Waits">A swinging bot stays hidden until <see cref="IPracticeBot.Activate"/>. The core does that for a partner when its leader dies.</param>
-public sealed record BotPlan(BotSpot Spot, bool Swings, bool Waits = false);
+/// <param name="OnCall">The mode decides about every swing: the bot also waits again after it came back.</param>
+public sealed record BotPlan(BotSpot Spot, bool Swings, bool Waits = false, bool OnCall = false);
 
 public interface IRepContext
 {
@@ -63,6 +64,7 @@ public interface IRepContext
     /// <summary>Anything the mode wants to remember during this rep.</summary>
     object? State { get; set; }
     IReadOnlyList<IPracticeBot> Bots { get; }
+    IRandom Random { get; }
     /// <summary>Ends the rep. Only the first call in a rep counts.</summary>
     void EndRep(RepOutcome outcome);
     /// <summary>Plays the same rep again. This one does not count.</summary>
@@ -75,8 +77,13 @@ public interface IPracticeBot
 {
     string SpotId { get; }
     bool IsAlive { get; }
+    /// <summary>A bot on call that is hidden and waits. It is not ready while it swings, fights or walks back.</summary>
+    bool IsReady { get; }
+    /// <summary>A bot that swings when the mode says so.</summary>
+    bool IsOnCall { get; }
     /// <summary>Lets a waiting bot start to swing.</summary>
-    void Activate();
+    /// <param name="after">Null means the random wait of its spot.</param>
+    void Activate(TimeSpan? after = null);
 }
 
 public sealed record KillInfo(string Weapon, bool Headshot);

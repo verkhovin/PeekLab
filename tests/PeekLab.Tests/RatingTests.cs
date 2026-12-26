@@ -64,10 +64,11 @@ public class RatingTests
         Assert.Equal("650", Rules.SettingsAt(1000)["reactionMs"]);
         Assert.Equal(("550", "1.7", "125"), (Rules.SettingsAt(1200)["reactionMs"], Rules.SettingsAt(1200)["aimErrorDeg"], Rules.SettingsAt(1200)["trackingDelayMs"]));
         Assert.Equal("320", Rules.SettingsAt(9999)["reactionMs"]);
-        // The unrounded values are never worse for a better player.
+        // A better player never gets an easier game. More bots at once and more double peeks are harder, all other values are harder when lower.
+        double At(int r, string name) => double.Parse(Rules.SettingsAt(r)[name], System.Globalization.CultureInfo.InvariantCulture);
         for (var r = 600; r < 1800; r += 10)
             foreach (var name in Rules.Levels[0].Values.Keys)
-                Assert.True(double.Parse(Rules.SettingsAt(r + 10)[name], System.Globalization.CultureInfo.InvariantCulture) <= double.Parse(Rules.SettingsAt(r)[name], System.Globalization.CultureInfo.InvariantCulture));
+                Assert.True((At(r + 10, name) - At(r, name)) * (name is "maxActiveSwingers" or "doublePeekChance" ? 1 : -1) >= 0, $"{name} at {r}");
     }
 
     [Theory]

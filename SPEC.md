@@ -209,7 +209,9 @@ Settings are resolved in this order, where later wins:
 | `aimErrorDeg` | 2.0 | Random aim error, in degrees |
 | `trackingDelayMs` | 160 | How late a bot notices that the player stops or turns |
 | `botCount` | per mode | Number of bots in a rep |
-| `maxActiveSwingers` | 1 | How many bots may swing at once |
+| `maxActiveSwingers` | 2 | How many bots may swing at once |
+| `peekGapMinMs`, `peekGapMaxMs` | 300, 1500 | Hold: from one peek to the next |
+| `doublePeekChance` | 0.3 | Hold: chance that a second bot comes out with the first |
 | `swingMinMs`, `swingMaxMs` | 50, 400 | How long a bot goes on after it comes into view in a wide swing |
 | `jiggleMinMs`, `jiggleMaxMs` | 50, 150 | The same for a jiggle, before it goes back |
 | `jiggleChance` | 0.2 | Chance of a jiggle when the spot allows it. The rest are wide swings |
@@ -223,7 +225,7 @@ Settings are resolved in this order, where later wins:
 
 The swing and jiggle numbers come from pro matches, see [making arenas](docs/making-arenas.md). The others are starting guesses. Keep them all in config, because they will be tuned by playing.
 
-Difficulty presets for v1: Easy, Normal, Hard. They change only reaction, aim error and swing timing. Normal is the same as the defaults. Hard is what milestone 2 used for everyone, which was too hard in play.
+Difficulty presets for v1: Easy, Normal, Hard. They change reaction, aim error, swing timing, and in Hold how fast and how many bots come. Normal is the same as the defaults. Hard is what milestone 2 used for everyone, which was too hard in play.
 
 A preset without `mode` works in every mode.
 
@@ -362,8 +364,8 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 
 **Trains:** holding angles and reacting to peeks.
 
-- The player spawns in a defensive position with a small allowed area. Leaving it for more than 2 seconds shows a warning, then restarts the rep.
-- `botCount` bots (default 4) start hidden and swing at random times, up to `maxActiveSwingers` at once.
+- The player spawns in a defensive position with a small area, marked by a ring on the ground. Nothing pulls the player back.
+- `botCount` bots (default 4) start hidden. The mode decides who swings and when: the first after about a second, then a new peek every `peekGapMinMs` to `peekGapMaxMs`, sometimes two together, up to `maxActiveSwingers` at once.
 - A bot that survives its swing hides and can swing again.
 - **Success:** all bots dead. **Failure:** the player dies.
 - **Stats:** kills, deaths, headshot rate, average time from a bot being visible to the kill, multi-kill reps.
@@ -375,7 +377,7 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 - The player follows a `route` of zones. An optional line on the ground shows the path.
 - Most bots are static. Around 30% swing, picked only from spots that have swing data.
 - Swinging bots become active when the player enters the zone that lists them.
-- Each rep uses a random share of the spots, 70% by default, so the player has to clear every angle.
+- Each rep uses a random share of the spots, 70% by default and about half in the Mirage arenas, so the player has to clear every angle. In most reps they are spread along the route, so that no long part is empty.
 - **Success:** the last zone is reached with all spawned bots dead. **Failure:** the player dies.
 - **Stats:** clear time, bots killed, spots where the player died, first-bullet accuracy.
 

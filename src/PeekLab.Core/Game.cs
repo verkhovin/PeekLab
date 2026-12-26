@@ -1,6 +1,7 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Cvars;
+using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.UserMessages;
 using CounterStrikeSharp.API.Modules.Utils;
 using PeekLab.Api;
@@ -59,6 +60,19 @@ internal static class Game
             InteractsWith = Contents.Solid | Contents.BlockLos | Contents.CsgoOpaque,
             InteractsExclude = Contents.Player,
         }).DidHit();
+
+    /// <summary>True when any part of a body is in view, also a shoulder, a foot or the gun.</summary>
+    public static bool SeesBody(CCSPlayerPawn viewer, CCSPlayerPawn other)
+    {
+        var (from, feet, top) = (Eyes(viewer), Position(other), other.ViewOffset.Z);
+        var (_, yaw) = AimMath.AnglesTo(from, feet);
+        var (sideX, sideY) = MathF.SinCos(yaw * MathF.PI / 180) is var (s, c) ? (-s * 15, c * 15) : default;
+        var (gunY, gunX) = MathF.SinCos(other.EyeAngles.Y * MathF.PI / 180);
+        foreach (var height in (float[])[4, top * 0.4f, top * 0.75f, top + 4])
+            foreach (var side in (float[])[-1, 0, 1])
+                if (Sees(viewer, from, new(feet.X + sideX * side, feet.Y + sideY * side, feet.Z + height))) return true;
+        return Sees(viewer, from, new(feet.X + gunX * 30, feet.Y + gunY * 30, feet.Z + top - 8));
+    }
 
     /// <summary>Where a shot at a point would stop, or null when nothing is in its way. For looking into fights that never end.</summary>
     public static string? ShotStops(CCSPlayerPawn shooter, Vec3 at)
@@ -192,6 +206,8 @@ internal static class Game
         if (pawn.ActualMoveType == type) return;
         pawn.MoveType = pawn.ActualMoveType = type;
         Utilities.SetStateChanged(pawn, "CBaseEntity", "m_MoveType");
+        // The game of the player moves by this one. When it does not know, it walks on and is pulled back.
+        if (Schema.IsSchemaFieldNetworked("CBaseEntity", "m_nActualMoveType")) Utilities.SetStateChanged(pawn, "CBaseEntity", "m_nActualMoveType");
     }
 
     public static string? ReadCvar(string name) => name switch

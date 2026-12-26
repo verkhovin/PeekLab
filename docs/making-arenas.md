@@ -175,6 +175,9 @@ Not in the bots yet: a pro who survives a fight often moves. Half of them go mor
 - **Shutters and other moving parts** are missing in the model. On Mirage, the closed market window hid three bots from apartments. In matches somebody has usually broken it. We left market out of that arena.
 - **The model passed, the game did not.** The first sets had 0 problems in the model, but about a third of the arenas failed in the game. Most were views or steps that only just worked.
 - **The map model has no smokes**, so the matches show views that nobody had. Asking for several players hides most of this.
+- **Only the head and chest were tested for "hidden".** A shoulder, a foot or the gun gave the bot away. `geometry.shows()` tests the whole body.
+- **A swing was only tested from the exact place of the player.** Now it must also come into view after a step of 14 units. A plan entry can lower that with `moved` when too few swings are left.
+- **A route began long before the first bot.** The builder now starts it about 220 units before, and fills long empty parts with positions that only 2 pros or more used.
 
 ## What to commit
 

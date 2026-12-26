@@ -157,6 +157,7 @@ public sealed partial class PeekLabPlugin
                 var pawn = Game.Pawn(slot)!;
                 _coverage.TryAdd((session.Arena!.Id, spot), false);
                 if (Game.Sees(pawn, Game.Eyes(pawn), Game.Head(me))) Check(false, $"the player starts hidden from {session.Arena.Id}/{spot}");
+                else if (Game.SeesBody(me, pawn)) Check(false, $"no part of {session.Arena.Id}/{spot} is in view at the start");
                 if (pawn.GunGameImmunity || me.GunGameImmunity) Check(false, "no spawn protection when a rep goes live");
             }
             if (_checkingArenas && _testMode == "repeek") { CheckPeeks(session, me, enemies.Select(e => (e.Slot, e.SpotId))); return; }
@@ -175,6 +176,7 @@ public sealed partial class PeekLabPlugin
         }
         _linesSeen = Math.Max(_linesSeen, Lines());
         CheckStances(session, now);
+        foreach (var (slot, spot, sightings) in enemies) Watch(slot, spot, sightings, me);
         // A bot that is gone was shot, maybe before it saw anyone.
         foreach (var spot in _repSpots.Where(s => enemies.All(e => e.SpotId != s || e.Sightings > 0))) _coverage[(session.Arena!.Id, spot)] = true;
         if (_checkingArenas)
@@ -295,10 +297,12 @@ public sealed partial class PeekLabPlugin
         }
         // The shortest way into view. Something invisible can still block it, and then it tries the next one.
         var ways = PeekWays(me, target, yaw);
-        var way = ways[_blockedWays % ways.Count].Turn;
+        var (way, steps) = ways[_blockedWays % ways.Count];
+        // It stops where it sees the target. With a longer way it can run through a narrow gap again and again.
+        var far = steps < 99 ? steps * 10 + 10 : 190;
         // It strafes to its left, so it looks to the right of its way.
         var spot = new BotSpot("stand-in", home, yaw + way - 90, Stance.Stand,
-            new([Side.Left], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, 190), 1, 0);
+            new([Side.Left], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, far), 1, 0);
         var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, JiggleChance = 0.4f };
         _standInBrain = new(new(spot, true), home, settings, new SeededRandom(_liveRep + 1), now);
         _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
@@ -372,6 +376,7 @@ public sealed partial class PeekLabPlugin
         var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();
         Logger.LogInformation("SELFTEST coverage: {Count} spots used in {Arenas} arenas, never in view: {Unseen}",
             _coverage.Count, _coverage.Keys.Select(k => k.Arena).Distinct().Count(), List(unseen));
+        Logger.LogInformation("SELFTEST walks: bend in units: {Bends}. Crosshair off the head when a walking bot sees the player, in degrees: {Aim}", Spread(_bends), Spread(_aimOff));
         foreach (var line in _session.Mode.Summarize(results)) Logger.LogInformation("SELFTEST stat {Label}: {Value}", line.Label, line.Value);
         Stop("the test is over");
         AddTimer(1, () =>
@@ -421,6 +426,47 @@ public sealed partial class PeekLabPlugin
                 Server.ExecuteCommand("quit");
             });
         });
+    }
+
+    /// <summary>Measures how bots really walk and aim: the bend of each walk, and how far the crosshair is off when they come to see the player.</summary>
+    private void Watch(int slot, string spot, int sightings, CCSPlayerPawn me)
+    {
+        if (Game.Pawn(slot) is not { } pawn) return;
+        if (!_watched.TryGetValue(slot, out var w) || w.Spot != spot || w.Rep != _liveRep) _watched[slot] = w = new(spot, _liveRep);
+        var at = Game.Position(pawn);
+        if (Game.ToVec3(pawn.AbsVelocity).FlatLength > 30)
+        {
+            if (sightings > w.Sightings) _aimOff.Add(Game.OffAim(pawn, Game.Head(me)));
+            w.Walk.Add(at);
+        }
+        else
+        {
+            if (w.Walk.Count > 10)
+            {
+                var (from, way) = (w.Walk[0], w.Walk[^1] - w.Walk[0]);
+                if (way.FlatLength > 30) _bends.Add(w.Walk.Max(p => MathF.Abs((p.X - from.X) * way.Y - (p.Y - from.Y) * way.X) / way.FlatLength));
+            }
+            w.Walk.Clear();
+        }
+        w.Sightings = sightings;
+    }
+
+    private sealed class Watched(string spot, int rep)
+    {
+        public string Spot => spot;
+        public int Rep => rep;
+        public int Sightings;
+        public List<Vec3> Walk = [];
+    }
+
+    private readonly Dictionary<int, Watched> _watched = [];
+    private readonly List<float> _aimOff = [], _bends = [];
+
+    private static string Spread(List<float> values)
+    {
+        if (values.Count == 0) return "none";
+        values.Sort();
+        return $"median {values[values.Count / 2]:F1}, nine of ten below {values[(int)(values.Count * 0.9)]:F1}, most {values[^1]:F1}, from {values.Count}";
     }
 
     private static int Lines() => Utilities.FindAllEntitiesByDesignerName<CBeam>("env_beam").Count();

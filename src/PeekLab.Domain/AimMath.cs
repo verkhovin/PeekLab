@@ -20,10 +20,6 @@ public static class AimMath
         return (-MathF.Atan2(d.Z, d.FlatLength) * deg, MathF.Atan2(d.Y, d.X) * deg);
     }
 
-    /// <summary>
-    /// The movement keys closest to a world direction, as forward and left input of -1, 0 or 1.
-    /// CS2 only moves in the 8 keyboard directions, relative to the view.
-    /// </summary>
     /// <summary>The angle between two view directions, in degrees.</summary>
     public static float Between((float Pitch, float Yaw) a, (float Pitch, float Yaw) b)
     {
@@ -32,6 +28,26 @@ public static class AimMath
         return (float)(Math.Acos(Math.Clamp(cos, -1, 1)) / rad);
     }
 
+    /// <summary>
+    /// Keys for a direction between two of the 8. They change from tick to tick, and what one tick is off, the next ones make up for.
+    /// Speed changes slowly, so the path is straight, whatever the view does.
+    /// </summary>
+    /// <param name="carry">What is still missing. Keep it between calls and start with zero.</param>
+    public static (float Forward, float Left) KeysToward(float worldYaw, float viewYaw, ref (float X, float Y) carry)
+    {
+        const float rad = MathF.PI / 180f;
+        var (sin, cos) = MathF.SinCos(worldYaw * rad);
+        var want = (X: cos + carry.X, Y: sin + carry.Y);
+        var keys = KeysToward(MathF.Atan2(want.Y, want.X) / rad, viewYaw);
+        var (gotY, gotX) = MathF.SinCos(viewYaw * rad + MathF.Atan2(keys.Left, keys.Forward));
+        carry = (Math.Clamp(want.X - gotX, -1, 1), Math.Clamp(want.Y - gotY, -1, 1));
+        return keys;
+    }
+
+    /// <summary>
+    /// The movement keys closest to a world direction, as forward and left input of -1, 0 or 1.
+    /// CS2 only moves in the 8 keyboard directions, relative to the view.
+    /// </summary>
     public static (float Forward, float Left) KeysToward(float worldYaw, float viewYaw)
     {
         var rel = MathF.Round(NormalizeYaw(worldYaw - viewYaw) / 45f) * 45f * MathF.PI / 180f;

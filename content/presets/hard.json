@@ -9,6 +9,10 @@
     "aimErrorDeg": 1,
     "trackingDelayMs": 80,
     "swingMinMs": 50,
-    "swingMaxMs": 250
+    "swingMaxMs": 250,
+    "maxActiveSwingers": 3,
+    "peekGapMinMs": 100,
+    "peekGapMaxMs": 900,
+    "doublePeekChance": 0.5
   }
 }

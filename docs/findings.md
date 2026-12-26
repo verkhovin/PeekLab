@@ -296,3 +296,16 @@ Measured on a real server on 26 December 2026.
 - **A long spray hits nothing.** With 10 bullets per second all the way back, 1 of about 200 hit, because bots do not control recoil. In bursts it is 12 of 111. Standing bots with single shots hit 24 of 61.
 - **Some standing bots have lower eyes than others,** such as `short/cat` in Clear with 52 instead of 64 units. They never crouched. The cause is unknown, maybe a low ceiling.
 - **The self-test takes the reaction of the stand-in as a third value,** for example `peeklab_selftest 10 hold 1500`. With the usual 80 ms, most bots die before they can slide.
+
+## After the play test of the pro arenas
+
+What the player saw, and what was behind it.
+
+- **"I am constantly pulled back into my position."** The server ran late. Windows lets a program without a window sleep in steps of 15 ms, so the server skipped ticks several times per second, and the game of the player kept correcting the position. The log of that evening has about 5000 "long frame" lines. PeekLab now asks Windows for exact timing. Idle server, started like the panel does it: 142 late frames in about 45 seconds before, 0 after. A person still has to confirm that the feeling is gone.
+- **The note "Go back to your position" and the restart are gone.** The area to hold is a ring on the ground.
+- **"I can see a shoulder or a hand at the start."** The arena tools only tested the head and the chest. A test of the whole body, with feet, shoulders and the gun, found 10 of 258 bots. The builder, `check.py` and the self-test now all test it.
+- **"They swing by a weird path and take time to turn."** Bots looked straight ahead until they saw the player, and then turned. Now they come out with the crosshair on the place where the player was, up to 3 degrees off, as pros do. Keys only go in 8 directions, so a bot that looks elsewhere mixes them from tick to tick, also while it stops. Measured in the game: the path bends by about 1 unit (most 2.8), and in Hold the crosshair is 1.3 degrees off at first sight.
+- **"Sometimes I wait for a long time."** Each bot had its own random wait of up to 3.2 seconds, and a new one when another bot was out. Now the mode calls them one after the other. A rep with 3 or 4 bots took 6 to 20 seconds, and takes about 3.5 in the self-test.
+- **A swing must also work for a player who moved a little.** 11 units to the side were enough for bots to come out again and again where nobody saw them.
+- **"The paths in Clear feel empty."** 5 of 14 bots played, picked by chance, and some routes began with a long empty walk. Now 7 play. A pick with a long empty part is made again in three of four reps, the last one is left to chance so that no corner is sure. The builder starts the route near the first bot and fills empty parts with rarer positions. A simulation of the old arenas had more than half of the way empty in 2 to 49% of the reps, now it is almost never.
+- **Clear is harder now.** The stand-in wins 37 to 52% instead of 56 to 72%. The rating evens that out for a person.

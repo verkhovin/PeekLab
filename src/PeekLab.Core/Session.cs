@@ -26,7 +26,9 @@ internal sealed class Session
         public (double At, float Off)? Saw { get; set; }
         public string SpotId => spot.Id;
         public bool IsAlive => brain.State != BotState.Dead;
-        public void Activate() => brain.Activate(rep.Now);
+        public bool IsReady => brain.IsReady;
+        public bool IsOnCall => brain.IsOnCall;
+        public void Activate(TimeSpan? after = null) => brain.Activate(rep.Now, after?.TotalSeconds);
     }
 
     private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan, IHud hud, int slot, bool counts, bool again) : IRepContext
@@ -35,6 +37,7 @@ internal sealed class Session
         public ModeSettings Settings => settings;
         public int Seed => seed;
         public SeededRandom Random => random;
+        IRandom IRepContext.Random => random;
         public RepPlan Plan => plan;
         /// <summary>Whether the rating changes at the end.</summary>
         public bool Counts => counts;
@@ -352,7 +355,10 @@ internal sealed class Session
         Game.Freeze(human, false);
         var spawn = rep.Plan.PlayerSpawn;
         Game.Teleport(human, Game.OnFloor(human, spawn.Position), spawn.Pitch, spawn.Yaw);
-        _line.Show(rep.Settings.ShowRoute && rep.Arena.Route.Count > 0 ? rep.Arena : null);
+        if (!rep.Settings.ShowRoute) _line.Clear();
+        else if (rep.Arena.Route.Count > 0) _line.ShowRoute(rep.Arena);
+        else if (_mode.Uses("areaRadius")) _line.ShowArea(human, Game.OnFloor(human, spawn.Position), rep.Settings.AreaRadius);
+        else _line.Clear();
     }
 
     /// <summary>

@@ -6,25 +6,45 @@ using PeekLab.Api;
 
 namespace PeekLab.Core;
 
-/// <summary>Shows a route as a line on the ground, from the player spawn to the last zone.</summary>
+/// <summary>Shows a line on the ground: a route from the player spawn to the last zone, or the edge of the area to hold.</summary>
 internal sealed class RouteLine
 {
     private readonly List<CBeam> _beams = [];
-    private ArenaDefinition? _drawn;
+    private object? _drawn;
 
-    /// <summary>Draws the route of an arena, or nothing. Does no work when it is already there.</summary>
-    public void Show(ArenaDefinition? arena)
+    /// <summary>Does no work when it is already there.</summary>
+    public void ShowRoute(ArenaDefinition arena)
     {
-        if (_drawn == arena) return;
-        Clear();
-        _drawn = arena;
-        if (arena is null) return;
+        if (!Starts(arena)) return;
         var from = arena.PlayerSpawns[0].Position;
         foreach (var zone in arena.Route)
         {
             Draw(from, zone.Position);
             from = zone.Position;
         }
+    }
+
+    /// <summary>A ring around the place to hold. It follows the floor, and stops at walls and edges.</summary>
+    public void ShowArea(CCSPlayerPawn player, Vec3 centre, int radius)
+    {
+        const int sides = 24, step = 15;
+        if (!Starts((centre, radius))) return;
+        var edge = Enumerable.Range(0, sides).Select(i =>
+        {
+            var (sin, cos) = MathF.SinCos(i * 2 * MathF.PI / sides);
+            var at = centre;
+            for (var far = step; far <= radius && Game.StepTo(player, at, centre.X + cos * far, centre.Y + sin * far) is { } next; far += step) at = next;
+            return at;
+        }).ToList();
+        for (var i = 0; i < sides; i++) Draw(edge[i], edge[(i + 1) % sides]);
+    }
+
+    private bool Starts(object what)
+    {
+        if (what.Equals(_drawn)) return false;
+        Clear();
+        _drawn = what;
+        return true;
     }
 
     public void Clear()

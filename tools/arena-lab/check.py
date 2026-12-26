@@ -26,6 +26,9 @@ def problems(g, mode, a):
     for b, seen in zip(bots, g.sees(you, at, False, crouch) | g.sees(at, you, crouch, False)):
         if seen:
             yield f"{b['id']}: in view at the start"
+    for b, seen in zip(bots, g.shows(you, at, crouch, [b["yaw"] for b in bots])):
+        if seen:
+            yield f"{b['id']}: a part of the body is in view at the start"
     line = np.vstack([you, feet([z["pos"] for z in a["route"]])]) if a["route"] else you
     if a["route"]:
         line = np.vstack([p + (q - p) * t for p, q in zip(line[:-1], line[1:]) for t in np.linspace(0, 1, 40)])

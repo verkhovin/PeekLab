@@ -34,6 +34,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
 
     public override void Load(bool hotReload)
     {
+        if (!SteadyTicks.Ask()) Logger.LogWarning("Windows did not allow exact timing. The server may miss ticks");
         Capabilities.RegisterPluginCapability(Modes, () => ModeRegistry.Shared);
         ModeRegistry.Shared.Removing += OnModeRemoved;
         RegisterListener<Listeners.OnTick>(OnTick);

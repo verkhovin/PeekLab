@@ -27,10 +27,10 @@ public class BotTests
         /// <summary>When set, a crouching bot does not see over its cover.</summary>
         public bool LowCover;
 
-        public World(ModeSettings settings, SwingData? swing = null, float yaw = 0, bool waits = false)
+        public World(ModeSettings settings, SwingData? swing = null, float yaw = 0, bool waits = false, bool onCall = false)
         {
             var spot = new BotSpot("a", default, yaw, Stance.Stand, swing, 1, 0);
-            Brain = new(new(spot, swing is not null, waits), default, settings, new SeededRandom(7), 0);
+            Brain = new(new(spot, swing is not null, waits, onCall), default, settings, new SeededRandom(7), 0);
             Brain.Spotted += Sightings.Add;
             Brain.Warning += Warnings.Add;
         }
@@ -386,6 +386,43 @@ public class BotTests
         Assert.Equal(BotState.Hidden, w.Brain.State);
         w.Run(0.35, () => w.Brain.IsOut);
         Assert.Equal(BotState.Swinging, w.Brain.State);
+    }
+
+    [Fact]
+    public void A_bot_on_call_waits_again_after_each_swing()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left), onCall: true);
+        w.Run(3);
+        Assert.True(w.Brain is { IsReady: true, State: BotState.Hidden });
+        w.Brain.Activate(w.Now, 0);
+        w.Run(0.05);
+        Assert.True(w.Brain is { IsReady: false, State: BotState.Swinging });
+        w.Run(4, () => w.Brain.IsReady);
+        w.Run(3);
+        Assert.True(w.Brain is { IsReady: true, State: BotState.Hidden });
+    }
+
+    [Theory]
+    [InlineData(600, 0)]
+    [InlineData(300, 300)]
+    [InlineData(500, -200)]
+    public void Swings_in_a_straight_line_with_the_crosshair_on_the_player(float x, float y)
+    {
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left) with { MaxDistance = 200 }) { Player = new(x, y, 0) };
+        w.Run(2, () => w.Brain.IsOut);
+        var (aside, off) = (0f, 0f);
+        while (w.Position.Y < 150 && w.Now < 5)
+        {
+            w.Run(Dt / 2);
+            aside = Math.Max(aside, Math.Abs(w.Position.X));
+            if (w.Position.Y > 100) off = Math.Max(off, Math.Abs(AimMath.NormalizeYaw(w.Last.Yaw - AimMath.AnglesTo(w.Position, w.Player).Yaw)));
+        }
+        Assert.InRange(w.Position.Y, 150, 160);
+        // Also while it stops.
+        w.Run(2, () => w.Brain.State == BotState.Fighting);
+        Assert.InRange(w.Velocity.FlatLength, 0, 20);
+        Assert.InRange(Math.Max(aside, Math.Abs(w.Position.X)), 0, 3);
+        Assert.InRange(off, 0, 4);
     }
 
     [Fact]

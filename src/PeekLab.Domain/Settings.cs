@@ -34,9 +34,12 @@ public static class Settings
         Int("botCount", "Situation", "Bots", "", 1, PeekLabApi.MaxBots, s => s.BotCount, (s, v) => s with { BotCount = v }),
         Float("spotShare", "Situation", "Share of spots used", "", 0.1f, 1, s => s.SpotShare, (s, v) => s with { SpotShare = v }),
         Float("swingShare", "Situation", "Share of bots that swing", "", 0, 1, s => s.SwingShare, (s, v) => s with { SwingShare = v }),
-        Int("areaRadius", "Situation", "How far you may move", "units", 32, 2000, s => s.AreaRadius, (s, v) => s with { AreaRadius = v }),
-        Bool("showRoute", "Situation", "Show the route", s => s.ShowRoute, (s, v) => s with { ShowRoute = v }),
+        Int("areaRadius", "Situation", "Size of your area", "units", 32, 2000, s => s.AreaRadius, (s, v) => s with { AreaRadius = v }),
+        Bool("showRoute", "Situation", "Show the route or your area", s => s.ShowRoute, (s, v) => s with { ShowRoute = v }),
         Int("maxActiveSwingers", "Situation", "Bots swinging at once", "", 1, 9, s => s.MaxActiveSwingers, (s, v) => s with { MaxActiveSwingers = v }),
+        Int("peekGapMinMs", "Situation", "Shortest time between peeks", "ms", 0, 20000, s => s.PeekGapMinMs, (s, v) => s with { PeekGapMinMs = v }),
+        Int("peekGapMaxMs", "Situation", "Longest time between peeks", "ms", 0, 20000, s => s.PeekGapMaxMs, (s, v) => s with { PeekGapMaxMs = v }),
+        Float("doublePeekChance", "Situation", "Chance that two peek together", "", 0, 1, s => s.DoublePeekChance, (s, v) => s with { DoublePeekChance = v }),
         Int("swingMinMs", "Behaviour", "Shortest swing once in view", "ms", 50, 5000, s => s.SwingMinMs, (s, v) => s with { SwingMinMs = v }),
         Int("swingMaxMs", "Behaviour", "Longest swing once in view", "ms", 50, 5000, s => s.SwingMaxMs, (s, v) => s with { SwingMaxMs = v }),
         Int("jiggleMinMs", "Behaviour", "Shortest jiggle once in view", "ms", 50, 2000, s => s.JiggleMinMs, (s, v) => s with { JiggleMinMs = v }),
@@ -73,6 +76,7 @@ public static class Settings
     /// <summary>Finds settings that contradict each other. Returns null when all is well.</summary>
     public static string? Conflict(ModeSettings s) =>
         s.SwingMinMs > s.SwingMaxMs ? "swingMinMs is above swingMaxMs"
+        : s.PeekGapMinMs > s.PeekGapMaxMs ? "peekGapMinMs is above peekGapMaxMs"
         : s.JiggleMinMs > s.JiggleMaxMs ? "jiggleMinMs is above jiggleMaxMs"
         : null;
 
