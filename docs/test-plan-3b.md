@@ -15,8 +15,8 @@ Play about 30 reps in one mode. That takes 10 to 15 minutes.
 |---|---|---|
 | 4 | Play a rep | At its end, the rating and its change, such as "Hold 1040 (+40)" |
 | 5 | Look at the panel | The same number, and a graph that grows with each rep |
-| 6 | Change Bots to 2 | The panel says that reps do not count now. The number stays the same |
-| 7 | Undo the change | From the next rep on, they count again |
+| 6 | Type `!set botCount 2` in chat | The panel says that reps do not count now. The number stays the same |
+| 7 | Press Undo this on the page | From the next rep on, they count again |
 | 8 | Use Restart rep, and play that rep to the end | It does not count, because you knew where the bots were |
 | 9 | Choose Easy, and play a rep | It does not count |
 | 10 | Go back to My rating, and play until you have about 30 rated reps | Later reps change the rating less, by 8 or 12 points |

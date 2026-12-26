@@ -44,6 +44,13 @@ public static class ArenaLoader
             .Select(n => n.Done(new PlayerSpawn(n.Point("pos"), n.Float("yaw", null, -360, 360), n.Float("pitch", 0, -89, 89)))).ToList();
         var spots = node.List("botSpots", required: true).Select(ReadSpot).ToList();
         node.Unique("botSpots", spots.Select(s => s.Id));
+        for (var i = 0; i < spots.Count; i++)
+        {
+            if (spots[i].Swing?.AfterDeathOf is not { } leader) continue;
+            var field = $"botSpots[{i}].swing.afterDeathOf";
+            if (spots.All(s => s.Id != leader)) node.Error(field, $"there is no bot spot '{leader}'");
+            else if (NeverStarts(spots, spots[i])) node.Error(field, "bots cannot wait for each other in a circle");
+        }
         var route = node.List("route", required: false).Select(n =>
         {
             var zone = new RouteZone(n.Point("pos"), n.Float("radius", null, 1, 10000), n.Texts("activates", required: false));
@@ -51,6 +58,16 @@ public static class ArenaLoader
             return n.Done(zone);
         }).ToList();
         return node.Done(new ArenaDefinition(id, node.Text("name"), spawns, spots, route, node.Settings("overrides")));
+    }
+
+    private static bool NeverStarts(IReadOnlyList<BotSpot> spots, BotSpot? spot)
+    {
+        for (var steps = 0; steps <= spots.Count; steps++)
+        {
+            if (spot?.Swing?.AfterDeathOf is not { } leader) return false;
+            spot = spots.FirstOrDefault(s => s.Id == leader);
+        }
+        return true;
     }
 
     private static BotSpot ReadSpot(ContentNode node) => node.Done(new BotSpot(
@@ -61,7 +78,8 @@ public static class ArenaLoader
     private static SwingData ReadSwing(ContentNode node)
     {
         var swing = new SwingData(node.Many<Side>("directions"), node.Many<SwingStyle>("styles"),
-            node.Int("minDelayMs", null, 0, 60000), node.Int("maxDelayMs", null, 0, 60000), node.Float("maxDistance", null, 1, 1000));
+            node.Int("minDelayMs", null, 0, 60000), node.Int("maxDelayMs", null, 0, 60000), node.Float("maxDistance", null, 1, 1000),
+            node.Text("afterDeathOf", "") is { Length: > 0 } leader ? leader : null);
         if (swing.MinDelayMs > swing.MaxDelayMs) node.Error("minDelayMs", $"{swing.MinDelayMs} is above maxDelayMs, {swing.MaxDelayMs}");
         return node.Done(swing);
     }

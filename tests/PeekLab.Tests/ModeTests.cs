@@ -28,6 +28,38 @@ public partial class RulesTests
     }
 
     [Fact]
+    public void Partners_come_with_their_leader_and_wait_for_its_death()
+    {
+        BotSpot After(string id, string leader) => Spot(id) with { Swing = Out with { AfterDeathOf = leader } };
+        var arena = Arena("x", Swinger("a"), Swinger("b"), After("a2", "a"), After("a3", "a2"));
+        var seen = new HashSet<string>();
+        for (var seed = 1; seed <= 20; seed++)
+        {
+            var hold = new HoldMode().PlanRep(new(arena, new() { BotCount = 1 }, new SeededRandom(seed), [])).Bots;
+            var ids = string.Join(' ', hold.Select(b => b.Spot.Id));
+            seen.Add(ids);
+            Assert.All(hold, b => Assert.Equal(b.Spot.IsPartner(), b.Waits));
+            // They never play without the bot that they wait for, or the rep could not end.
+            var clear = new ClearMode().PlanRep(new(arena, new() { SpotShare = 0.5f }, new SeededRandom(seed), [])).Bots.Select(b => b.Spot.Id).ToList();
+            Assert.Equal(clear.Contains("a"), clear.Contains("a3"));
+        }
+        Assert.Equal(["a a2 a3", "b"], seen.Order());
+
+        var still = Arena("y", Spot("a"), After("a2", "a"));
+        var repeek = new RepeekMode().PlanRep(new(still, new() { BotCount = 1 }, new SeededRandom(1), [])).Bots;
+        Assert.Equal([(false, false), (true, true)], repeek.Select(b => (b.Swings, b.Waits)));
+        Assert.Contains("'a2' waits for it", new HoldMode().Problem(still));
+        Assert.Null(new HoldMode().Problem(arena));
+    }
+
+    [Fact]
+    public void There_are_never_more_bots_than_the_game_allows()
+    {
+        var spots = Enumerable.Range(0, 8).SelectMany(i => new[] { Swinger($"a{i}"), Swinger($"b{i}") with { Swing = Out with { AfterDeathOf = $"a{i}" } } });
+        Assert.Equal(PeekLabApi.MaxBots, new HoldMode().PlanRep(new(Arena("x", [.. spots]), new() { BotCount = 8 }, new SeededRandom(1), [])).Bots.Count);
+    }
+
+    [Fact]
     public void Hold_restarts_when_the_player_stays_away()
     {
         var (mode, rep) = (new HoldMode(), new Rep(true));

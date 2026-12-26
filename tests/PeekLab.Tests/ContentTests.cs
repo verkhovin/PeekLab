@@ -175,6 +175,16 @@ public class ContentTests
         Assert.Null(player.Preset);
     }
 
+    [Fact]
+    public void Choosing_a_preset_undoes_changes_to_what_it_sets()
+    {
+        var (mode, player) = (new RepeekMode(), new PlayerSettings());
+        player.Change("reactionMs", "111", mode);
+        player.Change("botCount", "2", mode);
+        Assert.Null(player.Use("pistol", [Preset.Parse("p", Pistol).Preset!], mode));
+        Assert.Equal((380, 2), (player.Resolve(mode, null).ReactionMs, player.Resolve(mode, null).BotCount));
+    }
+
     [Theory]
     [InlineData("nothing", "1")]
     [InlineData("reactionMs", "fast")]

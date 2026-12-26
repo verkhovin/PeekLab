@@ -17,15 +17,16 @@ public sealed class ClearMode : IPracticeMode
     {
         var (arena, settings, random) = (request.Arena, request.Settings, request.Random);
         var spawn = random.Pick(arena.PlayerSpawns);
-        var count = Share(arena.BotSpots.Count, settings.SpotShare, 1);
+        var leaders = arena.Leaders();
+        var count = Share(leaders.Count, settings.SpotShare, 1);
         // A spot with swing data can be completely hidden, so a bot there always swings.
-        var swinging = arena.BotSpots.Where(s => s.Swing is not null).ToList();
-        var still = arena.BotSpots.Where(s => s.Swing is null).ToList();
+        var swinging = leaders.Where(s => s.Swing is not null).ToList();
+        var still = leaders.Where(s => s.Swing is null).ToList();
         var swingers = Math.Clamp(Share(count, settings.SwingShare, 0), Math.Max(0, count - still.Count), Math.Min(count, swinging.Count));
         // Not the previous spots last: a spot that is sure to be empty would not have to be cleared.
         var spots = random.PickSpots(swinging, swingers, []).Concat(random.PickSpots(still, count - swingers, []));
-        return new(spawn, spots.Select(s => new BotPlan(s, Swings: s.Swing is not null,
-            Waits: arena.Route.Any(z => z.Activates.Contains(s.Id)))).ToList());
+        return new(spawn, spots.WithPartners(arena).Select(s => new BotPlan(s, Swings: s.Swing is not null,
+            Waits: s.IsPartner() || arena.Route.Any(z => z.Activates.Contains(s.Id)))).ToList());
     }
 
     private static int Share(int all, float share, int min) =>

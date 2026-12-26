@@ -6,8 +6,9 @@ namespace PeekLab.Panel;
 public enum ServerStatus { Stopped, Starting, Ready, Stopping, Failed }
 
 /// <param name="Problem">One readable sentence when it failed.</param>
+/// <param name="NextMap">The map that is loading while the server keeps running, or null.</param>
 /// <param name="Connected">Whether the plugin is talking to us right now.</param>
-public sealed record ServerView(ServerStatus Status, string? Problem, string? Map, bool Connected, string Address, string LogPath, IReadOnlyList<string> Maps);
+public sealed record ServerView(ServerStatus Status, string? Problem, string? Map, bool Connected, string Address, string LogPath, IReadOnlyList<string> Maps, string? NextMap = null);
 
 /// <summary>Starts and stops the one CS2 server that belongs to this backend, and never touches another one.</summary>
 public sealed class GameServer(PanelOptions options, IGameLauncher launcher, PluginLink link, LiveFeed live, ILogger<GameServer> log) : IAsyncDisposable
@@ -17,11 +18,13 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
     private IGameProcess? _process;
     private (ServerStatus Status, string? Problem, string? Map) _now = (ServerStatus.Stopped, null, null);
 
+    private string? _nextMap;
+
     /// <summary>The address the backend listens on, for the plugin.</summary>
     public string LinkUrl { get; set; } = "";
 
     public ServerView View => new(_now.Status, _now.Problem, link.State?.Map ?? _now.Map, link.State is not null,
-        $"127.0.0.1:{options.GamePort}", launcher.LogPath, _maps);
+        $"127.0.0.1:{options.GamePort}", launcher.LogPath, _maps, _nextMap);
 
     /// <summary>Returns why it cannot start, or null. Whether it becomes ready shows in <see cref="View"/>.</summary>
     public async Task<string?> Start(string map)
@@ -57,6 +60,47 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
             return null;
         }
         finally { _gate.Release(); }
+    }
+
+    /// <summary>Changes the map of the running server. The player stays connected.</summary>
+    public async Task<string?> ChangeMap(string map)
+    {
+        if (!_maps.Contains(map)) return $"The map {map} is not on this server.";
+        IGameProcess? process;
+        await _gate.WaitAsync();
+        try
+        {
+            if (_now.Status != ServerStatus.Ready || link.State is null) return "The server is not ready yet.";
+            if (_nextMap is not null) return "The server is already loading another map.";
+            if (link.State.Map == map) return null;
+            (process, _nextMap) = (_process, map);
+        }
+        finally { _gate.Release(); }
+        live.Changed();
+
+        if (await link.Run(PanelAction.Map, name: map) is { } problem)
+        {
+            _nextMap = null;
+            live.Changed();
+            return problem;
+        }
+        _ = Arrive(process!, map);
+        return null;
+    }
+
+    private async Task Arrive(IGameProcess process, string map)
+    {
+        var deadline = Task.Delay(options.MapLimit);
+        while (true)
+        {
+            var changed = link.Changed;
+            if (link.State?.Map == map) break;
+            if (await Task.WhenAny(process.Exited, deadline, changed) != changed) break;
+        }
+        _nextMap = null;
+        // When the server ended, the page already gets the reason.
+        if (link.State?.Map != map && !process.Exited.IsCompleted) log.LogWarning("The map {Map} did not load in time", map);
+        live.Changed();
     }
 
     public async Task Stop()

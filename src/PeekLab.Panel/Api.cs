@@ -48,6 +48,7 @@ public static class PanelApi
         var server = api.MapGroup("/servers/{server}").AddEndpointFilter(async (context, next) =>
             context.HttpContext.GetRouteValue("server") as string == OnlyServer ? await next(context) : Results.NotFound());
         server.MapPost("/start", async (StartServer body) => Answer(await game.Start(body.Map ?? "")));
+        server.MapPost("/map", async (StartServer body) => Answer(await game.ChangeMap(body.Map ?? "")));
         server.MapPost("/stop", async () => { await game.Stop(); return Answer(null); });
 
         var practice = server.MapGroup("/practice");

@@ -161,6 +161,20 @@ public sealed partial class PeekLabPlugin : BasePlugin
     public HookResult OnDeath(EventPlayerDeath e, GameEventInfo info) =>
         Forward(s => s.OnDeath(e.Userid?.Slot ?? -1, e.Attacker?.Slot ?? -1, e.Weapon, e.Headshot));
 
+    /// <summary>The round never starts again, so somebody who joins it late would have to wait forever.</summary>
+    [GameEventHandler]
+    public HookResult OnTeam(EventPlayerTeam e, GameEventInfo info)
+    {
+        if (e.Disconnect || e.Isbot || e.Userid is not { IsValid: true } player) return HookResult.Continue;
+        var slot = player.Slot;
+        AddTimer(1, () =>
+        {
+            if (_session is null && Utilities.GetPlayerFromSlot(slot) is { IsValid: true, PawnIsAlive: false, Team: CsTeam.Terrorist or CsTeam.CounterTerrorist } waiting)
+                waiting.Respawn();
+        });
+        return HookResult.Continue;
+    }
+
     private HookResult Forward(Action<Session> action)
     {
         if (_session is { } session) Guard(() => action(session));
@@ -274,6 +288,13 @@ public sealed partial class PeekLabPlugin : BasePlugin
     }
 
     private IPracticeMode? ModeOf(int slot) => _session?.Slot == slot ? _session.Mode : null;
+
+    [ConsoleCommand("css_map", "Change the map: !map <name>")]
+    public void MapCommand(CCSPlayerController? player, CommandInfo cmd)
+    {
+        var map = cmd.GetArg(1);
+        Later(player, slot => TellIfAny(slot, map == "" ? "Use !map <name>, for example !map de_mirage." : ChangeMap(map)));
+    }
 
     [ConsoleCommand("css_debug", "Show bot states, sightings, reaction timers and the seed")]
     public void DebugCommand(CCSPlayerController? player, CommandInfo cmd) => Later(player, slot =>

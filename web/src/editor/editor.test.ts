@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { MapInfo } from '../api'
-import { add, change, copyOf, degrees, edit, freeName, look, moveZone, paste, place, redo, remove, renameBot, shift, sideways, start, swingTo, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
+import { add, change, copyOf, degrees, describe, edit, freeName, look, moveZone, paste, place, possibleLeaders, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
 import { Surface } from './surface'
 
 /** A ramp from 0 to 100, a flat floor above its left half, and a second area far away. */
@@ -78,6 +78,41 @@ test('copies get new names and wake each other', () => {
   expect(paste(arena, clip, 2000, 200, surface)).toBeUndefined()
   // In another arena, the other bot does not exist.
   expect(paste({ id: 'b', name: 'B' }, clip, 700, 200, surface)!.arena.route![0]!.activates).toEqual(['x'])
+})
+
+const swing = { directions: ['left' as const], styles: ['wide' as const], minDelayMs: 0, maxDelayMs: 1, maxDistance: 50 }
+const pair: Arena = { ...arena, botSpots: [{ ...bot('x'), swing }, { ...bot('y'), swing: { ...swing, afterDeathOf: 'x' } }] }
+
+test('a partner follows the name of its leader', () => {
+  const leader = (a: Arena, i: number) => a.botSpots![i]!.swing!.afterDeathOf
+  expect(leader(renameBot(pair, 0, 'z'), 1)).toBe('z')
+  expect(leader(remove(pair, [{ kind: 'bot', index: 0 }]), 0)).toBeNull()
+  const both = paste(pair, copyOf(pair, [{ kind: 'bot', index: 0 }, { kind: 'bot', index: 1 }]), 700, 200, surface)!.arena
+  expect(leader(both, 3)).toBe('x-2')
+  const alone = copyOf(pair, [{ kind: 'bot', index: 1 }])
+  expect(leader(paste(pair, alone, 700, 200, surface)!.arena, 2)).toBe('x')
+  expect(leader(paste({ id: 'b', name: 'B' }, alone, 700, 200, surface)!.arena, 0)).toBeNull()
+  // x cannot wait for y, because y waits for x.
+  expect(possibleLeaders(pair, pair.botSpots![0]!)).toEqual([])
+  expect(possibleLeaders(pair, pair.botSpots![1]!).map(b => b.id)).toEqual(['x'])
+})
+
+test('a rep is described in words', () => {
+  const settings = { botCount: '4', spotShare: '0.7' }
+  expect(describe(pair, 'hold', settings)).toEqual(['You begin at the player start.', 'The bot plays.', '1 more bot swings when another one dies.'])
+  const starts = { ...arena, playerSpawns: [...arena.playerSpawns!, ...arena.playerSpawns!] }
+  expect(describe(starts, 'clear', settings)).toEqual(['You begin at 1 of 2 player starts, picked at random.', '1 of 2 bots plays, picked at random.',
+    'Every start has the same bots and the same route, so all of them should make sense from each start.'])
+  expect(describe(arena, 'hold', settings)[1]).toBe('2 bots never play, because Hold needs a swing.')
+  expect(describe({ ...arena, overrides: { botCount: 1 } }, 'repeek', settings)[1]).toBe('1 of 2 bots plays, picked at random.')
+  expect(describe({ id: 'e', name: 'E' }, 'hold', settings)).toEqual([])
+})
+
+test('player starts can become arenas of their own', () => {
+  const two = { ...arena, playerSpawns: [arena.playerSpawns![0]!, { pos: [1, 2, 3] as [number, number, number], yaw: 5 }] }
+  const parts = splitStarts(two, ['a', 'a-2'])
+  expect(parts.map(p => [p.id, p.playerSpawns!.length, p.botSpots!.length])).toEqual([['a', 1, 2], ['a-3', 1, 2]])
+  expect(parts[1]!.playerSpawns![0]!.yaw).toBe(5)
 })
 
 test('undo goes back 100 steps, and one drag is one step', () => {

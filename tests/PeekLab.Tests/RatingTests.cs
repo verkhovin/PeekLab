@@ -144,6 +144,18 @@ public class RatingTests
     }
 
     [Fact]
+    public void Choosing_the_rating_makes_reps_fair_again()
+    {
+        var (_, player) = Rated();
+        player.Use(null, [], Hold);
+        player.Change("reactionMs", "5", Hold);
+        player.Change("shuffleArenas", "false", Hold);
+        Assert.Null(player.Use("rating", [], Hold));
+        Assert.True(player.Counts);
+        Assert.Equal("shuffleArenas", Assert.Single(player.Changes).Key);
+    }
+
+    [Fact]
     public void There_is_no_rating_without_the_panel()
     {
         Assert.Contains("needs the control panel", new PlayerSettings(new RatingBook()).Use("rating", [], Hold));

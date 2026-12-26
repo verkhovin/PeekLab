@@ -16,4 +16,6 @@ public sealed class PanelOptions
     public string ServerArgs { get; set; } = "";
     public bool OpenBrowser { get; set; } = true;
     public TimeSpan StartLimit { get; set; } = TimeSpan.FromMinutes(3);
+    /// <summary>How long loading another map may take.</summary>
+    public TimeSpan MapLimit { get; set; } = TimeSpan.FromMinutes(1);
 }

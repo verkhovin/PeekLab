@@ -6,7 +6,7 @@ import { mapName } from '../plan'
 import { Field } from '../SettingsPanel'
 import { ItemPanel, TextField } from './ItemPanel'
 import { MapView, type MapHandle, type Tool } from './MapView'
-import { allRefs, copyOf, edit, freeName, itemAt, kindName, look, paste, redo, remove, same, start, toId, toJson, toMark, undo, type Arena, type Clip, type History, type Kind, type Ref, type SetFile } from './model'
+import { allRefs, copyOf, describe, edit, freeName, itemAt, kindName, look, paste, redo, remove, same, splitStarts, start, toId, toJson, toMark, undo, type Arena, type Clip, type History, type Kind, type Ref, type SetFile } from './model'
 import { Surface } from './surface'
 
 interface Props {
@@ -75,6 +75,11 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
     changeSet({ arenas: [...set.arenas, added] }, set.arenas.length)
     setTool(from ? 'select' : 'spawn')
   }
+  const split = () => {
+    const parts = splitStarts(arena, set.arenas.map(a => a.id))
+    changeSet({ arenas: set.arenas.flatMap(a => a === arena ? parts : [a]) })
+    say(`Made ${parts.length} arenas, one for each start. Now each can have its own bots.`)
+  }
   const renameArena = (name: string) => {
     if (name === '') return say('An arena needs a name.', true)
     // The ID only follows while it is a made-up one, because ratings and saved choices use it.
@@ -133,6 +138,7 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
   }, [])
 
   const tools: Tool[] = ['select', 'spawn', 'bot', ...set.mode === 'clear' ? ['zone' as const] : []]
+  const story = describe(arena, set.mode, mode?.settings ?? {})
   const errors = marks.filter(m => m.isError)
   const single = refs.length === 1 ? refs[0]! : undefined
 
@@ -208,6 +214,8 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
             <section>
               <h2>This arena</h2>
               <TextField label="Name" value={arena.name} onChange={renameArena} />
+              {story.length > 0 && <><h3>What happens in a rep</h3>{story.map(line => <p key={line} className="quiet">{line}</p>)}</>}
+              {(arena.playerSpawns?.length ?? 0) > 1 && <div className="actions left"><button onClick={split}>Make one arena per start</button></div>}
               <Overrides arena={arena} mode={mode} settings={settings} weapons={weapons} onChange={overrides => change({ ...arena, overrides }, [])} />
             </section>
             <section>

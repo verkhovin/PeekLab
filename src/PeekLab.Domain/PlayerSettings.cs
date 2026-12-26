@@ -55,16 +55,22 @@ public sealed class PlayerSettings(RatingBook? book = null)
         return Try(mode, (Preset, Rated), left);
     }
 
+    /// <summary>
+    /// Chooses a difficulty. Changes to the settings that it sets are undone, or else a player who changed the reaction and
+    /// then chooses Hard would not get the reaction of Hard. The rating needs fair reps, so it undoes everything that affects the difficulty.
+    /// </summary>
     /// <param name="id">Null means no preset, and "rating" means the player's own rating.</param>
     public string? Use(string? id, IReadOnlyList<Preset> presets, IPracticeMode? mode)
     {
         if (id == RatingRules.Id)
-            return book?.Rules is null ? "Your rating needs the control panel. Use another difficulty." : Try(mode, (null, true), new(_changes));
+            return book?.Rules is null ? "Your rating needs the control panel. Use another difficulty." : Try(mode, (null, true), Without(Settings.AffectsDifficulty));
         var preset = presets.FirstOrDefault(p => p.Id == id);
         if (id is not null && preset is null) return $"There is no preset '{id}'. Presets: {string.Join(", ", presets.Select(p => p.Id))}";
         if (preset is not null && mode is not null && !preset.IsFor(mode.Id)) return $"{preset.Name} is not for {mode.DisplayName}.";
-        return Try(mode, (preset, false), new(_changes));
+        return Try(mode, (preset, false), Without(name => preset?.Settings.ContainsKey(name) == true));
     }
+
+    private Dictionary<string, string> Without(Func<string, bool> gone) => _changes.Where(c => !gone(c.Key)).ToDictionary(c => c.Key, c => c.Value);
 
     /// <summary>Finds the first problem in the changed settings.</summary>
     public string? Check(IPracticeMode? mode) => Check(mode, (Preset, Rated), _changes);

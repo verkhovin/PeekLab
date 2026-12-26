@@ -58,7 +58,7 @@ public sealed class PanelTests : IAsyncLifetime
         var options = new PanelOptions
         {
             Port = 0, GamePort = FreePort(), ServerDir = Path.Combine(_folder, "server"), DataDir = Path.Combine(_folder, "data"), WebDir = Path.Combine(_folder, "web"),
-            ContentDir = Path.Combine(AppContext.BaseDirectory, "content"), StartLimit = TimeSpan.FromSeconds(3), ServerArgs = "+test 1",
+            ContentDir = Path.Combine(AppContext.BaseDirectory, "content"), StartLimit = TimeSpan.FromSeconds(3), MapLimit = TimeSpan.FromSeconds(2), ServerArgs = "+test 1",
         };
         var secrets = Secrets.LoadOrCreate(options.DataDir);
         Assert.Equal(secrets, Secrets.LoadOrCreate(options.DataDir));
@@ -238,6 +238,43 @@ public sealed class PanelTests : IAsyncLifetime
         _game.Crash();
         await Until(() => View.Status == ServerStatus.Failed);
         Assert.Contains("unexpectedly", View.Problem);
+    }
+
+    [Fact]
+    public async Task The_map_changes_while_the_server_runs()
+    {
+        Assert.Contains("not ready", await Post($"{Local}/map", new { map = "de_nuke" }));
+        using var plugin = await Ready();
+        Assert.Contains("not on this server", await Post($"{Local}/map", new { map = "de_nuke; quit" }));
+        Assert.Null(await Post($"{Local}/map", new { map = "de_mirage" }));
+
+        async Task<string?> Change(string? error)
+        {
+            var answer = Post($"{Local}/map", new { map = "de_nuke" });
+            var command = (await plugin.ReadMessage<ToPlugin>(default))!.Command!;
+            Assert.Equal((PanelAction.Map, "de_nuke"), (command.Action, command.Name));
+            await Say(plugin, new(Reply: new(command.Id, error)));
+            return await answer;
+        }
+        Assert.Equal("No.", await Change("No."));
+        Assert.Null(View.NextMap);
+        Assert.Null(await Change(null));
+        Assert.Equal(("de_mirage", "de_nuke"), (View.Map, View.NextMap));
+        Assert.Contains("already loading", await Post($"{Local}/map", new { map = "de_nuke" }));
+        await Say(plugin, new(State: Mirage with { Map = "de_nuke" }));
+        await Until(() => View is { Map: "de_nuke", NextMap: null, Status: ServerStatus.Ready });
+        Assert.Equal(1, _game.Starts);
+    }
+
+    [Fact]
+    public async Task A_map_that_never_loads_does_not_block_the_page()
+    {
+        using var plugin = await Ready();
+        var answer = Post($"{Local}/map", new { map = "de_nuke" });
+        await Say(plugin, new(Reply: new((await plugin.ReadMessage<ToPlugin>(default))!.Command!.Id, null)));
+        Assert.Null(await answer);
+        Assert.NotNull(View.NextMap);
+        await Until(() => View.NextMap is null);
     }
 
     [Fact]

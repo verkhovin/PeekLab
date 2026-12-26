@@ -76,6 +76,9 @@ nav { display: flex; gap: 4px; }
 .route { stroke: #5aa9e6; stroke-width: 2.5; }
 .move { stroke: var(--you); }
 .arenas { display: grid; gap: 24px; }
+.order { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.order .field > label { flex: none; }
+.none { display: grid; justify-items: start; gap: 12px; }
 .group { display: grid; gap: 10px; }
 .group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
 .arena { display: flex; height: 100%; align-items: center; gap: 11px; padding: 9px 13px; min-height: 44px; border-radius: 6px; background: var(--raised); }
@@ -86,8 +89,13 @@ nav { display: flex; gap: 4px; }
 
 .settings { display: grid; gap: 14px; align-content: start; }
 .settings .row { margin-top: 10px; }
-.levels { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-.levels button { padding-inline: 6px; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ways button { display: grid; gap: 2px; padding: 10px 14px; text-align: left; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels button { flex: 1 0 84px; padding-inline: 6px; }
+.settings h3 { margin: 0; }
+.settings p { margin: 0; font-size: 14px; }
+.skill { padding: 2px 14px; border-radius: 8px; background: var(--raised); }
 .rating { display: grid; gap: 6px; padding: 12px 14px; border-radius: 8px; background: var(--raised); font-size: 14px; }
 .rating .row { margin: 0; align-items: baseline; }
 .rating strong { font: 600 26px/1.1 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
@@ -182,9 +190,12 @@ h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .map svg.placing.no { cursor: not-allowed; }
 .ground path { fill: color-mix(in oklab, #2a3336, #a9b8b8 var(--height)); }
 .map .route { stroke-dasharray: 7 5; pointer-events: none; }
+.trade { fill: none; stroke: var(--bot); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; pointer-events: none; }
 .item .dot { stroke: #0d1011; stroke-width: 2; }
 .item.spawn .dot, .item.spawn .look { fill: var(--you); }
 .item.bot .dot, .item.bot .look { fill: var(--bot); }
+.item.partner .dot { fill: #0d1011; stroke: var(--bot); stroke-width: 3; }
+.item.partner .low { stroke: var(--bot); }
 .item .look { stroke: #0d1011; stroke-width: 1.5; }
 .item .low { fill: none; stroke: #0d1011; stroke-width: 2.5; pointer-events: none; }
 .item text { fill: #0d1011; font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }

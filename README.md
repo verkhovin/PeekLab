@@ -21,7 +21,7 @@ Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press 
 | Mode | What you do | Arenas |
 |---|---|---|
 | `repeek` | Peek a bot that holds an angle, as often as you like, then take the fight | 7 |
-| `hold` | Hold a position while four hidden bots swing out | 6 |
+| `hold` | Hold a position while hidden bots swing out. In one arena, a second bot trades the first | 7 |
 | `clear` | Follow the blue line and clear every angle. Some bots swing | 5 |
 
 To make your own arenas, open the Library and press New arena. The editor works for every map of your server, also while the server is off.
@@ -34,6 +34,7 @@ Playing also works in chat, and without the panel if you start the server with `
 | `!stop` | End the session and show your stats |
 | `!restart` | Play this rep again |
 | `!next`, `!prev` | Change arena |
+| `!map <name>` | Change the map while the server runs |
 | `!repeat [n]` | Repeat this arena n times, or endlessly |
 | `!set [setting] [value]` | Change a setting, or list them all |
 | `!reset [setting]` | Undo `!set` for one setting, or for all |
@@ -65,6 +66,8 @@ Playing also works in chat, and without the panel if you start the server with `
 `scripts\start-server.ps1 -SelfTest 50 -Mode hold` plays 50 reps on the server without a person, checks the cleanup, and quits. `-CheckArenas -Mode clear` checks that every bot spot of a mode comes into view. Look for `SELFTEST` in the output.
 
 - How to test [the control panel](docs/test-plan-3.md), [the rating](docs/test-plan-3b.md) and [the editor](docs/test-plan-4.md)
+- [How to test the changes after the first play test](docs/test-plan-4b.md)
+- [UX review: what players practise and what to improve next](docs/ux-review.md)
 - [The web API](docs/web-api.md)
 - [What we learned about CS2 and its plugins](docs/findings.md)
 

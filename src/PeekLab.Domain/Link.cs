@@ -10,7 +10,7 @@ namespace PeekLab.Domain;
 public static class Link
 {
     /// <summary>Goes up when an older plugin and a newer backend would misunderstand each other.</summary>
-    public const int Version = 2;
+    public const int Version = 3;
     public const string Path = "/link", VersionHeader = "X-PeekLab-Link";
     /// <summary>Environment variables that the backend sets for the server that it starts.</summary>
     public const string UrlVariable = "PEEKLAB_LINK_URL", KeyVariable = "PEEKLAB_LINK_KEY";
@@ -23,7 +23,7 @@ public static class Link
     };
 }
 
-public enum PanelAction { Start, Stop, Next, Prev, Restart, Repeat, Set, Reset, Preset }
+public enum PanelAction { Start, Stop, Next, Prev, Restart, Repeat, Set, Reset, Preset, Map }
 
 /// <summary>From the backend. One of the parts is filled in.</summary>
 public sealed record ToPlugin(PanelCommand? Command = null, PluginContent? Content = null, PluginRatings? Ratings = null);
@@ -34,7 +34,7 @@ public sealed record PluginRatings(string Rules, IReadOnlyDictionary<string, Mod
 /// <summary>All arena sets and presets, as JSON text. The plugin checks them again and forgets its earlier ones.</summary>
 public sealed record PluginContent(IReadOnlyList<string> Sets, IReadOnlyList<string> Presets);
 
-/// <param name="Name">The setting for Set and Reset, or the preset for Preset.</param>
+/// <param name="Name">The setting for Set and Reset, the preset for Preset, or the map for Map.</param>
 public sealed record PanelCommand(string Id, PanelAction Action, PracticeRequest? Start = null, string? Name = null, string? Value = null, int? Times = null);
 
 /// <summary>Replaces the arenas, the preset and all changed settings of the player.</summary>

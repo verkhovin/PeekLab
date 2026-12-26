@@ -90,9 +90,11 @@ internal sealed class Session
         _random = new(seed);
         _rotation = new(set.Arenas, _random);
         // Adding bots is slow, so all that any arena may need join at the start.
+        // The number can differ per rep, because some bots bring partners.
         var trial = new SeededRandom(seed);
-        _mostBots = set.Arenas.Max(a => _mode.PlanRep(new(a, Resolve(a), trial, [])).Bots.Count);
+        _mostBots = set.Arenas.Max(a => Enumerable.Range(0, 20).Max(_ => _mode.PlanRep(new(a, Resolve(a), trial, [])).Bots.Count));
         _machine.Changed += (from, to) => _log.LogDebug("Session {Slot}: {From} -> {To}", slot, from, to);
+        if (Game.IsWarmup()) _log.LogWarning("The server is in warmup, although its settings switch that off");
         _log.LogInformation("Session started: slot {Slot}, mode {Mode}, set {Set}, seed {Seed}", slot, mode.Id, set.Id, seed);
     }
 
@@ -169,6 +171,7 @@ internal sealed class Session
         _line.Clear();
         if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
         _pool.Clear();
+        if (Utilities.GetPlayerFromSlot(Slot) is { IsValid: true, PlayerPawn.IsValid: true } player) Game.CleanUp(player);
         _log.LogInformation("Session stopped: slot {Slot}, {Reason}, {Count} reps", Slot, reason, _results.Count);
     }
 
@@ -286,6 +289,7 @@ internal sealed class Session
     {
         var rep = _rep!;
         rep.Active.Clear();
+        Game.CleanUp(player);
         for (var i = 0; i < rep.Plan.Bots.Count; i++)
         {
             var (plan, slot) = (rep.Plan.Bots[i], bots[i].Slot);
@@ -315,7 +319,7 @@ internal sealed class Session
     }
 
     /// <summary>
-    /// Keeps bots that are not playing under the map, where the player cannot meet them. In warmup, CS2 respawns
+    /// Keeps bots that are not playing under the map, where the player cannot meet them. CS2 respawns
     /// dead bots during the rep, so this runs every tick.
     /// </summary>
     private void ParkOthers()
@@ -376,7 +380,8 @@ internal sealed class Session
                     return;
                 }
                 var eyes = Game.Eyes(pawn);
-                var mayswing = rep.Active.Count(b => b.IsAlive && b.Brain.IsOut) < rep.Settings.MaxActiveSwingers;
+                // A partner does not wait for others. It comes because one of them died.
+                var mayswing = bot.Spot.IsPartner() || rep.Active.Count(b => b.IsAlive && b.Brain.IsOut) < rep.Settings.MaxActiveSwingers;
                 var output = bot.Brain.Tick(new(now, Server.TickInterval, Game.Sees(pawn, eyes, head), Game.Sees(pawn, eyes, chest),
                     eyes, head, chest, Game.Position(pawn), Game.ToVec3(pawn.AbsVelocity), mayswing));
                 bot.Last = output;
@@ -454,8 +459,10 @@ internal sealed class Session
         else if (Find(victim) is { IsAlive: true } bot)
         {
             if (attacker == Slot) rep.Recorder.Kill(headshot, bot.Brain.InViewFor(rep.Now));
+            else _log.LogWarning("Arena {Arena}, spot {Spot}: the bot died without the player. Attacker: slot {Attacker}, {Weapon}", rep.Arena.Id, bot.SpotId, attacker, weapon);
             bot.Brain.Die();
             _driver.Release(bot.Slot);
+            foreach (var partner in rep.Active.Where(b => b.IsAlive && b.Spot.Swing?.AfterDeathOf == bot.SpotId)) partner.Activate();
             _mode.OnBotKilled(rep, bot, new(weapon, headshot));
         }
         FinishIfEnded(rep.Now);

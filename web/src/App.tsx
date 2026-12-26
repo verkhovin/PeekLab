@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, listen, Problem, type EditorFile, type Library, type Live, type Mode, type Setting } from './api'
 import { Editor } from './editor/Editor'
 import { LibraryPage } from './LibraryPage'
+import { mapName } from './plan'
 import { Practice } from './Practice'
 import { ServerBar } from './ServerBar'
 import { ImportDialog, type ImportFile } from './ImportDialog'
@@ -100,6 +101,13 @@ export function App() {
     }
   }, [open])
 
+  /** Opens the editor with an empty set. */
+  const make = (map: string, mode: string) => void act(async () => {
+    const name = `My ${mapName(map)} ${modes.find(m => m.id === mode)?.name ?? ''} arenas`
+    setEditing(await api.newArenas(map, mode, name, localStorage.getItem('peeklab.author') ?? ''))
+    setPage('library')
+  })
+
   if (!live || !library || !fixed) {
     return <main className="blank"><p>{note?.bad ? note.text : lost ? 'PeekLab is not running. Start it again, and this page comes back by itself.' : 'Loading…'}</p></main>
   }
@@ -112,18 +120,18 @@ export function App() {
           <button className="tab" aria-current={page === 'practice' ? 'page' : undefined} onClick={() => setPage('practice')}>Practice</button>
           <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>
         </nav>
-        <ServerBar server={live.server} game={live.game} act={act} />
+        <ServerBar server={live.server} game={live.game} sets={library.sets} act={act} />
       </header>
       {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
       {live.server.status === 'failed' && !lost && (
         <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span></p>
       )}
       {/* Both pages stay alive, so that nothing is lost when switching. */}
-      <main hidden={page !== 'practice'}><Practice live={live} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} /></main>
+      <main hidden={page !== 'practice'}><Practice live={live} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
       <main hidden={page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
       {editing && (
         <main className="editing" hidden={page !== 'library'}>
-          <Editor file={editing} modes={modes} settings={fixed.settings} weapons={fixed.weapons} visible={page === 'library'} act={act} say={say} onClose={() => setEditing(undefined)} />
+          <Editor key={(editing.json as { id: string }).id} file={editing} modes={modes} settings={fixed.settings} weapons={fixed.weapons} visible={page === 'library'} act={act} say={say} onClose={() => setEditing(undefined)} />
         </main>
       )}
       {dragging && <div className="drop">Drop to look inside. Nothing is added yet.</div>}

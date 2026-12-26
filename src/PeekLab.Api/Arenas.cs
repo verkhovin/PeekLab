@@ -32,8 +32,28 @@ public sealed record PlayerSpawn(Vec3 Position, float Yaw, float Pitch);
 public sealed record BotSpot(
     string Id, Vec3 Position, float Yaw, Stance Stance, SwingData? Swing, float Weight, float JitterRadius);
 
+/// <param name="AfterDeathOf">
+/// The ID of another spot. This bot is its partner: it only plays together with that one, and swings when that one dies.
+/// </param>
 public sealed record SwingData(
     IReadOnlyList<Side> Directions, IReadOnlyList<SwingStyle> Styles,
-    int MinDelayMs, int MaxDelayMs, float MaxDistance);
+    int MinDelayMs, int MaxDelayMs, float MaxDistance, string? AfterDeathOf = null);
+
+public static class Partners
+{
+    /// <summary>The spots that a mode chooses from. Partners come along by themselves.</summary>
+    public static IReadOnlyList<BotSpot> Leaders(this ArenaDefinition arena) => arena.BotSpots.Where(s => !s.IsPartner()).ToList();
+
+    public static bool IsPartner(this BotSpot spot) => spot.Swing?.AfterDeathOf is not null;
+
+    /// <summary>Adds the partners of the chosen spots, and the partners of those, up to the most bots in a rep.</summary>
+    public static IReadOnlyList<BotSpot> WithPartners(this IEnumerable<BotSpot> chosen, ArenaDefinition arena)
+    {
+        var all = chosen.ToList();
+        for (var i = 0; i < all.Count; i++)
+            all.AddRange(arena.BotSpots.Where(s => s.Swing?.AfterDeathOf == all[i].Id && !all.Contains(s)).ToList());
+        return all.Take(PeekLabApi.MaxBots).ToList();
+    }
+}
 
 public sealed record RouteZone(Vec3 Position, float Radius, IReadOnlyList<string> Activates);

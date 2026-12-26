@@ -1,11 +1,14 @@
 import { useState, type PointerEvent } from 'react'
-import type { Rating } from './api'
+import type { Rating, Values } from './api'
 import { graph } from './plan'
 
 const width = 380, height = 72
 
+const level = (s: Values) => s.reactionMs && s.aimErrorDeg
+  ? `At this level, bots shoot about ${s.reactionMs} ms after they first see you, and aim up to ${s.aimErrorDeg} degrees off.` : ''
+
 /** The rating of one mode with a graph of the last reps. */
-export function RatingPanel({ mode, rating, blocked }: { mode: string; rating: Rating; blocked: string[] }) {
+export function RatingPanel({ mode, rating, blocked, onFair }: { mode: string; rating: Rating; blocked: string[]; onFair(): void }) {
   const [at, setAt] = useState<number>()
   const { history } = rating
   const points = graph(history, width, height)
@@ -36,9 +39,11 @@ export function RatingPanel({ mode, rating, blocked }: { mode: string; rating: R
           <circle cx={points[shown ?? last]!.x} cy={points[shown ?? last]!.y} r="4.5" />
         </svg>
       )}
-      <p className={blocked.length > 0 ? 'warn' : 'quiet'}>
-        {blocked.length > 0 ? `Reps do not count now, because you changed: ${blocked.join(', ')}.`
-          : rating.reps < 20 ? 'The bots adapt to you. The first 20 reps find your level quickly.'
+      {/* Only the chat can do this. The page has no settings here. */}
+      {blocked.length > 0 && <p className="warn">Reps do not count now, because you changed in the chat: {blocked.join(', ')}. <button className="link" onClick={onFair}>Undo this</button></p>}
+      <p className="quiet">{level(rating.settings)}</p>
+      <p className="quiet">
+        {rating.reps < 20 ? 'The bots adapt to you. The first 20 reps find your level quickly.'
           : 'The bots adapt, so that you win about 6 of 10 reps.'}
       </p>
     </div>

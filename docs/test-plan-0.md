@@ -19,7 +19,7 @@ Takes about 20 minutes, without the HUD part. Write results in the table at the 
    ```
 
 4. Open CS2, type `connect 127.0.0.1:27015` in the console and join a team.
-   **Expect:** an endless warmup, nobody else on the server, and no rounds. You can buy weapons anywhere.
+   **Expect:** one endless round, nobody else on the server, and no rounds. You can buy weapons anywhere.
 5. In another window, run `netstat -an | findstr 27015`. **Expect:** only `127.0.0.1:27015`, not `0.0.0.0:27015`.
 
 After changing the code, close the server window and run `scripts\deploy-spikes.ps1`. Your game can stay open.

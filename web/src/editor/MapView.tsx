@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type Ref as ReactRef } from 'react'
 import { api, type MapInfo } from '../api'
-import { allRefs, change, itemAt, itemsOf, place, same, shift, sideways, swingTo, yawTo, type Arena, type Bot, type Kind, type Mark, type Ref, type Side, type Zone } from './model'
+import { allRefs, change, itemAt, leaderOf, itemsOf, place, same, shift, sideways, swingTo, yawTo, type Arena, type Bot, type Kind, type Mark, type Ref, type Side, type Zone } from './model'
 import type { Point, Surface } from './surface'
 
 export type Tool = 'select' | Kind
@@ -223,7 +223,7 @@ export function MapView({ ref, map, surface, arena, arenaKey, refs, marks, floor
     const mark = marks.find(m => m.ref && same(m.ref, r))
     const here = surface.floorOf(item.pos[2]) === floor
     const name = r.kind === 'bot' ? (item as Bot).id : r.kind === 'spawn' ? `Player start ${r.index + 1}` : `Route zone ${r.index + 1}`
-    const className = `item ${r.kind}${on ? ' on' : ''}${here ? '' : ' away'}${mark ? ' marked' : ''}`
+    const className = `item ${r.kind}${r.kind === 'bot' && leaderOf(item as Bot) ? ' partner' : ''}${on ? ' on' : ''}${here ? '' : ' away'}${mark ? ' marked' : ''}`
     const body = (
       <g className="grab" onPointerDown={e => onItem(e, r)}>
         <title>{mark ? `${name}: ${mark.text}` : name}</title>
@@ -231,6 +231,7 @@ export function MapView({ ref, map, surface, arena, arenaKey, refs, marks, floor
         <circle className="hit" r="16" />
         <circle className="dot" r={r.kind === 'zone' ? 11 : 10} />
         {r.kind === 'zone' && <text dy="4.5">{r.index + 1}</text>}
+        {r.kind === 'spawn' && (arena.playerSpawns ?? []).length > 1 && <text dy="4.5">{r.index + 1}</text>}
         {r.kind === 'bot' && (item as Bot).stance === 'crouch' && <path className="low" d="M-4 -2 L0 2.5 L4 -2" />}
         {mark && <g className="alert" transform="translate(11 -11)"><circle r="7" /><text dy="4">!</text></g>}
       </g>
@@ -286,6 +287,10 @@ export function MapView({ ref, map, surface, arena, arenaKey, refs, marks, floor
       <svg ref={svg} className={tool === 'select' ? '' : free ? 'placing' : 'placing no'} role="application" aria-label="Map" onPointerDown={down} onPointerMove={move}
         onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { if (!drag.current) mouse.current = undefined }} onContextMenu={e => e.preventDefault()}>
         <g transform={`translate(${size.w / 2} ${size.h / 2}) scale(${v.zoom}) translate(${-v.x} ${v.y})`}><Ground map={map} floor={floor} /></g>
+        {(arena.botSpots ?? []).map(b => {
+          const leader = arena.botSpots!.find(l => l.id === leaderOf(b))
+          return leader && <path key={b.id} className="trade" d={`M${toScreen(leader.pos).join(' ')} L${toScreen(b.pos).join(' ')}`} />
+        })}
         {itemsOf(arena, 'zone').length > 0 && <path className="route" d={`M${path.join(' L')}`} />}
         {order.map(draw)}
       </svg>

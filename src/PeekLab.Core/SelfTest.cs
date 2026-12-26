@@ -43,6 +43,7 @@ public sealed partial class PeekLabPlugin
             _linesBefore = Lines();
             TellIfAny(slot, Start(slot, _testMode, []));
             Check(_session is not null, "the session started");
+            Check(!Game.IsWarmup(), "there is no warmup");
         }));
     }
 
@@ -69,6 +70,7 @@ public sealed partial class PeekLabPlugin
             TellIfAny(slot, Start(slot, _testMode, []));
             _testReps = _session?.Set.Arenas.Count ?? 0;
             Check(_session is not null, "the session started");
+            Check(!Game.IsWarmup(), "there is no warmup");
         }));
     }
 
@@ -260,7 +262,7 @@ public sealed partial class PeekLabPlugin
     {
         var (slot, results) = (_standIn, _session!.Results.ToList());
         _standIn = -1;
-        Check(_gaps.Max() < 1.5, $"next rep under 1.5 s: longest {_gaps.Max():F2} s, average {_gaps.Average():F2} s");
+        if (_gaps.Count > 0) Check(_gaps.Max() < 1.5, $"next rep under 1.5 s: longest {_gaps.Max():F2} s, average {_gaps.Average():F2} s");
         Check(results.Any(r => r.Outcome == RepOutcome.Success) && results.Any(r => r.Outcome == RepOutcome.Failure), "both sides win sometimes");
         Check(results.All(r => r.Peeks > 0), "a bot saw the player in every rep");
         var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();

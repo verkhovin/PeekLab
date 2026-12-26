@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ArenaSet, type Library, type Live, type Setting } from './api'
 import type { Act } from './App'
-import { baseValue, chosen, difficultyOf, key, mapName, presetsFor, ratingOf, readPlan, setsFor, toggle, usableChanges, type Plan } from './plan'
-import { SettingsPanel } from './SettingsPanel'
+import { activeChanges, baseValue, chosen, difficultyOf, follow, key, mapName, presetsFor, ratingOf, readPlan, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
+import { Field, SettingsPanel } from './SettingsPanel'
 
-// The number went up when My rating became the first choice.
-const saved = 'peeklab.plan.2'
+// The number went up when My rating and Custom became separate.
+const saved = 'peeklab.plan.3'
 
-interface Props { live: Live; library: Library; settings: Setting[]; weapons: string[]; act: Act }
+interface Props { live: Live; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void }
 
-export function Practice({ live, library, settings, weapons, act }: Props) {
+export function Practice({ live, library, settings, weapons, act, onMake }: Props) {
   const [plan, setPlan] = useState<Plan>(() => readPlan(localStorage.getItem(saved)))
   useEffect(() => localStorage.setItem(saved, JSON.stringify(plan)), [plan])
 
@@ -26,8 +26,8 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
   useEffect(() => {
     if (!choices) return
     const [preset, changes] = JSON.parse(choices) as [string | null, Plan['changes']]
-    setPlan(p => ({ ...p, preset, changes }))
-  }, [choices])
+    setPlan(p => follow(p, preset, changes, settings))
+  }, [choices, settings])
 
   const mode = game?.modes.find(m => m.id === plan.mode) ?? game?.modes[0]
   const map = game?.map ?? ''
@@ -35,6 +35,16 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
   const presets = presetsFor(library.presets, mode?.id ?? '')
   const preset = difficultyOf(plan, presets, ratings, mode?.id ?? '')
 
+  const rated = plan.rated && ratings !== undefined
+
+  if (live.server.nextMap) {
+    return (
+      <section className="empty">
+        <h1>{mapName(live.server.nextMap)} is loading</h1>
+        <p>You stay on the server. When your game has loaded the map, choose a team again.</p>
+      </section>
+    )
+  }
   if (!game || !mode) {
     return (
       <section className="empty">
@@ -60,15 +70,28 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
       return { ...p, changes: value === null ? rest : { ...rest, [name]: value } }
     })
   }
-  const setPreset = (id: string | null) => {
+  const setLevel = (id: string) => {
     if (isLive) void act(() => api.preset(id))
-    else setPlan(p => ({ ...p, preset: id }))
+    else setPlan(p => withLevel(p, presets.find(x => x.id === id)!))
   }
-  const resetAll = () => {
-    if (isLive) void act(() => api.reset(null))
-    else setPlan(p => ({ ...p, changes: {} }))
+  const setRated = (on: boolean) => {
+    if (!isLive) { setPlan(p => ({ ...p, rated: on })); return }
+    // The game forgets these changes while the rating is on, so they are sent again.
+    const back = Object.entries(usableChanges(plan.changes, mode.settings)).filter(([name]) => settings.find(s => s.name === name)?.affectsDifficulty)
+    void act(async () => {
+      await api.preset(on ? 'rating' : presets.find(p => p.id === plan.preset)?.id ?? 'normal')
+      if (!on) for (const [name, value] of back) await api.set(name, value)
+    })
   }
-  const start = () => act(() => api.startPractice(mode.id, arenas, preset?.id ?? null, usableChanges(plan.changes, mode.settings)))
+  const undo = (names: string[]) => {
+    if (isLive) void act(async () => { for (const name of names) await api.reset(name) })
+    else setPlan(p => ({ ...p, changes: Object.fromEntries(Object.entries(p.changes).filter(([name]) => !names.includes(name))) }))
+  }
+  // In a session these come from the game, so that a change in the chat shows up too.
+  const changes = usableChanges(isLive ? session.changes : activeChanges(plan, rated, settings), mode.settings)
+  const base = (name: string) => baseValue(name, mode.settings, preset)
+  const order = settings.filter(s => !s.affectsDifficulty && s.name in mode.settings)
+  const start = () => act(() => api.startPractice(mode.id, arenas, preset?.id ?? null, usableChanges(activeChanges(plan, rated, settings), mode.settings)))
 
   // Turning it off goes back to normal, unless that is endless too.
   const stay = () => session?.values.repeatCount !== '0' ? api.repeat(0)
@@ -94,7 +117,17 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
             ))}
           </section>
           <section aria-label="Arenas" className="arenas">
-            {sets.length === 0 && <p className="quiet">There are no {mode.name} arenas for {mapName(map)}. Import some in the Library, or start the server with another map.</p>}
+            {sets.length === 0
+              ? <div className="none">
+                  <p>There are no {mode.name} arenas for {mapName(map)} yet. Make your own, import some in the Library, or choose another map at the top.</p>
+                  <button className="main" onClick={() => onMake(map, mode.id)}>Make arenas for {mapName(map)}</button>
+                </div>
+              : <div className="order">
+                  {order.map(s => (
+                    <Field key={s.name} setting={s} weapons={weapons} value={changes[s.name] ?? base(s.name)} changed={s.name in changes}
+                      onChange={value => setChange(s.name, value === base(s.name) ? null : value)} onReset={() => setChange(s.name, null)} />
+                  ))}
+                </div>}
             {sets.map(set => (
               <ArenaGroup key={set.id} set={set} picked={picked} now={current && current.set === set.id ? current.id : undefined}
                 onToggle={keys => setPlan(p => toggle({ ...p, mode: mode.id }, sets, keys))} />
@@ -102,8 +135,8 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
           </section>
         </div>
         <SettingsPanel settings={settings} weapons={weapons} defaults={mode.settings} presets={presets} preset={preset}
-          mode={mode.name} rating={ratings && ratingOf(ratings, mode.id)} changes={usableChanges(plan.changes, mode.settings)}
-          base={name => baseValue(name, mode.settings, preset)} onChange={setChange} onPreset={setPreset} onResetAll={resetAll} />
+          mode={mode.name} rating={ratings && ratingOf(ratings, mode.id)} rated={rated} changes={changes}
+          base={base} onRated={setRated} onChange={setChange} onPreset={setLevel} onReset={undo} />
       </div>
       <footer className="play">
         {session
@@ -124,7 +157,7 @@ export function Practice({ live, library, settings, weapons, act }: Props) {
           : <>
               <div className="now">
                 <strong>{mode.name}</strong>
-                <span className="quiet">{hint ?? `${arenas.length} ${arenas.length === 1 ? 'arena' : 'arenas'}, ${preset?.name ?? 'no preset'}`}</span>
+                <span className="quiet">{hint ?? `${arenas.length} ${arenas.length === 1 ? 'arena' : 'arenas'}, ${rated ? 'My rating' : `Custom${preset ? `, ${preset.name}` : ''}`}`}</span>
               </div>
               <button className="main big" disabled={hint !== null} onClick={start}>Start practice</button>
             </>}

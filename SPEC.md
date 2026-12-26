@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.6, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default.
+Spec version: 0.7, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty.
 
 ## 1. What we are building
 
@@ -178,14 +178,16 @@ Field rules:
 - `directions` are `left` and `right` from the bot's own point of view.
 - `styles` are `wide` (step out and fight) and `jiggle` (step out and back).
 - `maxDistance` limits how far the bot moves from its spot.
+- `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot, on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 9 bots.
 - `weight` is how often the spot is picked compared with the others.
 - `jitterRadius` moves the bot slightly at random. Skip the shift if the new place is blocked.
 - `route` is an ordered list of `{ "pos": [x, y, z], "radius": n, "activates": ["botSpotId"] }`. Only Clear uses it.
 - `overrides` can replace any mode setting for this arena.
+- With several `playerSpawns`, each rep picks one at random. All of them share the same bots and route.
 
 Validation:
 
-- Reject a file with an unknown `formatVersion`, a duplicate ID, no player spawn, no bot spots, a minimum above its maximum, or a `route` entry pointing to a missing spot.
+- Reject a file with an unknown `formatVersion`, a duplicate ID, no player spawn, no bot spots, a minimum above its maximum, a `route` entry or an `afterDeathOf` pointing to a missing spot, or bots that wait for each other in a circle.
 - Unknown extra fields give a warning, not an error.
 - One bad file must never stop the others from loading.
 - Errors name the file, the arena and the field.
@@ -220,6 +222,8 @@ These numbers are starting guesses, not measured values. Keep them all in config
 Difficulty presets for v1: Easy, Normal, Hard. They change only reaction, aim error and swing timing. Normal is the same as the defaults. Hard is what milestone 2 used for everyone, which was too hard in play.
 
 A preset without `mode` works in every mode.
+
+Choosing a preset undoes the player's changes to the settings that it sets. Choosing the rating undoes every change that affects the difficulty.
 
 Preset example:
 
@@ -294,7 +298,8 @@ Requirements:
 
 - From death or clear to the next live rep should take under 1.5 seconds. Fast restarts matter more than any visual polish.
 - Map change, disconnect, plugin reload or an exception must always clean up bots, timers and injected input.
-- Stop CS2's normal round logic from ending the session. No round timer, no bomb, no automatic team balance.
+- Stop CS2's normal round logic from ending the session. No round timer, no bomb, no automatic team balance. No warmup either, because CS2 shows a notice all the time.
+- Every rep starts on a clean map: no blood, bullet marks or weapons on the ground.
 
 ## 8. Bot behaviour
 
@@ -374,9 +379,9 @@ A web page for everything around playing. It is dark, clear and made for a secon
 
 ### First version
 
-- **Server:** start and stop it, choose the map, and see whether it is stopped, starting, ready or failed. A failure shows one readable sentence and where the log is.
+- **Server:** start and stop it, choose the map, also while it runs, and see whether it is stopped, starting, ready or failed. A failure shows one readable sentence and where the log is.
 - **Join:** a button that opens CS2 and connects, plus the console command to copy.
-- **Practice:** choose a mode, one or more arenas and a preset, change settings, then start. While playing: next arena, previous arena, restart, repeat and stop.
+- **Practice:** choose a mode, one or more arenas and the difficulty, then start. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. While playing: next arena, previous arena, restart, repeat and stop.
 - **Library:** all arenas and presets, with import, export, copy and delete. The editor opens from here.
 
 Not in the first version: live statistics, installing and updating, and a log viewer. Stats stay in chat, and installing stays in scripts (section 13). The live link carries session events, so statistics can be added without changing the design.
@@ -395,6 +400,7 @@ Not in the first version: live statistics, installing and updating, and a log vi
 | `!stop` | End the session |
 | `!next`, `!prev` | Change arena |
 | `!restart` | Restart this rep |
+| `!map <name>` | Change the map. Everybody stays connected |
 | `!repeat <n>` | Repeat this arena n times. No number means endless |
 | `!set <setting> <value>` | Change a setting |
 | `!reset [setting]` | Back to the value of the preset or the mode. Without a name, all settings |
@@ -437,11 +443,13 @@ A 2D map seen from above, in the control panel. Creating a simple arena should t
 |---|---|---|
 | Player spawn | Click to place, drag to move, drag a handle to turn | Up and down angle |
 | Bot | The same | Stance, weight, random shift |
-| Swing | Drag an arrow out of the bot, to one side or both. Its length is the farthest the bot goes | Wide or jiggle, shortest and longest wait |
+| Swing | Drag an arrow out of the bot, to one side or both. Its length is the farthest the bot goes | Wide or jiggle, shortest and longest wait, and whether it waits for the death of another bot |
 | Route zone, for Clear | Click to place in order, drag the edge to resize | Which bots it activates |
 | Arena | | Name, author, setting overrides |
 
 Bots swing exactly sideways, so the arrow only goes left or right of where the bot looks.
+
+The side panel also says in words what happens in one rep of the arena.
 
 Also required:
 

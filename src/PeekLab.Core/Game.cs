@@ -1,6 +1,7 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Cvars;
+using CounterStrikeSharp.API.Modules.UserMessages;
 using CounterStrikeSharp.API.Modules.Utils;
 using PeekLab.Api;
 
@@ -132,6 +133,26 @@ internal static class Game
         23 => "weapon_mp5sd",
         _ => w.DesignerName,
     };
+
+    /// <summary>CS2 shows a notice during warmup and treats deaths differently.</summary>
+    public static bool IsWarmup() =>
+        Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault()?.GameRules?.WarmupPeriod == true;
+
+    /// <summary>Removes blood, bullet marks and everything that lies on the ground, for one player.</summary>
+    public static void CleanUp(CCSPlayerController player)
+    {
+        foreach (var weapon in Utilities.FindAllEntitiesByDesignerName<CBasePlayerWeapon>("weapon_").ToList())
+            if (weapon is { IsValid: true, OwnerEntity.IsValid: false }) weapon.Remove();
+        if (player.IsBot) return;
+        // The marks are drawn by the player's own game. This is the message that the engine has for it.
+        var message = UserMessage.FromId(ClearWorldDecals);
+        message.SetUInt("flagstoclear", AllButPermanent);
+        message.Send(player);
+    }
+
+    private const int ClearWorldDecals = 202;
+    // The same value that the engine sends to clean a body.
+    private const uint AllButPermanent = 0xFFFFFFFE;
 
     public static void Freeze(CCSPlayerPawn pawn, bool frozen)
     {

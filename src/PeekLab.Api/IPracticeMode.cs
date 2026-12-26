@@ -47,7 +47,7 @@ public sealed record RepRequest(
 public sealed record RepPlan(PlayerSpawn PlayerSpawn, IReadOnlyList<BotPlan> Bots);
 
 /// <param name="Swings">True needs swing data on the spot.</param>
-/// <param name="Waits">A swinging bot stays hidden until <see cref="IPracticeBot.Activate"/>.</param>
+/// <param name="Waits">A swinging bot stays hidden until <see cref="IPracticeBot.Activate"/>. The core does that for a partner when its leader dies.</param>
 public sealed record BotPlan(BotSpot Spot, bool Swings, bool Waits = false);
 
 public interface IRepContext

@@ -113,6 +113,21 @@
       ],
       "route": [],
       "overrides": {}
+    },
+    {
+      "id": "a-site-trade",
+      "name": "A site, two pairs that trade",
+      "playerSpawns": [
+        { "pos": [-792.2, -2326.3, -176.1], "yaw": 40.5, "pitch": 0.0 }
+      ],
+      "botSpots": [
+        { "id": "ramp-first", "pos": [327.4, -1572.9, -176], "yaw": -146.1, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 108 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "ramp-second", "pos": [352.6, -1610.2, -176], "yaw": -146.1, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide"], "minDelayMs": 150, "maxDelayMs": 500, "maxDistance": 153, "afterDeathOf": "ramp-first" }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "connector-first", "pos": [-525.6, -1145, -168], "yaw": -102.7, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 96 }, "weight": 1.0, "jitterRadius": 0.0 },
+        { "id": "connector-second", "pos": [-515.7, -1101.1, -168], "yaw": -102.7, "stance": "stand", "swing": { "directions": ["right"], "styles": ["wide"], "minDelayMs": 150, "maxDelayMs": 500, "maxDistance": 110, "afterDeathOf": "connector-first" }, "weight": 1.0, "jitterRadius": 0.0 }
+      ],
+      "route": [],
+      "overrides": {}
     }
   ]
 }

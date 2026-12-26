@@ -64,6 +64,8 @@ public class ArenaLoaderTests
     [InlineData("botSpots.0.swing.minDelayMs", "2000", "arenas[0].botSpots[0].swing.minDelayMs")]
     [InlineData("botSpots.0.swing.directions", "[\"up\"]", "arenas[0].botSpots[0].swing.directions")]
     [InlineData("botSpots.0.swing.styles", "[]", "arenas[0].botSpots[0].swing.styles")]
+    [InlineData("botSpots.0.swing.afterDeathOf", "\"nobody\"", "arenas[0].botSpots[0].swing.afterDeathOf")]
+    [InlineData("botSpots.0.swing.afterDeathOf", "\"a\"", "arenas[0].botSpots[0].swing.afterDeathOf")]
     [InlineData("route.0.activates", "[\"nobody\"]", "arenas[0].route[0].activates")]
     [InlineData("overrides.reactionMs", "-5", "arenas[0].overrides.reactionMs")]
     [InlineData("overrides.playerWeapon", "\"ak47; quit\"", "arenas[0].overrides.playerWeapon")]

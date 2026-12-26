@@ -11,6 +11,8 @@ export interface Server {
   address: string
   logPath: string
   maps: string[]
+  /** The map that is loading while the server keeps running. */
+  nextMap?: string
 }
 export interface Mode { id: string; name: string; description: string; settings: Values }
 export interface ArenaRef { set: string; arena: string }
@@ -116,6 +118,7 @@ export const api = {
   discardDraft: (id: string) => send('/api/editor/discard', { id }),
 
   startServer: (map: string) => send(`${local}/start`, { map }),
+  changeMap: (map: string) => send(`${local}/map`, { map }),
   stopServer: () => send(`${local}/stop`),
 
   startPractice: (mode: string, arenas: ArenaRef[], preset: string | null, settings: Values) =>

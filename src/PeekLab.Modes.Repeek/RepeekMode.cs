@@ -14,8 +14,8 @@ public sealed class RepeekMode : IPracticeMode
 
     public RepPlan PlanRep(RepRequest request) => new(
         request.Random.Pick(request.Arena.PlayerSpawns),
-        request.Random.PickSpots(request.Arena.BotSpots, request.Settings.BotCount, request.PreviousSpots)
-            .Select(spot => new BotPlan(spot, Swings: false)).ToList());
+        request.Random.PickSpots(request.Arena.Leaders(), request.Settings.BotCount, request.PreviousSpots).WithPartners(request.Arena)
+            .Select(spot => new BotPlan(spot, Swings: spot.IsPartner(), Waits: spot.IsPartner())).ToList());
 
     public void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill)
     {

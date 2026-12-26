@@ -77,6 +77,7 @@ public sealed partial class PeekLabPlugin
             if (command.Start is not { } start) return "The request has no practice in it.";
             return PanelPlayer() is { } slot ? Start(slot, start.Mode, start.Arenas, new(start.Preset, start.Settings)) : "Join the server first.";
         }
+        if (command.Action == PanelAction.Map) return ChangeMap(command.Name ?? "");
         if (_session is not { } session) return "No practice is running.";
         switch (command.Action)
         {
@@ -90,6 +91,17 @@ public sealed partial class PeekLabPlugin
             case PanelAction.Preset: return UsePreset(session.Slot, command.Name);
             default: return "This version of the plugin does not know that command. Run deploy.ps1.";
         }
+    }
+
+    /// <summary>Everybody stays connected and loads the new map.</summary>
+    private string? ChangeMap(string map)
+    {
+        // The name becomes part of a command, so nothing but a plain name may pass.
+        if (!ArenaLoader.IsId(map) || !Server.IsMapValid(map)) return $"The map {map} is not on this server.";
+        Stop("the map changes");
+        // The answer to the panel goes first.
+        AddTimer(0.2f, () => Server.ExecuteCommand($"changelevel {map}"));
+        return null;
     }
 
     /// <summary>The panel controls the running session, or else the only person on the server.</summary>

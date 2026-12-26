@@ -13,57 +13,65 @@ interface Props {
   /** The name of the mode, and the player's rating in it. */
   mode: string
   rating?: Rating
+  rated: boolean
   changes: Values
   base(name: string): string
+  onRated(rated: boolean): void
   onChange(name: string, value: string | null): void
-  onPreset(id: string | null): void
-  onResetAll(): void
+  onPreset(id: string): void
+  onReset(names: string[]): void
 }
 
 const difficulty = ['easy', 'normal', 'hard']
 const open = ['Weapons', 'Situation']
 
-export function SettingsPanel({ settings, weapons, defaults, presets, preset, mode, rating, changes, base, onChange, onPreset, onResetAll }: Props) {
-  const used = settings.filter(s => s.name in defaults)
-  const groups = [...new Set(used.map(s => s.group))].sort((a, b) => Number(open.includes(b)) - Number(open.includes(a)))
+export function SettingsPanel({ settings, weapons, defaults, presets, preset, mode, rating, rated, changes, base, onRated, onChange, onPreset, onReset }: Props) {
+  // The others are next to the arenas, because they are not about difficulty.
+  const used = settings.filter(s => s.name in defaults && s.affectsDifficulty)
   const levels = difficulty.flatMap(id => presets.filter(p => p.id === id && p.builtIn))
   const others = presets.filter(p => !levels.includes(p))
-  const rated = preset?.id === 'rating'
-  const count = Object.keys(changes).length
+  // What a level sets is directly below the levels, so that everybody sees what they do.
+  const skill = used.filter(s => [...levels, ...preset ? [preset] : []].some(p => s.name in p.settings))
+  const rest = used.filter(s => !skill.includes(s))
+  const groups = [...new Set(rest.map(s => s.group))].sort((a, b) => Number(open.includes(b)) - Number(open.includes(a)))
+  const changed = (list: Setting[]) => list.filter(s => s.name in changes).map(s => s.name)
+  const field = (s: Setting) => (
+    <Field key={s.name} setting={s} weapons={weapons} value={changes[s.name] ?? base(s.name)} changed={s.name in changes}
+      onChange={value => onChange(s.name, value === base(s.name) ? null : value)} onReset={() => onChange(s.name, null)} />
+  )
 
   return (
-    <section className="settings" aria-label="Difficulty and settings">
+    <section className="settings" aria-label="Difficulty">
       <h2>Difficulty</h2>
-      <div className="levels">
-        {rating && <button aria-pressed={rated} onClick={() => onPreset('rating')}>My rating</button>}
-        {levels.map(p => <button key={p.id} aria-pressed={preset === p} onClick={() => onPreset(p.id)}>{p.name}</button>)}
-      </div>
-      {rated && rating && <RatingPanel mode={mode} rating={rating} blocked={used.filter(s => s.affectsDifficulty && s.name in changes).map(s => s.label.toLowerCase())} />}
-      {(others.length > 0 || !preset) && (
-        <label className="field">Other preset
-          <select value={preset && others.includes(preset) ? preset.id : ''} onChange={e => onPreset(e.target.value || (levels[1]?.id ?? null))}>
-            <option value="">None</option>
-            {others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-        </label>
+      {rating && (
+        <div className="ways">
+          <button aria-pressed={rated} onClick={() => onRated(true)}><strong>My rating</strong><small>The bots adapt to you</small></button>
+          <button aria-pressed={!rated} onClick={() => onRated(false)}><strong>Custom</strong><small>You choose everything</small></button>
+        </div>
       )}
-      <div className="row">
-        <h2>Settings</h2>
-        {count > 0 && <button className="link" onClick={onResetAll}>Undo {count === 1 ? '1 change' : `${count} changes`}</button>}
-      </div>
-      {groups.map(group => {
-        const items = used.filter(s => s.group === group)
-        const changed = items.filter(s => s.name in changes).length
-        return (
-          <details key={group} open={open.includes(group)}>
-            <summary>{group}{changed > 0 && <span className="badge">{changed} changed</span>}</summary>
-            {items.map(s => (
-              <Field key={s.name} setting={s} weapons={weapons} value={changes[s.name] ?? base(s.name)} changed={s.name in changes}
-                onChange={value => onChange(s.name, value === base(s.name) ? null : value)} onReset={() => onChange(s.name, null)} />
-            ))}
-          </details>
-        )
-      })}
+      {rated && rating
+        ? <RatingPanel mode={mode} rating={rating} blocked={used.filter(s => s.name in changes).map(s => s.label.toLowerCase())} onFair={() => onRated(true)} />
+        : <>
+            <div className="row">
+              <h3>Bot skill</h3>
+              {preset && changed(skill).length > 0 && <button className="link" onClick={() => onReset(changed(skill))}>Back to {preset.name}</button>}
+            </div>
+            <div className="levels">
+              {[...levels, ...others].map(p => <button key={p.id} aria-pressed={preset === p} onClick={() => onPreset(p.id)}>{p.name}</button>)}
+            </div>
+            <p className="quiet">{preset ? `${preset.name} fills in these values. You can change each of them.` : 'A level fills in these values. You can change each of them.'}</p>
+            <div className="skill">{skill.map(field)}</div>
+            {groups.map(group => {
+              const items = rest.filter(s => s.group === group)
+              const count = changed(items).length
+              return (
+                <details key={group} open={open.includes(group)}>
+                  <summary>{group}{count > 0 && <span className="badge">{count} changed</span>}</summary>
+                  {items.map(field)}
+                </details>
+              )
+            })}
+          </>}
     </section>
   )
 }

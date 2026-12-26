@@ -176,6 +176,14 @@
                       "type": "number",
                       "minimum": 1,
                       "maximum": 1000
+                    },
+                    "afterDeathOf": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                      "description": "The ID of another bot spot. This bot only plays together with that one, and swings when that one dies"
                     }
                   },
                   "description": "Leave it out for a bot that does not move"

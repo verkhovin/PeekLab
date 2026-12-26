@@ -6,7 +6,7 @@ import type { Point, Surface } from './surface'
 
 export type Side = 'left' | 'right'
 export type Style = 'wide' | 'jiggle'
-export interface Swing { directions: Side[]; styles: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number }
+export interface Swing { directions: Side[]; styles: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number; afterDeathOf?: string | null }
 export interface Spawn { pos: Point; yaw: number; pitch?: number }
 export interface Bot { id: string; pos: Point; yaw: number; stance?: 'stand' | 'crouch'; swing?: Swing | null; weight?: number; jitterRadius?: number }
 export interface Zone { pos: Point; radius: number; activates?: string[] }
@@ -67,20 +67,75 @@ export function place(arena: Arena, kind: Kind, pos: Point): { arena: Arena; ref
   })
 }
 
+/** The bots of an arena, after a change to the names that partners wait for. */
+const rewire = (bots: Bot[], leader: (id: string) => string | undefined): Bot[] => bots.map(b => {
+  const old = b.swing?.afterDeathOf
+  if (!b.swing || !old || leader(old) === old) return b
+  return { ...b, swing: { ...b.swing, afterDeathOf: leader(old) ?? null } }
+})
+
+export const leaderOf = (bot: Bot) => bot.swing?.afterDeathOf ?? undefined
+
+/** The bots that this one can wait for. A circle would never start. */
+export function possibleLeaders(arena: Arena, bot: Bot): Bot[] {
+  const bots = arena.botSpots ?? []
+  const waitsFor = (from: Bot): boolean => {
+    let now: Bot | undefined = from
+    for (let i = 0; now && i <= bots.length; i++) {
+      if (now.id === bot.id) return true
+      now = bots.find(b => b.id === leaderOf(now!))
+    }
+    return false
+  }
+  return bots.filter(b => !waitsFor(b))
+}
+
+/** One arena for each player start, so that each can have its own bots. */
+export function splitStarts(arena: Arena, taken: string[]): Arena[] {
+  const used = new Set(taken)
+  return (arena.playerSpawns ?? []).map((spawn, i) => {
+    const id = i === 0 ? arena.id : freeName(`${arena.id}-2`, used)
+    used.add(id)
+    return { ...structuredClone(arena), id, name: i === 0 ? arena.name : `${arena.name}, start ${i + 1}`, playerSpawns: [structuredClone(spawn)] }
+  })
+}
+
+const some = (n: number, all: number, one: string, many: string) =>
+  n >= all ? (all === 1 ? `The ${one} plays` : all === 2 ? `Both ${many} play` : `All ${all} ${many} play`) : `${n} of ${all} ${many} ${n === 1 ? 'plays' : 'play'}, picked at random`
+
+/** What happens in one rep, in plain sentences. Without a known mode there is less to say. */
+export function describe(arena: Arena, mode: string, defaults: Record<string, string>): string[] {
+  const starts = arena.playerSpawns?.length ?? 0, bots = arena.botSpots ?? []
+  if (starts === 0 || bots.length === 0) return []
+  const value = (name: string) => Number(arena.overrides?.[name] ?? defaults[name] ?? 0)
+  const lines = [starts === 1 ? 'You begin at the player start.' : `You begin at 1 of ${starts} player starts, picked at random.`]
+  const leaders = bots.filter(b => !leaderOf(b)), partners = bots.length - leaders.length
+  if (mode === 'hold') {
+    const swing = leaders.filter(b => b.swing).length, still = leaders.length - swing
+    if (swing > 0) lines.push(`${some(Math.min(swing, value('botCount')), swing, 'bot', 'bots')}.`)
+    if (still > 0) lines.push(`${still === 1 ? '1 bot never plays' : `${still} bots never play`}, because Hold needs a swing.`)
+  } else if (mode === 'repeek') lines.push(`${some(Math.min(leaders.length, value('botCount')), leaders.length, 'bot', 'bots')}.`)
+  else if (mode === 'clear') lines.push(`${some(Math.max(1, Math.round(leaders.length * value('spotShare'))), leaders.length, 'bot', 'bots')}.`)
+  if (partners > 0) lines.push(partners === 1 ? '1 more bot swings when another one dies.' : `${partners} more bots swing when another one dies.`)
+  if (starts > 1) lines.push(`Every start has the same bots${(arena.route?.length ?? 0) > 0 ? ' and the same route' : ''}, so all of them should make sense from each start.`)
+  return lines
+}
+
 export function remove(arena: Arena, refs: Ref[]): Arena {
   const keep = <T>(kind: Kind, list: T[] | undefined) => (list ?? []).filter((_, index) => !refs.some(r => same(r, { kind, index })))
   const botSpots = keep('bot', arena.botSpots)
   const gone = (arena.botSpots ?? []).filter(b => !botSpots.includes(b)).map(b => b.id)
   return {
-    ...arena, playerSpawns: keep('spawn', arena.playerSpawns), botSpots,
+    ...arena, playerSpawns: keep('spawn', arena.playerSpawns), botSpots: rewire(botSpots, id => gone.includes(id) ? undefined : id),
     route: keep('zone', arena.route).map(z => z.activates?.some(a => gone.includes(a)) ? { ...z, activates: z.activates.filter(a => !gone.includes(a)) } : z),
   }
 }
 
 export function renameBot(arena: Arena, index: number, id: string): Arena {
   const old = arena.botSpots?.[index]?.id
+  const next = change(arena, { kind: 'bot', index }, { id })
   return {
-    ...change(arena, { kind: 'bot', index }, { id }),
+    ...next, botSpots: rewire(next.botSpots ?? [], l => l === old ? id : l),
     route: (arena.route ?? []).map(z => ({ ...z, activates: z.activates?.map(a => a === old ? id : a) ?? [] })),
   }
 }
@@ -140,7 +195,10 @@ export function paste(arena: Arena, clip: Clip, x: number, y: number, surface: S
     const pos = surface.closest(item.pos[0] + dx, item.pos[1] + dy, item.pos[2])
     if (!pos) return undefined
     const copy = { ...structuredClone(item), pos }
-    if (kind === 'bot') (copy as Bot).id = names.get((item as Bot).id)!
+    if (kind === 'bot') {
+      (copy as Bot).id = names.get((item as Bot).id)!
+      Object.assign(copy, rewire([copy as Bot], l => names.get(l) ?? (used.has(l) ? l : undefined))[0])
+    }
     // A zone wakes the copies, or the same bots when they were not copied.
     if (kind === 'zone') (copy as Zone).activates = ((item as Zone).activates ?? []).map(a => names.get(a) ?? a).filter(a => used.has(a))
     const added = add(next, kind, copy)
@@ -189,7 +247,7 @@ export interface Mark { isError: boolean; text: string; arena?: number; ref?: Re
 const fieldNames: Record<string, string> = {
   playerSpawns: 'Player starts', botSpots: 'Bots', route: 'Route', name: 'Name', id: 'Name', pos: 'Place', yaw: 'Direction', pitch: 'Up and down angle',
   radius: 'Size', weight: 'How often', jitterRadius: 'Random shift', minDelayMs: 'Shortest wait', maxDelayMs: 'Longest wait', maxDistance: 'Distance',
-  directions: 'Directions', styles: 'Swing', activates: 'Bots that it starts', arenas: 'Arenas',
+  directions: 'Directions', styles: 'Swing', activates: 'Bots that it starts', afterDeathOf: 'Waiting for a death:', arenas: 'Arenas',
 }
 
 /** Finds the item that a problem belongs to, and says it in the words of the page. */
@@ -201,6 +259,7 @@ export function toMark({ isError, field, message }: EditorIssue): Mark {
   const missing = message.includes('at least one entry') || message === 'is missing'
   const text = missing && last === 'playerSpawns' ? 'Add a player start.'
     : missing && last === 'botSpots' ? 'Add at least one bot.'
+    : message.startsWith('Hold needs a swing') ? `${message}.`
     : message.startsWith('Hold needs') ? 'Hold needs a bot that swings. Select a bot and drag an arrow out of its side.'
     : message.startsWith('Clear needs') ? 'Clear needs a route. Add the zones that the player walks through.'
     : /^arenas\[\d+\]$/.test(last) ? `${message}.` : `${fieldNames[last] ?? last} ${message}.`

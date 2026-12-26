@@ -6,11 +6,13 @@ export interface Plan {
   mode: string
   /** "set/arena". Null means that nothing was chosen yet, so all arenas count. */
   arenas: string[] | null
+  /** The bots follow the rating. The two fields below then wait until the player goes back to Custom. */
+  rated: boolean
   preset: string | null
   changes: Values
 }
 
-export const emptyPlan: Plan = { mode: '', arenas: null, preset: 'rating', changes: {} }
+export const emptyPlan: Plan = { mode: '', arenas: null, rated: true, preset: 'normal', changes: {} }
 
 export const key = (set: string, arena: string) => `${set}/${arena}`
 
@@ -20,7 +22,8 @@ export function readPlan(text: string | null): Plan {
     return {
       mode: typeof saved.mode === 'string' ? saved.mode : '',
       arenas: Array.isArray(saved.arenas) ? saved.arenas.filter(a => typeof a === 'string') : null,
-      preset: typeof saved.preset === 'string' ? saved.preset : null,
+      rated: saved.rated !== false,
+      preset: typeof saved.preset === 'string' ? saved.preset : 'normal',
       changes: typeof saved.changes === 'object' && saved.changes !== null ? saved.changes : {},
     }
   } catch {
@@ -52,11 +55,30 @@ export const ratingOf = (ratings: Ratings, mode: string) => ratings.modes[mode] 
 export const ratingPreset = (ratings: Ratings, mode: string): Preset =>
   ({ id: 'rating', name: 'My rating', settings: ratingOf(ratings, mode).settings, builtIn: true })
 
-/** The chosen difficulty. Normal takes the place of the rating when there is none. */
+/** The chosen difficulty. Normal takes the place of what does not exist any more. */
 export function difficultyOf(plan: Plan, presets: Preset[], ratings: Ratings | undefined, mode: string): Preset | undefined {
-  if (plan.preset !== 'rating') return presets.find(p => p.id === plan.preset)
-  return ratings ? ratingPreset(ratings, mode) : presets.find(p => p.id === 'normal')
+  if (plan.rated && ratings) return ratingPreset(ratings, mode)
+  return plan.preset === null ? undefined : presets.find(p => p.id === plan.preset) ?? presets.find(p => p.id === 'normal')
 }
+
+const split = (changes: Values, settings: Setting[]) => {
+  const hard = new Set(settings.filter(s => s.affectsDifficulty).map(s => s.name))
+  const part = (want: boolean): Values => Object.fromEntries(Object.entries(changes).filter(([name]) => hard.has(name) === want))
+  return { difficulty: part(true), other: part(false) }
+}
+
+/** What counts now. With the rating, changes to the difficulty only wait. */
+export const activeChanges = (plan: Plan, rated: boolean, settings: Setting[]): Values => rated ? split(plan.changes, settings).other : plan.changes
+
+/** Takes over what the running session uses, and keeps what waits for Custom. */
+export function follow(plan: Plan, preset: string | null, changes: Values, settings: Setting[]): Plan {
+  if (preset !== 'rating') return { ...plan, rated: false, preset, changes }
+  return { ...plan, rated: true, changes: { ...split(plan.changes, settings).difficulty, ...split(changes, settings).other } }
+}
+
+/** Choosing a level gives exactly that level, so earlier changes to its values go away. The game does the same. */
+export const withLevel = (plan: Plan, preset: Preset): Plan =>
+  ({ ...plan, rated: false, preset: preset.id, changes: Object.fromEntries(Object.entries(plan.changes).filter(([name]) => !(name in preset.settings))) })
 
 /** Points of a line graph. It covers at least 100 rating points, so that small changes look small. */
 export function graph(values: number[], width: number, height: number, edge = 6): { x: number; y: number }[] {

@@ -14,12 +14,15 @@ public sealed class HoldMode : IPracticeMode
     public ModeSettings Defaults { get; } = new() { BotCount = 4 };
 
     public string? Problem(ArenaDefinition arena) =>
-        arena.BotSpots.Any(s => s.Swing is not null) ? null : "Hold needs at least one bot spot with swing data";
+        arena.BotSpots.All(s => s.Swing is null) ? "Hold needs at least one bot spot with swing data"
+        : arena.BotSpots.FirstOrDefault(s => s.IsPartner() && arena.BotSpots.Any(l => l.Id == s.Swing!.AfterDeathOf && l.Swing is null)) is { } partner
+            ? $"Hold needs a swing on bot '{partner.Swing!.AfterDeathOf}', because '{partner.Id}' waits for it"
+        : null;
 
     public RepPlan PlanRep(RepRequest request) => new(
         request.Random.Pick(request.Arena.PlayerSpawns),
-        request.Random.PickSpots(request.Arena.BotSpots.Where(s => s.Swing is not null).ToList(), request.Settings.BotCount, request.PreviousSpots)
-            .Select(spot => new BotPlan(spot, Swings: true)).ToList());
+        request.Random.PickSpots(request.Arena.Leaders().Where(s => s.Swing is not null).ToList(), request.Settings.BotCount, request.PreviousSpots)
+            .WithPartners(request.Arena).Select(spot => new BotPlan(spot, Swings: true, Waits: spot.IsPartner())).ToList());
 
     public void OnTick(IRepContext rep, TimeSpan elapsed)
     {

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { itemAt, itemsOf, kindName, moveZone, renameBot, change, toId, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
+import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
 import type { Surface } from './surface'
 import { levelName } from './MapView'
 
@@ -16,7 +16,7 @@ export function ItemPanel({ arena, item, marks, surface, onChange, onSay }: Prop
     <>
       <h2>{item.kind === 'bot' ? 'Bot' : `${kindName[item.kind]} ${item.index + 1}`}</h2>
       {marks.map((m, i) => <p key={i} className={m.isError ? 'bad' : 'warn'}>{m.text}</p>)}
-      {item.kind === 'spawn' && <SpawnFields spawn={found as Spawn} set={set} />}
+      {item.kind === 'spawn' && <SpawnFields spawn={found as Spawn} all={itemsOf(arena, 'spawn').length} set={set} />}
       {item.kind === 'bot' && <BotFields arena={arena} bot={found as Bot} set={set} onSay={onSay} onRename={id => onChange(renameBot(arena, item.index, id))} />}
       {item.kind === 'zone' && (
         <ZoneFields arena={arena} zone={found as Zone} set={set}>
@@ -33,10 +33,10 @@ export function ItemPanel({ arena, item, marks, surface, onChange, onSay }: Prop
   )
 }
 
-function SpawnFields({ spawn, set }: { spawn: Spawn; set(fields: Partial<Spawn>): void }) {
+function SpawnFields({ spawn, all, set }: { spawn: Spawn; all: number; set(fields: Partial<Spawn>): void }) {
   return (
     <>
-      <p className="quiet">With several player starts, each rep picks one.</p>
+      <p className="quiet">{all === 1 ? 'Every rep begins here. With more player starts, each rep picks one at random.' : `1 in ${all} reps begins here. All player starts have the same bots.`}</p>
       {/* In the game, a positive angle looks down. */}
       <NumberField label="Looks up or down" unit="degrees up" value={-(spawn.pitch ?? 0)} min={-89} max={89} onChange={up => set({ pitch: up === 0 ? 0 : -up })} />
     </>
@@ -45,6 +45,9 @@ function SpawnFields({ spawn, set }: { spawn: Spawn; set(fields: Partial<Spawn>)
 
 function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bot; set(fields: Partial<Bot>): void; onRename(id: string): void; onSay(text: string): void }) {
   const swing = bot.swing
+  const leader = leaderOf(bot), leaders = possibleLeaders(arena, bot)
+  // A partner that comes after one and a half seconds is not a trade any more.
+  const wait = (id: string | null) => setSwing({ afterDeathOf: id, ...id !== null && !leader && { minDelayMs: 150, maxDelayMs: 500 }, ...id === null && { minDelayMs: 300, maxDelayMs: 1500 } })
   const setSwing = (fields: Partial<Swing>) => set({ swing: { ...swing!, ...fields } })
   const rename = (text: string) => {
     const id = toId(text)
@@ -62,15 +65,26 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
       {swing && (
         <>
           <Choice label="How" value={[...swing.styles].sort().join(',')} options={[['wide', 'Wide'], ['jiggle', 'Jiggle'], ['jiggle,wide', 'Mixed']]} onChange={s => setSwing({ styles: s.split(',') as Style[] })} />
+          {(leader || leaders.length > 0) && (
+            <Choice label="When" value={leader ? 'after' : 'own'} options={[['own', 'By itself'], ['after', 'When a bot dies']]} onChange={w => w === 'own' ? leader && wait(null) : !leader && wait(leaders[0]!.id)} />
+          )}
+          {leader && (
+            <>
+              <label className="field">Waits for
+                <select value={leader} onChange={e => wait(e.target.value)}>{[...new Set([leader, ...leaders.map(b => b.id)])].map(id => <option key={id} value={id}>{id}</option>)}</select>
+              </label>
+              <p className="quiet">When {leader} dies, this bot swings to trade the kill. It only plays in reps with {leader}, on top of the usual number of bots.</p>
+            </>
+          )}
           <NumberField label="Distance" unit="units" value={swing.maxDistance} min={1} max={1000} onChange={maxDistance => setSwing({ maxDistance })} />
           {/* The other one follows, so that they always fit. */}
           <NumberField label="Shortest wait" unit="ms" value={swing.minDelayMs} min={0} max={60000} whole onChange={n => setSwing({ minDelayMs: n, maxDelayMs: Math.max(n, swing.maxDelayMs) })} />
           <NumberField label="Longest wait" unit="ms" value={swing.maxDelayMs} min={0} max={60000} whole onChange={n => setSwing({ maxDelayMs: n, minDelayMs: Math.min(n, swing.minDelayMs) })} />
         </>
       )}
-      <NumberField label="How often" unit="times" value={bot.weight ?? 1} min={0.001} max={1000} onChange={weight => set({ weight })} />
+      {!leader && <NumberField label="How often" unit="times" value={bot.weight ?? 1} min={0.001} max={1000} onChange={weight => set({ weight })} />}
       <NumberField label="Random shift" unit="units" value={bot.jitterRadius ?? 0} min={0} max={128} onChange={jitterRadius => set({ jitterRadius })} />
-      <p className="quiet">2 times means that this place is picked twice as often as others. The shift moves the bot a little in every rep.</p>
+      <p className="quiet">{!leader && '2 times means that this place is picked twice as often as others. '}The shift moves the bot a little in every rep.</p>
     </>
   )
 }
@@ -79,7 +93,7 @@ const directions = (swing: Swing | null | undefined) => ['left', 'right'].filter
 function ZoneFields({ arena, zone, set, children }: { arena: Arena; zone: Zone; set(fields: Partial<Zone>): void; children: React.ReactNode }) {
   const active = zone.activates ?? []
   // Bots without a swing are always in place, so there is nothing to start.
-  const bots = (itemsOf(arena, 'bot') as Bot[]).filter(b => b.swing || active.includes(b.id))
+  const bots = (itemsOf(arena, 'bot') as Bot[]).filter(b => (b.swing && !leaderOf(b)) || active.includes(b.id))
   return (
     <>
       <NumberField label="Size" unit="units" value={zone.radius} min={1} max={10000} onChange={radius => set({ radius })} />
