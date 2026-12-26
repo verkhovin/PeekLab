@@ -22,12 +22,14 @@ internal sealed class Session
         public BotBrain Brain => brain;
         public BotSpot Spot => spot;
         public BotOutput Last { get; set; } = new(0, spot.Yaw, 0, 0, false, false);
+        /// <summary>When it last came to see the player, and how far away the crosshair was then.</summary>
+        public (double At, float Off)? Saw { get; set; }
         public string SpotId => spot.Id;
         public bool IsAlive => brain.State != BotState.Dead;
         public void Activate() => brain.Activate(rep.Now);
     }
 
-    private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan, IHud hud, int slot, bool counts) : IRepContext
+    private sealed class Rep(ArenaDefinition arena, ModeSettings settings, int seed, SeededRandom random, RepPlan plan, IHud hud, int slot, bool counts, bool again) : IRepContext
     {
         public ArenaDefinition Arena => arena;
         public ModeSettings Settings => settings;
@@ -36,6 +38,8 @@ internal sealed class Session
         public RepPlan Plan => plan;
         /// <summary>Whether the rating changes at the end.</summary>
         public bool Counts => counts;
+        /// <summary>The player restarted this rep, and knows where the bots are.</summary>
+        public bool Again => again;
         public List<Bot> Active { get; } = [];
         public IReadOnlyList<IPracticeBot> Bots => Active;
         public RepRecorder Recorder { get; set; } = new(0);
@@ -44,6 +48,7 @@ internal sealed class Session
         public int BotHits { get; set; }
         public double Now { get; set; }
         public string? KilledBy { get; set; }
+        public Death? Death { get; set; }
         public RouteTracker Route { get; } = new(arena.Route);
         public int ZonesEntered => Route.Entered;
         public PlayerSpawn Spawn => plan.PlayerSpawn;
@@ -69,6 +74,7 @@ internal sealed class Session
     private readonly SeededRandom _random;
     private readonly ArenaRotation _rotation;
     private readonly SessionMachine _machine = new();
+    private readonly StartKey _key = new();
     private readonly List<RepResult> _results = [];
     private readonly Dictionary<int, double> _respawnedAt = [];
 
@@ -77,7 +83,8 @@ internal sealed class Session
     private string[] _lastSpots = [];
     private int _settle, _tick;
     private double _endedAt = -1;
-    private bool _replaySeed;
+    private string _resultText = "";
+    private bool _replaySeed, _planAgain;
     private int _seed;
 
     /// <param name="settings">What the player chose. Read again for each rep.</param>
@@ -98,8 +105,8 @@ internal sealed class Session
         _log.LogInformation("Session started: slot {Slot}, mode {Mode}, set {Set}, seed {Seed}", slot, mode.Id, set.Id, seed);
     }
 
-    /// <summary>After each rep. The rating change is null when the rep did not count.</summary>
-    public event Action<RepResult, RatingChange?>? RepEnded;
+    /// <summary>After each rep. The rating change is null when the rep did not count. The last value is true for a restarted rep.</summary>
+    public event Action<RepResult, RatingChange?, bool>? RepEnded;
 
     public int Slot { get; }
     public ArenaSet Set => _choice.Set;
@@ -113,7 +120,7 @@ internal sealed class Session
         _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.SpotId, b.Brain.Sightings)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
-    /// <summary>Time from the end of the last rep to the start of the current one.</summary>
+    /// <summary>Time from the end of the last rep until the current one was ready for the player.</summary>
     public double LastGap { get; private set; }
 
     public void Start() => _machine.Load(Server.CurrentTime);
@@ -207,11 +214,10 @@ internal sealed class Session
                 if (before == SessionState.Result) _settle = 0;
                 TickLoading(player, now);
                 break;
-            case SessionState.Countdown:
-                HoldBots();
+            case SessionState.Ready:
+                TickReady(player, now);
                 break;
             case SessionState.Live:
-                if (before == SessionState.Countdown) GoLive(now);
                 TickLive(now);
                 if (_machine.State == SessionState.Live) ParkOthers();
                 break;
@@ -231,11 +237,11 @@ internal sealed class Session
             HoldBots();
             if (++_settle <= SettleTicks) return;
             if (Game.Pawn(Slot) is { } armed) Game.GiveKnife(player, armed);
-            var same = _lastArena == _rep!.Arena.Id;
-            _lastArena = _rep.Arena.Id;
-            _machine.Loaded(now, same);
-            if (_machine.State == SessionState.Live) GoLive(now);
-            else if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, true);
+            if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, true);
+            _lastArena = _rep!.Arena.Id;
+            LastGap = _endedAt < 0 ? 0 : now - _endedAt;
+            _key.Wait(now, Game.MoveKeys(player));
+            _machine.Loaded(now);
             return;
         }
 
@@ -263,17 +269,40 @@ internal sealed class Session
         _settle = 1;
     }
 
+    /// <summary>The player can look around and read the last result. The first step starts the rep.</summary>
+    private void TickReady(CCSPlayerController player, double now)
+    {
+        HoldBots();
+        ParkOthers();
+        // Somebody can still die here, for example with the kill command.
+        if (Game.Pawn(Slot) is null) { Reload(); return; }
+        // The pause is a good moment to change something, so it counts for this rep already.
+        if (Resolve(_rep!.Arena) != _rep.Settings || Counts(_rep.Again) != _rep.Counts)
+        {
+            _planAgain = true;
+            Reload();
+        }
+        else if (_key.Pressed(now, Game.MoveKeys(player)))
+        {
+            _machine.Begin(now);
+            GoLive(now);
+        }
+        else if (!Debug && _tick % 16 == 0) _hud.Flash(Slot, $"{_resultText}Move to start");
+    }
+
+    // In a replay the player knows where the bots are.
+    private bool Counts(bool again) => _settings.Counts && !again;
+
     /// <summary>Makes the plan once per rep. Loading can take several ticks.</summary>
     private void PlanRep()
     {
-        if (_rep is { Outcome: null, LiveSince: 0 }) return;
-        var arena = _replaySeed ? _rep!.Arena : _rotation.Advance(Resolve(_rep?.Arena).RepeatCount, Resolve(null).ShuffleArenas);
-        var avoid = _replaySeed || _lastArena != arena.Id ? [] : _lastSpots;
+        if (!_planAgain && _rep is { Outcome: null, LiveSince: 0 }) return;
+        var again = _replaySeed || (_planAgain && _rep!.Again);
+        var arena = _replaySeed || _planAgain ? _rep!.Arena : _rotation.Advance(Resolve(_rep?.Arena).RepeatCount, Resolve(null).ShuffleArenas);
+        var avoid = _replaySeed || _planAgain || _lastArena != arena.Id ? [] : _lastSpots;
         var plan = _replaySeed ? _rep!.Plan : null;
-        if (!_replaySeed) _seed = _random.NextSeed();
-        // In a replay the player knows where the bots are.
-        var counts = _settings.Counts && !_replaySeed;
-        _replaySeed = false;
+        if (!_replaySeed && !_planAgain) _seed = _random.NextSeed();
+        _replaySeed = _planAgain = false;
 
         var random = new SeededRandom(_seed);
         var settings = Resolve(arena);
@@ -281,7 +310,7 @@ internal sealed class Session
         var fresh = _mode.PlanRep(new(arena, settings, random, avoid));
         plan ??= fresh;
         if (plan.Bots.Count == 0) throw new InvalidOperationException($"Mode '{_mode.Id}' planned a rep without bots.");
-        _rep = new Rep(arena, settings, _seed, random, plan, _hud, Slot, counts);
+        _rep = new Rep(arena, settings, _seed, random, plan, _hud, Slot, Counts(again), again);
         _lastSpots = plan.Bots.Select(b => b.Spot.Id).ToArray();
     }
 
@@ -351,8 +380,15 @@ internal sealed class Session
     private void GoLive(double now)
     {
         var rep = _rep!;
-        if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
-        LastGap = _endedAt < 0 ? 0 : now - _endedAt;
+        if (Game.Pawn(Slot) is { } pawn)
+        {
+            Game.Freeze(pawn, false);
+            // Some shots may be gone from the pause.
+            Game.Reload(pawn);
+        }
+        foreach (var bot in rep.Active) bot.Brain.Start(now);
+        _resultText = "";
+        if (!Debug) _hud.Flash(Slot, " ");
         rep.LiveSince = rep.Now = now;
         rep.Recorder = new(now, rep.Active.Count);
         _log.LogInformation("Rep {Number}: arena {Arena}, spots {Spots}, seed {Seed}, gap {Gap:F2} s",
@@ -385,6 +421,7 @@ internal sealed class Session
                 var output = bot.Brain.Tick(new(now, Server.TickInterval, Game.Sees(pawn, eyes, head), Game.Sees(pawn, eyes, chest),
                     eyes, head, chest, Game.Position(pawn), Game.ToVec3(pawn.AbsVelocity), mayswing));
                 bot.Last = output;
+                if (bot.Brain.SeesPlayer && bot.Saw?.At != bot.Brain.SeesSince) bot.Saw = (bot.Brain.SeesSince, Game.OffAim(human, Game.Head(pawn)));
                 if (output.ResetToSpot) Game.Teleport(pawn, bot.Brain.Home, output.Pitch, output.Yaw);
                 if (!_driver.Apply(bot.Slot, output)) throw new InvalidOperationException("Lost control of a bot.");
                 visible |= bot.Brain.SeesPlayer;
@@ -422,10 +459,11 @@ internal sealed class Session
         var ratingText = rating is null ? "" : FormattableString.Invariant($"{_mode.DisplayName} {rating.Now.Value:F0} ({rating.By:+0;-0;0})");
         _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}. {Rating}",
             _results.Count, outcome, result.Duration.TotalSeconds, result.Kills, result.Bots, result.Peeks, result.Exposed.TotalSeconds, result.FirstBulletHits, result.FirstBullets, rep.BotHits, rep.BotShots, ratingText);
-        if (!Debug)
-            _hud.Flash(Slot, $"{(outcome == RepOutcome.Success ? "Success" : "You died")}\n" +
-                FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won") + (rating is null ? "" : $"\n{ratingText}"));
-        RepEnded?.Invoke(result, rating);
+        _resultText = $"{(outcome == RepOutcome.Success ? "Success" : rep.Death?.ToString() ?? "You died")}\n" +
+                FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won") + (rating is null ? "\n" : $"\n{ratingText}\n");
+        if (rep.Death is not null) _log.LogInformation("{Death}", rep.Death.ToString().Replace('\n', ' '));
+        if (!Debug) _hud.Flash(Slot, _resultText);
+        RepEnded?.Invoke(result, rating, rep.Again);
         _mode.OnRepEnded(rep, result);
     }
 
@@ -454,6 +492,9 @@ internal sealed class Session
         {
             var killer = Find(attacker);
             rep.KilledBy = killer?.SpotId;
+            if (killer?.Saw is { } saw)
+                rep.Death = new(killer.SpotId, killer.Spot.IsPartner() ? KillerMove.Traded : killer.Brain.Swings ? KillerMove.Swung : KillerMove.Held,
+                    rep.Now - saw.At, saw.Off, rep.Recorder.FirstShotSince(saw.At) - saw.At);
             _mode.OnPlayerDied(rep, killer);
         }
         else if (Find(victim) is { IsAlive: true } bot)

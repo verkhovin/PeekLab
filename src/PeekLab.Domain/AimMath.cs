@@ -24,6 +24,14 @@ public static class AimMath
     /// The movement keys closest to a world direction, as forward and left input of -1, 0 or 1.
     /// CS2 only moves in the 8 keyboard directions, relative to the view.
     /// </summary>
+    /// <summary>The angle between two view directions, in degrees.</summary>
+    public static float Between((float Pitch, float Yaw) a, (float Pitch, float Yaw) b)
+    {
+        const double rad = Math.PI / 180;
+        var cos = Math.Sin(a.Pitch * rad) * Math.Sin(b.Pitch * rad) + Math.Cos(a.Pitch * rad) * Math.Cos(b.Pitch * rad) * Math.Cos((a.Yaw - b.Yaw) * rad);
+        return (float)(Math.Acos(Math.Clamp(cos, -1, 1)) / rad);
+    }
+
     public static (float Forward, float Left) KeysToward(float worldYaw, float viewYaw)
     {
         var rel = MathF.Round(NormalizeYaw(worldYaw - viewYaw) / 45f) * 45f * MathF.PI / 180f;

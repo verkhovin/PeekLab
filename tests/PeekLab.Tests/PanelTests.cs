@@ -359,6 +359,24 @@ public sealed class PanelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Results_are_kept_for_each_arena()
+    {
+        ResultStore Results() => new(new() { DataDir = Path.Combine(_folder, "data") }, Microsoft.Extensions.Logging.Abstractions.NullLogger<ResultStore>.Instance);
+        using var plugin = await Ready();
+        await Say(plugin, new(Rep: new("hold", "s", "a", true, 1, 4, 4)));
+        await Say(plugin, new(Rep: new("hold", "s", "a", false, 1, 0, 4, new(new(976, 1), -24))));
+        await Say(plugin, new(Rep: new("hold", "s", "a", true, 1, 4, 4, Again: true)));
+        await Say(plugin, new(Rep: new("hold", "s", "b", true, 1, 4, 4)));
+        await Until(() => Results().View.Count == 2);
+        var store = Results();
+        Assert.Equal((2, "True False"), (store.View["s/a"].Reps, string.Join(' ', store.View["s/a"].Recent)));
+        for (var i = 0; i < 25; i++) store.Record(new("hold", "s", "a", true, 1, 4, 4));
+        Assert.Equal((27, 20, true), (Results().View["s/a"].Reps, Results().View["s/a"].Recent.Count, Results().View["s/a"].Recent.All(w => w)));
+        File.WriteAllText(Path.Combine(_folder, "data", "results.json"), """{ "s/a": { "reps": 5 } }""");
+        Assert.Empty(Results().View);
+    }
+
+    [Fact]
     public void Only_the_last_changes_are_kept()
     {
         var store = Store();

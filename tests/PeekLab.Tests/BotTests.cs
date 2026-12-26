@@ -258,6 +258,18 @@ public class BotTests
     }
 
     [Fact]
+    public void The_wait_before_a_swing_starts_with_the_rep()
+    {
+        // Placed at 0, and the player starts the rep after a long pause.
+        var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left)) { Now = 30 };
+        w.Brain.Start(30);
+        w.Run(0.19);
+        Assert.Equal(BotState.Hidden, w.Brain.State);
+        w.Run(0.3);
+        Assert.Equal(BotState.Swinging, w.Brain.State);
+    }
+
+    [Fact]
     public void Hidden_bot_fights_when_the_player_walks_up_to_it()
     {
         var w = new World(Exact, Swing(SwingStyle.Wide, Side.Left), waits: true) { Visible = true };

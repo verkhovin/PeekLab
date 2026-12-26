@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type ArenaSet, type Library, type Live, type Setting } from './api'
+import { api, type ArenaResults, type ArenaSet, type Library, type Live, type Setting } from './api'
 import type { Act } from './App'
-import { activeChanges, baseValue, chosen, difficultyOf, follow, key, mapName, presetsFor, ratingOf, readPlan, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
+import { activeChanges, baseValue, chosen, difficultyOf, follow, key, mapName, presetsFor, ratingOf, readPlan, resultText, setsFor, toggle, usableChanges, withLevel, type Plan } from './plan'
 import { Field, SettingsPanel } from './SettingsPanel'
 
 // The number went up when My rating and Custom became separate.
@@ -129,7 +129,7 @@ export function Practice({ live, library, settings, weapons, act, onMake }: Prop
                   ))}
                 </div>}
             {sets.map(set => (
-              <ArenaGroup key={set.id} set={set} picked={picked} now={current && current.set === set.id ? current.id : undefined}
+              <ArenaGroup key={set.id} set={set} picked={picked} results={live.results} now={current && current.set === set.id ? current.id : undefined}
                 onToggle={keys => setPlan(p => toggle({ ...p, mode: mode.id }, sets, keys))} />
             ))}
           </section>
@@ -166,7 +166,7 @@ export function Practice({ live, library, settings, weapons, act, onMake }: Prop
   )
 }
 
-function ArenaGroup({ set, picked, now, onToggle }: { set: ArenaSet; picked: Set<string>; now?: string; onToggle(keys: string[]): void }) {
+function ArenaGroup({ set, picked, results, now, onToggle }: { set: ArenaSet; picked: Set<string>; results: Record<string, ArenaResults>; now?: string; onToggle(keys: string[]): void }) {
   const keys = set.arenas.map(a => key(set.id, a.id))
   const all = keys.every(k => picked.has(k))
   return (
@@ -176,15 +176,18 @@ function ArenaGroup({ set, picked, now, onToggle }: { set: ArenaSet; picked: Set
         <button className="link" onClick={() => onToggle(keys)}>{all ? 'Choose none' : 'Choose all'}</button>
       </div>
       <ul>
-        {set.arenas.map((a, i) => (
-          <li key={a.id}>
-            <label className={now === a.id ? 'arena current' : 'arena'}>
-              <input type="checkbox" checked={picked.has(keys[i]!)} onChange={() => onToggle([keys[i]!])} />
-              <span>{a.name}</span>
-              <small>{now === a.id ? 'playing' : `${a.spots} spots`}</small>
-            </label>
-          </li>
-        ))}
+        {set.arenas.map((a, i) => {
+          const result = resultText(results[keys[i]!])
+          return (
+            <li key={a.id}>
+              <label className={now === a.id ? 'arena current' : 'arena'} title={result.long}>
+                <input type="checkbox" checked={picked.has(keys[i]!)} onChange={() => onToggle([keys[i]!])} />
+                <span>{a.name}</span>
+                <small>{result.short}</small>
+              </label>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

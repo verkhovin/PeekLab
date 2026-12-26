@@ -107,7 +107,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
         var seed = _nextSeed > 0 ? _nextSeed : Random.Shared.Next(1, int.MaxValue);
         _nextSeed = 0;
         var session = new Session(slot, mode, choice, seed, settings, _driver, _hud, Logger) { Debug = _debug.Contains(slot) };
-        session.RepEnded += (rep, rating) => Report(session, rep, rating);
+        session.RepEnded += (rep, rating, again) => Report(session, rep, rating, again);
         _session = session;
         _session.Start();
         Tell(slot, $"{mode.DisplayName}: {choice.Set.Name}. Use !stop to end, !restart to try the same rep again.");

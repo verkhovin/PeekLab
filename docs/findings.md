@@ -273,3 +273,5 @@ Measured on a real server on 26 December 2026.
 - **`changelevel` loads a map in about one second** on the server, and players stay connected. The game of the player needs longer. Bots are gone after it.
 - **Trades:** in 5 checks of the new arena, all 4 bots came into view each time. In the first check, one bot died without a shot from the player. That did not come back in the next 4. The log now says who did it.
 - A real map change with two sessions, one before and one after it, never brought the warmup back.
+- **Keys of a frozen player still arrive.** The button state changes while the player cannot move, so a rep can wait for a move key. Seen with a bot that its own AI controls, not yet with a person. Keys that BotController presses do not show up there.
+- **The next rep is ready 0.48 seconds after the last one ends.** Before, it was 0.98, with a countdown that is gone now.

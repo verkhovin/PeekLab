@@ -6,7 +6,7 @@ using PeekLab.Domain;
 namespace PeekLab.Panel;
 
 /// <summary>The backend's end of the live link. The newest connection counts.</summary>
-public sealed class PluginLink(LiveFeed live, RatingStore ratings, ILogger<PluginLink> log)
+public sealed class PluginLink(LiveFeed live, RatingStore ratings, ResultStore results, ILogger<PluginLink> log)
 {
     private static readonly TimeSpan ReplyLimit = TimeSpan.FromSeconds(5);
 
@@ -53,8 +53,8 @@ public sealed class PluginLink(LiveFeed live, RatingStore ratings, ILogger<Plugi
                 if (message.Reply is { } reply && _waiting.TryRemove(reply.Id, out var waiting)) waiting.TrySetResult(reply.Error);
                 if (message.Rep is not { } rep) continue;
                 live.Rep(rep);
-                if (rep.Rating is null) continue;
-                ratings.Record(rep.Mode, rep.Rating);
+                results.Record(rep);
+                if (rep.Rating is not null) ratings.Record(rep.Mode, rep.Rating);
                 live.Changed();
             }
         }

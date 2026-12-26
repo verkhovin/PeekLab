@@ -29,11 +29,12 @@ public static class PanelApi
         var (game, link, library, live) = (app.Services.GetRequiredService<GameServer>(), app.Services.GetRequiredService<PluginLink>(),
             app.Services.GetRequiredService<LibraryService>(), app.Services.GetRequiredService<LiveFeed>());
         var ratings = app.Services.GetRequiredService<RatingStore>();
+        var results = app.Services.GetRequiredService<ResultStore>();
         live.State = () =>
         {
             // The plugin connects a moment before the server counts as ready.
             var (view, state) = (game.View, link.State);
-            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View };
+            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View, results = results.View };
         };
         link.Content = () => library.ForPlugin(OnlyUser);
 

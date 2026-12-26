@@ -108,11 +108,11 @@ public sealed partial class PeekLabPlugin
     private int? PanelPlayer() =>
         _session?.Slot ?? (_standIn >= 0 ? _standIn : Utilities.GetPlayers().FirstOrDefault(p => p is { IsValid: true, IsBot: false, IsHLTV: false })?.Slot);
 
-    private void Report(Session session, RepResult rep, RatingChange? rating)
+    private void Report(Session session, RepResult rep, RatingChange? rating, bool again)
     {
         var origin = session.Origin(rep.ArenaId);
         _link?.Send(new(Rep: new(session.Mode.Id, origin.Set, origin.Id, rep.Outcome == RepOutcome.Success,
-            Math.Round(rep.Duration.TotalSeconds, 2), rep.Kills, rep.Bots, rating)));
+            Math.Round(rep.Duration.TotalSeconds, 2), rep.Kills, rep.Bots, rating, again)));
     }
 
     private void SendState()

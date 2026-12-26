@@ -4,6 +4,7 @@ using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.UserMessages;
 using CounterStrikeSharp.API.Modules.Utils;
 using PeekLab.Api;
+using PeekLab.Domain;
 
 namespace PeekLab.Core;
 
@@ -32,6 +33,13 @@ internal static class Game
         var eyes = Eyes(pawn);
         return eyes with { X = eyes.X + cos * forward, Y = eyes.Y + sin * forward };
     }
+
+    /// <summary>How far a player's crosshair is away from a point, in degrees.</summary>
+    public static float OffAim(CCSPlayerPawn pawn, Vec3 point) =>
+        AimMath.Between((pawn.EyeAngles.X, pawn.EyeAngles.Y), AimMath.AnglesTo(Eyes(pawn), point));
+
+    public static ulong MoveKeys(CCSPlayerController player) =>
+        (ulong)(player.Buttons & (PlayerButtons.Forward | PlayerButtons.Back | PlayerButtons.Moveleft | PlayerButtons.Moveright));
 
     public static Vec3 Chest(CCSPlayerPawn pawn) => Above(pawn, pawn.ViewOffset.Z - 16);
 
@@ -101,6 +109,11 @@ internal static class Game
         player.GiveNamedItem("item_assaultsuit");
         pawn.Health = pawn.MaxHealth;
         Utilities.SetStateChanged(pawn, "CBaseEntity", "m_iHealth");
+        Reload(pawn);
+    }
+
+    public static void Reload(CCSPlayerPawn pawn)
+    {
         foreach (var w in Weapons(pawn))
         {
             if (w.As<CCSWeaponBase>().VData is not { MaxClip1: > 0 } data) continue;

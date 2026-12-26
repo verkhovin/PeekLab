@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-server.ps1 -LinkFrom "C:\
 
 This makes a separate server folder that shares the big files with your game. Your game itself is not changed.
 
-Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press Start server, press Join, choose a team in the game, and press Start practice.
+Then double-click `PeekLab.cmd`. The control panel opens in your browser. Press Start server, press Join, choose a team in the game, and press Start practice. Each rep waits until you move.
 
 | Mode | What you do | Arenas |
 |---|---|---|
@@ -73,7 +73,7 @@ Playing also works in chat, and without the panel if you start the server with `
 
 C# modes are normal server plugins and can run any code on your PC, so only install ones you trust. Arenas, presets and packs are data and cannot run anything.
 
-The control panel listens only on your own PC, and other websites cannot use it. Your arenas, drafts, presets, ratings and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
+The control panel listens only on your own PC, and other websites cannot use it. Your arenas, drafts, presets, ratings, results and its secret are in `PeekLab-data` in your home folder. Do not share `secrets.json`.
 
 ## Licence
 

@@ -1,4 +1,4 @@
-import type { ArenaRef, ArenaSet, Preset, Ratings, Setting, Values } from './api'
+import type { ArenaRef, ArenaResults, ArenaSet, Preset, Ratings, Setting, Values } from './api'
 
 // What the player prepared on the Practice page. No React in here, so it is easy to test.
 
@@ -47,6 +47,17 @@ export function toggle(plan: Plan, sets: ArenaSet[], keys: string[]): Plan {
   const add = keys.some(k => !now.has(k))
   for (const k of keys) if (add) now.add(k); else now.delete(k)
   return { ...plan, arenas: [...now] }
+}
+
+/** How the last reps in an arena went, in words. */
+export function resultText(results: ArenaResults | undefined): { short: string; long: string } {
+  if (!results?.recent.length) return { short: 'not played', long: 'You have not played this arena yet.' }
+  const won = results.recent.filter(w => w).length, last = results.recent.length
+  return {
+    short: `${won} of ${last} won`,
+    long: last === 1 ? `You ${won ? 'won' : 'lost'} your only rep here.`
+      : `You won ${won} of ${results.reps > last ? `the last ${last}` : last} reps here.${results.reps > last ? ` You have played ${results.reps} in total.` : ''}`,
+  }
 }
 
 export const ratingOf = (ratings: Ratings, mode: string) => ratings.modes[mode] ?? ratings.start

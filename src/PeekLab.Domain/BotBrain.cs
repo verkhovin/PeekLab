@@ -27,6 +27,7 @@ public sealed class BotBrain
     private readonly IRandom _random;
     private readonly SightTracker _sight = new();
     private readonly TargetMemory _target;
+    private readonly double _madeAt;
 
     private float _pitch, _yaw;
     private (float Pitch, float Yaw)? _lastTarget;
@@ -41,6 +42,7 @@ public sealed class BotBrain
         if (plan.Swings && plan.Spot.Swing is null)
             throw new ArgumentException($"Spot '{plan.Spot.Id}' has no swing data.", nameof(plan));
         (_spot, _settings, _random, Home, _yaw) = (plan.Spot, settings, random, position, plan.Spot.Yaw);
+        _madeAt = now;
         _target = new(settings.TrackingDelayMs / 1000.0);
         Swings = plan.Swings;
         State = Swings ? BotState.Hidden : BotState.Holding;
@@ -54,6 +56,8 @@ public sealed class BotBrain
     public Vec3 Home { get; }
     public int Sightings => _sight.Count;
     public bool SeesPlayer => _sight.Visible;
+    /// <summary>When the current unbroken view of the player began.</summary>
+    public double SeesSince => _sight.VisibleSince;
     /// <summary>When the current reaction ends, or null when the bot does not see the player.</summary>
     public double? ReactsAt => _sight.Visible ? _sight.VisibleSince + _reaction : null;
     public bool IsOut => State is BotState.Swinging or BotState.Fighting or BotState.Returning && Swings;
@@ -63,6 +67,9 @@ public sealed class BotBrain
 
     /// <summary>How long the player has been in view without a break.</summary>
     public double InViewFor(double now) => _sight.Visible ? now - _sight.VisibleSince : 0;
+
+    /// <summary>The rep begins. The wait before the first swing starts now, and not when the bot was placed.</summary>
+    public void Start(double now) => _swingAt += now - _madeAt;
 
     /// <summary>Lets a waiting bot start to swing, after its usual random delay.</summary>
     public void Activate(double now)

@@ -27,7 +27,9 @@ public sealed partial class PeekLabPlugin
     private bool _restarted, _skipped, _checkingArenas, _blocked, _otherSide, _armed;
     private BotBrain? _standInBrain;
     private BotOutput _standInLast;
-    private double _repStart;
+    private double _repStart, _pauseSince;
+    private bool _waited, _letGo;
+    private readonly Dictionary<int, Vec3> _pausedAt = [];
     private readonly List<double> _gaps = [];
     private Listeners.OnMapStart? _afterMapChange;
 
@@ -110,6 +112,8 @@ public sealed partial class PeekLabPlugin
     private void TickSelfTest()
     {
         if (_standIn < 0 || _session is not { } session) return;
+        if (session.State == SessionState.Ready) TickPause(session);
+        else _pauseSince = 0;
         if (session.State != SessionState.Live)
         {
             if (_standInBrain is not null) _driver!.Apply(_standIn, _standInLast with { Forward = 0, Left = 0, Fire = false });
@@ -202,6 +206,33 @@ public sealed partial class PeekLabPlugin
         if (_standInLast.ResetToSpot) Game.Teleport(me, _standInBrain.Home, _standInLast.Pitch, _standInLast.Yaw);
         if (session.Arena!.Route.Count > 0 && !_standInBrain.SeesPlayer) WalkRoute(session.Arena.Route, Game.Position(me), now);
         _driver!.Apply(_standIn, _standInLast);
+    }
+
+    /// <summary>
+    /// Waits a moment as a person would, and much longer once. Then the bot's own AI may press keys. Keys that BotController
+    /// presses do not show up in the button state, so they cannot test this.
+    /// </summary>
+    private void TickPause(Session session)
+    {
+        var now = (double)Server.CurrentTime;
+        var enemies = session.Enemies.Select(e => (e.Slot, Pawn: Game.Pawn(e.Slot))).Where(e => e.Pawn is not null).ToList();
+        if (_pauseSince == 0)
+        {
+            (_pauseSince, _letGo) = (now, false);
+            _driver!.Attach(_standIn, 0, session.PlayerSpawn.Yaw, Stance.Stand);
+            foreach (var (slot, pawn) in enemies) _pausedAt[slot] = Game.Position(pawn!);
+        }
+        var pause = _waited || _testReps == int.MaxValue ? 0.5 : 4;
+        if (now - _pauseSince < pause) return;
+        if (!_letGo)
+        {
+            if (!_waited) Check(enemies.All(e => (Game.Position(e.Pawn!) - _pausedAt[e.Slot]).FlatLength < 5), "the rep waits for the player, and no bot moves");
+            (_waited, _letGo) = (true, true);
+            _driver!.Release(_standIn);
+        }
+        if (now - _pauseSince < pause + 15) return;
+        Check(false, "a move key starts the rep");
+        FinishArenaCheck();
     }
 
     /// <summary>Walks from zone to zone. Turns around at the end, in case a bot was missed.</summary>

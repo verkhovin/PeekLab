@@ -10,6 +10,7 @@ public sealed class RepRecorder(double start, int bots = 1)
 
     private double _exposed, _killTime, _firstBulletAt = double.NegativeInfinity;
     private bool _visible, _fired;
+    private readonly List<double> _shots = [];
     private int _peeks, _firstBullets, _firstHits, _kills, _headshots;
 
     public void Sighting()
@@ -27,11 +28,15 @@ public sealed class RepRecorder(double start, int bots = 1)
     /// <summary>Only the first bullet of each peek counts. Shots at a hidden bot do not.</summary>
     public void PlayerFired(double now)
     {
+        _shots.Add(now);
         if (!_visible || _fired) return;
         _fired = true;
         _firstBullets++;
         _firstBulletAt = now;
     }
+
+    /// <summary>The player's first shot at or after a moment, also when nobody was in view.</summary>
+    public double? FirstShotSince(double time) => _shots.Where(s => s >= time).Select(s => (double?)s).FirstOrDefault();
 
     public void PlayerHit(double now)
     {

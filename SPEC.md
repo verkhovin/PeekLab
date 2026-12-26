@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.7, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty.
+Spec version: 0.8, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena.
 
 ## 1. What we are building
 
@@ -283,20 +283,20 @@ Some arenas are harder than others, which moves the rating up and down with the 
 ## 7. Session flow
 
 ```
-Idle -> Loading -> Countdown -> Live -> Result -> (next rep) Loading
+Idle -> Loading -> Ready -> Live -> Result -> (next rep) Loading
                                   |
                                   +-> Stopped -> Idle
 ```
 
 - **Loading:** remove old bots, pick the arena, choose spots, spawn bots, place the player, reset health, ammo and utility.
-- **Countdown:** short freeze, 500 ms by default. Skipped when restarting the same arena.
+- **Ready:** the player stands still, can look around, and reads the last result. The rep starts when they press a move key, so every rep has a natural pause. A key that is still held from the last rep does not count. Bots do nothing until then. Settings changed in this pause already count for this rep.
 - **Live:** the mode is in control.
-- **Result:** record stats and show the outcome for about 400 ms.
+- **Result:** record stats and show the outcome. It stays on the screen in Ready. After a death it says which bot it was, whether it held, swung or traded, how long after seeing the player it killed them, how far away the crosshair was at first, and when the player fired.
 - **Stopped:** remove bots, restore server settings.
 
 Requirements:
 
-- From death or clear to the next live rep should take under 1.5 seconds. Fast restarts matter more than any visual polish.
+- From death or clear until the next rep is ready should take under 1.5 seconds. Fast restarts matter more than any visual polish.
 - Map change, disconnect, plugin reload or an exception must always clean up bots, timers and injected input.
 - Stop CS2's normal round logic from ending the session. No round timer, no bomb, no automatic team balance. No warmup either, because CS2 shows a notice all the time.
 - Every rep starts on a clean map: no blood, bullet marks or weapons on the ground.
@@ -381,7 +381,7 @@ A web page for everything around playing. It is dark, clear and made for a secon
 
 - **Server:** start and stop it, choose the map, also while it runs, and see whether it is stopped, starting, ready or failed. A failure shows one readable sentence and where the log is.
 - **Join:** a button that opens CS2 and connects, plus the console command to copy.
-- **Practice:** choose a mode, one or more arenas and the difficulty, then start. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. While playing: next arena, previous arena, restart, repeat and stop.
+- **Practice:** choose a mode, one or more arenas and the difficulty, then start. The difficulty is either **My rating**, without any settings, or **Custom**, with levels that fill in the settings below them. Each arena shows how many of the last 20 reps there were won. Restarted reps do not count. While playing: next arena, previous arena, restart, repeat and stop.
 - **Library:** all arenas and presets, with import, export, copy and delete. The editor opens from here.
 
 Not in the first version: live statistics, installing and updating, and a log viewer. Stats stay in chat, and installing stays in scripts (section 13). The live link carries session events, so statistics can be added without changing the design.

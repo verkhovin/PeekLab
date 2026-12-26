@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ArenaSet, Setting } from './api'
-import { activeChanges, baseValue, chosen, difficultyOf, emptyPlan, follow, graph, parse, presetsFor, readPlan, toggle, usableChanges, withLevel } from './plan'
+import { activeChanges, baseValue, chosen, difficultyOf, emptyPlan, follow, graph, resultText, parse, presetsFor, readPlan, toggle, usableChanges, withLevel } from './plan'
 
 const set = (id: string, ...arenas: string[]): ArenaSet =>
   ({ id, name: id, author: '', map: 'de_mirage', mode: 'hold', builtIn: false, arenas: arenas.map(a => ({ id: a, name: a, spots: 1, overrides: {} })) })
@@ -67,6 +67,13 @@ test('custom changes wait while the rating is on', () => {
 test('a level replaces changes to its own values only', () => {
   const plan = { ...emptyPlan, changes: { aim: '1', bots: '2' } }
   expect(withLevel(plan, { id: 'hard', name: 'Hard', settings: { aim: '0' }, builtIn: true })).toMatchObject({ rated: false, preset: 'hard', changes: { bots: '2' } })
+})
+
+test('results of an arena are short, and longer on hover', () => {
+  expect(resultText(undefined).short).toBe('not played')
+  expect(resultText({ reps: 1, recent: [false] })).toEqual({ short: '0 of 1 won', long: 'You lost your only rep here.' })
+  expect(resultText({ reps: 3, recent: [true, false, true] }).long).toBe('You won 2 of 3 reps here.')
+  expect(resultText({ reps: 57, recent: [true, false] }).long).toBe('You won 1 of the last 2 reps here. You have played 57 in total.')
 })
 
 test('the graph fills its box, and small changes look small', () => {

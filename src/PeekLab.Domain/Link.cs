@@ -66,4 +66,5 @@ public sealed record SessionInfo(
 
 public sealed record SessionArena(string Set, string Id, string Name);
 
-public sealed record RepReport(string Mode, string Set, string Arena, bool Won, double Seconds, int Kills, int Bots, RatingChange? Rating = null);
+/// <param name="Again">The player restarted this rep, and knew where the bots were.</param>
+public sealed record RepReport(string Mode, string Set, string Arena, bool Won, double Seconds, int Kills, int Bots, RatingChange? Rating = null, bool Again = false);

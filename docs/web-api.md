@@ -9,7 +9,7 @@ The page in `web/` uses only this. It is not stable yet.
 
 | Request | Body | Action |
 |---|---|---|
-| `GET /api/live` | | Server-sent events: `state` (everything about the server, the session and the ratings, at every change), `rep` (a finished rep), `library` (load the library again) |
+| `GET /api/live` | | Server-sent events: `state` (everything about the server, the session, the ratings, and the last 20 results of each arena, at every change), `rep` (a finished rep), `library` (load the library again) |
 | `GET /api/settings`, `GET /api/weapons` | | Names, labels and limits of all settings |
 | `POST /api/servers/local/start` | `{ map }` | Start the CS2 server |
 | `POST /api/servers/local/map` | `{ map }` | Change the map of the running server. Ends the session. Until the map has loaded, `server.nextMap` in the state has its name |

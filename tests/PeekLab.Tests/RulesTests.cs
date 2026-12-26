@@ -143,11 +143,13 @@ public partial class RulesTests
     {
         var s = new SessionMachine();
         s.Load(0);
-        s.Loaded(1, sameArena: false);
-        Assert.Equal(SessionState.Countdown, s.State);
-        s.Tick(1.4);
-        Assert.Equal(SessionState.Countdown, s.State);
-        s.Tick(1.5);
+        s.Begin(0.5);
+        Assert.Equal(SessionState.Loading, s.State);
+        s.Loaded(1);
+        // The player can take a long break.
+        Assert.True(s.Tick(4));
+        Assert.Equal(SessionState.Ready, s.State);
+        s.Begin(4);
         Assert.Equal(SessionState.Live, s.State);
         Assert.True(s.EndRep(5));
         Assert.False(s.EndRep(5));
@@ -155,15 +157,44 @@ public partial class RulesTests
         Assert.Equal(SessionState.Result, s.State);
         s.Tick(5.5);
         Assert.Equal(SessionState.Loading, s.State);
-        s.Loaded(5.6, sameArena: true);
-        Assert.Equal(SessionState.Live, s.State);
+        s.Loaded(5.6);
+        Assert.Equal(SessionState.Ready, s.State);
         s.Load(6);
         Assert.Equal(SessionState.Loading, s.State);
         s.Stop(6);
         Assert.Equal(SessionState.Idle, s.State);
-        s.Loaded(7, true);
+        s.Loaded(7);
+        s.Begin(7);
         Assert.False(s.EndRep(7));
         Assert.Equal(SessionState.Idle, s.State);
+    }
+
+    [Fact]
+    public void Only_a_key_that_goes_down_starts_a_rep()
+    {
+        var key = new StartKey();
+        key.Wait(10, held: 1);
+        Assert.False(key.Pressed(10.1, 1 | 2));  // reported late after the respawn
+        Assert.False(key.Pressed(11, 1 | 2));
+        Assert.False(key.Pressed(12, 1));
+        Assert.True(key.Pressed(13, 1 | 2));
+        key.Wait(20, held: 1);
+        Assert.False(key.Pressed(21, 0));
+        Assert.True(key.Pressed(22, 1));
+    }
+
+    [Fact]
+    public void A_death_is_explained()
+    {
+        Assert.Equal("ramp held the angle and killed you 640 ms after it saw you\nYour crosshair was 23 degrees away. You did not fire", new Death("ramp", KillerMove.Held, 0.64, 23.4f, null).ToString());
+        Assert.Contains("You fired after 400 ms", new Death("ramp", KillerMove.Traded, 0.64, 23.4f, 0.4).ToString());
+        var r = new RepRecorder(10);
+        r.PlayerFired(11);
+        r.PlayerFired(12);
+        Assert.Equal((11, 12, null), (r.FirstShotSince(10.5), r.FirstShotSince(12), r.FirstShotSince(12.5)));
+        Assert.Equal(90, AimMath.Between((0, 0), (0, -90)), 3);
+        Assert.Equal(20, AimMath.Between((0, 170), (0, -170)), 3);
+        Assert.Equal(30, AimMath.Between((10, 45), (-20, 45)), 3);
     }
 
     [Fact]

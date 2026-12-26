@@ -31,7 +31,10 @@ export interface Game { map: string; player: 'none' | 'noTeam' | 'ready'; modes:
 export interface Rating { value: number; reps: number; history: number[]; settings: Values }
 /** Modes without a rated rep are missing, and have the start rating. */
 export interface Ratings { start: Rating; modes: Record<string, Rating> }
-export interface Live { server: Server; game?: Game; ratings?: Ratings }
+/** Whether the last reps in an arena were won, oldest first. Reps counts all of them. */
+export interface ArenaResults { reps: number; recent: boolean[] }
+/** Results are by "set/arena". */
+export interface Live { server: Server; game?: Game; ratings?: Ratings; results: Record<string, ArenaResults> }
 
 export interface Setting {
   name: string
