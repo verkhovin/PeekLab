@@ -2,6 +2,8 @@
 
 Peek and aim practice for CS2, against bots on real maps. It runs on your own PC, is free and open source, and you can make your own arenas.
 
+**[Download PeekLab for Windows](https://github.com/verkhovin/PeekLab/releases/latest/download/PeekLab.zip)** (108 MB), then follow [Install](#install).
+
 ![The start page of PeekLab, with the three modes](docs/images/start.webp)
 
 ## What you can practise
@@ -27,7 +29,7 @@ You do not need to install anything else.
 
 ## Install
 
-1. Download the newest `PeekLab` zip from the [Releases page](https://github.com/verkhovin/PeekLab/releases), under Assets.
+1. Download [PeekLab.zip](https://github.com/verkhovin/PeekLab/releases/latest/download/PeekLab.zip). This is always the newest version. Older ones are on the [Releases page](https://github.com/verkhovin/PeekLab/releases).
 2. Right-click the zip, choose **Extract All**, and pick a folder that you keep.
 3. Open the new folder and double-click `PeekLab.exe`. Windows may warn you, because PeekLab has no paid certificate. If you trust it, choose **More info**, then **Run anyway**.
 

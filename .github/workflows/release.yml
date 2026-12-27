@@ -41,5 +41,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh run download "$GITHUB_RUN_ID" --name PeekLab
-          sha256sum PeekLab-*.zip
-          gh release create "$GITHUB_REF_NAME" PeekLab-*.zip --draft --verify-tag --title "PeekLab ${GITHUB_REF_NAME#v}" --generate-notes
+          # Always the same name, so that the link in the README gets the newest version.
+          mv PeekLab-*.zip PeekLab.zip
+          sha256sum PeekLab.zip
+          gh release create "$GITHUB_REF_NAME" PeekLab.zip --draft --verify-tag --title "PeekLab ${GITHUB_REF_NAME#v}" --generate-notes
