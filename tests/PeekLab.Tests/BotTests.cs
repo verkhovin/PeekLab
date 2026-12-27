@@ -240,46 +240,73 @@ public class BotTests
         Assert.NotEmpty(w.Shots);
     }
 
-    [Fact]
-    public void Jiggle_shows_itself_shortly_when_the_corner_is_far()
+    [Theory]
+    [InlineData("ak47", 2, 4)]
+    [InlineData("awp", 1, 1)]
+    public void Jiggle_shoots_a_few_bullets_and_hides(string weapon, int least, int most)
     {
-        var w = new World(Exact, Swing(SwingStyle.Jiggle, Side.Left) with { MaxDistance = 200 }) { VisibleFrom = 80 };
-        w.Run(0.4 + 1.5);
-        Assert.Single(w.Sightings);
+        var w = new World(Exact with { BotWeapon = weapon }, Swing(SwingStyle.Jiggle, Side.Left) with { MaxDistance = 200 }) { VisibleFrom = 80 };
+        for (var i = 0; i < 10; i++)
+        {
+            w.Shots.Clear();
+            w.Run(3, () => w.Brain.State == BotState.Swinging);
+            w.Run(3, () => w.Brain.State == BotState.Hidden);
+            Assert.Equal(BotState.Hidden, w.Brain.State);
+            Assert.InRange(w.Shots.Count, least, most);
+        }
         Assert.InRange(w.Farthest, 85, 125);
-        Assert.Empty(w.Shots);
+        Assert.All(w.ShotsAt, s => Assert.False(s.Crouch));
+        Assert.Empty(w.Warnings);
     }
 
     [Fact]
-    public void Jiggle_returns_without_shooting()
+    public void Jiggle_shoots_before_its_reaction_ends_but_never_blindly()
     {
-        var w = new World(Exact with { ReactionMs = 0, RepeekReactionMs = 0 }, Swing(SwingStyle.Jiggle, Side.Left)) { VisibleFrom = 10 };
+        var w = new World(Exact with { ReactionMs = 600 }, Swing(SwingStyle.Jiggle, Side.Left)) { VisibleFrom = 20 };
+        w.Run(3, () => w.Shots.Count > 0);
+        Assert.InRange(w.Shots[0] - w.Brain.SeesSince, 0.6 * 0.35, 0.6 * 0.6 + 2 * Dt);
+
+        // The player is not there.
+        w = new World(Exact, Swing(SwingStyle.Jiggle, Side.Left));
         w.Run(5);
         Assert.Empty(w.Shots);
-        Assert.InRange(w.Farthest, 8, 70);
+        Assert.True(w.Farthest > 60);
         Assert.Empty(w.Warnings);
     }
 
     [Fact]
-    public void Slide_shoots_and_crouches_back_into_cover_while_shooting()
+    public void Slide_turns_around_without_a_stop_and_crouches_only_at_speed()
     {
-        var w = new World(Exact with { SwingMinMs = 250, SwingMaxMs = 250 }, Swing(SwingStyle.Slide, Side.Left)) { VisibleFrom = 20 };
-        w.Run(3, () => w.Brain.IsSliding);
-        Assert.True(w.Brain.IsSliding);
-        // The first shot comes while it stands still, like in a wide swing.
-        Assert.False(w.ShotsAt[0].Crouch);
-        Assert.InRange(w.ShotsAt[0].Speed, 0, 60);
-        w.Run(3, () => w.Brain.State == BotState.Hidden);
-        var back = w.ShotsAt.Where(s => s.Crouch).ToList();
-        Assert.True(back.Count >= 2, $"{back.Count} shots on the way back");
-        Assert.True(back[^1].Away < back[0].Away - 15);
-        Assert.All(back, s => Assert.InRange(s.Speed, 0, 80));
-        Assert.All(w.ShotsAt, s => Assert.True(s.Away > 20));
-        Assert.Equal(BotState.Hidden, w.Brain.State);
-        Assert.InRange(w.Position.FlatLength, 0, 10);
-        w.Run(Dt);
-        Assert.False(w.Last.Crouch);
+        var w = new World(Exact with { SwingMinMs = 250, SwingMaxMs = 250 }, Swing(SwingStyle.Slide, Side.Left) with { MaxDistance = 120 }) { VisibleFrom = 20 };
+        for (var i = 0; i < 10; i++)
+        {
+            w.ShotsAt.Clear();
+            w.Run(3, () => w.Brain.State == BotState.Swinging);
+            // From full speed in one direction to the other, standing.
+            var (slow, crouchSpeed, crouchAt) = (0, 0f, 0f);
+            w.Run(3, () =>
+            {
+                if (w.Brain.IsSliding && !w.Last.Crouch && w.Velocity.FlatLength < 15) slow++;
+                if (w.Last.Crouch && crouchSpeed == 0) (crouchSpeed, crouchAt) = (-w.Velocity.Y, w.Position.FlatLength);
+                return w.Brain.State == BotState.Hidden;
+            });
+            Assert.InRange(slow, 0, 3);
+            Assert.InRange(crouchSpeed, 80, 160);
+            Assert.True(crouchAt > 35, $"{crouchAt}");
+            Assert.Contains(w.ShotsAt, s => s.Crouch);
+            Assert.True(w.ShotsAt.Count >= 3, $"{w.ShotsAt.Count} shots");
+            Assert.InRange(w.Position.FlatLength, 0, 12);
+        }
+        Assert.Equal(0, w.Resets);
         Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Slide_can_shoot_before_it_crouches()
+    {
+        var w = new World(Exact with { ReactionMs = 300 }, Swing(SwingStyle.Slide, Side.Left)) { VisibleFrom = 20 };
+        w.Run(3, () => w.Shots.Count > 0);
+        Assert.False(w.ShotsAt[0].Crouch);
     }
 
     [Theory]
@@ -288,7 +315,7 @@ public class BotTests
     [InlineData(2000, 1, 3)]
     public void Slide_shoots_in_bursts_that_are_shorter_far_away(float distance, int least, int most)
     {
-        var w = new World(Exact, Swing(SwingStyle.Slide, Side.Left) with { MaxDistance = 300 }) { VisibleFrom = 5, Player = new(distance, 0, 0) };
+        var w = new World(Exact with { SwingMinMs = 350, SwingMaxMs = 350 }, Swing(SwingStyle.Slide, Side.Left) with { MaxDistance = 300 }) { VisibleFrom = 5, Player = new(distance, 0, 0) };
         w.Run(40);
         var bursts = new List<int>();
         for (var i = 0; i < w.Shots.Count; i++)
@@ -380,14 +407,27 @@ public class BotTests
     }
 
     [Fact]
-    public void Slide_without_a_shot_is_a_normal_swing()
+    public void Slide_runs_home_when_the_player_hides_first()
     {
         var w = new World(Exact, Swing(SwingStyle.Slide, Side.Left)) { VisibleFrom = 20 };
-        w.Run(3, () => w.Brain.State == BotState.Fighting);
+        w.Run(3, () => w.Brain.IsSliding);
+        Assert.True(w.Brain.IsSliding);
         w.VisibleFrom = 1000;
         w.Run(3, () => { Assert.False(w.Last.Crouch); return w.Brain.State == BotState.Hidden; });
         Assert.Equal(BotState.Hidden, w.Brain.State);
         Assert.Empty(w.Shots);
+    }
+
+    [Fact]
+    public void Slide_that_meets_nobody_is_a_normal_swing()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Slide, Side.Left));
+        w.Run(3, () => w.Brain.State == BotState.Fighting);
+        Assert.Equal(BotState.Fighting, w.Brain.State);
+        w.Visible = true;
+        w.Run(1);
+        Assert.Equal(BotState.Fighting, w.Brain.State);
+        Assert.InRange(w.Shots[0] - w.Brain.SeesSince, 0.45, 0.45 + 2 * Dt);
     }
 
     [Theory]
@@ -405,7 +445,8 @@ public class BotTests
         {
             var state = w.Brain.State;
             if (w.Brain.IsSliding) slid = true;
-            if (state == BotState.Returning && before == BotState.Swinging) jiggled = true;
+            // It goes back by itself, while the player is still in view.
+            if (state == BotState.Returning && !w.Brain.IsSliding && before != state && w.VisibleFrom == 20) jiggled = true;
             // The player hides from a wide swing, so that the bot goes back.
             if (state == BotState.Fighting && w.Now - w.Brain.SeesSince > 2) { wide = true; w.VisibleFrom = 1000; }
             if (state == BotState.Hidden) w.VisibleFrom = 20;
@@ -423,7 +464,8 @@ public class BotTests
         var w = new World(Exact with { CrouchChance = chance }) { Visible = true };
         w.Run(0.5);
         Assert.False(w.Last.Crouch);
-        w.Run(0.5);
+        // It may stand up again with a later shot.
+        w.Run(0.5, () => w.Last.Crouch);
         Assert.Equal(crouches, w.Last.Crouch);
         w.Visible = false;
         w.Run(0.5);

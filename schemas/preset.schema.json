@@ -183,7 +183,7 @@
         },
         "endlessAmmo": {
           "type": "boolean",
-          "description": "Endless ammo"
+          "description": "Endless ammo, no reloading"
         },
         "playerWeapon": {
           "enum": [

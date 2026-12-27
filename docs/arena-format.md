@@ -71,7 +71,7 @@ A **swing**:
 | Field | Meaning |
 |---|---|
 | `directions` | `left`, `right` or both, as the bot sees it. Bots move exactly sideways from where they look |
-| `styles` | `wide` steps out and fights, `jiggle` steps out and back, `slide` steps out and crouches back while shooting. With several, the bot picks one each time |
+| `styles` | `wide` steps out and fights, `jiggle` steps out, shoots a few bullets and hides again, `slide` steps out, runs straight back and crouches at speed, shooting all the time. With several, the bot picks one each time |
 | `minDelayMs`, `maxDelayMs` | How long the bot waits after it was called |
 | `maxDistance` | The farthest it goes from its place |
 | `afterDeathOf` | Optional. The ID of another bot. This one only plays together with it, and swings when it dies |

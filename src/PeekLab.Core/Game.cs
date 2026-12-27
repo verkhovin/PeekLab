@@ -156,20 +156,17 @@ internal static class Game
         }
     }
 
-    /// <summary>Fills up the bullets outside the magazine of the gun in the hands.</summary>
-    public static void FillReserve(CCSPlayerPawn pawn)
+    /// <summary>Leaves half a magazine in the gun in the hands.</summary>
+    public static void HalveMagazine(CCSPlayerPawn pawn)
     {
-        if (Gun(pawn) is var (gun, data)) SetReserve(gun, data.PrimaryReserveAmmoMax);
+        if (Gun(pawn) is not var (gun, data)) return;
+        gun.Clip1 = data.MaxClip1 / 2;
+        Utilities.SetStateChanged(gun, "CBasePlayerWeapon", "m_iClip1");
     }
 
-    public static void EmptyReserve(CCSPlayerPawn pawn)
-    {
-        if (Gun(pawn) is var (gun, _)) SetReserve(gun, 0);
-    }
-
-    /// <summary>Bullets in the magazine, and whether all the others are there.</summary>
+    /// <summary>Bullets in the magazine, and whether it is full. The game may take the bullet of a shot after we filled it.</summary>
     public static (int Clip, bool Full)? Ammo(CCSPlayerPawn pawn) =>
-        Gun(pawn) is var (gun, data) ? (gun.Clip1, gun.ReserveAmmo[0] >= data.PrimaryReserveAmmoMax) : null;
+        Gun(pawn) is var (gun, data) ? (gun.Clip1, gun.Clip1 >= data.MaxClip1 - 1) : null;
 
     private static (CBasePlayerWeapon Gun, CCSWeaponBaseVData Data)? Gun(CCSPlayerPawn pawn) =>
         pawn.WeaponServices?.ActiveWeapon.Value is { IsValid: true } gun && gun.As<CCSWeaponBase>().VData is { MaxClip1: > 0 } data ? (gun, data) : null;

@@ -38,7 +38,8 @@ public sealed class StrafeMotion(Vec3 from, float worldYaw, float distance, doub
 
         if (State == Status.Moving)
         {
-            if (Travelled > _progress + 1f) (_progress, _progressAt) = (Travelled, now);
+            // It may start while the bot still moves the other way.
+            if (Travelled > _progress + 1f || speed < -StoppedSpeed) (_progress, _progressAt) = (Travelled, now);
             if (now - _progressAt > StuckAfter) { State = Status.Stuck; return (0, 0); }
             if (Travelled + speed * BrakeLead < distance)
                 return AimMath.KeysToward(worldYaw - Math.Clamp(drift * 5f, -45f, 45f), viewYaw, ref _carry);

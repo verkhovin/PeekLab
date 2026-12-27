@@ -187,10 +187,10 @@ public sealed partial class PeekLabPlugin
             _armed = true;
             var settings = session.Resolve(session.Arena);
             if (!Game.Holds(me, settings.PlayerWeapon) || !enemies.All(e => Game.Pawn(e.Slot) is { } p && Game.Holds(p, settings.BotWeapon))) Check(false, $"rep {_liveRep + 1}: everyone holds a gun");
-            Game.EmptyReserve(me);
+            Game.HalveMagazine(me);
             _clip = Game.Ammo(me)?.Clip;
         }
-        if (Game.Ammo(me) is var (clip, full) && clip < _clip)
+        if (Game.Ammo(me) is var (clip, full) && clip != _clip && _clip is not null)
         {
             _clip = null;
             var endless = session.Resolve(session.Arena!).EndlessAmmo;

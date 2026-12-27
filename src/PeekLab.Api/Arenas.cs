@@ -12,7 +12,7 @@ public enum Stance { Stand, Crouch }
 /// <summary>From the bot's own point of view.</summary>
 public enum Side { Left, Right }
 
-/// <summary>Wide: step out and fight. Jiggle: step out and straight back. Slide: step out, start to shoot, and crouch back into cover while shooting.</summary>
+/// <summary>Wide: step out and fight. Jiggle: step out, shoot a few bullets and hide again. Slide: step out, run straight back, and crouch at speed, while shooting.</summary>
 public enum SwingStyle { Wide, Jiggle, Slide }
 
 public sealed record ArenaSet(

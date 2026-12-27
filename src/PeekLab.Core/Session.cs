@@ -499,7 +499,7 @@ internal sealed class Session
         if (slot == Slot)
         {
             _rep!.Recorder.PlayerFired(Server.CurrentTime);
-            if (_rep.Settings.EndlessAmmo && Game.Pawn(slot) is { } pawn) Game.FillReserve(pawn);
+            if (_rep.Settings.EndlessAmmo && Game.Pawn(slot) is { } pawn) Game.Reload(pawn);
         }
         else if (Find(slot) is { } bot)
         {

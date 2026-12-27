@@ -30,7 +30,7 @@ public sealed record ModeSettings
     /// <summary>How long a wide swing goes on after the bot and the player see each other. Then the bot brakes and fights.</summary>
     public int SwingMinMs { get; init; } = 50;
     public int SwingMaxMs { get; init; } = 400;
-    /// <summary>The same for a jiggle. Then the bot goes back.</summary>
+    /// <summary>The same for a jiggle. Then the bot stops, shoots a few bullets and goes back.</summary>
     public int JiggleMinMs { get; init; } = 50;
     public int JiggleMaxMs { get; init; } = 150;
     public float JiggleChance { get; init; } = 0.2f;
@@ -43,7 +43,7 @@ public sealed record ModeSettings
     /// <summary>How often a bot steps to the side between two bursts.</summary>
     public float DodgeChance { get; init; } = 0.5f;
     public bool HeadshotOnly { get; init; }
-    /// <summary>The player never runs out of magazines, but still has to reload.</summary>
+    /// <summary>The magazine of the player stays full, so there is no reloading.</summary>
     public bool EndlessAmmo { get; init; } = true;
     public string PlayerWeapon { get; init; } = "ak47";
     public string BotWeapon { get; init; } = "ak47";
