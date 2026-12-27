@@ -67,6 +67,12 @@ More to read: [the web API](docs/web-api.md), [what we learned about CS2 and its
 
 Run `just test` before you send a change. If it touches the plugins, also run `just selftest` for each mode, and say what you could not test.
 
+## Make a release
+
+Push a tag such as `v0.1.0`. GitHub then builds and tests the zip and makes a draft on the Releases page, which nobody else can see. Download it, try it on a PC without developer tools, and publish the draft. To get only a zip, start the Release workflow by hand on the Actions page.
+
+After a CS2 update that breaks the plugins, change `versions.json` first.
+
 ## A mode of your own
 
 A mode is a CounterStrikeSharp plugin that implements [`IPracticeMode`](src/PeekLab.Api/IPracticeMode.cs) and registers itself. The mode chooses who plays in a rep and says when it is won. When bots swing and how they fight is not its business.
