@@ -1,20 +1,27 @@
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Modules.Utils;
+using Microsoft.Extensions.Logging;
 
 namespace PeekLab.Core;
 
 /// <summary>
 /// Keeps the right number of bots on the server. Bots are reused between reps, because adding one takes about a second.
 /// </summary>
-internal sealed class BotPool(int humanSlot)
+internal sealed class BotPool(int humanSlot, ILogger log)
 {
     // CS2 needs a moment to carry out bot commands.
     private const double Pause = 0.5;
+    // A last resort for when the game lets no bots in, see Game.AllowTeam for a reason that we know.
+    private const double NewRoundAfter = 2;
+    /// <summary>For tests: no bots join until a new round starts, as if the game refused them.</summary>
+    public static bool Refuse { get; set; }
     private static readonly string[] Cvars = ["bot_quota_mode", "bot_join_team", "bot_join_after_player", "bot_quota"];
 
     private readonly Dictionary<string, string> _before = [];
     private double _waitUntil;
+    private double _askedAt = -1;
+    private bool _newRound;
 
     private int _size;
 
@@ -28,7 +35,11 @@ internal sealed class BotPool(int humanSlot)
         if (now < _waitUntil) return null;
         var others = Game.Bots().Where(b => b.Slot != humanSlot).ToList();
         var good = others.Where(b => b.Team == team).ToList();
-        if (good.Count == count && others.Count == count) return good;
+        if (good.Count == count && others.Count == count)
+        {
+            (_askedAt, _newRound) = (-1, false);
+            return good;
+        }
 
         SaveCvars();
         _waitUntil = now + Pause;
@@ -41,7 +52,16 @@ internal sealed class BotPool(int humanSlot)
             Server.ExecuteCommand("bot_quota_mode normal");
             Server.ExecuteCommand("bot_join_after_player 0");
             Server.ExecuteCommand($"bot_join_team {(team == CsTeam.CounterTerrorist ? "ct" : "t")}");
-            Server.ExecuteCommand($"bot_quota {all + count - good.Count}");
+            if (_askedAt < 0) _askedAt = now;
+            var missing = count - good.Count;
+            if (now - _askedAt >= NewRoundAfter && !_newRound)
+            {
+                _newRound = true;
+                log.LogWarning("{Missing} of {Count} bots did not join. A new round starts. {Rules}", missing, count, Game.Describe());
+                Server.ExecuteCommand("mp_restartgame 1");
+                Refuse = false;
+            }
+            else if (!Refuse) Server.ExecuteCommand($"bot_quota {all + missing}");
         }
         return null;
     }

@@ -486,6 +486,33 @@ public sealed partial class PeekLabPlugin
         }));
     }
 
+    /// <summary>Clear fills the whole team, so the practice after it shows whether the game knows that those bots are gone.</summary>
+    [ConsoleCommand("peeklab_checkswitch", "Check that another mode can start during practice, and that practice starts when the game refuses bots, then quit")]
+    [CommandHelper(whoCanExecute: CommandUsage.SERVER_ONLY)]
+    public void CheckSwitchCommand(CCSPlayerController? player, CommandInfo cmd)
+    {
+        _standsStill = true;
+        AddTimer(8, () => AddStandIn(slot =>
+        {
+            _standIn = slot;
+            void Go(string mode) => TellIfAny(slot, Start(slot, mode, []));
+            Go("clear");
+            AddTimer(5, () => { CheckPlaces("in Clear"); Go("hold"); });
+            AddTimer(6.5f, () => { CheckPlaces("after the switch to Hold"); Go("repeek"); });
+            AddTimer(8, () => { CheckPlaces("after the switch to Re-peek"); Stop("the test goes on"); });
+            AddTimer(10, () => Go("hold"));
+            AddTimer(11.8f, () => { CheckPlaces("in Hold after a full team left"); Stop("the test goes on"); });
+            AddTimer(13, () => { BotPool.Refuse = true; Go("clear"); });
+            AddTimer(21, () => { CheckPlaces("when bots need a new round"); Stop("the test goes on"); });
+            AddTimer(23, () =>
+            {
+                Check(Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "all other bots are gone");
+                Logger.LogInformation("SELFTEST done: switch, {Failures} failed checks", _testFailures);
+                Server.ExecuteCommand("quit");
+            });
+        }));
+    }
+
     private void ComeBack() => AddStandIn(slot =>
     {
         _standIn = slot;

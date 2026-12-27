@@ -104,10 +104,12 @@ public sealed partial class PeekLabPlugin : BasePlugin
         // Looked up here, because BotController may load after this plugin.
         _driver ??= BotApi.Get() is { } api ? new BotControllerDriver(api) : throw new InvalidOperationException("BotController is not loaded.");
 
-        Stop("a new session starts");
+        var bots = Stop("a new session starts", keepBots: true);
         var seed = _nextSeed > 0 ? _nextSeed : Random.Shared.Next(1, int.MaxValue);
         _nextSeed = 0;
-        var session = new Session(slot, mode, choice, seed, settings, _driver, _hud, Logger) { Debug = _debug.Contains(slot) };
+        Session session;
+        try { session = new(slot, mode, choice, seed, settings, _driver, _hud, Logger, bots) { Debug = _debug.Contains(slot) }; }
+        catch { bots?.Clear(); throw; }
         session.RepEnded += (rep, rating, again) => Report(session, rep, rating, again);
         _session = session;
         _session.Start();
@@ -115,13 +117,14 @@ public sealed partial class PeekLabPlugin : BasePlugin
         return null;
     }
 
-    private void Stop(string reason)
+    private BotPool? Stop(string reason, bool keepBots = false)
     {
-        if (_session is not { } session) return;
+        if (_session is not { } session) return null;
         _session = null;
-        session.Stop(reason);
-        if (session.Results.Count == 0) return;
+        var bots = session.Stop(reason, keepBots);
+        if (session.Results.Count == 0) return bots;
         Tell(session.Slot, $"{session.Results.Count} reps. {string.Join(", ", session.Mode.Summarize(session.Results).Select(l => $"{l.Label}: {l.Value}"))}");
+        return bots;
     }
 
     private void OnTick()

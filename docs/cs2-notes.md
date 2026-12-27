@@ -24,6 +24,7 @@ Notes for people who work on the code. Measured in December 2026 with CS2 1.42.0
 - **A team has two more limits:** `MaxNumCTs`, and one player per spawn point of the map. The plugin raises the first and adds spawn points for the second.
 - `bot_add_ct` with a player on the server can also add a T bot. Use `bot_join_team` and `bot_quota`, and lower `bot_quota` when you kick a bot, or the server replaces it.
 - Bots do not join an empty server unless `bot_join_after_player` is 0.
+- **The game goes on counting kicked bots** (`NumCT`, `NumTerrorist` in the game rules) until somebody joins or a round starts. After 17 bots left a team with 17 spawn points, the team is "full", and `bot_quota` adds nobody and says nothing. Only `bot_add_ct` prints the reason. So PeekLab corrects the numbers before it adds bots, a new mode keeps the bots of the last one, and when no bots join for 2 seconds, a new round starts.
 - Adding a bot takes about a second, so bots are reused between reps. Bots that do not play wait under the map.
 - **A bot under the map must be frozen again on every tick,** because the spawn code undoes it. Otherwise it falls out of the world, and the errors slow the server to a halt.
 - **Do not give a gun and a knife in the same moment.** The game sometimes picks the knife, and a bot with a knife never shoots.

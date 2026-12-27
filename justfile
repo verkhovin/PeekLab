@@ -75,3 +75,8 @@ check-arenas mode="repeek":
 [windows]
 check-rejoin mode="repeek":
     & scripts/start-server.ps1 -CheckRejoin -Mode {{ mode }}
+
+# Check that another mode can start during practice, and that practice starts when the game lets no bots in
+[windows]
+check-switch:
+    & scripts/start-server.ps1 -CheckSwitch

@@ -93,12 +93,13 @@ internal sealed class Session
     private int _seed;
 
     /// <param name="settings">What the player chose. Read again for each rep.</param>
+    /// <param name="pool">The bots of the session before this one.</param>
     public Session(int slot, IPracticeMode mode, ArenaChoice choice, int seed, PlayerSettings settings,
-        IBotDriver driver, IHud hud, ILogger log)
+        IBotDriver driver, IHud hud, ILogger log, BotPool? pool = null)
     {
         (Slot, _mode, _choice, _settings, _driver, _hud, _log) = (slot, mode, choice, settings, driver, hud, log);
         var set = choice.Set;
-        _pool = new(slot);
+        _pool = pool ?? new(slot, log);
         _random = new(seed);
         _rotation = new(set.Arenas, _random);
         // Adding bots is slow, so all that any arena may need join at the start.
@@ -185,16 +186,18 @@ internal sealed class Session
         _settings.Resolve(_mode, arena);
 
     /// <summary>Ends the session and undoes everything it did to the server.</summary>
-    public void Stop(string reason)
+    /// <param name="keepBots">The bots stay for the next session, which gets the returned pool.</param>
+    public BotPool? Stop(string reason, bool keepBots = false)
     {
-        if (_machine.State == SessionState.Idle) return;
+        if (_machine.State == SessionState.Idle) return null;
         _machine.Stop(Server.CurrentTime);
         _driver.ReleaseAll();
         _line.Clear();
         if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
-        _pool.Clear();
+        if (!keepBots) _pool.Clear();
         if (Utilities.GetPlayerFromSlot(Slot) is { IsValid: true, PlayerPawn.IsValid: true } player) Game.CleanUp(player);
         _log.LogInformation("Session stopped: slot {Slot}, {Reason}, {Count} reps", Slot, reason, _results.Count);
+        return keepBots ? _pool : null;
     }
 
     /// <summary>
@@ -220,7 +223,11 @@ internal sealed class Session
         if (Utilities.GetPlayerFromSlot(Slot) is not { IsValid: true } player) return "The player left.";
         if (player.Team is not (CsTeam.Terrorist or CsTeam.CounterTerrorist)) return "You left your team.";
         var before = _machine.State;
-        if (!_machine.Tick(now)) return "The bots or the player could not be placed within 10 seconds.";
+        if (!_machine.Tick(now))
+        {
+            _log.LogWarning("Placing failed. {Rules}", Game.Describe());
+            return "The bots or the player could not be placed within 10 seconds.";
+        }
         if (_rep is not null) _rep.Now = now;
 
         switch (_machine.State)

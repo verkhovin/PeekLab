@@ -210,7 +210,13 @@ internal static class Game
     public static void AllowTeam(CsTeam team, int size)
     {
         var name = team == CsTeam.CounterTerrorist ? "info_player_counterterrorist" : "info_player_terrorist";
-        if (Rules() is { } rules) (rules.MaxNumCTs, rules.MaxNumTerrorists) = (Math.Max(rules.MaxNumCTs, size), Math.Max(rules.MaxNumTerrorists, size));
+        if (Rules() is { } rules)
+        {
+            (rules.MaxNumCTs, rules.MaxNumTerrorists) = (Math.Max(rules.MaxNumCTs, size), Math.Max(rules.MaxNumTerrorists, size));
+            // The game goes on counting kicked bots until somebody joins or a round starts. Then the team looks full, and nobody can join.
+            var players = Utilities.GetPlayers().Where(p => p is { IsValid: true, IsHLTV: false }).ToList();
+            (rules.NumCT, rules.NumTerrorist) = (players.Count(p => p.Team == CsTeam.CounterTerrorist), players.Count(p => p.Team == CsTeam.Terrorist));
+        }
         var spawns = Utilities.FindAllEntitiesByDesignerName<SpawnPoint>(name).ToList();
         for (var i = spawns.Count; i < size && spawns.Count > 0; i++)
         {
@@ -220,6 +226,11 @@ internal static class Game
             spawn.DispatchSpawn();
         }
     }
+
+    /// <summary>The state of the match, for the log.</summary>
+    public static string Describe() => Rules() is { } r
+        ? $"Game time {Server.CurrentTime:F0}, round since {r.RoundStartTime:F0}, match started: {r.HasMatchStarted}, warmup: {r.WarmupPeriod}, phase {r.GamePhase}, result {r.RoundWinStatus}, T {r.NumTerrorist} of {r.MaxNumTerrorists} ({r.NumSpawnableTerrorist} can spawn), CT {r.NumCT} of {r.MaxNumCTs} ({r.NumSpawnableCT} can spawn), bots {Bots().Count()}, quota {ReadCvar("bot_quota")}"
+        : "No rules";
 
     private static CCSGameRules? Rules() =>
         Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault()?.GameRules;
