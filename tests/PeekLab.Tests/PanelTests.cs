@@ -245,7 +245,7 @@ public sealed class PanelTests : IAsyncLifetime
         await Post($"{Local}/start", new { map = "de_mirage" });
         await Assert.ThrowsAsync<WebSocketException>(() => Plugin(version: "0"));
         await Until(() => View.Status == ServerStatus.Failed);
-        Assert.Contains("does not fit", View.Problem);
+        Assert.Contains("another version of PeekLab", View.Problem);
 
         using var plugin = await Ready();
         _game.Crash();

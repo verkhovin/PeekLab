@@ -13,11 +13,12 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [
 | `just dev` | Runs the panel and the web page, and reloads both when you edit | Windows, Linux |
 | `just test` | Unit tests of the C# code and the web page | Windows, Linux |
 | `just build` | Release build of everything, with all tests | Windows, Linux |
-| `just setup` | Creates the CS2 server from your installed game, or updates it | Windows |
+| `just setup` | Builds everything and creates the CS2 server from your installed game, or updates it. `-ServerDir <folder>` puts it somewhere else | Windows |
 | `just deploy` | Builds and copies to the CS2 server | Windows |
 | `just up` | Starts the built panel, like `PeekLab.cmd` | Windows |
 | `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
 | `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
+| `just package 0.1.0` | Makes the zip for players in `dist` | Windows |
 
 - `just dev` uses your own `PeekLab-data`, unless you add `--DataDir <folder>`. When an edit needs a restart of the panel, the CS2 server also stops. Changes to the plugins still need `just deploy`.
 - The two checks on the server write their results to the log. Look for `SELFTEST`.

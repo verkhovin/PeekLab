@@ -30,9 +30,9 @@ public sealed class Cs2Launcher(PanelOptions options) : IGameLauncher
     public string LogPath => Path.Combine(Csgo, "addons", "counterstrikesharp", "logs");
 
     public string? Problem =>
-        !File.Exists(Program) ? $"There is no CS2 server in {options.ServerDir}. Run scripts/setup-server.ps1 first."
+        !File.Exists(Program) ? $"There is no practice server in {options.ServerDir}. Close PeekLab and start Repair.cmd."
         : !File.Exists(Path.Combine(Csgo, "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "PeekLab.Core.dll"))
-            ? "PeekLab is not on the CS2 server yet. Run scripts/deploy.ps1 first."
+            ? "The practice server is not finished. Close PeekLab and start Repair.cmd."
         : null;
 
     public IReadOnlyList<string> Maps

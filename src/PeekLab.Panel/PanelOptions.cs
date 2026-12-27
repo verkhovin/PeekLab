@@ -20,7 +20,7 @@ public sealed class PanelOptions
     /// <summary>How long loading another map may take.</summary>
     public TimeSpan MapLimit { get; set; } = TimeSpan.FromMinutes(1);
 
-    /// <param name="note">The file in which scripts/server-folder.ps1 writes down the folder. It can be missing.</param>
+    /// <param name="note">The file in which scripts/common.ps1 writes down the folder. It can be missing.</param>
     public static string FindServer(string note)
     {
         var noted = File.Exists(note) ? File.ReadAllText(note).Trim() : "";

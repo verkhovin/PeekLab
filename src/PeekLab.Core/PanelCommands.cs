@@ -89,7 +89,7 @@ public sealed partial class PeekLabPlugin
             case PanelAction.Set: return Change(session.Slot, command.Name ?? "", command.Value ?? "");
             case PanelAction.Reset: return Reset(session.Slot, command.Name);
             case PanelAction.Preset: return UsePreset(session.Slot, command.Name);
-            default: return "This version of the plugin does not know that command. Run deploy.ps1.";
+            default: return "The server has another version of PeekLab. Close PeekLab and start Repair.cmd.";
         }
     }
 

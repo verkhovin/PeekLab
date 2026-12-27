@@ -38,8 +38,8 @@ build:
 
 # Create the CS2 server from your installed game, or update it after a CS2 update
 [windows]
-setup game="C:\\Program Files (x86)\\Steam\\steamapps\\common\\Counter-Strike Global Offensive":
-    & scripts/setup-server.ps1 -LinkFrom {{ quote(game) }}
+setup *options:
+    & scripts/setup-server.ps1 {{ options }}
 
 # Build and copy to the CS2 server
 [windows]
@@ -50,6 +50,11 @@ deploy:
 [windows]
 up:
     & scripts/start-panel.ps1
+
+# Make the zip for players, for example: just package 0.1.0
+[windows]
+package version:
+    & scripts/package.ps1 -Version {{ version }}
 
 # Play reps on the server without a person, for example: just selftest hold 50
 [windows]

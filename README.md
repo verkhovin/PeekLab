@@ -23,23 +23,21 @@ The built-in arenas are on Mirage.
 - CS2, on any drive
 - About 1 GB of free space on that drive. The practice server uses the big files of your game, so they are not copied
 
-There is no ready-made download yet, so for now PeekLab is built on your PC. For that you also need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node](https://nodejs.org) 22 or newer.
+You do not need to install anything else.
 
 ## Install
 
-1. Get the files: press **Code** on this page, then **Download ZIP**, and unpack it to a folder that you keep.
-2. Close CS2.
-3. Open PowerShell in that folder and run this. If your CS2 is somewhere else, change the path.
+1. Download the newest `PeekLab` zip from the [Releases page](https://github.com/verkhovin/PeekLab/releases), under Assets.
+2. Right-click the zip, choose **Extract All**, and pick a folder that you keep.
+3. Close CS2 and double-click `PeekLab.cmd`. Windows may warn you, because PeekLab has no paid certificate. If you trust it, choose **More info**, then **Run anyway**.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup-server.ps1 -LinkFrom "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive"
-```
+The first start finds your CS2 and sets up a separate practice server next to it. It downloads about 70 MB and usually takes a few minutes. Your game is not changed.
 
-This makes a separate server and does not change your game. The server goes into the folder `PeekLab-server`: in your user folder, or directly on the drive of CS2 if that is another one. To choose the folder yourself, add `-ServerDir "D:\Games\PeekLab-server"`. It has to be on the same drive as CS2. PeekLab remembers it.
+The server is in the folder `PeekLab-server`: in your user folder, or directly on the drive of CS2 if that is another one.
 
 ## Play
 
-1. Double-click `PeekLab.cmd`. The control panel opens in your browser. Keep the PeekLab window open while you play.
+1. Start `PeekLab.cmd`. The control panel opens in your browser. Keep the PeekLab window open while you play.
 2. Press Start below a mode, and press **Join** when the server is ready. CS2 opens and connects.
 3. Each rep waits until you move. Change arenas and settings in the browser, or type in the chat of the game.
 
@@ -62,7 +60,9 @@ This makes a separate server and does not change your game. The server goes into
 
 ## When something does not work
 
-- **After a CS2 update,** close CS2 and PeekLab and run the command from Install again. Your arenas and ratings stay. Some updates break the plugins that PeekLab needs. Then it only works again after PeekLab was updated too.
+- **After a CS2 update,** close CS2 and start PeekLab. It updates its server by itself. Some updates break the plugins that PeekLab needs. Then you have to wait for a new version of PeekLab.
+- **Something is broken:** close CS2 and PeekLab and double-click `Repair.cmd`. It sets up the server again. Your arenas and ratings stay.
+- **To update PeekLab,** download the new zip, unpack it to a new folder, and delete the old one. Your arenas and ratings stay.
 - **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw.
 
 ## Make and share arenas

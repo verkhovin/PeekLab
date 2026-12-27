@@ -9,10 +9,10 @@ param(
     [int]$Seed             # Repeat a session with the seed from the log
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'server-folder.ps1')
+. (Join-Path $PSScriptRoot 'common.ps1')
 if (-not $ServerDir) { $ServerDir = Get-ServerFolder }
 $exe = Join-Path $ServerDir 'game\bin\win64\cs2.exe'
-if (-not (Test-Path $exe)) { throw "No server in $ServerDir. Run setup-server.ps1 first." }
+if (-not (Test-Path $exe)) { throw "No server in $ServerDir. Run Repair.cmd." }
 $serverArgs = @('-dedicated', '-console', '-condebug', '-ip', '127.0.0.1', '-port', $Port, '-maxplayers', '64',
     '+sv_lan', '1', '+game_type', '0', '+game_mode', '0', '+map', $Map)
 if ($Seed) { $serverArgs += '+peeklab_seed', $Seed }
