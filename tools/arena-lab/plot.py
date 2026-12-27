@@ -61,7 +61,7 @@ def arenas(g, root, path):
         arrow(you["pos"], you["yaw"], "#4f4", 90)
         for b in a["botSpots"]:
             arrow(b["pos"], b["yaw"], "#f55", 60)
-            ax.text(b["pos"][0], b["pos"][1], f"{b['id']} {b['weight']:g}", color="w", fontsize=8)
+            ax.text(b["pos"][0], b["pos"][1], f"{b['id']} {b.get('chance', 1):g}", color="w", fontsize=8)
             if b["swing"]:
                 for d in b["swing"]["directions"]:
                     y = np.radians(b["yaw"] + (90 if d == "left" else -90)); m = b["swing"]["maxDistance"]

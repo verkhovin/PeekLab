@@ -1,6 +1,6 @@
 # Making arenas from pro matches
 
-This is the recipe behind the built-in Mirage arenas. Follow it to do another map. The tools are in `tools/arena-lab`.
+This is the recipe behind the built-in arenas on Mirage and Dust 2. Follow it to do another map. The tools are in `tools/arena-lab`.
 
 Expect most of the work in steps 4 and 6: choosing the situations, and looking at the results. The rest is commands.
 
@@ -71,6 +71,7 @@ Copy `plans/de_mirage.json` and change it. This is the part that needs somebody 
 | `mode`, `id`, `name` | As in the arena file |
 | `you.team`, `you.places` | Your side, and where you may be |
 | `you.yaw` | Only holds that look about this way, when one place has several |
+| `you.choice` | Only for Hold: 1 takes the second most used place, 2 the third. Use it when the most used one gives few bots |
 | `them.places` | Where the bots may be |
 | `route.from`, `via`, `to` | Only for Clear: the areas that the walk goes through |
 | `planted` | `true` for retakes and after the plant, `false` before it |
@@ -87,7 +88,7 @@ Choose situations like this:
 3. Add one retake and one after-plant situation per site.
 4. Leave out situations with few samples. The builder says how many there are.
 
-Mirage has 31: 11 for Re-peek, 13 for Hold and 7 for Clear.
+Mirage has 31: 11 for Re-peek, 13 for Hold and 7 for Clear. Dust 2 has 34: 12, 15 and 7.
 
 ## 5. Build and check
 
@@ -175,6 +176,8 @@ The bots do not copy this: a pro who survives a fight often moves. Half of them 
 - **Pros jump through windows.** The first route for the B retake went through the market window, where nobody can walk.
 - **Shutters and other moving parts** are missing in the model. On Mirage, the closed market window hid three bots from apartments. In matches somebody has usually broken it. We left market out of that arena.
 - **The model passed, the game did not.** The first sets had 0 problems in the model, but about a third of the arenas failed in the game. Most were views or steps that only just worked.
+- **The most used place to hold can look straight down a corridor.** On Dust 2, nobody can strafe into view of the back of B platform. The front of it works.
+- **Pros stand on boxes.** The game does not keep the player there, so such a place fails the check in the game. Look at the height of the start.
 - **The map model has no smokes**, so the matches show views that nobody had. Asking for several players hides most of this.
 - **Only the head and chest were tested for "hidden".** A shoulder, a foot or the gun gave the bot away. `geometry.shows()` tests the whole body.
 - **A swing was only tested from the exact place of the player.** Now it must also come into view after a step of 14 units. A plan entry can lower that with `moved` when too few swings are left.

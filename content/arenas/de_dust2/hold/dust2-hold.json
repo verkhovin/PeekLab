@@ -1,0 +1,2481 @@
+{
+  "formatVersion": 1,
+  "id": "dust2-hold",
+  "name": "Dust 2",
+  "author": "PeekLab",
+  "map": "de_dust2",
+  "mode": "hold",
+  "arenas": [
+    {
+      "id": "a-car",
+      "name": "Car: hold long",
+      "playerSpawns": [
+        {
+          "pos": [
+            1751.0,
+            2046.2,
+            3.1
+          ],
+          "yaw": -162.1,
+          "pitch": -2.8
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "long-corner",
+          "pos": [
+            1189.7,
+            1175.3,
+            0.2
+          ],
+          "yaw": 95.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "pit-plat",
+          "pos": [
+            974.3,
+            827.0,
+            1.3
+          ],
+          "yaw": 70.6,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "blue",
+          "pos": [
+            1064.0,
+            975.6,
+            -1.4
+          ],
+          "yaw": 84.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long",
+          "pos": [
+            1579.6,
+            1464.7,
+            0.7
+          ],
+          "yaw": 4.7,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 176
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-corner-2",
+          "pos": [
+            1501.8,
+            1214.1,
+            -9.3
+          ],
+          "yaw": 17.3,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 176
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-corner-3",
+          "pos": [
+            1455.3,
+            1048.0,
+            -7.7
+          ],
+          "yaw": 34.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 184
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "pit-plat-2",
+          "pos": [
+            1334.5,
+            686.9,
+            -30.5
+          ],
+          "yaw": 21.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 224
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "long-2",
+          "pos": [
+            1541.7,
+            1343.4,
+            0.5
+          ],
+          "yaw": 12.5,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 168
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "a-site",
+      "name": "A site: hold long and short",
+      "playerSpawns": [
+        {
+          "pos": [
+            1051.1,
+            3059.9,
+            131.4
+          ],
+          "yaw": -94.9,
+          "pitch": 4.4
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "cross",
+          "pos": [
+            1360.3,
+            2346.8,
+            18.9
+          ],
+          "yaw": 175.3,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 184
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long",
+          "pos": [
+            1549.0,
+            1647.7,
+            1.0
+          ],
+          "yaw": 153.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 176
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-corner",
+          "pos": [
+            1354.9,
+            1234.7,
+            -8.4
+          ],
+          "yaw": 132.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 112
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "pit-plat",
+          "pos": [
+            1420.6,
+            855.4,
+            -11.2
+          ],
+          "yaw": 104.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 112
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-corner-2",
+          "pos": [
+            1380.6,
+            1095.0,
+            -8.8
+          ],
+          "yaw": 125.1,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 112
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-2",
+          "pos": [
+            1479.5,
+            1832.1,
+            -8.7
+          ],
+          "yaw": 155.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 208
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "cross-2",
+          "pos": [
+            1441.5,
+            2164.7,
+            -9.1
+          ],
+          "yaw": 147.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 216
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "side-pit",
+          "pos": [
+            1608.5,
+            982.9,
+            1.0
+          ],
+          "yaw": 66.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 192
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "pit",
+      "name": "Pit: hold long doors",
+      "playerSpawns": [
+        {
+          "pos": [
+            1571.8,
+            586.3,
+            -61.4
+          ],
+          "yaw": 150.1,
+          "pitch": -5.1
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "blue",
+          "pos": [
+            799.8,
+            1006.7,
+            0.1
+          ],
+          "yaw": -65.5,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 184
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-doors",
+          "pos": [
+            794.0,
+            867.9,
+            -0.0
+          ],
+          "yaw": -101.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 296
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "a-car",
+          "pos": [
+            1663.9,
+            2215.0,
+            1.0
+          ],
+          "yaw": -122.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "a-car-2",
+          "pos": [
+            1642.5,
+            1807.4,
+            1.0
+          ],
+          "yaw": -44.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "side-pit",
+          "pos": [
+            1640.8,
+            874.3,
+            -9.5
+          ],
+          "yaw": -133.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "long-corner",
+      "name": "Long corner: hold long doors",
+      "playerSpawns": [
+        {
+          "pos": [
+            1563.2,
+            1460.4,
+            1.0
+          ],
+          "yaw": -141.6,
+          "pitch": 0.5
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "long-room",
+          "pos": [
+            539.1,
+            582.6,
+            1.4
+          ],
+          "yaw": -36.1,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-doors",
+          "pos": [
+            672.8,
+            825.6,
+            0.1
+          ],
+          "yaw": 100.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 224
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-corner",
+          "pos": [
+            1151.7,
+            1179.2,
+            0.3
+          ],
+          "yaw": 88.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "blue",
+          "pos": [
+            953.1,
+            1039.2,
+            0.5
+          ],
+          "yaw": 84.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "long-doors-2",
+          "pos": [
+            826.3,
+            937.6,
+            0.1
+          ],
+          "yaw": 88.5,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 168
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "side-pit",
+          "pos": [
+            1636.4,
+            979.2,
+            1.0
+          ],
+          "yaw": 61.1,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "pit",
+          "pos": [
+            1405.5,
+            414.9,
+            -133.4
+          ],
+          "yaw": 166.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "short",
+      "name": "Short: hold cat",
+      "playerSpawns": [
+        {
+          "pos": [
+            392.2,
+            1619.0,
+            10.8
+          ],
+          "yaw": -148.6,
+          "pitch": 1.6
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "cat",
+          "pos": [
+            127.5,
+            1501.1,
+            1.4
+          ],
+          "yaw": 85.8,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "cat-2",
+          "pos": [
+            -125.5,
+            1380.5,
+            -0.2
+          ],
+          "yaw": 86.5,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 208
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 2
+      }
+    },
+    {
+      "id": "ct-mid",
+      "name": "CT mid: hold mid doors",
+      "playerSpawns": [
+        {
+          "pos": [
+            -390.9,
+            2423.9,
+            -90.1
+          ],
+          "yaw": -92.2,
+          "pitch": -2.2
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "mid-doors",
+          "pos": [
+            -380.9,
+            1595.8,
+            -126.8
+          ],
+          "yaw": 52.6,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "mid-doors-2",
+          "pos": [
+            -459.0,
+            1504.4,
+            -125.6
+          ],
+          "yaw": 10.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 224
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "mid-corner",
+          "pos": [
+            -508.7,
+            534.1,
+            9.0
+          ],
+          "yaw": 160.6,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 216
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "top-mid",
+          "pos": [
+            -384.6,
+            292.8,
+            -0.5
+          ],
+          "yaw": 24.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 184
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "mid",
+          "pos": [
+            -382.6,
+            1050.8,
+            -66.3
+          ],
+          "yaw": 20.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "mid-2",
+          "pos": [
+            -382.6,
+            836.7,
+            -15.4
+          ],
+          "yaw": 25.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "mid-doors-3",
+          "pos": [
+            -280.4,
+            1763.2,
+            -102.1
+          ],
+          "yaw": 95.5,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "mid-corner-2",
+          "pos": [
+            -511.5,
+            470.0,
+            9.0
+          ],
+          "yaw": 154.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "ct",
+      "name": "CT spawn: hold mid and B doors",
+      "playerSpawns": [
+        {
+          "pos": [
+            -209.1,
+            2178.8,
+            -125.6
+          ],
+          "yaw": -119.8,
+          "pitch": 0.6
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "mid-doors",
+          "pos": [
+            -447.8,
+            1645.0,
+            -125.7
+          ],
+          "yaw": 36.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 168
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "mid-doors-2",
+          "pos": [
+            -342.3,
+            1857.7,
+            -120.2
+          ],
+          "yaw": 10.8,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-doors",
+          "pos": [
+            -1347.4,
+            2171.2,
+            2.1
+          ],
+          "yaw": -42.3,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-doors-2",
+          "pos": [
+            -1204.0,
+            2072.6,
+            13.7
+          ],
+          "yaw": 4.8,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "b-plat",
+      "name": "B plat: hold tunnels",
+      "playerSpawns": [
+        {
+          "pos": [
+            -1819.9,
+            2721.3,
+            32.6
+          ],
+          "yaw": -99.7,
+          "pitch": -0.1
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-default",
+          "pos": [
+            -1470.5,
+            2457.6,
+            -0.0
+          ],
+          "yaw": 146.7,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 120
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "big-box",
+          "pos": [
+            -1765.7,
+            2258.7,
+            -0.2
+          ],
+          "yaw": 132.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close",
+          "pos": [
+            -1710.4,
+            1944.1,
+            -3.1
+          ],
+          "yaw": 113.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-doors",
+          "pos": [
+            -1352.5,
+            2153.6,
+            2.0
+          ],
+          "yaw": 112.3,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-car",
+          "pos": [
+            -1691.1,
+            1764.7,
+            3.5
+          ],
+          "yaw": 99.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 176
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close-2",
+          "pos": [
+            -1874.2,
+            1904.9,
+            0.0
+          ],
+          "yaw": 127.8,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 192
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "big-box-2",
+          "pos": [
+            -1849.4,
+            2232.6,
+            -1.2
+          ],
+          "yaw": 40.1,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-default-2",
+          "pos": [
+            -1549.6,
+            2507.5,
+            1.9
+          ],
+          "yaw": 175.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "b-car",
+      "name": "Car: hold tunnels",
+      "playerSpawns": [
+        {
+          "pos": [
+            -1536.7,
+            1828.7,
+            0.0
+          ],
+          "yaw": 167.6,
+          "pitch": -1.8
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-close",
+          "pos": [
+            -1953.9,
+            1851.1,
+            10.8
+          ],
+          "yaw": -15.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close-2",
+          "pos": [
+            -2101.7,
+            1864.0,
+            1.8
+          ],
+          "yaw": 19.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-plat",
+          "pos": [
+            -1882.2,
+            2503.0,
+            28.2
+          ],
+          "yaw": -72.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 120
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-plat-2",
+          "pos": [
+            -1889.7,
+            2432.8,
+            19.3
+          ],
+          "yaw": -10.6,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-default",
+          "pos": [
+            -1632.8,
+            2638.2,
+            5.7
+          ],
+          "yaw": -102.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-default-2",
+          "pos": [
+            -1671.9,
+            2678.5,
+            8.7
+          ],
+          "yaw": -12.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "back-plat",
+          "pos": [
+            -1975.8,
+            2887.2,
+            31.5
+          ],
+          "yaw": -115.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-default-3",
+          "pos": [
+            -1648.7,
+            2823.6,
+            16.9
+          ],
+          "yaw": -79.3,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "b-window",
+      "name": "B window: hold tunnels",
+      "playerSpawns": [
+        {
+          "pos": [
+            -1369.6,
+            2729.4,
+            127.4
+          ],
+          "yaw": -60.4,
+          "pitch": 10.4
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "tunnel-exit",
+          "pos": [
+            -1963.0,
+            1667.9,
+            32.6
+          ],
+          "yaw": 16.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-doors",
+          "pos": [
+            -1331.2,
+            2175.4,
+            2.2
+          ],
+          "yaw": 115.3,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "big-box",
+          "pos": [
+            -1850.6,
+            2270.0,
+            0.6
+          ],
+          "yaw": 102.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "window",
+          "pos": [
+            -1405.0,
+            2536.0,
+            3.1
+          ],
+          "yaw": 77.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 176
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-site",
+          "pos": [
+            -1958.3,
+            2212.0,
+            -1.7
+          ],
+          "yaw": -9.7,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 200
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-default",
+          "pos": [
+            -1672.9,
+            2476.2,
+            9.2
+          ],
+          "yaw": 86.7,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "b-doors",
+      "name": "Outside B: hold B doors",
+      "playerSpawns": [
+        {
+          "pos": [
+            -984.4,
+            2355.6,
+            -40.6
+          ],
+          "yaw": -153.2,
+          "pitch": -3.4
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "tunnel-exit",
+          "pos": [
+            -1981.0,
+            1753.4,
+            31.6
+          ],
+          "yaw": 3.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 184
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-car",
+          "pos": [
+            -1435.6,
+            2069.9,
+            2.9
+          ],
+          "yaw": 1.8,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 104
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close",
+          "pos": [
+            -1709.7,
+            1914.6,
+            -1.1
+          ],
+          "yaw": -9.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-site",
+          "pos": [
+            -2007.4,
+            2014.0,
+            -0.8
+          ],
+          "yaw": 10.1,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-close-2",
+          "pos": [
+            -2153.6,
+            1964.1,
+            4.1
+          ],
+          "yaw": 31.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 168
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-site-2",
+          "pos": [
+            -1852.8,
+            2071.3,
+            -4.3
+          ],
+          "yaw": -3.5,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 152
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "a-site-trade",
+      "name": "Long: two pairs that trade",
+      "playerSpawns": [
+        {
+          "pos": [
+            1751.0,
+            2046.2,
+            3.1
+          ],
+          "yaw": -162.1,
+          "pitch": -2.8
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "long-corner",
+          "pos": [
+            1189.7,
+            1175.3,
+            0.2
+          ],
+          "yaw": 95.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "pit-plat",
+          "pos": [
+            974.3,
+            827.0,
+            1.3
+          ],
+          "yaw": 70.6,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "blue",
+          "pos": [
+            1064.0,
+            975.6,
+            -1.4
+          ],
+          "yaw": 84.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "long-corner-trade",
+          "pos": [
+            1169.2,
+            1137.2,
+            -0.2
+          ],
+          "yaw": 95.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 200,
+            "maxDelayMs": 1800,
+            "maxDistance": 128,
+            "afterDeathOf": "long-corner"
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "pit-plat-trade",
+          "pos": [
+            939.7,
+            801.0,
+            5.5
+          ],
+          "yaw": 70.6,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 200,
+            "maxDelayMs": 1800,
+            "maxDistance": 144,
+            "afterDeathOf": "pit-plat"
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "blue-trade",
+          "pos": [
+            1034.3,
+            918.2,
+            -0.4
+          ],
+          "yaw": 84.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 200,
+            "maxDelayMs": 1800,
+            "maxDistance": 152,
+            "afterDeathOf": "blue"
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 2
+      }
+    },
+    {
+      "id": "b-site-trade",
+      "name": "B site: two pairs that trade",
+      "playerSpawns": [
+        {
+          "pos": [
+            -1536.7,
+            1828.7,
+            0.0
+          ],
+          "yaw": 167.6,
+          "pitch": -1.8
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-close",
+          "pos": [
+            -1953.9,
+            1851.1,
+            10.8
+          ],
+          "yaw": -15.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close-2",
+          "pos": [
+            -2101.7,
+            1864.0,
+            1.8
+          ],
+          "yaw": 19.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 160
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-plat",
+          "pos": [
+            -1882.2,
+            2503.0,
+            28.2
+          ],
+          "yaw": -72.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 120
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "b-close-trade",
+          "pos": [
+            -2018.2,
+            1844.5,
+            15.6
+          ],
+          "yaw": -15.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 200,
+            "maxDelayMs": 1800,
+            "maxDistance": 152,
+            "afterDeathOf": "b-close"
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close-2-trade",
+          "pos": [
+            -2059.8,
+            1853.2,
+            9.3
+          ],
+          "yaw": 19.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 200,
+            "maxDelayMs": 1800,
+            "maxDistance": 160,
+            "afterDeathOf": "b-close-2"
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-plat-trade",
+          "pos": [
+            -1916.1,
+            2529.9,
+            26.8
+          ],
+          "yaw": -72.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 200,
+            "maxDelayMs": 1800,
+            "maxDistance": 152,
+            "afterDeathOf": "b-plat"
+          },
+          "jitterRadius": 4
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 2
+      }
+    },
+    {
+      "id": "post-plant-a",
+      "name": "After the plant: hold A site",
+      "playerSpawns": [
+        {
+          "pos": [
+            988.4,
+            2529.4,
+            96.4
+          ],
+          "yaw": -103.8,
+          "pitch": 6.2
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "short-stairs",
+          "pos": [
+            357.2,
+            1849.5,
+            95.7
+          ],
+          "yaw": 14.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "under-a",
+          "pos": [
+            839.9,
+            2149.1,
+            -35.3
+          ],
+          "yaw": 60.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 216
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "short-boxes",
+          "pos": [
+            476.9,
+            1968.5,
+            132.5
+          ],
+          "yaw": 21.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 88
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "under-a-2",
+          "pos": [
+            966.9,
+            2278.6,
+            10.4
+          ],
+          "yaw": 15.7,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 248
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "short-stairs-2",
+          "pos": [
+            296.9,
+            1718.6,
+            67.7
+          ],
+          "yaw": 7.2,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 168
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    },
+    {
+      "id": "post-plant-b",
+      "name": "After the plant: hold B site",
+      "playerSpawns": [
+        {
+          "pos": [
+            -1624.9,
+            1647.7,
+            2.2
+          ],
+          "yaw": 67.2,
+          "pitch": -0.3
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "window",
+          "pos": [
+            -1292.3,
+            2682.1,
+            130.0
+          ],
+          "yaw": -88.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 128
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-plat",
+          "pos": [
+            -1806.4,
+            2484.3,
+            30.9
+          ],
+          "yaw": -23.0,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 104
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-close",
+          "pos": [
+            -1870.0,
+            1912.1,
+            0.0
+          ],
+          "yaw": -67.1,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 136
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-default",
+          "pos": [
+            -1632.9,
+            2769.3,
+            65.0
+          ],
+          "yaw": -95.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 104
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-plat-2",
+          "pos": [
+            -1878.6,
+            2473.3,
+            25.9
+          ],
+          "yaw": -13.7,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 144
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        }
+      ],
+      "route": [],
+      "overrides": {
+        "botCount": 3
+      }
+    }
+  ]
+}
