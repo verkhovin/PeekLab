@@ -31,6 +31,8 @@ const noModes: Mode[] = []
 export function App() {
   const [live, setLive] = useState<Live>()
   const [lost, setLost] = useState(false)
+  /** Closing: the user pressed the button, and PeekLab still has to end. */
+  const [closed, setClosed] = useState<'no' | 'closing' | 'closed'>('no')
   const [library, setLibrary] = useState<Library>()
   const [fixed, setFixed] = useState<{ settings: Setting[]; weapons: string[]; modes: Mode[] }>()
   const [editing, setEditing] = useState<EditorFile>()
@@ -69,9 +71,10 @@ export function App() {
       setFixed({ settings, weapons, modes })
     })
     return listen({
-      state: state => { setLive(state); setLost(false) },
+      // It can be started again while this tab is still open.
+      state: state => { setLive(state); setLost(false); setClosed(c => c === 'closed' ? 'no' : c) },
       library: loadLibrary,
-      lost: () => setLost(true),
+      lost: () => { setLost(true); setClosed(c => c === 'closing' ? 'closed' : c) },
     })
   }, [act])
 
@@ -111,14 +114,23 @@ export function App() {
     setPage('library')
   })
 
+  if (closed !== 'no') {
+    return <main className="blank"><h1>PeekLab is closed</h1><p>You can close this tab. To play again, start PeekLab.exe.</p></main>
+  }
   if (!live || !library || !fixed) {
     return <main className="blank"><p>{note?.bad ? note.text : lost ? 'PeekLab is not running. Start it again, and this page comes back by itself.' : 'Loading…'}</p></main>
   }
 
   const map = mapOf(live.server, mapChoice)
   const settingUp = !!live.setup
-  const quit = () => {
-    if (isOff(live.server) || confirm('Quit PeekLab? This also stops the practice server.')) void act(() => api.quit())
+  const close = async () => {
+    if (!isOff(live.server) && !confirm('Close PeekLab? This also stops the practice server.')) return
+    // The editor keeps the last change a moment after it was made.
+    await new Promise(done => setTimeout(done, 500))
+    if (!await act(() => api.quit())) return
+    setClosed('closing')
+    // Browsers allow this only for some tabs. Otherwise the text stays.
+    window.close()
   }
   const chooseMap = (next: string) => {
     setMapChoice(next)
@@ -134,7 +146,9 @@ export function App() {
           <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>
         </nav>
         {!settingUp && <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />}
-        <button className="link quit" disabled={lost} onClick={quit}>Quit</button>
+        <button className="power" disabled={lost} title="Close PeekLab" aria-label="Close PeekLab" onClick={() => void close()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.6 6.6a7.6 7.6 0 1 0 10.8 0" /></svg>
+        </button>
       </header>
       {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
       {live.server.status === 'failed' && !lost && !settingUp && (

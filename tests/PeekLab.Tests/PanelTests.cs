@@ -617,4 +617,44 @@ public sealed class PanelTests : IAsyncLifetime
         File.WriteAllText(Path.Combine(csgo, "gameinfo.gi"), "Game\tcsgo/addons/metamod\nGame\tcsgo");
         Assert.Null(launcher.Problem);
     }
+
+    [Fact]
+    public async Task Ends_by_itself_only_without_a_page_and_without_a_player()
+    {
+        var options = new PanelOptions
+        {
+            Port = 0, GamePort = FreePort(), ServerDir = Path.Combine(_folder, "server"), DataDir = Path.Combine(_folder, "idle"), WebDir = Path.Combine(_folder, "web"),
+            ContentDir = Path.Combine(AppContext.BaseDirectory, "content"), Tray = true, IdleLimit = TimeSpan.FromSeconds(0.6),
+        };
+        var secrets = Secrets.LoadOrCreate(options.DataDir);
+        var game = new FakeGame();
+        await using var app = PanelApp.Build(options, secrets, game);
+        await app.StartAsync();
+        var ended = app.Lifetime.ApplicationStopping;
+        var url = new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First());
+        using var http = new HttpClient { BaseAddress = url };
+        http.DefaultRequestHeaders.Add("Origin", url.GetLeftPart(UriPartial.Authority));
+        await http.GetAsync($"/open?key={secrets.PageKey}");
+
+        // An open page.
+        var page = await http.GetAsync("/api/live", HttpCompletionOption.ResponseHeadersRead);
+        await Task.Delay(1500);
+        Assert.False(ended.IsCancellationRequested);
+
+        // A closed page, but a player on the server.
+        Assert.True((await http.PostAsJsonAsync($"{Local}/start", new { map = "de_mirage" })).IsSuccessStatusCode);
+        using var plugin = new ClientWebSocket();
+        plugin.Options.SetRequestHeader("Authorization", $"Bearer {game.Env[Link.KeyVariable]}");
+        plugin.Options.SetRequestHeader(Link.VersionHeader, $"{Link.Version}");
+        await plugin.ConnectAsync(new($"ws://{url.Authority}{Link.Path}"), default);
+        await Say(plugin, new(State: Mirage));
+        await Until(() => app.Services.GetRequiredService<GameServer>().View.Status == ServerStatus.Ready);
+        page.Dispose();
+        await Task.Delay(1500);
+        Assert.False(ended.IsCancellationRequested);
+
+        // The player left. The server ends together with PeekLab.
+        await Say(plugin, new(State: Mirage with { Player = PlayerState.None }));
+        await Until(() => ended.IsCancellationRequested && game.Kills == 1);
+    }
 }

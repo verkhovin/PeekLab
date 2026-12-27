@@ -32,9 +32,11 @@ PeekLab $Version
 
 1. Double-click PeekLab.exe. Keep it together with the folder "files".
 2. PeekLab opens in your browser. The first start sets everything up and takes a few minutes.
-3. PeekLab keeps running as an icon by the clock. To end it, right-click the icon and choose Quit.
+3. To stop, press the power button at the top of the page. It closes PeekLab and its practice server, but not your game.
 
-If something does not work, right-click the icon and choose Repair.
+PeekLab keeps running as an icon by the clock when you only close the page. After a few minutes without a player, it closes by itself.
+
+If something does not work, right-click the icon by the clock and choose Repair.
 
 Help and news: https://github.com/verkhovin/PeekLab
 PeekLab is free software under the AGPL-3.0. The source code of this version: https://github.com/verkhovin/PeekLab/tree/v$Version

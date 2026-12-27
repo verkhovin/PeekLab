@@ -43,7 +43,7 @@ static async Task<int> Run(PanelOptions options)
     var isNew = setup.BeginIfNeeded();
     using var tray = options.Tray && OperatingSystem.IsWindows()
         ? new Tray("PeekLab", () => Open(page), () => { setup.Repair(); Open(page); }, app.Lifetime.StopApplication) : null;
-    tray?.Show(isNew ? "PeekLab runs here. Right-click this icon to quit." : null);
+    tray?.Show(isNew ? "PeekLab runs here, also when you close its page." : null);
     Console.WriteLine($"\n  PeekLab is running: http://127.0.0.1:{options.Port}");
     if (tray is null) Console.WriteLine("  Keep this window open while you play. Closing it also stops the CS2 server.\n");
     if (options.OpenBrowser) Open(page);

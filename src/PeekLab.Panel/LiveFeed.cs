@@ -11,6 +11,9 @@ public sealed class LiveFeed
     private readonly ConcurrentDictionary<Channel<string>, bool> _pages = new();
     private readonly Lock _order = new();
 
+    /// <summary>Whether somebody has PeekLab open in a browser.</summary>
+    public bool HasPages => !_pages.IsEmpty;
+
     /// <summary>Makes the full current state.</summary>
     public Func<object>? State { get; set; }
 

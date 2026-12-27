@@ -40,6 +40,8 @@ public sealed class PanelOptions
     public string ServerArgs { get; set; } = "";
     public bool OpenBrowser { get; set; } = true;
     public TimeSpan StartLimit { get; set; } = TimeSpan.FromMinutes(3);
+    /// <summary>With an icon by the clock, PeekLab ends after this time without an open page and without a player.</summary>
+    public TimeSpan IdleLimit { get; set; } = TimeSpan.FromMinutes(5);
     /// <summary>How long loading another map may take.</summary>
     public TimeSpan MapLimit { get; set; } = TimeSpan.FromMinutes(1);
 

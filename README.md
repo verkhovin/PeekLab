@@ -40,7 +40,9 @@ The server is in the folder `PeekLab-server`: in your user folder, or directly o
 1. Start `PeekLab.exe`. The control panel opens in your browser.
 2. Press Start below a mode, and press **Join** when the server is ready. CS2 opens and connects.
 3. Each rep waits until you move. Change arenas and settings in the browser, or type in the chat of the game.
-4. PeekLab keeps running as an icon by the clock, also when you close the browser. To end it, press **Quit** on the page, or right-click the icon.
+4. To stop, press the power button at the top of the page. This closes PeekLab and the practice server, but not your game.
+
+You can close the page while you play. PeekLab keeps running as an icon by the clock, next to the other small icons of Windows. Click the icon or start `PeekLab.exe` again to get the page back. When the page is closed and nobody is on the practice server for a few minutes, PeekLab closes by itself.
 
 <details>
 <summary>Chat commands</summary>
@@ -78,7 +80,7 @@ You can also write arenas by hand or with a program, because they are simple tex
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.
 - Your arenas, ratings and results are in `PeekLab-data` in your user folder. Do not share the file `secrets.json` in it.
 
-To remove PeekLab, quit it and delete its folder and `PeekLab-server`. Delete `PeekLab-data` too if you do not want to keep your arenas and ratings.
+To remove PeekLab, close it and delete its folder and `PeekLab-server`. Delete `PeekLab-data` too if you do not want to keep your arenas and ratings.
 
 ## Help to build it
 
