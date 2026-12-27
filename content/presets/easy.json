@@ -13,6 +13,7 @@
     "maxActiveSwingers": 1,
     "peekGapMinMs": 800,
     "peekGapMaxMs": 2200,
-    "doublePeekChance": 0.1
+    "doublePeekChance": 0.1,
+    "dodgeChance": 0.25
   }
 }

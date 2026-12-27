@@ -29,7 +29,7 @@ The editor says all this for your arena, under "What happens in a rep".
 
 These rules are the same in every mode. A mode only says who plays and how you win.
 
-- Bots aim, react and move like the level of the player.
+- Bots aim, react and move like the level of the player. In a fight they shoot in bursts, step aside and crouch, also those without a swing. They go back to their place afterwards.
 - A bot swings when you said: at its zone, or when another bot dies.
 - When you did not say, it swings shortly before the player reaches it. Without a route, bots come one after the other.
 - A bot that went back into cover comes out again.

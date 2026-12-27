@@ -75,7 +75,7 @@
           "type": "integer",
           "minimum": 60,
           "maximum": 5000,
-          "description": "Time between shots"
+          "description": "Time between single shots"
         },
         "botCount": {
           "type": "integer",
@@ -170,6 +170,18 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Chance to crouch in a fight"
+        },
+        "burstChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance to shoot in bursts"
+        },
+        "dodgeChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of a side step after a burst"
         },
         "headshotOnly": {
           "type": "boolean",

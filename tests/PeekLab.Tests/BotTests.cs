@@ -24,13 +24,15 @@ public class BotTests
         public BotOutput Last;
         public double Farthest;
         public readonly List<(double At, bool Crouch, float Speed, double Away)> ShotsAt = [];
+        /// <summary>When set, there is no room for a side step.</summary>
+        public bool Walls;
         /// <summary>When set, a crouching bot does not see over its cover.</summary>
         public bool LowCover;
 
         public World(ModeSettings settings, SwingData? swing = null, float yaw = 0, bool waits = false, bool onCall = false)
         {
             var spot = new BotSpot("a", default, yaw, Stance.Stand, swing, 1, 0);
-            Brain = new(new(spot, swing is not null), default, settings, new SeededRandom(7), 0, waits, onCall);
+            Brain = new(new(spot, swing is not null), default, settings, new SeededRandom(7), 0, waits, onCall, (_, to) => !Walls || Math.Abs(to.Y) < 1);
             Brain.Spotted += Sightings.Add;
             Brain.Warning += Warnings.Add;
         }
@@ -70,7 +72,7 @@ public class BotTests
 
     private static readonly ModeSettings Exact = new()
     {
-        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, TrackingDelayMs = 0, SwingMinMs = 100, SwingMaxMs = 100, JiggleMinMs = 50, JiggleMaxMs = 50, CrouchChance = 0,
+        ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, TrackingDelayMs = 0, SwingMinMs = 100, SwingMaxMs = 100, JiggleMinMs = 50, JiggleMaxMs = 50, CrouchChance = 0, BurstChance = 0, DodgeChance = 0,
     };
     private static SwingData Swing(SwingStyle style, params Side[] sides) => new(sides, [style], 200, 400, 96);
 
@@ -297,6 +299,84 @@ public class BotTests
         // The way back into cover may cut a burst short, but never makes it longer.
         Assert.InRange(bursts.Max(), least, most);
         Assert.True(bursts.Count > 5);
+    }
+
+    private static List<int> Bursts(World w)
+    {
+        var bursts = new List<int>();
+        for (var i = 0; i < w.Shots.Count; i++)
+        {
+            if (i == 0 || w.Shots[i] - w.Shots[i - 1] > 0.2) bursts.Add(0);
+            bursts[^1]++;
+        }
+        return bursts;
+    }
+
+    [Theory]
+    [InlineData("ak47", 1f, 400, 4, 8)]
+    [InlineData("ak47", 1f, 2000, 1, 3)]
+    [InlineData("ak47", 0f, 400, 1, 1)]
+    [InlineData("deagle", 1f, 400, 1, 1)]
+    public void Standing_bot_shoots_in_bursts_with_an_automatic_weapon(string weapon, float chance, float distance, int least, int most)
+    {
+        var w = new World(Exact with { BurstChance = chance, BotWeapon = weapon }) { Visible = true, Player = new(distance, 0, 0) };
+        w.Run(20);
+        var bursts = Bursts(w);
+        Assert.True(bursts.Count > 15);
+        // The end of the test may cut the last one.
+        Assert.All(bursts.SkipLast(1), b => Assert.InRange(b, least, most));
+        Assert.InRange(bursts.Max(), most - 1, most);
+    }
+
+    [Fact]
+    public void Standing_bot_steps_aside_between_bursts_and_goes_back_to_its_place()
+    {
+        var w = new World(Exact with { BurstChance = 1, DodgeChance = 1 }) { Visible = true };
+        var moved = 0f;
+        var last = w.Position;
+        w.Run(15, () => { moved += (w.Position - last).FlatLength; last = w.Position; return false; });
+        Assert.True(moved > 200, $"{moved}");
+        // Up to 48 units, and a little more to stop.
+        Assert.InRange(w.Farthest, 24, 60);
+        // It moves across the view of the player, and never shoots on the run.
+        Assert.InRange(w.Position.X, -25, 25);
+        Assert.All(w.ShotsAt, s => Assert.InRange(s.Speed, 0, 60));
+        w.Visible = false;
+        w.Run(3);
+        Assert.Equal(BotState.Holding, w.Brain.State);
+        Assert.InRange(w.Position.FlatLength, 0, 14);
+        Assert.False(w.Brain.IsOut);
+        Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Bot_without_room_stays_where_it_is()
+    {
+        var w = new World(Exact with { BurstChance = 1, DodgeChance = 1 }) { Visible = true, Walls = true };
+        w.Run(5);
+        Assert.Equal(0, w.Farthest);
+        Assert.True(w.Shots.Count > 10);
+    }
+
+    [Fact]
+    public void Swinging_bot_steps_aside_and_still_finds_its_way_back()
+    {
+        var w = new World(Exact with { BurstChance = 1, DodgeChance = 1 }, Swing(SwingStyle.Wide, Side.Left) with { MaxDistance = 150 }) { VisibleFrom = 30 };
+        w.Run(12);
+        Assert.InRange(w.Farthest, 60, 170);
+        w.VisibleFrom = 1000;
+        w.Run(5, () => w.Brain.State == BotState.Hidden);
+        Assert.InRange(w.Position.FlatLength, 0, 12);
+        Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Bot_crouches_and_stands_up_during_a_fight()
+    {
+        var w = new World(Exact with { BurstChance = 1, CrouchChance = 0.6f }) { Visible = true };
+        var (changes, before) = (0, false);
+        w.Run(20, () => { if (w.Last.Crouch != before) changes++; before = w.Last.Crouch; return false; });
+        Assert.InRange(changes, 4, 30);
     }
 
     [Fact]

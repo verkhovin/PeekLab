@@ -330,3 +330,11 @@ The user built an arena with 21 bots, and 9 played, whatever the settings said. 
 - **The game has two limits of its own for a team:** 20 players (`MaxNumCTs`), and one for each spawn point of the map, 16 on Mirage. More bots are silently not added, and the session ended after 10 seconds. The plugin now raises the first and adds spawn points for the second. 21 and 30 bots join within a second.
 - **Modes no longer decide about swings.** Hold and Clear each had their own rules for it, and what the arena said came second. One class in the core now does it for all modes.
 - **Pairs of the Mirage arenas are in the arena file.** Before, the mode joined swings of different zones by chance.
+
+## Bots that fight like people
+
+"Our bots are shooting this kind of single bullet bursts, feels very dull." 27 December 2026:
+
+- **Bots stood still and fired one bullet every 0.4 seconds.** Only slides had bursts. The pros in our data shoot 5 bullets and pause 0.3 to 0.6 seconds, so now everybody does, and uses the pause for a side step or to crouch or stand up.
+- **It is a little harder, but the numbers are noisy.** Hold against a slow stand-in (1.2 s reaction): 0.6 hits per second in view before (25 reps, 9 won), 0.8 now (29 reps, 4 won). Two runs of the same version differed by a factor of two. In Clear against the fast stand-in there was no difference.
+- **Pulling the gun down in a burst made no difference** to the hits, so bots do not do it.

@@ -335,7 +335,7 @@ internal sealed class Session
             var (plan, slot) = (rep.Plan.Bots[i], bots[i].Slot);
             var pawn = Game.Pawn(slot)!;
             var brain = new BotBrain(plan, Shift(pawn, plan.Spot, rep.Random), rep.Settings, rep.Random, now,
-                waits: plan.Spot.IsPartner(), onCall: !plan.Spot.IsPartner());
+                waits: plan.Spot.IsPartner(), onCall: !plan.Spot.IsPartner(), canStep: (from, to) => Game.CanStandAt(pawn, from, to));
             Game.Equip(bots[i], pawn, rep.Settings.BotWeapon);
             Game.Freeze(pawn, false);
             Game.Teleport(pawn, brain.Home, 0, plan.Spot.Yaw);

@@ -39,6 +39,10 @@ public sealed record ModeSettings
     public float SlideChance { get; init; } = 0.15f;
     /// <summary>How often a standing bot crouches shortly after its first shot.</summary>
     public float CrouchChance { get; init; } = 0.4f;
+    /// <summary>How often a bot with an automatic weapon fights in bursts, like pros mostly do, and not with single shots.</summary>
+    public float BurstChance { get; init; } = 0.8f;
+    /// <summary>How often a bot steps to the side between two bursts.</summary>
+    public float DodgeChance { get; init; } = 0.5f;
     public bool HeadshotOnly { get; init; }
     public string PlayerWeapon { get; init; } = "ak47";
     public string BotWeapon { get; init; } = "ak47";

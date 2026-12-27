@@ -23,6 +23,10 @@ public static class Settings
         "mac10", "mp9", "mp7", "mp5sd", "ump45", "p90", "bizon", "nova", "xm1014", "mag7", "sawedoff", "m249", "negev",
     ];
 
+    /// <summary>Whether a weapon goes on shooting while the button is down, so that a burst makes sense.</summary>
+    public static bool IsAutomatic(string weapon) => weapon is "ak47" or "m4a1" or "m4a1_silencer" or "aug" or "sg556" or "famas" or "galilar"
+        or "cz75a" or "mac10" or "mp9" or "mp7" or "mp5sd" or "ump45" or "p90" or "bizon" or "m249" or "negev";
+
     public static readonly IReadOnlyList<Setting> All =
     [
         Int("reactionMs", "Skill", "First reaction", "ms", 0, 5000, s => s.ReactionMs, (s, v) => s with { ReactionMs = v }),
@@ -30,7 +34,7 @@ public static class Settings
         Int("reactionSpreadMs", "Skill", "Random change in reaction", "ms", 0, 1000, s => s.ReactionSpreadMs, (s, v) => s with { ReactionSpreadMs = v }),
         Float("aimErrorDeg", "Skill", "Aim error", "degrees", 0, 20, s => s.AimErrorDeg, (s, v) => s with { AimErrorDeg = v }),
         Int("trackingDelayMs", "Skill", "Delay in following you", "ms", 0, 1000, s => s.TrackingDelayMs, (s, v) => s with { TrackingDelayMs = v }),
-        Int("shotIntervalMs", "Behaviour", "Time between shots", "ms", 60, 5000, s => s.ShotIntervalMs, (s, v) => s with { ShotIntervalMs = v }),
+        Int("shotIntervalMs", "Behaviour", "Time between single shots", "ms", 60, 5000, s => s.ShotIntervalMs, (s, v) => s with { ShotIntervalMs = v }),
         Int("botCount", "Situation", "Bots", "", 1, PeekLabApi.MaxBots, s => s.BotCount, (s, v) => s with { BotCount = v }),
         Float("spotShare", "Situation", "Share of bots that play", "", 0.1f, 1, s => s.SpotShare, (s, v) => s with { SpotShare = v }),
         Int("areaRadius", "Situation", "Size of your area", "units", 32, 2000, s => s.AreaRadius, (s, v) => s with { AreaRadius = v }),
@@ -47,6 +51,8 @@ public static class Settings
         Float("jiggleChance", "Behaviour", "Chance of a jiggle", "", 0, 1, s => s.JiggleChance, (s, v) => s with { JiggleChance = v }),
         Float("slideChance", "Behaviour", "Chance of a slide", "", 0, 1, s => s.SlideChance, (s, v) => s with { SlideChance = v }),
         Float("crouchChance", "Behaviour", "Chance to crouch in a fight", "", 0, 1, s => s.CrouchChance, (s, v) => s with { CrouchChance = v }),
+        Float("burstChance", "Behaviour", "Chance to shoot in bursts", "", 0, 1, s => s.BurstChance, (s, v) => s with { BurstChance = v }),
+        Float("dodgeChance", "Behaviour", "Chance of a side step after a burst", "", 0, 1, s => s.DodgeChance, (s, v) => s with { DodgeChance = v }),
         Bool("headshotOnly", "Weapons", "Only headshots count", s => s.HeadshotOnly, (s, v) => s with { HeadshotOnly = v }),
         Weapon("playerWeapon", "Weapons", "Your weapon", s => s.PlayerWeapon, (s, v) => s with { PlayerWeapon = v }),
         Weapon("botWeapon", "Weapons", "Bot weapon", s => s.BotWeapon, (s, v) => s with { BotWeapon = v }),

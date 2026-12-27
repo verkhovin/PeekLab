@@ -304,7 +304,7 @@ public sealed partial class PeekLabPlugin
         {
             var place = new BotSpot("stand-in", home, yaw, Stance.Stand, null, 1, 0);
             // Better than the bots, because it is alone.
-            var strong = new ModeSettings { ReactionMs = _standInReaction, RepeekReactionMs = _standInReaction, AimErrorDeg = 0.3f, TrackingDelayMs = 0, ShotIntervalMs = 300 };
+            var strong = new ModeSettings { ReactionMs = _standInReaction, RepeekReactionMs = _standInReaction, AimErrorDeg = 0.3f, TrackingDelayMs = 0, ShotIntervalMs = 300, BurstChance = 0, DodgeChance = 0 };
             _standInBrain = new(new(place, false), home, strong, new SeededRandom(_liveRep + 1), now);
             _driver!.Attach(_standIn, 0, yaw, Stance.Stand);
             return;
@@ -317,7 +317,7 @@ public sealed partial class PeekLabPlugin
         // It strafes to its left, so it looks to the right of its way.
         var spot = new BotSpot("stand-in", home, yaw + way - 90, Stance.Stand,
             new([Side.Left], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, far), 1, 0);
-        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, JiggleChance = 0.4f };
+        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, JiggleChance = 0.4f, BurstChance = 0, DodgeChance = 0 };
         _standInBrain = new(new(spot, true), home, settings, new SeededRandom(_liveRep + 1), now);
         _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
         _standInBrain.Warning += _ => _blocked = true;

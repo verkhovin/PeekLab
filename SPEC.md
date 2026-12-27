@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.11, 27 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread. Version 0.11 moves the swings out of the modes into the core, plays nearly every bot of a Clear arena, and allows 30 bots.
+Spec version: 0.11, 27 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread. Version 0.11 moves the swings out of the modes into the core, plays nearly every bot of a Clear arena, and allows 30 bots. All bots now fight in bursts, and step aside and crouch between them.
 
 ## 1. What we are building
 
@@ -220,6 +220,8 @@ Settings are resolved in this order, where later wins:
 | `jiggleChance` | 0.2 | Chance of a jiggle when the spot allows it. The rest are wide swings |
 | `slideChance` | 0.15 | The same for a slide |
 | `crouchChance` | 0.4 | How often a standing bot crouches shortly after its first shot |
+| `burstChance` | 0.8 | How often a bot with an automatic weapon shoots in bursts instead of single shots |
+| `dodgeChance` | 0.5 | How often a bot steps aside between two bursts |
 | `headshotOnly` | false | Only headshots damage bots |
 | `playerWeapon` | `ak47` | Weapon given to the player |
 | `botWeapon` | `ak47` | Weapon given to bots |
@@ -355,8 +357,10 @@ For everything that the arena leaves open:
 3. If the player hides before the reaction time ends, cancel the shot.
 4. Aim at the head or chest with `aimErrorDeg` added. The bot knows where the player was `trackingDelayMs` ago, and expects 80% of that movement to go on. So an even strafe is followed closely, and a sudden stop or turn is not. Turn over several ticks, do not snap.
 5. Fire with injected attack input so that the normal game handles bullets, recoil and damage.
-6. A standing bot sometimes crouches 0.1 to 0.3 seconds after its first shot (`crouchChance`), and stands up when the player is gone. If it loses the player by crouching, its cover is too low, and it stays up for the rest of the rep.
-7. A bot must never react to a player it cannot see.
+6. With an automatic weapon, a bot mostly shoots in bursts (`burstChance`): 4 to 8 bullets up close, 3 to 5 from 600 units, 1 to 3 from 1400, with a pause of 0.3 to 0.6 seconds. Otherwise it fires single shots every `shotIntervalMs`.
+7. In the pause it may step 24 to 56 units to the side (`dodgeChance`), or crouch or stand up again. This is for static bots too, which stay within 48 units of their spot and go back to it when the player is gone. A bot that swings steps along the line of its swing. Nobody steps into a wall or off an edge, and nobody shoots on the run.
+8. A standing bot sometimes crouches 0.1 to 0.3 seconds after its first shot (`crouchChance`), and stands up when the player is gone. If it loses the player by crouching, its cover is too low, and it stays up for the rest of the rep.
+9. A bot must never react to a player it cannot see.
 
 ## 9. Modes
 
