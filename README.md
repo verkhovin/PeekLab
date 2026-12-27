@@ -31,7 +31,7 @@ You do not need to install anything else.
 2. Right-click the zip, choose **Extract All**, and pick a folder that you keep.
 3. Open the new folder and double-click `PeekLab.exe`. Windows may warn you, because PeekLab has no paid certificate. If you trust it, choose **More info**, then **Run anyway**.
 
-PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, downloads about 70 MB and usually needs a few minutes. Your game is not changed, and it can stay open.
+PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, needs no internet, and is usually done within a few minutes. Your game is not changed, and it can stay open.
 
 The server is in the folder `PeekLab-server`: in your user folder, or directly on the drive of CS2 if that is another one.
 
@@ -90,6 +90,6 @@ See [CONTRIBUTING](CONTRIBUTING.md).
 
 PeekLab is free software under the [AGPL-3.0](LICENSE).
 
-- It uses [Metamod:Source](https://www.metamodsource.net), [CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp) and [BotController](https://github.com/XBribo/CS2-Bot-Controller). The setup downloads them from their own sites.
+- It uses [Metamod:Source](https://www.metamodsource.net), [CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp) and [BotController](https://github.com/XBribo/CS2-Bot-Controller). They are in the zip, unchanged and with their own licences.
 - The positions of the arenas come from the [OpenCS2 dataset](https://huggingface.co/datasets/blanchon/opencs2_dataset_demo) (CC BY 4.0), with demos from HLTV.org.
 - PeekLab is not connected to Valve. The pictures of the modes are our own renderings of CS2, but the map and the characters in them belong to Valve, so the licence above does not cover them.

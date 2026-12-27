@@ -25,8 +25,10 @@ public sealed class PanelOptions
     private static readonly string Files = Path.Combine(AppContext.BaseDirectory, "files");
     /// <summary>What the setup puts on the server. It looks like game/csgo.</summary>
     public string FilesDir { get; set; } = Path.Combine(Files, "server");
-    /// <summary>The plugins that the setup downloads.</summary>
+    /// <summary>The plugins of others that the server needs.</summary>
     public string PackagesFile { get; set; } = Path.Combine(Files, "versions.json");
+    /// <summary>Has their zips. What is missing here is downloaded.</summary>
+    public string PackagesDir { get; set; } = Path.Combine(Files, "packages");
     public string ContentDir { get; set; } = Path.Combine(Files, "server", "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "content");
     public string WebDir { get; set; } = Path.Combine(Files, "web");
     /// <summary>Do only this in the console, without a page.</summary>

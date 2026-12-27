@@ -22,7 +22,7 @@ public sealed partial class ServerSetup(PanelOptions options)
 
     // How far the whole setup is when each step begins.
     private const double Linking = 0.55, Downloading = 0.6, Installing = 0.9;
-    private static readonly TimeSpan Silence = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan Silence = TimeSpan.FromMinutes(1);
 
     /// <summary>The version of PeekLab, or 0.0.0 when somebody built it from the source.</summary>
     public static string Version { get; } =
@@ -222,12 +222,23 @@ public sealed partial class ServerSetup(PanelOptions options)
         }
     }
 
+    /// <summary>The zips of a release are next to it. A download is needed only when one is missing or damaged.</summary>
     private async Task<List<string>> Download(IReadOnlyList<Package> packages, Action<string, double> progress)
     {
+        var names = packages.Select(p => Path.GetFileName(new Uri(p.Url).LocalPath)).ToList();
         var folder = Path.Combine(options.DataDir, "downloads");
+        var (zips, complete) = (new List<string>(), true);
+        for (var i = 0; i < packages.Count; i++)
+        {
+            var ours = Path.Combine(options.PackagesDir, names[i]);
+            var usable = File.Exists(ours) && await IsRight(ours, packages[i]);
+            zips.Add(usable ? ours : Path.Combine(folder, names[i]));
+            complete &= usable;
+        }
+        if (Directory.Exists(folder))
+            foreach (var old in Directory.EnumerateFiles(folder).Except(zips, StringComparer.OrdinalIgnoreCase).ToList()) File.Delete(old);
+        if (complete) return zips;
         Directory.CreateDirectory(folder);
-        var zips = packages.Select(p => Path.Combine(folder, Path.GetFileName(new Uri(p.Url).LocalPath))).ToList();
-        foreach (var old in Directory.EnumerateFiles(folder).Except(zips, StringComparer.OrdinalIgnoreCase).ToList()) File.Delete(old);
 
         using var http = new HttpClient { Timeout = Silence };
         for (var i = 0; i < packages.Count; i++)
@@ -237,10 +248,15 @@ public sealed partial class ServerSetup(PanelOptions options)
             var before = i;
             void Report(double p) => progress(package.Name, (before + p) / packages.Count);
             Report(0);
-            try { await Fetch(http, package.Url, part, Report); }
-            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
+            for (var attempt = 1; ; attempt++)
             {
-                throw new SetupProblem($"{package.Name} could not be downloaded. Check your internet connection and try again.", e);
+                try { await Fetch(http, package.Url, part, Report); break; }
+                // A busy connection can lose a download.
+                catch (Exception e) when (attempt < 3 && e is (HttpRequestException or OperationCanceledException or IOException)) { }
+                catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
+                {
+                    throw new SetupProblem($"{package.Name} could not be downloaded. The internet connection may be missing or very busy. Try again.", e);
+                }
             }
             if (!await IsRight(part, package))
             {

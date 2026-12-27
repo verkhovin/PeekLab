@@ -1,4 +1,4 @@
-# Makes the zip that players download, in dist. It has everything except CS2 and the plugins of others, which the first start downloads.
+# Makes the zip that players download, in dist. It has everything except CS2.
 param([Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')][string]$Version)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -19,8 +19,17 @@ Copy-Item (Join-Path $root 'web\dist') "$to\files\web" -Recurse
 & (Join-Path $PSScriptRoot 'stage.ps1') -To "$to\files\server"
 Copy-Item (Join-Path $root 'versions.json') "$to\files"
 
+# The plugins of others, exactly as their authors published them.
+& (Join-Path $PSScriptRoot 'get-packages.ps1')
+$packages = (Get-Content (Join-Path $root 'versions.json') -Raw | ConvertFrom-Json).packages
+New-Item -ItemType Directory -Force "$to\files\packages" | Out-Null
+foreach ($p in $packages) { Copy-Item (Join-Path $root ".cache\$(Split-Path -Leaf $p.url)") "$to\files\packages" }
+
 # The licences of PeekLab and of everything inside the zip.
 Copy-Item (Join-Path $root 'LICENSE') "$to\files\licences\PeekLab.txt"
+Copy-Item (Join-Path $root 'licences\*.txt') "$to\files\licences"
+$sources = $packages | ForEach-Object { "$($_.name) $($_.version)`r`n  $($_.source)" }
+Set-Content "$to\files\packages\Source code.txt" -Encoding Ascii -Value (@('PeekLab uses these programs of others, unchanged. Their licences are in the folder "licences". Their source code:', '') + $sources)
 $sdk = Split-Path -Parent $dotnet
 Copy-Item "$sdk\LICENSE.txt" "$to\files\licences\dotnet.txt"
 Copy-Item "$sdk\ThirdPartyNotices.txt" "$to\files\licences\dotnet-third-party.txt"

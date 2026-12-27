@@ -4,22 +4,26 @@
     {
       "name": "Metamod:Source", "version": "2.0.0-git1494",
       "url": "https://mms.alliedmods.net/mmsdrop/2.0/mmsource-2.0.0-git1494-windows.zip",
-      "sha256": "ee8d163a67aa17b524f50b3b747d65865ca3337bd1d08ea14634e4556ca13f10"
+      "sha256": "ee8d163a67aa17b524f50b3b747d65865ca3337bd1d08ea14634e4556ca13f10",
+      "source": "https://github.com/alliedmodders/metamod-source"
     },
     {
       "name": "CounterStrikeSharp", "version": "1.0.381",
       "url": "https://github.com/roflmuffin/CounterStrikeSharp/releases/download/v1.0.381/counterstrikesharp-with-runtime-windows-1.0.381.zip",
-      "sha256": "df2167c937686b7f7e9612924f5ecf669be33a666dd7e4c690be6954d40944ac"
+      "sha256": "df2167c937686b7f7e9612924f5ecf669be33a666dd7e4c690be6954d40944ac",
+      "source": "https://github.com/roflmuffin/CounterStrikeSharp/tree/v1.0.381"
     },
     {
       "name": "BotController (Metamod)", "version": "0.10.3",
       "url": "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-MM-windows-0.10.3.zip",
-      "sha256": "7c09a5301ce02d153b800d9caf1a588378eb7d2b00949d44dca82137bb0c20e8"
+      "sha256": "7c09a5301ce02d153b800d9caf1a588378eb7d2b00949d44dca82137bb0c20e8",
+      "source": "https://github.com/XBribo/CS2-Bot-Controller/tree/v0.10.3"
     },
     {
       "name": "BotController (CSS API)", "version": "0.10.3",
       "url": "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-CSS-API-0.10.3.zip",
-      "sha256": "49d47a7311e5389d1c54e42d1ad59ac453a023d28528083f4f47a9f228f4f6ea"
+      "sha256": "49d47a7311e5389d1c54e42d1ad59ac453a023d28528083f4f47a9f228f4f6ea",
+      "source": "https://github.com/XBribo/CS2-Bot-Controller/tree/v0.10.3"
     }
   ]
 }

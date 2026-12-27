@@ -33,7 +33,7 @@ public sealed class SetupTests : IDisposable
         _options = new()
         {
             DataDir = Path.Combine(_folder, "data"), ServerDir = Path.Combine(_folder, "server"), GameDir = _game,
-            FilesDir = Path.Combine(files, "server"), PackagesFile = Path.Combine(files, "versions.json"),
+            FilesDir = Path.Combine(files, "server"), PackagesDir = Path.Combine(files, "packages"), PackagesFile = Path.Combine(files, "versions.json"),
         };
         // Already downloaded, so that the test needs no internet.
         var zip = Path.Combine(_options.DataDir, "downloads", "plugin.zip");
@@ -117,6 +117,20 @@ public sealed class SetupTests : IDisposable
     }
 
     [Fact]
+    public async Task A_release_needs_no_download()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var downloads = Path.Combine(_options.DataDir, "downloads");
+        Directory.CreateDirectory(_options.PackagesDir);
+        File.Move(Path.Combine(downloads, "plugin.zip"), Path.Combine(_options.PackagesDir, "plugin.zip"));
+        // Left over from an older version.
+        Write(Path.Combine(downloads, "plugin.zip.part"), "half");
+        await new ServerSetup(_options).Run((_, _) => { });
+        Assert.Equal("metamod", File.ReadAllText(Path.Combine(Csgo, "addons", "metamod.vdf")));
+        Assert.Empty(Directory.GetFiles(downloads));
+    }
+
+    [Fact]
     public async Task Problems_are_sentences()
     {
         if (!OperatingSystem.IsWindows()) return;
@@ -125,7 +139,7 @@ public sealed class SetupTests : IDisposable
         // The download does not fit its hash, and nothing answers at the address.
         var hash = JsonDocument.Parse(File.ReadAllText(_options.PackagesFile)).RootElement.GetProperty("packages")[0].GetProperty("sha256").GetString()!;
         Packages(new('0', 64));
-        Assert.Contains("Plugin could not be downloaded. Check your internet connection", await Problem());
+        Assert.Contains("Plugin could not be downloaded", await Problem());
         Packages(hash);
 
         _options.ServerDir = Path.Combine(_library, "steamapps", "server");
