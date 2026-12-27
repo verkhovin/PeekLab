@@ -38,7 +38,7 @@ export function Editor(props: Props) {
   const [map, setMap] = useState<MapInfo>()
   const [problem, setProblem] = useState('')
   useEffect(() => { api.map(id).then(setMap, (e: unknown) => setProblem(e instanceof Error ? e.message : String(e))) }, [id])
-  if (!map) return <div className="blank"><p>{problem || `Reading ${mapName(id)} from your CS2 files…`}</p>{problem && <button onClick={props.onClose}>Back to the Library</button>}</div>
+  if (!map) return <div className="blank"><p>{problem || `Reading ${mapName(id)} from your CS2 files…`}</p>{problem && <button onClick={props.onClose}>Back to the list</button>}</div>
   return <Loaded {...props} map={map} />
 }
 
@@ -152,7 +152,7 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
         <span className="grow" />
         <small role="status">{status}</small>
         {!saved && !untouched && <button className="link" onClick={() => setAsking('discard')}>Discard</button>}
-        <button className="main" disabled={errors.length > 0 || saved} title={errors.length > 0 ? 'Fix the problems first' : 'Ctrl+S'} onClick={() => void save()}>Save to Library</button>
+        <button className="main" disabled={errors.length > 0 || saved} title={errors.length > 0 ? 'Fix the problems first' : 'Ctrl+S'} onClick={() => void save()}>Save</button>
       </div>
 
       <div className="tools" role="toolbar" aria-label="Tools">

@@ -188,13 +188,16 @@ public sealed partial class PeekLabPlugin
             _armed = true;
             var settings = session.Resolve(session.Arena);
             if (!Game.Holds(me, settings.PlayerWeapon) || !enemies.All(e => Game.Pawn(e.Slot) is { } p && Game.Holds(p, settings.BotWeapon))) Check(false, $"rep {_liveRep + 1}: everyone holds a gun");
+            if (Game.ArmourOf(me) != settings.PlayerArmour) Check(false, $"rep {_liveRep + 1}: the player has the armour of the settings");
+            // Some bots may have been hit already, which costs armour but never the helmet.
+            if (enemies.Any(e => Game.Pawn(e.Slot) is { } p && p.Health == p.MaxHealth && Game.ArmourOf(p) != settings.BotArmour)) Check(false, $"rep {_liveRep + 1}: the bots have the armour of the settings");
             Game.HalveMagazine(me);
             _clip = Game.Ammo(me)?.Clip;
         }
         if (Game.Ammo(me) is var (clip, full) && clip != _clip && _clip is not null)
         {
             _clip = null;
-            var endless = session.Resolve(session.Arena!).EndlessAmmo;
+            var endless = session.Resolve(session.Arena!).Ammo == Ammo.Endless;
             Check(full == endless, $"rep {_liveRep + 1}: endless ammo is {(endless ? "on" : "off")}");
         }
         _linesSeen = Math.Max(_linesSeen, Lines());

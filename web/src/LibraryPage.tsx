@@ -41,9 +41,9 @@ export function LibraryPage({ library, modes, maps, act, onFile, onEdit }: Props
   const edit = (id: string) => act(async () => onEdit(await api.openArenas(id)))
   const drafts = library.drafts.filter(d => d.isNew)
 
-  const list = (title: string, rows: Row[]) => (
+  const list = (title: string, help: string, rows: Row[]) => (
     <section>
-      <h2>{title}</h2>
+      <div><h2>{title}</h2><small>{help}</small></div>
       <ul className="items">
         {rows.map(r => (
           <li key={idOf(r)}>
@@ -66,8 +66,8 @@ export function LibraryPage({ library, modes, maps, act, onFile, onEdit }: Props
     <div className="library">
       <div className="row">
         <div>
-          <h1>Library</h1>
-          <p className="quiet">Drop a .peeklab.json file anywhere on this page to import it.</p>
+          <h1>Arena editor</h1>
+          <p className="quiet">Make your own practice spots on any map, or change a copy of ours. To share arenas, tick them and press Export. To add the arenas of somebody else, import their file or drop it on this page.</p>
         </div>
         <div className="actions">
           <input ref={picker} type="file" accept=".json,application/json" hidden onChange={e => { onFile(e.target.files?.[0]); e.target.value = '' }} />
@@ -95,12 +95,12 @@ export function LibraryPage({ library, modes, maps, act, onFile, onEdit }: Props
           </ul>
         </section>
       )}
-      {list('Arena sets', sets)}
-      {list('Presets', presets)}
+      {list('Arena sets', 'Each set has the arenas for one mode on one map. You play them on the Practice page.', sets)}
+      {list('Presets', 'Saved bot settings. You choose one on the Practice page, under Custom difficulty.', presets)}
       {creating && <NewArenas maps={maps} modes={modes} act={act} onOpen={file => { setCreating(false); onEdit(file) }} onClose={() => setCreating(false)} />}
       {discarding && (
         <Dialog title={`Delete the draft ${discarding.name}?`} onClose={() => setDiscarding(undefined)}>
-          <p>It was never saved to the Library, so it is lost.</p>
+          <p>It was never saved, so it is lost.</p>
           <div className="actions">
             <button onClick={() => setDiscarding(undefined)}>Keep it</button>
             <button className="stop" onClick={async () => { if (await act(() => api.discardDraft(discarding.id), 'Deleted.')) setDiscarding(undefined) }}>Delete</button>

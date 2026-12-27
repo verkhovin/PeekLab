@@ -4,11 +4,11 @@ You choose the places: where the player starts, where the bots stand and where t
 
 ## Make one
 
-1. Open the Library, press **New arena**, and choose a map and a mode.
+1. Open the **Arena editor** at the top of the page, press **New arena**, and choose a map and a mode.
 2. Place the player start, then the bots. Keep the mouse button down and drag to turn each one to where it should look.
 3. For a bot that swings, select it, choose Left, Right or Both next to Swing, and drag the arrow to set how far it may go.
 4. In Clear, place the route zones in the order you want the player to walk.
-5. Press **Save to Library**. The arena is now in the list of its mode.
+5. Press **Save**. The arena is now on the Practice page, in the list of its mode.
 
 What works well in each mode:
 
@@ -44,8 +44,8 @@ There is no reaction time or aim to set on a bot. Those follow the rating of who
 
 ## Share them
 
-In the Library, tick the arenas you want to share and press **Export**. You get one file ending in `.peeklab.json` that you can send to a friend or put online.
+In the Arena editor, tick the arenas you want to share and press **Export**. You get one file ending in `.peeklab.json` that you can send to a friend or put online.
 
-To add somebody else's arenas, drop their file on the Library page. You see what is in it before anything is added. If you already have an arena set with the same ID, you choose whether to keep both, replace yours or skip it. The file only holds data and can't run anything on your PC.
+To add somebody else's arenas, drop their file on that page. You see what is in it before anything is added. If you already have an arena set with the same ID, you choose whether to keep both, replace yours or skip it. The file only holds data and can't run anything on your PC.
 
 You can also write arenas by hand or with a program. See [the arena format](arena-format.md).

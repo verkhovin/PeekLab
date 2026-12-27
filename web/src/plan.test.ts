@@ -5,7 +5,7 @@ import { activeChanges, baseValue, chosen, difficultyOf, emptyPlan, follow, grap
 const set = (id: string, ...arenas: string[]): ArenaSet =>
   ({ id, name: id, author: '', map: 'de_mirage', mode: 'hold', builtIn: false, canEdit: true, arenas: arenas.map(a => ({ id: a, name: a, spots: 1, overrides: {}, playerSpawns: [], botSpots: [], route: [] })) })
 const sets = [set('s', 'a', 'b'), set('t', 'a')]
-const whole: Setting = { name: 'x', kind: 'whole', group: '', label: '', unit: '', min: 1, max: 9, affectsDifficulty: true }
+const whole: Setting = { name: 'x', kind: 'whole', group: '', label: '', unit: '', min: 1, max: 9, affectsDifficulty: true, help: '' }
 
 test('everything is chosen until the player chooses', () => {
   expect(chosen(emptyPlan, sets)).toHaveLength(3)

@@ -240,7 +240,7 @@ export function paste(arena: Arena, clip: Clip, x: number, y: number, surface: S
 
 /** A JSON value for a setting. The page itself keeps all settings as text. */
 export const toJson = (setting: Setting, value: string): unknown =>
-  setting.kind === 'switch' ? value === 'true' : setting.kind === 'weapon' ? value : Number(value)
+  setting.kind === 'switch' ? value === 'true' : setting.kind === 'weapon' || setting.kind === 'choice' ? value : Number(value)
 
 // ---- history ----
 

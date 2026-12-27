@@ -350,7 +350,7 @@ internal sealed class Session
             var pawn = Game.Pawn(slot)!;
             var brain = new BotBrain(plan, Shift(pawn, plan.Spot, rep.Random), rep.Settings, rep.Random, now,
                 waits: plan.Spot.IsPartner(), onCall: !plan.Spot.IsPartner(), canStep: (from, to) => Game.CanStandAt(pawn, from, to));
-            Game.Equip(bots[i], pawn, rep.Settings.BotWeapon);
+            Game.Equip(bots[i], pawn, rep.Settings.BotWeapon, rep.Settings.BotArmour);
             Game.Freeze(pawn, false);
             Game.Teleport(pawn, brain.Home, 0, plan.Spot.Yaw);
             if (!_driver.Attach(slot, 0, plan.Spot.Yaw, plan.Spot.Stance))
@@ -366,7 +366,7 @@ internal sealed class Session
         }
 
         var human = Game.Pawn(Slot)!;
-        Game.Equip(player, human, rep.Settings.PlayerWeapon);
+        Game.Equip(player, human, rep.Settings.PlayerWeapon, rep.Settings.PlayerArmour);
         Game.Freeze(human, false);
         var spawn = rep.Plan.PlayerSpawn;
         Game.Teleport(human, Game.OnFloor(human, spawn.Position), spawn.Pitch, spawn.Yaw);
@@ -513,7 +513,9 @@ internal sealed class Session
         if (slot == Slot)
         {
             _rep!.Recorder.PlayerFired(Server.CurrentTime);
-            if (_rep.Settings.EndlessAmmo && Game.Pawn(slot) is { } pawn) Game.Reload(pawn);
+            if (Game.Pawn(slot) is not { } pawn) return;
+            if (_rep.Settings.Ammo == Ammo.Endless) Game.Reload(pawn);
+            else if (_rep.Settings.Ammo == Ammo.Reload) Game.FillReserve(pawn);
         }
         else if (Find(slot) is { } bot)
         {

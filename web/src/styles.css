@@ -74,6 +74,16 @@ nav { display: flex; gap: 22px; align-self: stretch; }
 
 .intro { display: grid; justify-items: start; gap: 6px; }
 .picker { max-width: 1420px; margin: 0 auto; padding: 34px 28px 60px; display: grid; gap: 28px; }
+.guide { display: grid; gap: 14px; padding: 18px 20px; border-radius: 6px; background: var(--raised); }
+.guide ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px; font-size: 14px; }
+.guide li { counter-increment: step; }
+.guide li strong::before { content: counter(step) ". "; color: var(--accent); }
+.guide li p { color: var(--quiet); }
+.about { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; font-size: 14px; }
+.legend { display: flex; gap: 14px; color: var(--quiet); }
+.legend li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--accent); }
+.legend .bot::before { background: var(--bot); }
+.legend .way::before { height: 3px; width: 14px; border-radius: 0; background: var(--route); vertical-align: middle; }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 40px 32px; }
 /* The rows of all modes line up. */
 .mode { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 14px; }
@@ -81,7 +91,8 @@ nav { display: flex; gap: 22px; align-self: stretch; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mode.running .shot { outline: 2px solid var(--accent); outline-offset: 3px; }
 .mode h2 { font-size: 20px; line-height: 1.3; }
-.mode dl { margin: 6px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--quiet); }
+.setup-link { font-size: 14px; }
+.mode dl { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--quiet); }
 .mode dt { color: var(--text); font-weight: 500; }
 .mode dd { margin: 0 0 10px; }
 .begin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
@@ -139,7 +150,9 @@ summary { padding: 4px 0; }
 summary .badge { margin-left: 10px; color: var(--accent); }
 .field { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .field > label { flex: 1; min-width: 0; }
-.field select { max-width: 170px; margin-left: auto; }
+.field small { display: block; line-height: 1.35; }
+.settings .field { padding: 4px 0; }
+.field select { max-width: 210px; margin-left: auto; }
 .field.changed > label { color: var(--accent); }
 .number { display: flex; align-items: center; gap: 8px; }
 .number small:empty { display: none; }
@@ -156,6 +169,7 @@ input[aria-invalid=true] { border-color: var(--bot) !important; }
 
 .library { max-width: 900px; margin: 0 auto; padding: 26px 28px 60px; display: grid; gap: 28px; }
 .library > .row { flex-wrap: wrap; }
+.library > .row > div:first-child { flex: 1 1 380px; }
 .library section { display: grid; gap: 10px; }
 .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .items li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }

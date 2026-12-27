@@ -76,7 +76,7 @@ You can close the page while you play. PeekLab keeps running as an icon by the c
 
 ## Make and share arenas
 
-Open the Library and press **New arena**. [How to make a good arena, and how to share it](docs/your-own-arenas.md).
+Open the **Arena editor** at the top of the page and press **New arena**. [How to make a good arena, and how to share it](docs/your-own-arenas.md).
 
 You can also write arenas by hand or with a program, because they are simple text files: [the arena format](docs/arena-format.md).
 

@@ -60,6 +60,7 @@ public class ContentTests
         {
             var known = schema[setting.Name]!;
             if (setting.Kind == SettingKind.Weapon) Assert.Equal(Settings.Weapons, known["enum"]!.AsArray().Select(w => w!.GetValue<string>()));
+            if (setting.Kind == SettingKind.Choice) Assert.Equal(setting.Options!.Select(o => o.Value), known["enum"]!.AsArray().Select(o => o!.GetValue<string>()));
             if (setting.Kind is SettingKind.Whole or SettingKind.Number)
                 Assert.Equal((setting.Min, setting.Max), (known["minimum"]!.GetValue<double>(), known["maximum"]!.GetValue<double>()));
         }

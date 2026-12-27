@@ -35,6 +35,7 @@ public partial class RulesTests
             if (setting.Allowed.EndsWith(" 9") || setting.Name == "botCount") value = "7";
             if (setting.Name == "aimErrorDeg") value = "2.5";
             if (setting.Name is "tradeChance" or "burstChance") value = "0.5";
+            if (setting.Options is { } options) value = options[^1].Value;
             var changed = setting.Write(new(), value);
             Assert.NotNull(changed);
             Assert.Equal(value, setting.Read(changed));

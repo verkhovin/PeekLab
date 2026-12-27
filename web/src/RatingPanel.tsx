@@ -43,8 +43,8 @@ export function RatingPanel({ mode, rating, blocked, onFair }: { mode: string; r
       {blocked.length > 0 && <p className="warn">Reps do not count now, because you changed in the chat: {blocked.join(', ')}. <button className="link" onClick={onFair}>Undo this</button></p>}
       <p className="quiet">{level(rating.settings)}</p>
       <p className="quiet">
-        {rating.reps < 20 ? 'The bots adapt to you. The first 20 reps find your level quickly.'
-          : 'The bots adapt, so that you win about 6 of 10 reps.'}
+        {rating.reps < 20 ? 'Win a rep and the bots get harder, lose and they get easier. The first 20 reps find your level quickly.'
+          : 'Win a rep and the bots get harder, lose and they get easier, so that you win about 6 of 10.'}
       </p>
     </div>
   )

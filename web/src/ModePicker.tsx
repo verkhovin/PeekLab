@@ -22,6 +22,9 @@ interface Props {
   onStart(mode: Mode): void
   onOpen(mode: Mode): void
   onMake(mode: Mode): void
+  guide: boolean
+  onHideGuide(): void
+  onEditor(): void
 }
 
 /** What the modes are about. A mode from a mod has only its own description. */
@@ -44,13 +47,14 @@ const about: Record<string, { bots: string; win: string }> = {
 const pictures: Record<string, string> = { clear, hold, repeek }
 
 /** The first page of Practice: what each mode is, and a button to play it. */
-export function ModePicker({ modes, map, running, ratings, summary, hint, blocked, waiting, step, onStart, onOpen, onMake }: Props) {
+export function ModePicker({ modes, map, running, ratings, summary, hint, blocked, waiting, step, onStart, onOpen, onMake, guide, onHideGuide, onEditor }: Props) {
   return (
     <div className="picker">
       <div className="intro">
         <h1>What do you want to practise?</h1>
         <p className={blocked ? 'warn' : 'quiet'}>{hint ?? `You are on ${mapName(map)}. Each rep waits until you move.`}</p>
       </div>
+      {guide && <Guide onHide={onHideGuide} />}
       <ul className="modes">
         {modes.map(m => {
           const { arenas, difficulty, hasArenas } = summary(m)
@@ -76,17 +80,36 @@ export function ModePicker({ modes, map, running, ratings, summary, hint, blocke
                       : <button className="main big" disabled={blocked} onClick={() => onStart(m)}><Play />{running ? `Switch to ${m.name}` : `Start ${m.name}`}</button>}
                 </>}
               </div>
-              {about[m.id] && (
-                <dl>
-                  <dt>The bots</dt><dd>{about[m.id]!.bots}</dd>
-                  <dt>You win when</dt><dd>{about[m.id]!.win}</dd>
-                </dl>
-              )}
+              <div>
+                {map !== '' && hasArenas && <button className="link setup-link" onClick={() => onOpen(m)}>Choose arenas and settings</button>}
+                {about[m.id] && (
+                  <dl>
+                    <dt>The bots</dt><dd>{about[m.id]!.bots}</dd>
+                    <dt>You win when</dt><dd>{about[m.id]!.win}</dd>
+                  </dl>
+                )}
+              </div>
             </li>
           )
         })}
       </ul>
+      <p className="quiet">Want to practise a spot that is not here? <button className="link" onClick={onEditor}>Make your own arena</button> on any map, or add one from a friend.</p>
     </div>
+  )
+}
+
+/** For the first visit. The menu brings it back. */
+function Guide({ onHide }: { onHide(): void }) {
+  return (
+    <section className="guide" aria-label="How it works">
+      <div className="row"><h2>How it works</h2><button className="link" onClick={onHide}>Hide</button></div>
+      <ol>
+        <li><strong>Choose</strong><p>Pick a map at the top right and press Start below a mode. This also starts a practice server on your PC.</p></li>
+        <li><strong>Join</strong><p>After about half a minute, press Join. CS2 opens and takes you to the server.</p></li>
+        <li><strong>Play</strong><p>Each try is called a rep. It waits until you move, and ends when you win or die. Then the next one comes.</p></li>
+        <li><strong>Improve</strong><p>Win and the bots get harder, lose and they get easier. Your rating shows your level in each mode.</p></li>
+      </ol>
+    </section>
   )
 }
 
@@ -95,7 +118,7 @@ export function NextStep({ text, join, onCancel }: { text: string; join?: string
   return (
     <div className="step">
       <p role="status">{text}</p>
-      {join && <a className="button main big" href={`steam://connect/${join}`}>Join</a>}
+      {join && <a className="button main big" href={`steam://connect/${join}`}>Join in CS2</a>}
       <button className="link" onClick={onCancel}>Cancel</button>
     </div>
   )

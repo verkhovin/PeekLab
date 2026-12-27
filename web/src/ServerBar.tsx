@@ -42,7 +42,7 @@ export function ServerBar({ server, game, sets, map, onMap, act }: { server: Ser
             {ready && (game?.player === 'none' || !game) && (
               <>
                 <a className="button main" href={`steam://connect/${server.address}`}>Join</a>
-                <button className="command" onClick={copy} title="Copy, then paste it in the CS2 console">{copied ? 'Copied' : command}</button>
+                <button className="command" onClick={copy} title="If Join does nothing: copy this, then paste it in the CS2 console">{copied ? 'Copied' : command}</button>
               </>
             )}
             <button onClick={() => act(() => api.stopServer())} disabled={server.status === 'stopping'}>Stop server</button>

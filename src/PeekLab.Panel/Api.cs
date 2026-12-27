@@ -45,7 +45,7 @@ public static class PanelApi
 
         var api = app.MapGroup("/api");
         api.MapGet("/live", (HttpContext http, IHostApplicationLifetime life) => live.Handle(http, life.ApplicationStopping));
-        api.MapGet("/settings", () => Settings.All.Select(s => new { s.Name, s.Kind, s.Group, s.Label, s.Unit, s.Min, s.Max, affectsDifficulty = Settings.AffectsDifficulty(s.Name) }));
+        api.MapGet("/settings", () => Settings.All.Select(s => new { s.Name, s.Kind, s.Group, s.Label, s.Unit, s.Min, s.Max, s.Help, s.Options, affectsDifficulty = Settings.AffectsDifficulty(s.Name) }));
         api.MapGet("/weapons", () => Settings.Weapons);
 
         api.MapPost("/quit", (HttpContext http, IHostApplicationLifetime life) =>

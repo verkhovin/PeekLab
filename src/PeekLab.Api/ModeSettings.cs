@@ -1,5 +1,23 @@
 namespace PeekLab.Api;
 
+public enum Ammo
+{
+    /// <summary>The magazine stays full, so there is no reloading.</summary>
+    Endless,
+    /// <summary>The magazine gets empty, but there are always bullets to reload.</summary>
+    Reload,
+    /// <summary>Full at the start of a rep, and then like in a match.</summary>
+    Limited,
+}
+
+public enum Armour
+{
+    /// <summary>Kevlar and a helmet.</summary>
+    Helmet,
+    Kevlar,
+    None,
+}
+
 /// <summary>Every setting of a mode, with the default values. Times are in milliseconds.</summary>
 public sealed record ModeSettings
 {
@@ -43,8 +61,10 @@ public sealed record ModeSettings
     /// <summary>How often a bot steps to the side between two bursts.</summary>
     public float DodgeChance { get; init; } = 0.5f;
     public bool HeadshotOnly { get; init; }
-    /// <summary>The magazine of the player stays full, so there is no reloading.</summary>
-    public bool EndlessAmmo { get; init; } = true;
+    /// <summary>The ammo of the player. Bots never run out.</summary>
+    public Ammo Ammo { get; init; } = Ammo.Endless;
+    public Armour PlayerArmour { get; init; } = Armour.Helmet;
+    public Armour BotArmour { get; init; } = Armour.Helmet;
     public string PlayerWeapon { get; init; } = "ak47";
     public string BotWeapon { get; init; } = "ak47";
     /// <summary>Reps of one arena before moving on. 0 means endless.</summary>

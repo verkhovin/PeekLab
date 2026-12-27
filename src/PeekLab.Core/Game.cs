@@ -132,17 +132,36 @@ internal static class Game
     /// Full health, armour and ammo. Gives the weapon only when it is not in the hands, which avoids the draw animation.
     /// There is no knife next to it yet, because the game sometimes picks that one. See <see cref="GiveKnife"/>.
     /// </summary>
-    public static void Equip(CCSPlayerController player, CCSPlayerPawn pawn, string weapon)
+    public static void Equip(CCSPlayerController player, CCSPlayerPawn pawn, string weapon, Armour armour)
     {
         if (!Holds(pawn, weapon))
         {
             player.RemoveWeapons();
             player.GiveNamedItem($"weapon_{weapon}");
         }
-        player.GiveNamedItem("item_assaultsuit");
+        SetArmour(pawn, armour);
         pawn.Health = pawn.MaxHealth;
         Utilities.SetStateChanged(pawn, "CBaseEntity", "m_iHealth");
         Reload(pawn);
+    }
+
+    // Set directly, because giving an item never takes away the helmet of the rep before.
+    private static void SetArmour(CCSPlayerPawn pawn, Armour armour)
+    {
+        pawn.ArmorValue = armour == Armour.None ? 0 : 100;
+        Utilities.SetStateChanged(pawn, "CCSPlayerPawn", "m_ArmorValue");
+        if (pawn.ItemServices is not { } items) return;
+        items.As<CCSPlayer_ItemServices>().HasHelmet = armour == Armour.Helmet;
+        Utilities.SetStateChanged(pawn, "CBasePlayerPawn", "m_pItemServices");
+    }
+
+    public static Armour ArmourOf(CCSPlayerPawn pawn) =>
+        pawn.ArmorValue == 0 ? Armour.None : pawn.ItemServices?.As<CCSPlayer_ItemServices>().HasHelmet == true ? Armour.Helmet : Armour.Kevlar;
+
+    /// <summary>Fills up the bullets outside the magazine, so that there is always something to reload.</summary>
+    public static void FillReserve(CCSPlayerPawn pawn)
+    {
+        if (Gun(pawn) is var (gun, data)) SetReserve(gun, data.PrimaryReserveAmmoMax);
     }
 
     public static void Reload(CCSPlayerPawn pawn)

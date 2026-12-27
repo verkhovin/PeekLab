@@ -41,13 +41,17 @@ export interface Live { server: Server; game?: Game; ratings?: Ratings; results:
 
 export interface Setting {
   name: string
-  kind: 'whole' | 'number' | 'switch' | 'weapon'
+  kind: 'whole' | 'number' | 'switch' | 'weapon' | 'choice'
   group: string
   label: string
   unit: string
   min: number
   max: number
   affectsDifficulty: boolean
+  /** What it does, when the label is not enough. */
+  help: string
+  /** Only for a choice. */
+  options?: { value: string; label: string }[] | null
 }
 export interface ArenaSet {
   id: string; name: string; author: string; map: string; mode: string; builtIn: boolean

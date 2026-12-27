@@ -13,7 +13,7 @@ import { ImportDialog, type ImportFile } from './ImportDialog'
 /** Runs an action, and shows its problem to the user when it fails. */
 export type Act = (action: () => Promise<unknown>, done?: string) => Promise<boolean>
 
-/** The modes of PeekLab and of the server. Those of mods are remembered, so that the Library can name them while the server is off. */
+/** The modes of PeekLab and of the server. Those of mods are remembered, so that the arena editor can name them while the server is off. */
 function useModes(live: Live | undefined, own: Mode[]): Mode[] {
   const [modes, setModes] = useState<Mode[]>(() => {
     try { return JSON.parse(localStorage.getItem('peeklab.modes') ?? '[]') as Mode[] } catch { return [] }
@@ -41,7 +41,10 @@ export function App() {
   const [mapChoice, setMapChoice] = useState(() => localStorage.getItem('peeklab.map') ?? 'de_mirage')
   const [note, setNote] = useState<{ text: string; bad: boolean }>()
   const [incoming, setIncoming] = useState<ImportFile>()
+  const [guide, setGuide] = useState(() => localStorage.getItem('peeklab.guide') !== 'hidden')
   const [dragging, setDragging] = useState(false)
+  /** Goes up when the menu asks for the guide, so that Practice goes back to its first page. */
+  const [guideCalls, setGuideCalls] = useState(0)
   const timer = useRef<number>(undefined)
   const modes = useModes(live, fixed?.modes ?? noModes)
 
@@ -133,6 +136,10 @@ export function App() {
     // Browsers allow this only for some tabs. Otherwise the text stays.
     window.close()
   }
+  const showGuide = (on: boolean) => {
+    setGuide(on)
+    localStorage.setItem('peeklab.guide', on ? 'shown' : 'hidden')
+  }
   const chooseMap = (next: string) => {
     setMapChoice(next)
     localStorage.setItem('peeklab.map', next)
@@ -144,10 +151,10 @@ export function App() {
         <Logo />
         <nav hidden={settingUp}>
           <button className="tab" aria-current={page === 'practice' ? 'page' : undefined} onClick={() => setPage('practice')}>Practice</button>
-          <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>
+          <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Arena editor</button>
         </nav>
         {!settingUp && <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />}
-        <Menu disabled={lost} onQuit={() => void quit()} />
+        <Menu disabled={lost} onGuide={settingUp ? undefined : () => { showGuide(true); setPage('practice'); setGuideCalls(n => n + 1) }} onQuit={() => void quit()} />
       </header>
       {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
       {live.server.status === 'failed' && !lost && !settingUp && (
@@ -155,7 +162,8 @@ export function App() {
       )}
       {live.setup && <SetupPage setup={live.setup} act={act} />}
       {/* Both pages stay alive, so that nothing is lost when switching. */}
-      <main hidden={settingUp || page !== 'practice'}><Practice live={live} map={map} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
+      <main hidden={settingUp || page !== 'practice'}><Practice live={live} map={map} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make}
+        guide={guide} guideCalls={guideCalls} onHideGuide={() => showGuide(false)} onEditor={() => setPage('library')} /></main>
       <main hidden={settingUp || page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
       {editing && (
         <main className="editing" hidden={settingUp || page !== 'library'}>

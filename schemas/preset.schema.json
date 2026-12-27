@@ -181,10 +181,6 @@
           "type": "boolean",
           "description": "Only headshots count"
         },
-        "endlessAmmo": {
-          "type": "boolean",
-          "description": "Endless ammo, no reloading"
-        },
         "playerWeapon": {
           "enum": [
             "ak47",
@@ -262,6 +258,30 @@
             "negev"
           ],
           "description": "Bot weapon"
+        },
+        "ammo": {
+          "enum": [
+            "endless",
+            "reload",
+            "limited"
+          ],
+          "description": "Ammo of the player: endless without reloading, endless with reloading, or limited as in a match"
+        },
+        "playerArmour": {
+          "enum": [
+            "helmet",
+            "kevlar",
+            "none"
+          ],
+          "description": "Armour of the player: kevlar and helmet, kevlar only, or none"
+        },
+        "botArmour": {
+          "enum": [
+            "helmet",
+            "kevlar",
+            "none"
+          ],
+          "description": "Armour of the bots: kevlar and helmet, kevlar only, or none"
         },
         "repeatCount": {
           "type": "integer",

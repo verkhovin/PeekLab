@@ -10,13 +10,15 @@ import { SettingsPanel } from './SettingsPanel'
 // The number went up when My rating and Custom became separate.
 const saved = 'peeklab.plan.3'
 
-interface Props { live: Live; map: string; modes: Mode[]; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void }
+interface Props { live: Live; map: string; modes: Mode[]; library: Library; settings: Setting[]; weapons: string[]; act: Act; onMake(map: string, mode: string): void
+  guide: boolean; guideCalls: number; onHideGuide(): void; onEditor(): void }
 
-export function Practice({ live, map, modes: known, library, settings, weapons, act, onMake }: Props) {
+export function Practice({ live, map, modes: known, library, settings, weapons, act, onMake, guide, guideCalls, onHideGuide, onEditor }: Props) {
   const [plan, setPlan] = useState<Plan>(() => readPlan(localStorage.getItem(saved)))
   useEffect(() => localStorage.setItem(saved, JSON.stringify(plan)), [plan])
 
   const [picking, setPicking] = useState(true)
+  useEffect(() => { if (guideCalls > 0) setPicking(true) }, [guideCalls])
   const ground = useMap(map)
   /** The mode that starts as soon as the player is on the server. */
   const [waiting, setWaiting] = useState<string>()
@@ -95,7 +97,8 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
           hasArenas: setsFor(library.sets, m.id, map).length > 0,
           difficulty: rated ? undefined : difficultyOf(plan, presetsFor(library.presets, m.id), ratings, m.id)?.name ?? 'Custom',
         })}
-        onOpen={m => { setPlan(planFor(m)); setPicking(false) }} onMake={m => onMake(map, m.id)} />
+        onOpen={m => { setPlan(planFor(m)); setPicking(false) }} onMake={m => onMake(map, m.id)}
+        guide={guide} onHideGuide={onHideGuide} onEditor={onEditor} />
     )
   }
 
@@ -133,6 +136,7 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
   // In a session these come from the game, so that a change in the chat shows up too.
   const changes = usableChanges(isLive ? session.changes : activeChanges(plan, rated, settings), mode.settings)
   const base = (name: string) => baseValue(name, mode.settings, preset)
+  const valueOf = (name: string) => changes[name] ?? base(name)
   const changed = settings.filter(s => s.name in changes)
   const difficult = changed.filter(s => s.affectsDifficulty)
 
@@ -188,8 +192,16 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
         )}
         {sets.length === 0 && map !== '' && (
           <div className="none">
-            <p>There are no {mode.name} arenas for {mapName(map)} yet. Make your own, import some in the Library, or choose another map at the top.</p>
+            <p>There are no {mode.name} arenas for {mapName(map)} yet. Make your own, import some in the arena editor, or choose another map at the top.</p>
             <button className="main" onClick={() => onMake(map, mode.id)}>Make arenas for {mapName(map)}</button>
+          </div>
+        )}
+        {sets.length > 0 && (
+          <div className="about">
+            <p className="quiet">Each arena is one situation on the map. You play the ticked ones{valueOf('shuffleArenas') === 'true' ? ' in random order' : ' one after the other'}. <button className="link" onClick={onEditor}>Make or change arenas</button></p>
+            <ul className="legend" aria-label="Colours on the pictures">
+              <li className="you">You</li><li className="bot">Bot</li>{mode.id === 'clear' && <li className="way">Route</li>}
+            </ul>
           </div>
         )}
         {sets.map(set => (
@@ -203,7 +215,7 @@ export function Practice({ live, map, modes: known, library, settings, weapons, 
           ? <RatingPanel mode={mode.name} rating={ratingOf(ratings, mode.id)} blocked={difficult.map(s => s.label.toLowerCase())} onFair={() => setRated(true)} />
           : <p className="quiet">{preset?.name ?? 'Your own values'}{difficult.length > 0 && `, with ${difficult.length} ${difficult.length === 1 ? 'change' : 'changes'}`}. These reps do not change your rating.</p>}
         <details className="advanced">
-          <summary>Advanced settings{changed.length > 0 && <span className="badge">{changed.length} changed</span>}</summary>
+          <summary>All settings{changed.length > 0 && <span className="badge">{changed.length} changed</span>}</summary>
           <SettingsPanel settings={settings} weapons={weapons} defaults={mode.settings} presets={presets} preset={preset}
             canRate={ratings !== undefined} rated={rated} changes={changes}
             base={base} onRated={setRated} onChange={setChange} onPreset={setLevel} onReset={undo} />

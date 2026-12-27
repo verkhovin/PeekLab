@@ -21,7 +21,9 @@ interface Props {
 }
 
 const difficulty = ['easy', 'normal', 'hard']
-const open = ['Weapons', 'Situation']
+/** Above the bot skill, because it is what players look for most. */
+const first = 'Weapons'
+const open = [first, 'Situation']
 
 export function SettingsPanel({ settings, weapons, defaults, presets, preset, canRate, rated, changes, base, onRated, onChange, onPreset, onReset }: Props) {
   const used = settings.filter(s => s.name in defaults && s.affectsDifficulty)
@@ -38,6 +40,17 @@ export function SettingsPanel({ settings, weapons, defaults, presets, preset, ca
       onChange={value => onChange(s.name, value === base(s.name) ? null : value)} onReset={() => onChange(s.name, null)} />
   )
 
+  const section = (group: string) => {
+    const items = rest.filter(s => s.group === group)
+    const count = changed(items).length
+    return (
+      <details key={group} open={open.includes(group)}>
+        <summary>{group}{count > 0 && <span className="badge">{count} changed</span>}</summary>
+        {items.map(field)}
+      </details>
+    )
+  }
+
   return (
     <div className="settings">
       {order.length > 0 && <div>{order.map(field)}</div>}
@@ -49,8 +62,9 @@ export function SettingsPanel({ settings, weapons, defaults, presets, preset, ca
         </div>
       )}
       {rated
-        ? <p className="quiet">Your rating sets the bots. Choose Custom to set them yourself. Custom reps do not change your rating.</p>
+        ? <p className="quiet">Your rating sets the bots. Choose Custom to change weapons, ammo, armour, the number of bots and how good they are. Custom reps do not change your rating.</p>
         : <>
+            {groups.includes(first) && section(first)}
             <div className="row">
               <h3>Bot skill</h3>
               {preset && changed(skill).length > 0 && <button className="link" onClick={() => onReset(changed(skill))}>Back to {preset.name}</button>}
@@ -60,16 +74,7 @@ export function SettingsPanel({ settings, weapons, defaults, presets, preset, ca
             </div>
             <p className="quiet">{preset ? `${preset.name} fills in these values. You can change each of them.` : 'A level fills in these values. You can change each of them.'}</p>
             <div className="skill">{skill.map(field)}</div>
-            {groups.map(group => {
-              const items = rest.filter(s => s.group === group)
-              const count = changed(items).length
-              return (
-                <details key={group} open={open.includes(group)}>
-                  <summary>{group}{count > 0 && <span className="badge">{count} changed</span>}</summary>
-                  {items.map(field)}
-                </details>
-              )
-            })}
+            {groups.filter(g => g !== first).map(section)}
           </>}
     </div>
   )
@@ -92,11 +97,14 @@ export function Field({ setting, weapons, value, changed, onChange, onReset }: F
 
   return (
     <div className={changed ? 'field changed' : 'field'}>
-      <label htmlFor={id}>{setting.label}</label>
+      <label htmlFor={id}>{setting.label}{setting.help && <small>{setting.help}</small>}</label>
       {changed && <button className="link" onClick={onReset} aria-label={`Undo ${setting.label}`}>Undo</button>}
       {setting.kind === 'switch' && <input id={id} type="checkbox" className="switch" checked={value === 'true'} onChange={e => onChange(String(e.target.checked))} />}
       {setting.kind === 'weapon' && (
         <select id={id} value={value} onChange={e => onChange(e.target.value)}>{weapons.map(w => <option key={w} value={w}>{weaponName(w)}</option>)}</select>
+      )}
+      {setting.kind === 'choice' && (
+        <select id={id} value={value} onChange={e => onChange(e.target.value)}>{setting.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
       )}
       {number && (
         <span className="number">

@@ -2,7 +2,7 @@
 
 The editor writes these files for you. Read this if you want to write arenas by hand or with a program.
 
-An arena set is one JSON file with arenas for one map and one mode. Import it in the Library, or drop it on the page. The page shows every problem in the file and adds nothing before you agree.
+An arena set is one JSON file with arenas for one map and one mode. Import it in the Arena editor, or drop it on the page. The page shows every problem in the file and adds nothing before you agree.
 
 For checks while you type, use the [JSON Schema](../schemas/arena-set.schema.json). The [built-in arenas](../content/arenas) are complete examples.
 
@@ -94,6 +94,8 @@ Most arenas need none. Reactions and aim should follow the rating of the player,
 | `jiggleChance`, `slideChance` | How often a bot uses these styles, if its spot allows them | 0.2, 0.15 |
 | `crouchChance`, `burstChance`, `dodgeChance` | How bots fight | 0.4, 0.8, 0.5 |
 | `playerWeapon`, `botWeapon` | Weapons, such as `awp` or `usp_silencer` | `ak47` |
+| `playerArmour`, `botArmour` | `helmet` (with kevlar), `kevlar` or `none` | `helmet` |
+| `ammo` | `endless` without reloading, `reload` for endless with reloading, or `limited` | `endless` |
 | `headshotOnly` | Only headshots hurt bots | `false` |
 
 The [schema of the presets](../schemas/preset.schema.json) has all settings with their limits. A preset is a file with an `id`, a `name`, an optional `mode` and `settings`, which are the same as here. [Example](../content/presets/easy.json).
