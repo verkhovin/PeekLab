@@ -61,6 +61,14 @@ internal sealed partial class ContentNode(JsonElement json, string path, string 
         return 0;
     }
 
+    public bool Flag(string name)
+    {
+        if (Get(name, false) is not { } value) return false;
+        if (value.ValueKind is JsonValueKind.True or JsonValueKind.False) return value.GetBoolean();
+        Error(name, "must be true or false");
+        return false;
+    }
+
     public int Int(string name, int? fallback, int min, int max)
     {
         if (Get(name, fallback is null) is not { } value) return fallback ?? 0;

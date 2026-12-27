@@ -77,7 +77,7 @@ public sealed partial class PeekLabPlugin
         _slowArenas = 0;
         AddTimer(8, () => AddStandIn(slot =>
         {
-            foreach (var (name, value) in new[] { ("botCount", "9"), ("maxActiveSwingers", "3"), ("spotShare", "1"), ("swingShare", "1"), ("shuffleArenas", "false") })
+            foreach (var (name, value) in new[] { ("botCount", $"{PeekLabApi.MaxBots}"), ("maxActiveSwingers", "3"), ("spotShare", "1"), ("shuffleArenas", "false") })
                 SettingsOf(slot).Put(name, value);
             _standIn = slot;
             TellIfAny(slot, Start(slot, _testMode, []));

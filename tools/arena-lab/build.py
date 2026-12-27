@@ -25,6 +25,7 @@ LEAD_IN = 220          # In Clear, the first bot can be met after about so many 
 SECTIONS = 6           # In Clear, the bots are shared out over so many equal parts of the route
 RARE_SWING = 3         # In Clear, a swing of so few pros is good enough for a part of the route without a better one
 CALL = 150             # In Clear, a swing can be called about every so many units
+PAIR = 250             # In Clear, two single swings called within so many units become a pair that comes together
 IN_VIEW = 110          # In Clear, a bot must stay in view for this much of the route
 PEEK = 150             # In Re-peek, every bot must come into view within this many units to the side
 BODY = (18, 24)        # Half the width of a body, and with a little more for the random shift of its place
@@ -618,6 +619,11 @@ class Builder:
             bots.append(b)
             activates[i].append(b["id"])
             note.append((b["id"], count, f"called after {m:.0f} units, in view after {s[3]:.0f} units"))
+        # Two that are close come out together, called where the second one is. The first one stays in view that long.
+        single = [i for i, x in enumerate(activates) if len(x) == 1]
+        for i, j in zip(single, single[1:]):
+            if len(activates[i]) == 1 and len(activates[j]) == 1 and points[j][0] - points[i][0] <= PAIR:
+                activates[j], activates[i] = activates[i] + activates[j], []
         meets += calls
         # Parts of the route without anybody get the positions that fewer pros used.
         for _ in range(4):
@@ -648,9 +654,7 @@ class Builder:
     def arena(self, a):
         start, bots, route = getattr(self, a["mode"])(a)
         overrides = dict(a.get("overrides", {}))
-        if a["mode"] == "clear":
-            overrides.setdefault("spotShare", round(min(1, a.get("bots", 8) / len(bots)), 2))
-        elif a["mode"] == "hold":
+        if a["mode"] == "hold":
             leaders = sum("afterDeathOf" not in b["swing"] for b in bots)
             overrides.setdefault("botCount", min(a.get("bots", 3), leaders))
         return {"id": a["id"], "name": a["name"], "playerSpawns": [start], "botSpots": bots, "route": route, "overrides": overrides}

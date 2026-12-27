@@ -177,7 +177,7 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
         {refs.length > 0 ? (
           <>
             {single
-              ? <ItemPanel key={`${single.kind}${single.index}`} arena={arena} item={single} surface={surface} marks={marks.filter(m => m.arena === arenaIndex && m.ref && same(m.ref, single))}
+              ? <ItemPanel key={`${single.kind}${single.index}`} mode={set.mode} arena={arena} item={single} surface={surface} marks={marks.filter(m => m.arena === arenaIndex && m.ref && same(m.ref, single))}
                   onChange={change} onSay={text => say(text, true)} />
               : <h2>{refs.length} items</h2>}
             <div className="actions left">

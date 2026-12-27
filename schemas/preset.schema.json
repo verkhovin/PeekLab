@@ -80,20 +80,14 @@
         "botCount": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9,
+          "maximum": 30,
           "description": "Bots"
         },
         "spotShare": {
           "type": "number",
           "minimum": 0.1,
           "maximum": 1,
-          "description": "Share of spots used"
-        },
-        "swingShare": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Share of bots that swing"
+          "description": "Share of bots that play"
         },
         "areaRadius": {
           "type": "integer",
@@ -128,6 +122,12 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Chance that two peek together"
+        },
+        "tradeChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance that a kill is traded"
         },
         "swingMinMs": {
           "type": "integer",

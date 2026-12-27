@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.10, 26 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread.
+Spec version: 0.11, 27 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread. Version 0.11 moves the swings out of the modes into the core, plays nearly every bot of a Clear arena, and allows 30 bots.
 
 ## 1. What we are building
 
@@ -180,7 +180,8 @@ Field rules:
 - `directions` are `left` and `right` from the bot's own point of view.
 - `styles` are `wide` (step out and fight), `jiggle` (step out and back) and `slide` (step out, start to shoot, and crouch back into cover while shooting). With several, the bot picks one for every swing.
 - `maxDistance` limits how far the bot moves from its spot.
-- `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot, on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 9 bots.
+- `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot, on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 30 bots.
+- `always`, optional, is true for a bot that plays in every rep.
 - `weight` is how often the spot is picked compared with the others.
 - `jitterRadius` moves the bot slightly at random. Skip the shift if the new place is blocked.
 - `route` is an ordered list of `{ "pos": [x, y, z], "radius": n, "activates": ["botSpotId"] }`. Only Clear uses it. `activates` can be empty.
@@ -210,8 +211,10 @@ Settings are resolved in this order, where later wins:
 | `trackingDelayMs` | 160 | How late a bot notices that the player stops or turns |
 | `botCount` | per mode | Number of bots in a rep |
 | `maxActiveSwingers` | 2 | How many bots may swing at once |
-| `peekGapMinMs`, `peekGapMaxMs` | 300, 1500 | Hold: from one peek to the next. Clear: until a bot comes out again |
-| `doublePeekChance` | 0.3 | Hold: chance that a second bot comes out with the first |
+| `spotShare` | 0.85 | Clear: share of the bots of an arena that play |
+| `peekGapMinMs`, `peekGapMaxMs` | 300, 1500 | From one peek to the next, and until a bot comes out again |
+| `doublePeekChance` | 0.3 | Chance that a second bot comes out with the first |
+| `tradeChance` | 0, Clear 0.8 | Chance that a bot that is near comes out right after a kill |
 | `swingMinMs`, `swingMaxMs` | 50, 400 | How long a bot goes on after it comes into view in a wide swing |
 | `jiggleMinMs`, `jiggleMaxMs` | 50, 150 | The same for a jiggle, before it goes back |
 | `jiggleChance` | 0.2 | Chance of a jiggle when the spot allows it. The rest are wide swings |
@@ -320,9 +323,24 @@ Hidden -> Swinging -> Fighting -> Returning -> Hidden
 
 Static bots start in `Holding` instead of `Hidden`, and go to `Fighting` when they see the player.
 
+### Who swings when
+
+The core decides this, in the same way for every mode (`SwingDirector`). A mode chooses who plays and says when the rep is won. What the arena says comes first:
+
+- **After a death:** a bot with `afterDeathOf` swings when that bot dies. `maxActiveSwingers` does not hold it back.
+- **At a zone:** a bot swings when the player enters the zone that lists it. Bots of one zone with the same waits come out together. The one with the longer way starts earlier, so all arrive at the same moment, however far away they are.
+
+For everything that the arena leaves open:
+
+- With a route, a bot comes when the player is about 300 units away. Two of these within 300 units of each other come together with `doublePeekChance`.
+- Without a route, the first bot comes after about a second, and then another one every `peekGapMinMs` to `peekGapMaxMs`, sometimes two.
+- A bot that went back into cover comes again after such a gap.
+- After a kill without a partner, one that was called, or that is within 300 units along the route, comes 0.2 to 0.7 seconds later with `tradeChance`.
+- Never more than `maxActiveSwingers` at once.
+
 ### Swinging
 
-1. Wait a random time between `minDelayMs` and `maxDelayMs`.
+1. Wait a random time between `minDelayMs` and `maxDelayMs`, or as long as the rules above say.
 2. Pick a direction and style from what the spot allows.
 3. Strafe with injected movement. Do not teleport the bot during a swing.
 4. Go on until the player is in view, and then for a random time between `swingMinMs` and `swingMaxMs`, but never past `maxDistance`. For a wide swing, counter-strafe to stop before shooting. Counter-strafing means briefly pressing the opposite direction to stop quickly.
@@ -366,7 +384,7 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 **Trains:** holding angles and reacting to peeks.
 
 - The player spawns in a defensive position with a small area, marked by a ring on the ground. Nothing pulls the player back.
-- `botCount` bots (default 4) start hidden. The mode decides who swings and when: the first after about a second, then a new peek every `peekGapMinMs` to `peekGapMaxMs`, sometimes two together, up to `maxActiveSwingers` at once.
+- `botCount` bots (default 4) start hidden. They come out one after the other, see section 8.
 - A bot that survives its swing hides and can swing again.
 - **Success:** all bots dead. **Failure:** the player dies.
 - **Stats:** kills, deaths, headshot rate, average time from a bot being visible to the kill, multi-kill reps.
@@ -376,12 +394,8 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 **Trains:** clearing a path while some enemies peek.
 
 - The player follows a `route` of zones. An optional line on the ground shows the path.
-- About 60% of the bots swing, picked only from spots that have swing data. The others are static.
-- Each rep uses a random share of the spots, 70% by default and about half in the Mirage arenas, so the player has to clear every angle. In most reps they are spread along the route, so that no quarter of it is empty.
-- Swinging bots come out when the player enters the zone that lists them. A bot that no zone lists comes when the player gets near it.
-- **Together:** two bots listed in the same zone come out at the same time. Two in zones within 300 units of each other do it in 60% of the reps. The one with the longer way starts earlier, so both arrive together, however far away they are. Never more than `maxActiveSwingers`.
-- **Trades:** when a bot dies, one that was called, or that is within 300 units along the route, comes out 0.2 to 0.7 seconds later. This happens after 80% of the kills if somebody is there. A bot with a partner (`afterDeathOf`) is traded by that one instead.
-- A bot that went back into cover comes again after `peekGapMinMs` to `peekGapMaxMs`.
+- Nearly every bot of the arena plays, 85% by default (`spotShare`). The others are left out at random in each rep, most often where several stand within 200 units of each other, never one with `always`, and always together with the bots that wait for its death.
+- Bots with swing data swing, see section 8. The others are static.
 - **Success:** the last zone is reached with all spawned bots dead. **Failure:** the player dies.
 - **Stats:** clear time, bots killed, spots where the player died, first-bullet accuracy.
 

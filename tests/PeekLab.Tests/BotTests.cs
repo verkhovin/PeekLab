@@ -30,7 +30,7 @@ public class BotTests
         public World(ModeSettings settings, SwingData? swing = null, float yaw = 0, bool waits = false, bool onCall = false)
         {
             var spot = new BotSpot("a", default, yaw, Stance.Stand, swing, 1, 0);
-            Brain = new(new(spot, swing is not null, waits, onCall), default, settings, new SeededRandom(7), 0);
+            Brain = new(new(spot, swing is not null), default, settings, new SeededRandom(7), 0, waits, onCall);
             Brain.Spotted += Sightings.Add;
             Brain.Warning += Warnings.Add;
         }

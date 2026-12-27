@@ -3,20 +3,14 @@ using PeekLab.Api;
 namespace PeekLab.Modes.Hold;
 
 /// <summary>
-/// Hold a position while hidden bots swing out. The mode decides who comes and when, so that the player is always under
-/// pressure: a new peek soon after the last one, and sometimes two at once.
+/// Hold a position while hidden bots swing out, one soon after the other.
 /// </summary>
 public sealed class HoldMode : IPracticeMode
 {
-    // The first peek does not come at once, and two that come together are not exactly even.
-    private const double FirstMinMs = 400, FirstMaxMs = 1200, TogetherMaxMs = 250;
-
-    private sealed class Pace { public double NextAt; public string? Last; }
-
     public string Id => "hold";
     public string DisplayName => "Hold";
     public string Description => "Hold a position while hidden bots swing out.";
-    public bool Uses(string setting) => setting is not ("spotShare" or "swingShare");
+    public bool Uses(string setting) => setting is not "spotShare";
     public ModeSettings Defaults { get; } = new() { BotCount = 4 };
 
     public string? Problem(ArenaDefinition arena) =>
@@ -28,34 +22,7 @@ public sealed class HoldMode : IPracticeMode
     public RepPlan PlanRep(RepRequest request) => new(
         request.Random.Pick(request.Arena.PlayerSpawns),
         request.Random.PickSpots(request.Arena.Leaders().Where(s => s.Swing is not null).ToList(), request.Settings.BotCount, request.PreviousSpots)
-            .WithPartners(request.Arena).Select(spot => new BotPlan(spot, Swings: true, Waits: spot.IsPartner(), OnCall: !spot.IsPartner())).ToList());
-
-    public void OnTick(IRepContext rep, TimeSpan elapsed)
-    {
-        var (now, settings, random) = (elapsed.TotalMilliseconds, rep.Settings, rep.Random);
-        if (rep.State is not Pace pace) rep.State = pace = new() { NextAt = now + random.Range(FirstMinMs, FirstMaxMs) };
-        var free = settings.MaxActiveSwingers - rep.Bots.Count(b => b.IsAlive && b.IsOnCall && !b.IsReady);
-        // Somebody has to leave first, and then the next one still takes a moment.
-        if (free <= 0) pace.NextAt = Math.Max(pace.NextAt, now + settings.PeekGapMinMs);
-        if (now < pace.NextAt) return;
-        var ready = rep.Bots.Where(b => b.IsAlive && b.IsReady).ToList();
-        if (ready.Count == 0) return;
-
-        var first = Take();
-        first.Activate(TimeSpan.Zero);
-        if (free > 1 && ready.Count > 0 && random.Next() < settings.DoublePeekChance) Take().Activate(TimeSpan.FromMilliseconds(random.Range(0, TogetherMaxMs)));
-        pace.NextAt = now + random.Range(settings.PeekGapMinMs, settings.PeekGapMaxMs);
-
-        // Not the same one twice in a row when there is a choice.
-        IPracticeBot Take()
-        {
-            var others = ready.Where(b => b.SpotId != pace.Last).ToList();
-            var bot = random.Pick(others.Count > 0 ? others : ready);
-            ready.Remove(bot);
-            pace.Last = bot.SpotId;
-            return bot;
-        }
-    }
+            .WithPartners(request.Arena).Select(spot => new BotPlan(spot, Swings: true)).ToList());
 
     public void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill)
     {

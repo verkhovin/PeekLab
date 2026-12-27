@@ -53,7 +53,9 @@ public sealed class BotBrain
     private (Vec3 Place, float Pitch, float Yaw)? _expected;
 
     /// <param name="position">Where the bot really stands, including the random shift.</param>
-    public BotBrain(BotPlan plan, Vec3 position, ModeSettings settings, IRandom random, double now)
+    /// <param name="waits">It stays hidden until <see cref="Activate"/>.</param>
+    /// <param name="onCall">It also waits again after every swing.</param>
+    public BotBrain(BotPlan plan, Vec3 position, ModeSettings settings, IRandom random, double now, bool waits = false, bool onCall = false)
     {
         if (plan.Swings && plan.Spot.Swing is null)
             throw new ArgumentException($"Spot '{plan.Spot.Id}' has no swing data.", nameof(plan));
@@ -62,8 +64,8 @@ public sealed class BotBrain
         _target = new(settings.TrackingDelayMs / 1000.0);
         Swings = plan.Swings;
         State = Swings ? BotState.Hidden : BotState.Holding;
-        _onCall = Swings && plan.OnCall;
-        _waiting = Swings && (plan.Waits || _onCall);
+        _onCall = Swings && onCall;
+        _waiting = Swings && (waits || _onCall);
         if (Swings) PlanSwing(now);
         NewError();
     }
@@ -71,7 +73,6 @@ public sealed class BotBrain
     public BotState State { get; private set; }
     public bool Swings { get; }
     public Vec3 Home { get; }
-    public bool IsOnCall => _onCall;
     /// <summary>On call, and free for the next swing.</summary>
     public bool IsReady => _onCall && _waiting && State == BotState.Hidden;
     public int Sightings => _sight.Count;

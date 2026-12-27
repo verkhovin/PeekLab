@@ -15,7 +15,7 @@ internal sealed class Session
     private const int SettleTicks = 4;
     private const double RespawnRetry = 0.25;
 
-    private sealed class Bot(int slot, nint pawn, BotBrain brain, BotSpot spot, Rep rep) : IPracticeBot
+    private sealed class Bot(int slot, nint pawn, BotBrain brain, BotSpot spot, Rep rep) : IPracticeBot, ISwinger
     {
         public int Slot => slot;
         public nint Pawn => pawn;
@@ -27,7 +27,6 @@ internal sealed class Session
         public string SpotId => spot.Id;
         public bool IsAlive => brain.State != BotState.Dead;
         public bool IsReady => brain.IsReady;
-        public bool IsOnCall => brain.IsOnCall;
         public void Activate(TimeSpan? after = null) => brain.Activate(rep.Now, after?.TotalSeconds);
     }
 
@@ -59,6 +58,7 @@ internal sealed class Session
         public PlayerSpawn Spawn => plan.PlayerSpawn;
         public Vec3 PlayerPosition { get; set; } = plan.PlayerSpawn.Position;
         public object? State { get; set; }
+        public SwingDirector? Director { get; set; }
         public bool WantsRestart { get; private set; }
         public TimeSpan Elapsed => TimeSpan.FromSeconds(Now - LiveSince);
         public RepOutcome? Outcome { get; private set; }
@@ -334,7 +334,8 @@ internal sealed class Session
         {
             var (plan, slot) = (rep.Plan.Bots[i], bots[i].Slot);
             var pawn = Game.Pawn(slot)!;
-            var brain = new BotBrain(plan, Shift(pawn, plan.Spot, rep.Random), rep.Settings, rep.Random, now);
+            var brain = new BotBrain(plan, Shift(pawn, plan.Spot, rep.Random), rep.Settings, rep.Random, now,
+                waits: plan.Spot.IsPartner(), onCall: !plan.Spot.IsPartner());
             Game.Equip(bots[i], pawn, rep.Settings.BotWeapon);
             Game.Freeze(pawn, false);
             Game.Teleport(pawn, brain.Home, 0, plan.Spot.Yaw);
@@ -374,7 +375,7 @@ internal sealed class Session
             if (slot == Slot || Find(slot) is { IsAlive: true } || Game.Pawn(slot) is not { } pawn) continue;
             // The spawn code can undo the freeze. A bot that keeps falling leaves the world and floods the server with errors.
             Game.Freeze(pawn, true);
-            var place = _rep.Plan.PlayerSpawn.Position with { Z = level - 100 * slot };
+            var place = _rep.Plan.PlayerSpawn.Position with { Z = level - 75 * slot };
             if (MathF.Abs(Game.Position(pawn).Z - place.Z) < 50) continue;
             _driver.Attach(slot, 0, 0, Stance.Stand);
             Game.Teleport(pawn, place, 0, 0);
@@ -407,6 +408,8 @@ internal sealed class Session
         rep.Recorder = new(now, rep.Active.Count);
         _log.LogInformation("Rep {Number}: arena {Arena}, spots {Spots}, seed {Seed}, gap {Gap:F2} s",
             _results.Count + 1, rep.Arena.Id, string.Join(' ', _lastSpots), rep.Seed, LastGap);
+        rep.Director = new(rep.Arena, rep.Spawn, rep.Settings, rep.Random, rep.Active.Where(b => b.Brain.Swings));
+        rep.Director.Start();
         _mode.OnRepStarted(rep);
     }
 
@@ -443,7 +446,12 @@ internal sealed class Session
         }
         rep.Recorder.Tick(Server.TickInterval, visible);
         if (human is not null)
-            foreach (var zone in rep.Route.Update(rep.PlayerPosition)) _mode.OnZoneEntered(rep, zone);
+            foreach (var zone in rep.Route.Update(rep.PlayerPosition))
+            {
+                rep.Director!.Enter(zone);
+                _mode.OnZoneEntered(rep, zone);
+            }
+        rep.Director!.Tick(rep.Elapsed.TotalMilliseconds);
         _mode.OnTick(rep, rep.Elapsed);
         FinishIfEnded(now);
     }
@@ -525,7 +533,7 @@ internal sealed class Session
             else _log.LogWarning("Arena {Arena}, spot {Spot}: the bot died without the player. Attacker: slot {Attacker}, {Weapon}", rep.Arena.Id, bot.SpotId, attacker, weapon);
             bot.Brain.Die();
             _driver.Release(bot.Slot);
-            foreach (var partner in rep.Active.Where(b => b.IsAlive && b.Spot.Swing?.AfterDeathOf == bot.SpotId)) partner.Activate();
+            rep.Director!.Killed(bot.SpotId);
             _mode.OnBotKilled(rep, bot, new(weapon, headshot));
         }
         FinishIfEnded(rep.Now);

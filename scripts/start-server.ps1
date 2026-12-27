@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $ServerDir 'game\bin\win64\cs2.exe'
 if (-not (Test-Path $exe)) { throw "No server in $ServerDir. Run setup-server.ps1 first." }
-$serverArgs = @('-dedicated', '-console', '-condebug', '-ip', '127.0.0.1', '-port', $Port, '-maxplayers', '16',
+$serverArgs = @('-dedicated', '-console', '-condebug', '-ip', '127.0.0.1', '-port', $Port, '-maxplayers', '32',
     '+sv_lan', '1', '+game_type', '0', '+game_mode', '0', '+map', $Map)
 if ($ClientAddon) { $serverArgs += '+mm_client_extra_addons', $ClientAddon }
 if ($Seed) { $serverArgs += '+peeklab_seed', $Seed }

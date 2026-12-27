@@ -189,6 +189,10 @@
                   },
                   "description": "Leave it out for a bot that does not move"
                 },
+                "always": {
+                  "type": "boolean",
+                  "description": "Plays in every rep, while others may be left out"
+                },
                 "weight": {
                   "type": "number",
                   "minimum": 0.001,

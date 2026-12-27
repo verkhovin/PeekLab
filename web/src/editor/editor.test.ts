@@ -107,11 +107,18 @@ test('a rep is described in words', () => {
   const settings = { botCount: '4', spotShare: '0.7' }
   expect(describe(pair, 'hold', settings)).toEqual(['You begin at the player start.', 'The bot plays.', '1 more bot swings when another one dies.'])
   const starts = { ...arena, playerSpawns: [...arena.playerSpawns!, ...arena.playerSpawns!] }
-  expect(describe(starts, 'clear', settings)).toEqual(['You begin at 1 of 2 player starts, picked at random.', '1 of 2 bots plays, picked at random.',
+  expect(describe(starts, 'clear', settings)).toEqual(['You begin at 1 of 2 player starts, picked at random.', 'About 1 of 2 bots play. The other one is left out at random in each rep, most often where many stand close together.',
+    'To be sure of a bot, select it and choose Always.', 'To use all of them, set "Share of bots that play" to 1 below.',
     'No bot swings, so nobody attacks the player. About half of the bots should swing.',
     'Every start has the same bots and the same route, so all of them should make sense from each start.'])
   expect(describe(arena, 'hold', settings)[1]).toBe('2 bots never play, because Hold needs a swing.')
   expect(describe({ ...arena, overrides: { botCount: 1 } }, 'repeek', settings)[1]).toBe('1 of 2 bots plays, picked at random.')
+  const clear = (fields: object, bots = arena.botSpots!) => describe({ ...arena, botSpots: bots, ...fields }, 'clear', settings)
+  expect(clear({ overrides: { spotShare: 1 } })[1]).toBe('All 2 bots play in every rep.')
+  expect(clear({}, [{ ...arena.botSpots![0]!, always: true }, arena.botSpots![1]!])[2]).toBe('1 always plays.')
+  const many = Array.from({ length: 40 }, (_, i) => ({ ...arena.botSpots![0]!, id: `m-${i}` }))
+  expect(clear({ overrides: { spotShare: 1 } }, many)[1]).toContain('About 30 of 40 bots play. The other 10 are')
+  expect(clear({}, many)[3]).toBe('One rep has at most 30 bots.')
   expect(describe({ id: 'e', name: 'E' }, 'hold', settings)).toEqual([])
 })
 

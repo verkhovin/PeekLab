@@ -181,8 +181,28 @@ internal static class Game
     };
 
     /// <summary>CS2 shows a notice during warmup and treats deaths differently.</summary>
-    public static bool IsWarmup() =>
-        Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault()?.GameRules?.WarmupPeriod == true;
+    public static bool IsWarmup() => Rules()?.WarmupPeriod == true;
+
+    /// <summary>
+    /// Lets this many players into a team. The game allows 20, and only one for each spawn point of the map, 16 on Mirage.
+    /// So this raises the limit and adds spawn points. They stay until the map changes. Where they are makes no difference, because we put everybody in place.
+    /// </summary>
+    public static void AllowTeam(CsTeam team, int size)
+    {
+        var name = team == CsTeam.CounterTerrorist ? "info_player_counterterrorist" : "info_player_terrorist";
+        if (Rules() is { } rules) (rules.MaxNumCTs, rules.MaxNumTerrorists) = (Math.Max(rules.MaxNumCTs, size), Math.Max(rules.MaxNumTerrorists, size));
+        var spawns = Utilities.FindAllEntitiesByDesignerName<SpawnPoint>(name).ToList();
+        for (var i = spawns.Count; i < size && spawns.Count > 0; i++)
+        {
+            if (Utilities.CreateEntityByName<SpawnPoint>(name) is not { } spawn) return;
+            var like = spawns[i % spawns.Count];
+            spawn.Teleport(like.AbsOrigin, like.AbsRotation, null);
+            spawn.DispatchSpawn();
+        }
+    }
+
+    private static CCSGameRules? Rules() =>
+        Utilities.FindAllEntitiesByDesignerName<CCSGameRulesProxy>("cs_gamerules").FirstOrDefault()?.GameRules;
 
     /// <summary>Removes blood, bullet marks and everything that lies on the ground, for one player.</summary>
     public static void CleanUp(CCSPlayerController player)

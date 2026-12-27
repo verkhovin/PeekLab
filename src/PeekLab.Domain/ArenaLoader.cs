@@ -73,7 +73,7 @@ public static class ArenaLoader
     private static BotSpot ReadSpot(ContentNode node) => node.Done(new BotSpot(
         node.Id("id"), node.Point("pos"), node.Float("yaw", null, -360, 360),
         node.OneOf("stance", Stance.Stand), node.Child("swing") is { } swing ? ReadSwing(swing) : null,
-        node.Float("weight", 1, 0.001f, 1000), node.Float("jitterRadius", 0, 0, 128)));
+        node.Float("weight", 1, 0.001f, 1000), node.Float("jitterRadius", 0, 0, 128), node.Flag("always")));
 
     private static SwingData ReadSwing(ContentNode node)
     {

@@ -40,7 +40,7 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
 
             string[] args =
             [
-                "-dedicated", "-console", "-condebug", "-ip", "127.0.0.1", "-port", $"{options.GamePort}", "-maxplayers", "16",
+                "-dedicated", "-console", "-condebug", "-ip", "127.0.0.1", "-port", $"{options.GamePort}", "-maxplayers", "32",
                 "+sv_lan", "1", "+game_type", "0", "+game_mode", "0", "+map", map,
                 .. options.ServerArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries),
             ];

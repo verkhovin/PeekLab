@@ -351,9 +351,7 @@
             -176.0
           ],
           "radius": 80,
-          "activates": [
-            "firebox"
-          ]
+          "activates": []
         },
         {
           "pos": [
@@ -363,6 +361,7 @@
           ],
           "radius": 80,
           "activates": [
+            "firebox",
             "under-palace-4"
           ]
         },
@@ -420,9 +419,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.5
-      }
+      "overrides": {}
     },
     {
       "id": "palace",
@@ -701,9 +698,7 @@
             -40.0
           ],
           "radius": 80,
-          "activates": [
-            "ct"
-          ]
+          "activates": []
         },
         {
           "pos": [
@@ -713,6 +708,7 @@
           ],
           "radius": 80,
           "activates": [
+            "ct",
             "ticket-3"
           ]
         },
@@ -737,9 +733,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.62
-      }
+      "overrides": {}
     },
     {
       "id": "apartments",
@@ -999,9 +993,7 @@
             -48.0
           ],
           "radius": 80,
-          "activates": [
-            "b-default"
-          ]
+          "activates": []
         },
         {
           "pos": [
@@ -1011,6 +1003,7 @@
           ],
           "radius": 80,
           "activates": [
+            "b-default",
             "bench-2"
           ]
         },
@@ -1024,9 +1017,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.62
-      }
+      "overrides": {}
     },
     {
       "id": "connector",
@@ -1370,9 +1361,7 @@
             -264.0
           ],
           "radius": 80,
-          "activates": [
-            "jungle-2"
-          ]
+          "activates": []
         },
         {
           "pos": [
@@ -1382,6 +1371,7 @@
           ],
           "radius": 80,
           "activates": [
+            "jungle-2",
             "ninja"
           ]
         },
@@ -1401,9 +1391,7 @@
             -168.0
           ],
           "radius": 80,
-          "activates": [
-            "jungle-3"
-          ]
+          "activates": []
         },
         {
           "pos": [
@@ -1413,6 +1401,7 @@
           ],
           "radius": 80,
           "activates": [
+            "jungle-3",
             "jungle-4"
           ]
         },
@@ -1446,9 +1435,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.5
-      }
+      "overrides": {}
     },
     {
       "id": "short",
@@ -1822,9 +1809,7 @@
             -169.8
           ],
           "radius": 80,
-          "activates": [
-            "b-arch-2"
-          ]
+          "activates": []
         },
         {
           "pos": [
@@ -1834,6 +1819,7 @@
           ],
           "radius": 80,
           "activates": [
+            "b-arch-2",
             "bench"
           ]
         },
@@ -1858,9 +1844,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.5
-      }
+      "overrides": {}
     },
     {
       "id": "retake-a",
@@ -2205,9 +2189,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.53
-      }
+      "overrides": {}
     },
     {
       "id": "retake-b",
@@ -2536,9 +2518,7 @@
           "activates": []
         }
       ],
-      "overrides": {
-        "spotShare": 0.57
-      }
+      "overrides": {}
     }
   ]
 }

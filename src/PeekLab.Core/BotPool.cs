@@ -37,6 +37,7 @@ internal sealed class BotPool(int humanSlot)
         if (extra.Count > 0) Kick(extra, all - extra.Count);
         else
         {
+            Game.AllowTeam(team, count);
             Server.ExecuteCommand("bot_quota_mode normal");
             Server.ExecuteCommand("bot_join_after_player 0");
             Server.ExecuteCommand($"bot_join_team {(team == CsTeam.CounterTerrorist ? "ct" : "t")}");

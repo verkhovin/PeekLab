@@ -1,7 +1,8 @@
 namespace PeekLab.Api;
 
 /// <summary>
-/// A practice mode. Experimental until Re-peek, Hold and Clear all work on it.
+/// A practice mode: who plays in a rep, when it is won, and what the player reads about it. When bots swing is not its
+/// business. That comes from the arena and the settings, and works the same in every mode.
 /// One instance serves every session, so keep per-session state out of it.
 /// </summary>
 public interface IPracticeMode
@@ -46,10 +47,8 @@ public sealed record RepRequest(
 
 public sealed record RepPlan(PlayerSpawn PlayerSpawn, IReadOnlyList<BotPlan> Bots);
 
-/// <param name="Swings">True needs swing data on the spot.</param>
-/// <param name="Waits">A swinging bot stays hidden until <see cref="IPracticeBot.Activate"/>. The core does that for a partner when its leader dies.</param>
-/// <param name="OnCall">The mode decides about every swing: the bot also waits again after it came back.</param>
-public sealed record BotPlan(BotSpot Spot, bool Swings, bool Waits = false, bool OnCall = false);
+/// <param name="Swings">False keeps a bot in place, also when the arena gives it a swing. True needs swing data on the spot.</param>
+public sealed record BotPlan(BotSpot Spot, bool Swings);
 
 public interface IRepContext
 {
@@ -77,13 +76,6 @@ public interface IPracticeBot
 {
     string SpotId { get; }
     bool IsAlive { get; }
-    /// <summary>A bot on call that is hidden and waits. It is not ready while it swings, fights or walks back.</summary>
-    bool IsReady { get; }
-    /// <summary>A bot that swings when the mode says so.</summary>
-    bool IsOnCall { get; }
-    /// <summary>Lets a waiting bot start to swing.</summary>
-    /// <param name="after">Null means the random wait of its spot.</param>
-    void Activate(TimeSpan? after = null);
 }
 
 public sealed record KillInfo(string Weapon, bool Headshot);

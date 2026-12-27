@@ -14,20 +14,20 @@ public sealed record ModeSettings
     /// <summary>Time between the bot's shots while it sees the player. Much less than 400 lets recoil build up.</summary>
     public int ShotIntervalMs { get; init; } = 400;
     public int BotCount { get; init; } = 1;
-    /// <summary>Share of the arena's spots used in each rep. For modes that do not use <see cref="BotCount"/>.</summary>
-    public float SpotShare { get; init; } = 0.7f;
-    /// <summary>Share of the bots that swing, for modes that mix static and swinging bots.</summary>
-    public float SwingShare { get; init; } = 0.3f;
+    /// <summary>Share of the arena's bots that play in each rep. For modes that do not use <see cref="BotCount"/>.</summary>
+    public float SpotShare { get; init; } = 0.85f;
     /// <summary>How far the player may go from the start, for modes that hold a position.</summary>
     public int AreaRadius { get; init; } = 150;
     /// <summary>Draws the route, or the area to hold, on the ground.</summary>
     public bool ShowRoute { get; init; } = true;
     public int MaxActiveSwingers { get; init; } = 2;
-    /// <summary>From one peek to the next, for modes that decide when bots swing.</summary>
+    /// <summary>From one peek to the next, when several bots can come.</summary>
     public int PeekGapMinMs { get; init; } = 300;
     public int PeekGapMaxMs { get; init; } = 1500;
     /// <summary>How often a second bot comes out with the first.</summary>
     public float DoublePeekChance { get; init; } = 0.3f;
+    /// <summary>How often a bot that is near comes out right after a kill, when the arena names no partner for it.</summary>
+    public float TradeChance { get; init; }
     /// <summary>How long a wide swing goes on after the bot and the player see each other. Then the bot brakes and fights.</summary>
     public int SwingMinMs { get; init; } = 50;
     public int SwingMaxMs { get; init; } = 400;

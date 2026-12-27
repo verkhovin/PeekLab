@@ -321,3 +321,12 @@ The player compared Clear with a similar mode elsewhere: "On PeekLab it just fee
 - **An arena from the community works without zones for its bots.** The Mirage arenas with every zone link and setting removed gave the same pressure in the self-test.
 - **A route along a wall gets people stuck.** The corners of a route now keep 16 units of room where they can.
 - **Some spots are at the edge of something low that the map model does not know.** The bot is placed 16 to 20 units too high and slides about 5 units while it lands. That is over before the rep starts.
+
+## All the bots that somebody placed
+
+The user built an arena with 21 bots, and 9 played, whatever the settings said. 27 December 2026:
+
+- **The limit of 9 was from the first server with 10 places.** The share of spots was applied first, and then cut to 9 without a word. The limit is now 30, and the server starts with 32 places.
+- **The game has two limits of its own for a team:** 20 players (`MaxNumCTs`), and one for each spawn point of the map, 16 on Mirage. More bots are silently not added, and the session ended after 10 seconds. The plugin now raises the first and adds spawn points for the second. 21 and 30 bots join within a second.
+- **Modes no longer decide about swings.** Hold and Clear each had their own rules for it, and what the arena said came second. One class in the core now does it for all modes.
+- **Pairs of the Mirage arenas are in the arena file.** Before, the mode joined swings of different zones by chance.

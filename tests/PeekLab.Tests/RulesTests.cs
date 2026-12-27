@@ -32,9 +32,9 @@ public partial class RulesTests
         foreach (var setting in Settings.All)
         {
             var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name is "jiggleChance" or "slideChance" or "crouchChance" or "doublePeekChance" ? "0.5" : "99" };
-            if (setting.Allowed.EndsWith(" 9")) value = "7";
+            if (setting.Allowed.EndsWith(" 9") || setting.Name == "botCount") value = "7";
             if (setting.Name == "aimErrorDeg") value = "2.5";
-            if (setting.Name is "spotShare" or "swingShare") value = "0.5";
+            if (setting.Name is "spotShare" or "tradeChance") value = "0.5";
             var changed = setting.Write(new(), value);
             Assert.NotNull(changed);
             Assert.Equal(value, setting.Read(changed));
@@ -241,15 +241,7 @@ public partial class RulesTests
         {
             public string SpotId => spot;
             public bool IsAlive => alive;
-            public bool Active;
-            public TimeSpan? After;
-            public bool IsOnCall => true;
-            public bool IsReady { get; set; } = true;
-            public void Activate(TimeSpan? after = null) => (Active, After, IsReady) = (true, after, false);
-            public void Hide() => (Active, IsReady) = (false, true);
         }
-        public string ActiveBots => string.Concat(Bots.Cast<Bot>().Where(b => b.Active).Select(b => b.SpotId));
-        public TimeSpan? WaitOf(string id) => Bots.Cast<Bot>().Single(b => b.SpotId == id).After;
         public RepOutcome? Ended;
         public List<string> Shown = [];
         public ArenaDefinition Arena { get; init; } = RulesTests.Arena("x", Spot("a"));
@@ -261,7 +253,6 @@ public partial class RulesTests
         public object? State { get; set; }
         public void RestartRep() { }
         public IRandom Random { get; init; } = new SeededRandom(1);
-        public void Hide() { foreach (var b in Bots.Cast<Bot>()) b.Hide(); }
         public void Show(string text) => Shown.Add(text);
         public IReadOnlyList<IPracticeBot> Bots { get; } = alive.Select((a, i) => new Bot(((char)('a' + i)).ToString(), a)).ToList();
         public void EndRep(RepOutcome outcome) => Ended ??= outcome;

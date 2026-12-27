@@ -75,7 +75,7 @@ Copy `plans/de_mirage.json` and change it. This is the part that needs somebody 
 | `route.from`, `via`, `to` | Only for Clear: the areas that the walk goes through |
 | `planted` | `true` for retakes and after the plant, `false` before it |
 | `least` | How many different pros make a position. 5 normally, 3 for planted situations, which are rare |
-| `spots`, `bots` | How many places an arena has, and how many bots play in one rep |
+| `spots`, `bots` | How many places an arena has, and in Hold how many bots play in one rep. In Clear nearly all play |
 | `trade` | How many bots get a partner that trades them |
 
 A place is an area name from the game, or a box: `[x1, y1, x2, y2]`, with two heights at the end if needed. To find numbers, use the pictures or `getpos` in the game.
@@ -109,7 +109,7 @@ What the builder does with the matches:
 - A swing is one straight strafe from cover, along the way that pros walked. It ends at most 90 units after the bot comes into view, and has no high step, because a strafing bot gets stuck there.
 - A route is one real walk of a player, the one most similar to all others that needs no jump, with as few straight parts as possible.
 - In Clear, a swinging bot is also in view from the next part of the route, because the player walks on while it comes out. It never comes from behind.
-- In Clear, the route has six equal parts, and the part with the fewest bots gets the next one. Swings can be called about every 150 units, also between two corners. Rare swings, of only 3 pros, are used where there is nothing better.
+- In Clear, the route has six equal parts, and the part with the fewest bots gets the next one. Swings can be called about every 150 units, also between two corners. Rare swings, of only 3 pros, are used where there is nothing better. Two single swings within 250 units go into one zone, so they come out together.
 
 `check.py` looks at the finished files again and must report 0 problems. With `--compare folder` it also says how close we are to the routes of [OpenPrefirePrac](https://github.com/lengran/OpenPrefirePrac), which people placed by hand. Use that only to compare. Do not copy positions.
 
