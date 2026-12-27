@@ -154,7 +154,7 @@ public sealed partial class ServerSetup(PanelOptions options)
             {
                 string? program;
                 // It may end in this moment, or belong to another user.
-                try { program = process.MainModule?.FileName; }
+                try { program = OperatingSystem.IsWindows() ? ProgramPath.Of(process.Id) : process.MainModule?.FileName; }
                 catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { continue; }
                 if (program?.StartsWith(folder, StringComparison.OrdinalIgnoreCase) == true)
                     throw new SetupProblem("The practice server is running in another program. Stop it and try again. Your game can stay open.");

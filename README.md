@@ -82,13 +82,13 @@ You can also write arenas by hand or with a program, because they are simple tex
 ## Safety and your data
 
 - **Your game stays as it is.** The plugins go only into the separate practice server. To save space, the server shares the big `.vpk` files with your game, and PeekLab only reads them.
-- **Bans:** PeekLab adds nothing to the CS2 that you play with, and you leave the practice server before you play a real match. But only Valve decides about bans, so nobody else can give you a guarantee.
+- **Bans:** PeekLab is not a cheat. It does not change your CS2 or add anything to it. The bots and plugins run in a separate practice server, which you join like any community server. PeekLab is not made or approved by Valve.
 - **No admin rights.** PeekLab does not ask for them.
-- **Internet:** PeekLab sends no data about you anywhere. It downloads something only when one of the plugins in the zip is missing or damaged. Then it gets the same version from its authors, and checks its hash. CS2 itself, also as a server, can still talk to Steam.
+- **Internet:** PeekLab sends no data about you anywhere. It only downloads a plugin again if one in the zip is missing or damaged. The practice server is Valve's own CS2 program, so it may contact Steam like CS2 normally does.
 - The server and the control panel can only be reached from your own PC.
 - **Programs of others:** the zip has Metamod:Source, CounterStrikeSharp and BotController, exactly as their authors published them. We check that the files are the right ones, but we did not check all of their code. The versions and hashes are in [versions.json](versions.json).
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.
-- Your arenas, ratings and results are in `PeekLab-data` in your user folder. Do not share the file `secrets.json` in it.
+- Your arenas, ratings and results are in `PeekLab-data` in your user folder.
 
 ### Check the download
 

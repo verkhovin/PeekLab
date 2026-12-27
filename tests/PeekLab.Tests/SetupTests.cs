@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -114,6 +115,29 @@ public sealed class SetupTests : IDisposable
         Assert.Equal("Finishing the setup", setup.Reason);
         await setup.Run((_, _) => { });
         Assert.Null(setup.Reason);
+    }
+
+    [Fact]
+    public async Task Only_a_running_practice_server_is_in_the_way()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var setup = new ServerSetup(_options);
+        await setup.Run((_, _) => { });
+        // A small program of Windows that runs for a while, under the name of the game.
+        static Process Run(string file)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.Copy(Path.Combine(Environment.SystemDirectory, "PING.EXE"), file, true);
+            return Process.Start(new ProcessStartInfo(file, "-n 60 127.0.0.1") { CreateNoWindow = true, UseShellExecute = false })!;
+        }
+        static void Stop(Process process) { process.Kill(); process.WaitForExit(); process.Dispose(); }
+
+        var game = Run(Path.Combine(_folder, "elsewhere", "cs2.exe"));
+        try { await setup.Run((_, _) => { }); }
+        finally { Stop(game); }
+        var server = Run(Path.Combine(Server, "game", "bin", "win64", "cs2.exe"));
+        try { Assert.Contains("practice server is running", (await Assert.ThrowsAsync<SetupProblem>(() => setup.Run((_, _) => { }))).Message); }
+        finally { Stop(server); }
     }
 
     [Fact]
