@@ -54,3 +54,13 @@ All of this is optional.
 | Fewer bots at a time | In the settings of the arena: Most bots |
 
 Reactions and aim are not part of a bot. They follow the rating of the player, so the same arena works for everyone.
+
+## Share your arenas
+
+1. In the Library, press **Export**, and choose arena sets and presets.
+2. You get one file that ends in `.peeklab.json`. Send it to a friend, for example on Discord, or put it online.
+3. The other person drops it on their PeekLab page, looks at what is inside, and presses **Import**. The arenas are then in their list.
+
+If they already have arenas with the same ID, PeekLab asks what to do. Built-in arenas are never replaced. Such a file is only data and cannot run anything.
+
+Arenas can also be written by hand or with a program: [the arena format](arena-format.md).

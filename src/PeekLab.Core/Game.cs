@@ -29,7 +29,7 @@ internal static class Game
     /// <summary>The middle of the head. The eyes are at its back edge, so shots at the eyes can miss from the side.</summary>
     public static Vec3 Head(CCSPlayerPawn pawn)
     {
-        const float forward = 5; // Measured, see docs/findings.md
+        const float forward = 5; // Measured, see docs/cs2-notes.md
         var (sin, cos) = MathF.SinCos(pawn.EyeAngles.Y * MathF.PI / 180);
         var eyes = Eyes(pawn);
         return eyes with { X = eyes.X + cos * forward, Y = eyes.Y + sin * forward };

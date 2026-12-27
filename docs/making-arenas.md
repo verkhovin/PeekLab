@@ -163,7 +163,7 @@ These numbers are about pros in general, so they are the same for all maps. They
 
 A swing counts from the moment the bot **comes into view**, not from its first step. Before, a bot with a far corner often stopped while still hidden.
 
-Not in the bots yet: a pro who survives a fight often moves. Half of them go more than 212 units from their place within 5 seconds.
+The bots do not copy this: a pro who survives a fight often moves. Half of them go more than 212 units from their place within 5 seconds.
 
 ## Mistakes we made
 

@@ -16,11 +16,6 @@ if (Test-Path $panel) {
 Copy-Item (Join-Path $root 'server\*.cfg') (Join-Path $csgo 'cfg') -Force
 
 $css = Join-Path $csgo 'addons\counterstrikesharp'
-# The milestone 0 test plugins also control bots, so they must not run next to PeekLab.
-foreach ($old in 'PeekLabBotSpike', 'PeekLabHudSpike') {
-    $path = Join-Path $css "plugins\$old"
-    if (Test-Path $path) { Remove-Item $path -Recurse -Force }
-}
 function Copy-Build([string]$project, [string]$to, [string[]]$files) {
     New-Item -ItemType Directory -Force $to | Out-Null
     foreach ($file in $files) { Copy-Item (Join-Path $root "src\$project\bin\Release\net10.0\$file.*") $to -Force }

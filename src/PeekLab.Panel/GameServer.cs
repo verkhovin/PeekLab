@@ -132,7 +132,7 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
         {
             if (process.Exited.IsCompleted) return "The server closed while it was starting.";
             if (link.Refused is { } refused) return refused;
-            if (link.State is null) return "The server started, but PeekLab did not answer. A CS2 update can break plugins, see docs/findings.md.";
+            if (link.State is null) return "The server started, but PeekLab did not answer. A CS2 update may have broken the plugins.";
             Set(ServerStatus.Ready, null, _now.Map);
             return null;
         });

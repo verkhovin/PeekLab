@@ -20,11 +20,6 @@
       "name": "BotController (CSS API)", "version": "0.10.3",
       "url": "https://github.com/XBribo/CS2-Bot-Controller/releases/download/v0.10.3/BotController-CSS-API-0.10.3.zip",
       "sha256": "49d47a7311e5389d1c54e42d1ad59ac453a023d28528083f4f47a9f228f4f6ea"
-    },
-    {
-      "name": "MultiAddonManager", "version": "1.7.5",
-      "url": "https://github.com/Source2ZE/MultiAddonManager/releases/download/v1.7.5/MultiAddonManager-v1.7.5-windows.zip",
-      "sha256": "9bf94b8ce32fc13a9dcd062ac954518be9f59cf1abff78ebe0f1988c0c8a99e7"
     }
   ]
 }

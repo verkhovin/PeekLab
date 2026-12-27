@@ -1,0 +1,73 @@
+# Contributing
+
+Arenas, bug reports and code are all welcome. To make arenas you do not need any of this: see [your own arenas](docs/your-own-arenas.md).
+
+By contributing, you agree that your work is published under the [AGPL-3.0](LICENSE). Only send arenas that you made yourself. Do not copy positions, text or pictures from other tools.
+
+## Set up
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [Node](https://nodejs.org) 22 or newer, and [just](https://just.systems), for example with `winget install Casey.Just`. On Linux also `curl` and `unzip`. `just` alone lists all commands.
+
+| Command | What it does | Works on |
+|---|---|---|
+| `just dev` | Runs the panel and the web page, and reloads both when you edit | Windows, Linux |
+| `just test` | Unit tests of the C# code and the web page | Windows, Linux |
+| `just build` | Release build of everything, with all tests | Windows, Linux |
+| `just setup` | Creates the CS2 server from your installed game, or updates it | Windows |
+| `just deploy` | Builds and copies to the CS2 server | Windows |
+| `just up` | Starts the built panel, like `PeekLab.cmd` | Windows |
+| `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
+| `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
+
+- `just dev` uses your own `PeekLab-data`, unless you add `--DataDir <folder>`. When an edit needs a restart of the panel, the CS2 server also stops. Changes to the plugins still need `just deploy`.
+- The two checks on the server write their results to the log. Look for `SELFTEST`.
+- In WSL, use a separate clone inside the Linux file system, because build output and Node packages differ per system. The CS2 server runs only on Windows.
+- Without `just`, run the files in `scripts` directly.
+
+## How it fits together
+
+```
+Browser  <-- web API and live updates -->  Backend  <-- live link -->  PeekLab.Core in the CS2 server
+                                              |
+                                              +-- starts and stops the CS2 server
+                                              +-- arena, preset and settings files
+```
+
+| Folder | Contents |
+|---|---|
+| `src/PeekLab.Domain` | The rules, without any game code |
+| `src/PeekLab.Api` | What modes are written against. Experimental |
+| `src/PeekLab.Core` | The server plugin: sessions, bots, chat commands |
+| `src/PeekLab.Modes.*` | Re-peek, Hold and Clear, each a plugin of its own |
+| `src/PeekLab.Panel` | The backend of the control panel |
+| `web` | The page of the control panel |
+| `content` | Built-in arenas, presets and the rules of the rating |
+| `schemas` | JSON Schemas for arena sets, presets and packs |
+| `server` | Settings of the CS2 server |
+| `tests` | Unit tests |
+| `scripts` | Build, deploy, set up and start the server |
+| `tools/arena-lab` | Makes arenas from pro matches |
+| `versions.json` | Pinned versions and hashes of everything the server needs |
+
+More to read: [the web API](docs/web-api.md), [what we learned about CS2 and its plugins](docs/cs2-notes.md), and [making arenas from pro matches](docs/making-arenas.md).
+
+## Rules for the code
+
+1. Modes use only `PeekLab.Api`, never `PeekLab.Core`.
+2. All calls to BotController go through `IBotDriver`, and all messages in the game through `IHud`.
+3. All randomness goes through `IRandom`, so that a session can be repeated with its seed.
+4. Code in `PeekLab.Domain` gets the time as an input and never reads the clock.
+5. The web page talks only to the backend, and only through the web API.
+6. No request to the backend may contain a file path, a program or a console command. It listens only on this PC and checks the `Host` and `Origin` of every request.
+7. Files from others are data. They must never be able to run anything.
+8. Practice also works with chat commands alone, without the backend.
+9. Versions in `versions.json` are exact, because CS2 updates often break plugins.
+10. Building, testing and `just dev` must keep working on Windows and Linux.
+
+Run `just test` before you send a change. If it touches the plugins, also run `just selftest` for each mode, and say what you could not test.
+
+## A mode of your own
+
+A mode is a CounterStrikeSharp plugin that implements [`IPracticeMode`](src/PeekLab.Api/IPracticeMode.cs) and registers itself. The mode chooses who plays in a rep and says when it is won. When bots swing and how they fight is not its business.
+
+[`PeekLab.Modes.Hold`](src/PeekLab.Modes.Hold) is a good start: one file with the rules and one that registers it. A mode that was built for another major version of the API is refused. New modes appear in the control panel by themselves.

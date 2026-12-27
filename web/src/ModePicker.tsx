@@ -32,7 +32,7 @@ const about: Record<string, { bots: string; win: string }> = {
   },
   hold: {
     bots: 'They start hidden and swing at random times. A bot that survives its swing hides, and can come back.',
-    win: 'Every bot is dead. Stay close to your position, or the rep starts again.',
+    win: 'Every bot is dead.',
   },
   repeek: {
     bots: 'One bot waits, and you do not know where. Peek as often as you like, but it reacts faster after it has seen you once.',
