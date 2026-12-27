@@ -122,11 +122,11 @@
         {
           "id": "ticket-5",
           "pos": [
-            -1096.6,
-            -2351.2,
-            -168.0
+            -1060.9,
+            -2275.9,
+            -164.7
           ],
-          "yaw": 75.8,
+          "yaw": 7,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -139,28 +139,6 @@
             "minDelayMs": 100,
             "maxDelayMs": 700,
             "maxDistance": 136
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "ticket-6",
-          "pos": [
-            -997.6,
-            -2323.6,
-            -168.0
-          ],
-          "yaw": 88.2,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "styles": [
-              "wide"
-            ],
-            "minDelayMs": 100,
-            "maxDelayMs": 700,
-            "maxDistance": 304
           },
           "jitterRadius": 4
         },
@@ -223,7 +201,9 @@
               "left"
             ],
             "styles": [
-              "wide"
+              "wide",
+              "jiggle",
+              "slide"
             ],
             "minDelayMs": 100,
             "maxDelayMs": 700,
@@ -281,11 +261,11 @@
         {
           "id": "ct",
           "pos": [
-            -1220.4,
-            -2397.9,
-            -184.9
+            -1174.8,
+            -2294.9,
+            -183.9
           ],
-          "yaw": 58.4,
+          "yaw": 7,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -295,12 +275,138 @@
               "wide",
               "jiggle"
             ],
-            "minDelayMs": 100,
-            "maxDelayMs": 700,
-            "maxDistance": 144
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "maxDistance": 141,
+            "afterDeathOf": "ticket-5"
           },
-          "chance": 0.5,
+          "chance": 1,
           "jitterRadius": 4
+        },
+        {
+          "id": "ramp-cormer",
+          "pos": [
+            450.1,
+            -1439.5,
+            -172
+          ],
+          "yaw": -91,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-2",
+          "pos": [
+            159.4,
+            -1699.6,
+            -164.8
+          ],
+          "yaw": -4,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "left"
+            ],
+            "maxDistance": 143,
+            "afterDeathOf": "ramp-cormer"
+          },
+          "jitterRadius": 0,
+          "chance": 0.7
+        },
+        {
+          "id": "bot-1",
+          "pos": [
+            -306.2,
+            -1549,
+            -163.7
+          ],
+          "yaw": -3,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 300,
+            "maxDelayMs": 1500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 93
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-3",
+          "pos": [
+            -1197.8,
+            -1150.8,
+            -164
+          ],
+          "yaw": -26,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 137,
+            "afterDeathOf": "jungle"
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "connector-1",
+          "pos": [
+            -689.9,
+            -1265.5,
+            -164
+          ],
+          "yaw": -84,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-5",
+          "pos": [
+            -557.3,
+            -1212.6,
+            -164
+          ],
+          "yaw": -91,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 140,
+            "afterDeathOf": "connector-1"
+          },
+          "jitterRadius": 0,
+          "chance": 0.7
         }
       ],
       "route": [
@@ -382,7 +488,6 @@
           ],
           "radius": 80,
           "activates": [
-            "ticket-6",
             "jungle"
           ]
         },
@@ -447,7 +552,8 @@
           "yaw": -131.1,
           "stance": "stand",
           "swing": null,
-          "jitterRadius": 6
+          "jitterRadius": 6,
+          "chance": 0.5
         },
         {
           "id": "stairs",
@@ -483,7 +589,7 @@
           "yaw": 7.1,
           "stance": "stand",
           "swing": null,
-          "chance": 0.5,
+          "chance": 0.8,
           "jitterRadius": 6
         },
         {
@@ -496,7 +602,8 @@
           "yaw": -146.9,
           "stance": "stand",
           "swing": null,
-          "jitterRadius": 6
+          "jitterRadius": 6,
+          "chance": 0.5
         },
         {
           "id": "sandwich",
@@ -637,6 +744,126 @@
           },
           "chance": 0.5,
           "jitterRadius": 4
+        },
+        {
+          "id": "jungle",
+          "pos": [
+            -1262.3,
+            -1479.2,
+            -153.3
+          ],
+          "yaw": -57,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "left"
+            ],
+            "maxDistance": 261,
+            "afterDeathOf": "jungle-2"
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-2",
+          "pos": [
+            -739.3,
+            -2094.1,
+            -176
+          ],
+          "yaw": 0,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 300,
+            "maxDelayMs": 1500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 180
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "jungle-2",
+          "pos": [
+            -559.6,
+            -1549.1,
+            -164
+          ],
+          "yaw": -25,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide",
+              "jiggle",
+              "slide"
+            ],
+            "minDelayMs": 300,
+            "maxDelayMs": 1500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 142
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-1",
+          "pos": [
+            -232.2,
+            -2076.2,
+            -44
+          ],
+          "yaw": -2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0,
+          "chance": 0.5
+        },
+        {
+          "id": "jungle-3",
+          "pos": [
+            -1309,
+            -1159.8,
+            -164
+          ],
+          "yaw": -26,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0,
+          "chance": 0.7
+        },
+        {
+          "id": "bot-3",
+          "pos": [
+            -779.2,
+            -2084.1,
+            -176
+          ],
+          "yaw": 0,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 146,
+            "afterDeathOf": "bot-2"
+          },
+          "jitterRadius": 0
         }
       ],
       "route": [
@@ -776,7 +1003,8 @@
           "yaw": -71.4,
           "stance": "stand",
           "swing": null,
-          "jitterRadius": 6
+          "jitterRadius": 6,
+          "chance": 0.3
         },
         {
           "id": "van-2",
@@ -800,20 +1028,31 @@
           "yaw": -37.9,
           "stance": "stand",
           "swing": null,
-          "chance": 0.5,
+          "chance": 1,
           "jitterRadius": 6
         },
         {
           "id": "b-apps-3",
           "pos": [
-            -1952.1,
-            849.9,
-            -24.0
+            -1967.3,
+            846.5,
+            -20
           ],
-          "yaw": -64.7,
+          "yaw": -4,
           "stance": "stand",
-          "swing": null,
-          "jitterRadius": 6
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 300,
+            "maxDelayMs": 1500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 75
+          },
+          "jitterRadius": 6,
+          "chance": 1
         },
         {
           "id": "b-arch",
@@ -830,11 +1069,11 @@
         {
           "id": "b-default",
           "pos": [
-            -2012.0,
-            339.8,
-            -160.0
+            -2044,
+            413.5,
+            -156
           ],
-          "yaw": 26.9,
+          "yaw": 46,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -845,7 +1084,7 @@
             ],
             "minDelayMs": 100,
             "maxDelayMs": 700,
-            "maxDistance": 216
+            "maxDistance": 66
           },
           "jitterRadius": 4
         },
@@ -882,18 +1121,7 @@
           ],
           "yaw": -41.2,
           "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "styles": [
-              "wide",
-              "jiggle"
-            ],
-            "minDelayMs": 100,
-            "maxDelayMs": 700,
-            "maxDistance": 136
-          },
+          "swing": null,
           "chance": 0.5,
           "jitterRadius": 4
         },
@@ -914,11 +1142,12 @@
               "wide",
               "jiggle"
             ],
-            "minDelayMs": 100,
-            "maxDelayMs": 700,
-            "maxDistance": 128
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "maxDistance": 128,
+            "afterDeathOf": "apps"
           },
-          "chance": 0.5,
+          "chance": 0.8,
           "jitterRadius": 4
         },
         {
@@ -932,6 +1161,135 @@
           "stance": "stand",
           "swing": null,
           "jitterRadius": 6
+        },
+        {
+          "id": "apps-3",
+          "pos": [
+            -1094.5,
+            426.9,
+            -76
+          ],
+          "yaw": 47,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "left"
+            ],
+            "maxDistance": 66,
+            "afterDeathOf": "apps"
+          },
+          "jitterRadius": 0,
+          "chance": 0.8
+        },
+        {
+          "id": "kitchen",
+          "pos": [
+            -1955,
+            -315.5,
+            -164
+          ],
+          "yaw": 70,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-2",
+          "pos": [
+            -1582.8,
+            -25.3,
+            -166
+          ],
+          "yaw": 95,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-3",
+          "pos": [
+            -1939,
+            312,
+            -156
+          ],
+          "yaw": 87,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 300,
+            "maxDelayMs": 1500,
+            "directions": [
+              "right"
+            ],
+            "maxDistance": 123
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-4",
+          "pos": [
+            -2531.6,
+            350.4,
+            -163.6
+          ],
+          "yaw": 25,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 0
+        },
+        {
+          "id": "bot-5",
+          "pos": [
+            -2539.9,
+            200.1,
+            -163.6
+          ],
+          "yaw": 15,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "left"
+            ],
+            "maxDistance": 137,
+            "afterDeathOf": "bot-4"
+          },
+          "jitterRadius": 0
+        },
+        {
+          "id": "kitchen-2",
+          "pos": [
+            -1880.2,
+            -415.6,
+            -164
+          ],
+          "yaw": 71,
+          "stance": "stand",
+          "swing": {
+            "styles": [
+              "wide"
+            ],
+            "minDelayMs": 150,
+            "maxDelayMs": 500,
+            "directions": [
+              "left"
+            ],
+            "maxDistance": 87,
+            "afterDeathOf": "kitchen"
+          },
+          "jitterRadius": 0,
+          "chance": 0.6
         }
       ],
       "route": [
@@ -959,18 +1317,21 @@
         },
         {
           "pos": [
-            -1906.5,
-            749.5,
-            -48.0
+            -1793.2,
+            752.1,
+            -44
           ],
           "radius": 80,
-          "activates": []
+          "activates": [
+            "bot-3",
+            "b-apps-3"
+          ]
         },
         {
           "pos": [
-            -2016.1,
-            662.4,
-            -44.0
+            -1996.6,
+            732,
+            -43.7
           ],
           "radius": 80,
           "activates": [
