@@ -1,6 +1,8 @@
 # Builds PeekLab and copies it, with the server settings and arenas, to an existing server.
-param([string]$ServerDir = (Join-Path $HOME 'PeekLab-server'))
+param([string]$ServerDir)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'server-folder.ps1')
+if (-not $ServerDir) { $ServerDir = Get-ServerFolder }
 $root = Split-Path -Parent $PSScriptRoot
 $csgo = Join-Path $ServerDir 'game\csgo'
 if (-not (Test-Path $csgo)) { throw "No server in $ServerDir. Run setup-server.ps1 first." }

@@ -47,7 +47,7 @@ Notes for people who work on the code. Measured in December 2026 with CS2 1.42.0
 - `changelevel` takes about a second on the server, and players stay connected. Bots are gone after it.
 - Several servers can run from one folder on different ports. Start them some seconds apart, because CounterStrikeSharp writes its `gamedata.json` at every start.
 - Windows does not tell .NET's web host that its console window was closed, so the panel handles that itself. If the panel crashes, the plugin stops the server after 15 seconds.
-- The `.vpk` files are 66 of the 69 GB of CS2. With hard links to them, a separate server needs only about 3 GB.
+- Nearly all of CS2 is in its `.vpk` files, 66 GB. With hard links to them, a separate server needs only about 1 GB of its own. Hard links need one drive, formatted with NTFS.
 
 ## Map files
 

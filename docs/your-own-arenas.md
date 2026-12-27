@@ -1,66 +1,51 @@
-# Your own arenas
+# Make your own arenas
 
-You decide where things are. PeekLab decides how the bots fight. An arena without a single extra setting must already be good practice.
+You choose the places: where the player starts, where the bots stand and where they swing. PeekLab takes care of how they fight: they shoot in bursts, step aside and crouch without any help from you. That makes an arena good practice without changing a single setting.
 
-## What you place
+## Make one
 
-| Mode | You need | Good to have |
-|---|---|---|
-| Re-peek | A player start behind cover, and bots | 4 to 8 bots, so that nobody knows which one it is |
-| Hold | A player start, and bots that swing | 4 to 8 bots, from different sides |
-| Clear | A player start, bots, and a route | 12 to 20 bots along the whole route. About half of them swing |
+1. Open the Library, press **New arena**, and choose a map and a mode.
+2. Place the player start, then the bots. Keep the mouse button down and drag to turn each one to where it should look.
+3. For a bot that swings, select it, choose Left, Right or Both next to Swing, and drag the arrow to set how far it may go.
+4. In Clear, place the route zones in the order you want the player to walk.
+5. Press **Save to Library**. The arena is now in the list of its mode.
+
+What works well in each mode:
+
+| Mode | Place |
+|---|---|
+| Re-peek | The player behind cover, and 4 to 8 bots, so you can't guess which one is there |
+| Hold | 4 to 8 bots that swing, from different sides. Bots without a swing don't play in this mode |
+| Clear | 12 to 20 bots along the whole route, about half of them with a swing |
+
+While you work, the editor describes your arena in words under "What happens in a rep". If that isn't what you had in mind, something is still set wrong.
 
 ## Which bots play
 
-You decide. **Every bot that you place plays in every rep**, until you say something else. There are two things to change, and they work the same in every mode:
+In Clear, every bot you place plays in every rep. Hold picks up to 4 of yours each time and Re-peek picks one. To change that, set "Most bots" for the arena. 0 means all of them, and 40 is the most the game can handle.
 
-- **On a bot:** Plays, "Sometimes", with a chance. A bot with 50% is there in about half of the reps. On the map it has a dashed circle. A few of these keep players from learning the arena by heart.
-- **In the settings of the arena:** "Most bots". 0 means all. Clear uses 0, Hold uses 4 and Re-peek uses 1, if you do not change it. When more bots are ready, some of them are picked at random, first those that did not play in the last rep.
+When there are more bots than that, they are picked at random, and those that sat out the last rep go first.
 
-Good to know:
+You can also set a single bot to play only "Sometimes" and give it a chance. It gets a dashed circle on the map. A few of these in an arena stop you from learning it by heart.
 
-- A bot that waits for the death of another one only plays when that one does, and comes on top of "Most bots".
-- Where bots stand makes no difference. Two bots right next to each other both play.
-- Hold only uses bots that swing.
-- One rep has at most 40 bots. The game itself does not add many more.
+## When bots swing
 
-The editor says all this for your arena, under "What happens in a rep".
+If you set nothing, bots in Clear swing shortly before you reach them. In Hold they come out one after the other, sometimes two together. A bot that survives goes back into cover and tries again later.
 
-## What PeekLab does by itself
+In Clear, a bot near one that you killed often comes out right away to trade. To turn this off, set "Chance that a kill is traded" to 0 for the arena.
 
-These rules are the same in every mode. A mode only says who plays and how you win.
+You can also decide it yourself:
 
-- Bots aim, react and move like the level of the player. In a fight they shoot in bursts, step aside and crouch, also those without a swing. They go back to their place afterwards.
-- A bot swings when you said: at its zone, or when another bot dies.
-- When you did not say, it swings shortly before the player reaches it. Without a route, bots come one after the other.
-- A bot that went back into cover comes out again.
-- After a kill, a bot that is near often comes out right away. In Hold this is off.
+- To make a bot swing at an exact spot in Clear, select the route zone there and tick the bot. Tick two bots in one zone and they come out together. Give them different waits if you want one after the other.
+- To make a bot always trade another one, set When to "When a bot dies" and choose which bot it waits for. It then only plays in reps with that bot, and doesn't count towards "Most bots".
+- Under How, choose a wide swing, a quick jiggle, or a slide back into cover. If you choose several, the bot picks one each time.
 
-## What you can change
+There is no reaction time or aim to set on a bot. Those follow the rating of whoever is playing, so you and a much better friend can use the same arena.
 
-All of this is optional.
+## Share them
 
-| You want | Do this |
-|---|---|
-| A bot that is not always there | On the bot: Plays, "Sometimes" |
-| All bots in every rep, in Hold or Re-peek | In the settings of the arena: Most bots, 0 |
-| Two bots that always come together, in Clear | Tick both in the same zone of the route |
-| Two bots of one zone, one after the other | Give them different waits |
-| A bot that comes at an exact place, in Clear | Tick it in the zone at that place |
-| A bot that always trades another one | On the bot: When, "When a bot dies" |
-| A quick look, a wide swing or a slide | On the bot: How |
-| A bot that comes sooner or later after it was called, in Clear | On the bot: Shortest and Longest wait |
-| No trades except your own | In the settings of the arena: Chance that a kill is traded, 0 |
-| Fewer bots at a time | In the settings of the arena: Most bots |
+In the Library, tick the arenas you want to share and press **Export**. You get one file ending in `.peeklab.json` that you can send to a friend or put online.
 
-Reactions and aim are not part of a bot. They follow the rating of the player, so the same arena works for everyone.
+To add somebody else's arenas, drop their file on the Library page. You see what is in it before anything is added. If you already have an arena set with the same ID, you choose whether to keep both, replace yours or skip it. The file only holds data and can't run anything on your PC.
 
-## Share your arenas
-
-1. In the Library, press **Export**, and choose arena sets and presets.
-2. You get one file that ends in `.peeklab.json`. Send it to a friend, for example on Discord, or put it online.
-3. The other person drops it on their PeekLab page, looks at what is inside, and presses **Import**. The arenas are then in their list.
-
-If they already have arenas with the same ID, PeekLab asks what to do. Built-in arenas are never replaced. Such a file is only data and cannot run anything.
-
-Arenas can also be written by hand or with a program: [the arena format](arena-format.md).
+You can also write arenas by hand or with a program. See [the arena format](arena-format.md).

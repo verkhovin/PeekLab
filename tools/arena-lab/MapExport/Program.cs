@@ -6,13 +6,14 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using PeekLab.Panel;
 using PeekLab.Panel.Maps;
 using ValveResourceFormat;
 using ValveResourceFormat.ResourceTypes;
 
 if (args.Length < 2) { Console.Error.WriteLine("Usage: MapExport <map> <out folder> [server folder]"); return 1; }
 var (map, output) = (args[0], args[1]);
-var server = args.Length > 2 ? args[2] : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "PeekLab-server");
+var server = args.Length > 2 ? args[2] : new PanelOptions().ServerDir;
 var csgo = Path.Combine(server, "game", "csgo");
 Directory.CreateDirectory(output);
 

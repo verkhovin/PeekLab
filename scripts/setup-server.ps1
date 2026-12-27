@@ -2,18 +2,25 @@
 Creates a CS2 dedicated server for PeekLab, in its own folder.
 
   -LinkFrom <CS2 folder>  Reuse the big .vpk files of an installed game through hard links and copy the rest.
-                          Needs a few GB, not a full download. Must be on the same drive. The installed game is only read.
+                          Needs about 1 GB, not a full download. The installed game is only read.
   (without it)            Download the server with SteamCMD. Needs about 70 GB.
 
-Run it again after every CS2 update.
+  -ServerDir <folder>     Where to put the server. With -LinkFrom it must be on the drive of the game.
+                          Normally PeekLab-server in your user folder, or on the drive of the game if that is another one.
+
+The folder is remembered, so everything else finds it. Run this again after every CS2 update.
 #>
 param(
-    [string]$ServerDir = (Join-Path $HOME 'PeekLab-server'),
+    [string]$ServerDir,
     [string]$LinkFrom
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'server-folder.ps1')
+if ($LinkFrom) { $LinkFrom = (Resolve-Path $LinkFrom).Path.TrimEnd('\') }
+if (-not $ServerDir) { $ServerDir = Get-ServerFolder $LinkFrom }
+$ServerDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ServerDir).TrimEnd('\')
 $csgo = Join-Path $ServerDir 'game\csgo'
 $marker = Join-Path $ServerDir '.linked'
 
@@ -21,9 +28,8 @@ if ($ServerDir -like '*\steamapps\*') { throw 'Choose a folder outside Steam. Th
 if (Get-Process cs2 -ErrorAction SilentlyContinue) { throw 'Close CS2 (and any running server) first.' }
 
 if ($LinkFrom) {
-    $LinkFrom = (Resolve-Path $LinkFrom).Path.TrimEnd('\')
     if (-not (Test-Path (Join-Path $LinkFrom 'game\bin\win64\cs2.exe'))) { throw "No CS2 in $LinkFrom" }
-    if ((Split-Path -Qualifier $LinkFrom) -ne (Split-Path -Qualifier $ServerDir)) { throw 'Hard links need both folders on one drive.' }
+    if ((Split-Path -Qualifier $LinkFrom) -ne (Split-Path -Qualifier $ServerDir)) { throw "The server must be on the same drive as CS2, because it shares files with it. Leave out -ServerDir, or choose a folder on $(Split-Path -Qualifier $LinkFrom)" }
     if ((Test-Path $ServerDir) -and -not (Test-Path $marker) -and (Get-ChildItem $ServerDir -Force)) { throw "$ServerDir exists and is not a linked server." }
     New-Item -ItemType Directory -Force $ServerDir | Out-Null
     Set-Content $marker "Hard links to $LinkFrom. Never run SteamCMD on this folder: it could change the installed game."
@@ -70,5 +76,6 @@ if ($text -notmatch 'csgo/addons/metamod') {
     [IO.File]::WriteAllText($gi, $patched)
 }
 
+Save-ServerFolder $ServerDir
 & (Join-Path $PSScriptRoot 'deploy.ps1') -ServerDir $ServerDir
 Write-Host "Server is ready in $ServerDir. Start it with scripts\start-server.ps1"

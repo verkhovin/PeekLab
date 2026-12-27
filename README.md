@@ -6,25 +6,24 @@ Peek and aim practice for CS2, against bots on real maps. It runs on your own PC
 
 ## What you can practise
 
-| Mode | What you do | Arenas on Mirage |
-|---|---|---|
-| **Re-peek** | Peek a bot that holds an angle, as often as you like, then take the fight | 11 |
-| **Hold** | Hold a position while hidden bots swing out | 13 |
-| **Clear** | Follow a route and clear every angle. Bots hold, swing and trade each other | 7 |
+| Mode | What you do |
+|---|---|
+| **Re-peek** | Peek a bot that holds an angle, as often as you like, then take the fight |
+| **Hold** | Hold a position while hidden bots swing out |
+| **Clear** | Follow a route and clear every angle. Bots hold, swing and trade each other |
 
 - **The bots get as good as you.** Each mode has a rating. Win, and they react faster and aim better. You can also set the difficulty yourself.
-- **The positions come from pro matches,** 35 of them.
 - **You make your own arenas** in the browser, on any map of the game, and share them as one file.
 
-Only Mirage has arenas so far.
+The built-in arenas are on Mirage.
 
 ## What you need
 
 - Windows 10 or 11, 64-bit
-- CS2, installed on the same drive as your user folder, usually `C:`
-- About 5 GB of free space
+- CS2, on any drive
+- About 1 GB of free space on that drive. The practice server uses the big files of your game, so they are not copied
 
-There is no ready-made download yet, so for now you also need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node](https://nodejs.org) 22 or newer.
+There is no ready-made download yet, so for now PeekLab is built on your PC. For that you also need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node](https://nodejs.org) 22 or newer.
 
 ## Install
 
@@ -36,7 +35,7 @@ There is no ready-made download yet, so for now you also need the [.NET 10 SDK](
 powershell -ExecutionPolicy Bypass -File scripts\setup-server.ps1 -LinkFrom "C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive"
 ```
 
-This makes a separate server in the folder `PeekLab-server`, which shares the big files with your game. Your game itself is not changed.
+This makes a separate server and does not change your game. The server goes into the folder `PeekLab-server`: in your user folder, or directly on the drive of CS2 if that is another one. To choose the folder yourself, add `-ServerDir "D:\Games\PeekLab-server"`. It has to be on the same drive as CS2. PeekLab remembers it.
 
 ## Play
 
@@ -64,7 +63,6 @@ This makes a separate server in the folder `PeekLab-server`, which shares the bi
 ## When something does not work
 
 - **After a CS2 update,** close CS2 and PeekLab and run the command from Install again. Your arenas and ratings stay. Some updates break the plugins that PeekLab needs. Then it only works again after PeekLab was updated too.
-- **"Hard links need both folders on one drive":** CS2 is on another drive than your user folder. PeekLab cannot use it from there yet.
 - **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw.
 
 ## Make and share arenas
