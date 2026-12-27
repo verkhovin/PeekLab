@@ -56,6 +56,11 @@ up:
 package version:
     & scripts/package.ps1 -Version {{ version }}
 
+# Let GitHub build a new version and make a draft of the release, for example: just release 0.1.0
+[windows]
+release version *options:
+    & scripts/release.ps1 -Version {{ version }} {{ options }}
+
 # Play reps on the server without a person, for example: just selftest hold 50
 [windows]
 selftest mode="repeek" reps="50":

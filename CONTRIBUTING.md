@@ -19,6 +19,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [
 | `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
 | `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
 | `just package 0.1.0` | Makes the zip for players in `dist` | Windows |
+| `just release 0.1.0` | Lets GitHub build a new version. See [below](#make-a-release) | Windows |
 
 - `just dev` uses your own `PeekLab-data`, unless you add `--DataDir <folder>`. When an edit needs a restart of the panel, the CS2 server also stops. Changes to the plugins still need `just deploy`.
 - The two checks on the server write their results to the log. Look for `SELFTEST`.
@@ -69,7 +70,14 @@ Run `just test` before you send a change. If it touches the plugins, also run `j
 
 ## Make a release
 
-Push a tag such as `v0.1.0`. GitHub then builds and tests the zip and makes a draft on the Releases page, which nobody else can see. Download it, try it on a PC without developer tools, and publish the draft. To get only a zip, start the Release workflow by hand on the Actions page.
+This needs write access to the repository.
+
+1. Run `just release 0.1.0`. It checks that everything is on GitHub, and adds the version tag.
+2. GitHub builds and tests the zip, and makes a draft on the Releases page. Only people with write access can see it.
+3. Download the zip from the draft and try it, if possible on a PC without developer tools.
+4. Press **Edit** and **Publish release**.
+
+To get only a zip, start the Release workflow by hand on the Actions page, or run `just package 0.1.0` on your PC.
 
 After a CS2 update that breaks the plugins, change `versions.json` first.
 
