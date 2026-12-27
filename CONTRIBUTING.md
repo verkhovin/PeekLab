@@ -15,7 +15,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [
 | `just build` | Release build of everything, with all tests | Windows, Linux |
 | `just setup` | Builds everything and creates the CS2 server from your installed game, or updates it. `-ServerDir <folder>` puts it somewhere else | Windows |
 | `just deploy` | Builds and copies to the CS2 server | Windows |
-| `just up` | Starts the built panel, like `PeekLab.cmd` | Windows |
+| `just up` | Starts the built panel, the same as `PeekLab.cmd` | Windows |
 | `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
 | `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
 | `just package 0.1.0` | Makes the zip for players in `dist` | Windows |
@@ -46,7 +46,7 @@ Browser  <-- web API and live updates -->  Backend  <-- live link -->  PeekLab.C
 | `schemas` | JSON Schemas for arena sets, presets and packs |
 | `server` | Settings of the CS2 server |
 | `tests` | Unit tests |
-| `scripts` | Build, deploy, set up and start the server |
+| `scripts` | Build, deploy, and make the zip. The setup of the server itself is in `src/PeekLab.Panel/Setup` |
 | `tools/arena-lab` | Makes arenas from pro matches |
 | `versions.json` | Pinned versions and hashes of everything the server needs |
 

@@ -22,6 +22,9 @@ public sealed partial class MapLibrary(PanelOptions options, IGameLauncher launc
 
     private readonly ConcurrentDictionary<string, Lazy<Map>> _maps = new();
 
+    /// <summary>An update of CS2 can change the maps.</summary>
+    public void Forget() => _maps.Clear();
+
     /// <summary>Returns no map and a sentence for the user when it cannot be read.</summary>
     public (MapInfo? Map, string? Problem) Find(string id)
     {

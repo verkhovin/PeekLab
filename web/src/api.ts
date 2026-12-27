@@ -34,8 +34,10 @@ export interface Rating { value: number; reps: number; history: number[]; settin
 export interface Ratings { start: Rating; modes: Record<string, Rating> }
 /** Whether the last reps in an arena were won, oldest first. Reps counts all of them. */
 export interface ArenaResults { reps: number; recent: boolean[] }
-/** Results are by "set/arena". */
-export interface Live { server: Server; game?: Game; ratings?: Ratings; results: Record<string, ArenaResults> }
+/** Making the practice server, or bringing it up to date. */
+export interface Setup { status: 'running' | 'failed' | 'needsGame'; title: string; step?: string; percent: number; problem?: string }
+/** Results are by "set/arena". Setup is there only while the practice server cannot be used. */
+export interface Live { server: Server; game?: Game; ratings?: Ratings; results: Record<string, ArenaResults>; setup?: Setup }
 
 export interface Setting {
   name: string
@@ -125,6 +127,11 @@ export const api = {
   startServer: (map: string) => send(`${local}/start`, { map }),
   changeMap: (map: string) => send(`${local}/map`, { map }),
   stopServer: () => send(`${local}/stop`),
+  /** Sets up the practice server again. The progress comes with the live state. */
+  repair: () => send(`${local}/repair`),
+  /** Opens a window of Windows on this PC, and answers when it is closed. */
+  findGame: () => send(`${local}/find-game`),
+  quit: () => send('/api/quit'),
 
   startPractice: (mode: string, arenas: ArenaRef[], preset: string | null, settings: Values) =>
     send(`${local}/practice/start`, { mode, arenas, preset, settings }),

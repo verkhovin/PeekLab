@@ -1,5 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!-- The control panel's backend. It works without a window or a browser. -->
+  <PropertyGroup>
+    <!-- A release sets its version. This one means: built from the source. -->
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Windows shows these in the properties and in the Task Manager. -->
+    <AssemblyTitle>PeekLab</AssemblyTitle>
+    <Product>PeekLab</Product>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <!-- The release has an icon by the clock in place of a black window. -->
+  <PropertyGroup Condition="'$(NoConsole)' == 'true'">
+    <OutputType>WinExe</OutputType>
+    <DefineConstants>$(DefineConstants);NO_CONSOLE</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PeekLab.Domain/PeekLab.Domain.csproj" />
   </ItemGroup>

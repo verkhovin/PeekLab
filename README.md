@@ -29,17 +29,18 @@ You do not need to install anything else.
 
 1. Download the newest `PeekLab` zip from the [Releases page](https://github.com/verkhovin/PeekLab/releases), under Assets.
 2. Right-click the zip, choose **Extract All**, and pick a folder that you keep.
-3. Close CS2 and double-click `PeekLab.cmd`. Windows may warn you, because PeekLab has no paid certificate. If you trust it, choose **More info**, then **Run anyway**.
+3. Open the new folder and double-click `PeekLab.exe`. Windows may warn you, because PeekLab has no paid certificate. If you trust it, choose **More info**, then **Run anyway**.
 
-The first start finds your CS2 and sets up a separate practice server next to it. It downloads about 70 MB and usually takes a few minutes. Your game is not changed.
+PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, downloads about 70 MB and usually needs a few minutes. Your game is not changed, and it can stay open.
 
 The server is in the folder `PeekLab-server`: in your user folder, or directly on the drive of CS2 if that is another one.
 
 ## Play
 
-1. Start `PeekLab.cmd`. The control panel opens in your browser. Keep the PeekLab window open while you play.
+1. Start `PeekLab.exe`. The control panel opens in your browser.
 2. Press Start below a mode, and press **Join** when the server is ready. CS2 opens and connects.
 3. Each rep waits until you move. Change arenas and settings in the browser, or type in the chat of the game.
+4. PeekLab keeps running as an icon by the clock, also when you close the browser. To end it, press **Quit** on the page, or right-click the icon.
 
 <details>
 <summary>Chat commands</summary>
@@ -60,10 +61,10 @@ The server is in the folder `PeekLab-server`: in your user folder, or directly o
 
 ## When something does not work
 
-- **After a CS2 update,** close CS2 and start PeekLab. It updates its server by itself. Some updates break the plugins that PeekLab needs. Then you have to wait for a new version of PeekLab.
-- **Something is broken:** close CS2 and PeekLab and double-click `Repair.cmd`. It sets up the server again. Your arenas and ratings stay.
-- **To update PeekLab,** download the new zip, unpack it to a new folder, and delete the old one. Your arenas and ratings stay.
-- **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw.
+- **After a CS2 update,** PeekLab updates its server by itself, when you start PeekLab or the server. Some updates break the plugins that PeekLab needs. Then you have to wait for a new version of PeekLab.
+- **Something is broken:** right-click the PeekLab icon by the clock and choose **Repair**. This sets up the server again. Your arenas and ratings stay.
+- **To update PeekLab,** download the new zip, unpack it to a new folder, and start `PeekLab.exe` there. Then you can delete the old folder. Your arenas and ratings stay.
+- **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw. The file `peeklab.log` in the folder `PeekLab-data` helps to find the reason.
 
 ## Make and share arenas
 
@@ -77,7 +78,7 @@ You can also write arenas by hand or with a program, because they are simple tex
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.
 - Your arenas, ratings and results are in `PeekLab-data` in your user folder. Do not share the file `secrets.json` in it.
 
-To remove PeekLab, delete its folder and `PeekLab-server`. Delete `PeekLab-data` too if you do not want to keep your arenas and ratings.
+To remove PeekLab, quit it and delete its folder and `PeekLab-server`. Delete `PeekLab-data` too if you do not want to keep your arenas and ratings.
 
 ## Help to build it
 

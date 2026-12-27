@@ -60,6 +60,12 @@ nav { display: flex; gap: 22px; align-self: stretch; }
 
 .blank { max-width: 520px; margin: 14vh auto; padding: 0 28px; display: grid; gap: 10px; text-align: center; color: var(--quiet); }
 
+.setup { max-width: 560px; margin: 14vh auto; padding: 0 28px; display: grid; gap: 16px; }
+.setup .main { justify-self: start; }
+.setup progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.quit { margin-left: auto; }
+.server + .quit { margin-left: 0; }
+
 .intro { display: grid; justify-items: start; gap: 6px; }
 .picker { max-width: 1420px; margin: 0 auto; padding: 34px 28px 60px; display: grid; gap: 28px; }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 40px 32px; }

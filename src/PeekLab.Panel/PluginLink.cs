@@ -35,7 +35,7 @@ public sealed class PluginLink(LiveFeed live, RatingStore ratings, ResultStore r
         if (!http.WebSockets.IsWebSocketRequest) { http.Response.StatusCode = 400; return; }
         if (http.Request.Headers[Link.VersionHeader] != $"{Link.Version}")
         {
-            Set(null, "The server has another version of PeekLab. Close PeekLab and start Repair.cmd.");
+            Set(null, "The server has another version of PeekLab. Press Repair to set it up again.");
             http.Response.StatusCode = 400;
             return;
         }

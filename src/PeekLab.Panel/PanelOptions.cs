@@ -1,5 +1,7 @@
 namespace PeekLab.Panel;
 
+public enum OnlyTask { None, Setup, Deploy }
+
 /// <summary>Set on the command line, for example --Port 27421. Nothing here can be changed over the web.</summary>
 public sealed class PanelOptions
 {
@@ -9,10 +11,31 @@ public sealed class PanelOptions
     public int GamePort { get; set; } = 27015;
     /// <summary>Arenas, presets and secrets of the user. Updates never touch it.</summary>
     public string DataDir { get; set; } = Path.Combine(Home, "PeekLab-data");
-    /// <summary>Where the setup put the CS2 server.</summary>
-    public string ServerDir { get; set; } = FindServer(Path.Combine(Home, "PeekLab-data", "server-folder.txt"));
-    public string ContentDir { get; set; } = Path.Combine(AppContext.BaseDirectory, "content");
-    public string WebDir { get; set; } = Path.Combine(AppContext.BaseDirectory, "web");
+    /// <summary>The CS2 server. Without one on the command line, it is where the setup put it.</summary>
+    public string ServerDir
+    {
+        get => _server ??= FindServer(ServerNote);
+        set => (_server, ServerDirIsFixed) = (Path.GetFullPath(value), true);
+    }
+    public bool ServerDirIsFixed { get; private set; }
+    /// <summary>The CS2 of the user. Normally found through Steam.</summary>
+    public string? GameDir { get; set; }
+
+    // A release has everything in this folder next to the program.
+    private static readonly string Files = Path.Combine(AppContext.BaseDirectory, "files");
+    /// <summary>What the setup puts on the server. It looks like game/csgo.</summary>
+    public string FilesDir { get; set; } = Path.Combine(Files, "server");
+    /// <summary>The plugins that the setup downloads.</summary>
+    public string PackagesFile { get; set; } = Path.Combine(Files, "versions.json");
+    public string ContentDir { get; set; } = Path.Combine(Files, "server", "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "content");
+    public string WebDir { get; set; } = Path.Combine(Files, "web");
+    /// <summary>Do only this in the console, without a page.</summary>
+    public OnlyTask Only { get; set; }
+    /// <summary>Show an icon by the clock and write the log to a file, because there is no console.</summary>
+    public bool Tray { get; set; }
+#if NO_CONSOLE
+        = true;
+#endif
     /// <summary>Extra console commands for the CS2 server, for tests.</summary>
     public string ServerArgs { get; set; } = "";
     public bool OpenBrowser { get; set; } = true;
@@ -20,10 +43,24 @@ public sealed class PanelOptions
     /// <summary>How long loading another map may take.</summary>
     public TimeSpan MapLimit { get; set; } = TimeSpan.FromMinutes(1);
 
-    /// <param name="note">The file in which scripts/common.ps1 writes down the folder. It can be missing.</param>
+    public static string HomeServer => Path.Combine(Home, "PeekLab-server");
+    private string? _server;
+    private string ServerNote => Path.Combine(DataDir, "server-folder.txt");
+
+    /// <summary>For the setup, when the game is on another drive.</summary>
+    public void UseServer(string folder) => _server = folder;
+
+    /// <summary>Everything finds the server through this, also the scripts.</summary>
+    public void NoteServer()
+    {
+        Directory.CreateDirectory(DataDir);
+        File.WriteAllText(ServerNote, ServerDir);
+    }
+
+    /// <param name="note">The file in which the setup writes down the folder. It can be missing.</param>
     public static string FindServer(string note)
     {
         var noted = File.Exists(note) ? File.ReadAllText(note).Trim() : "";
-        return noted == "" ? Path.Combine(Home, "PeekLab-server") : noted;
+        return noted == "" ? HomeServer : noted;
     }
 }

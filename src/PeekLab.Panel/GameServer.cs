@@ -14,7 +14,7 @@ public sealed record ServerView(ServerStatus Status, string? Problem, string? Ma
 public sealed class GameServer(PanelOptions options, IGameLauncher launcher, PluginLink link, LiveFeed live, ILogger<GameServer> log) : IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly IReadOnlyList<string> _maps = launcher.Maps;
+    private IReadOnlyList<string> _maps = launcher.Maps;
     private IGameProcess? _process;
     private (ServerStatus Status, string? Problem, string? Map) _now = (ServerStatus.Stopped, null, null);
 
@@ -26,6 +26,13 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
     public ServerView View => new(_now.Status, _now.Problem, link.State?.Map ?? _now.Map, link.State is not null,
         $"127.0.0.1:{options.GamePort}", launcher.LogPath, _maps, _nextMap);
 
+    /// <summary>After the setup, which can bring new maps.</summary>
+    public void Refresh()
+    {
+        _maps = launcher.Maps;
+        live.Changed();
+    }
+
     /// <summary>Returns why it cannot start, or null. Whether it becomes ready shows in <see cref="View"/>.</summary>
     public async Task<string?> Start(string map)
     {
@@ -36,7 +43,7 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
             if (launcher.Problem is { } problem) return Fail(problem);
             if (!_maps.Contains(map)) return $"The map {map} is not on this server.";
             if (IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners().Any(e => e.Port == options.GamePort))
-                return Fail($"Another program already uses port {options.GamePort}. If a PeekLab server window is open, close it first.");
+                return Fail($"Another program already uses port {options.GamePort}. If another practice server is running, stop it first.");
 
             string[] args =
             [

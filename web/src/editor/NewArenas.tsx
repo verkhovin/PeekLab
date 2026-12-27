@@ -16,7 +16,7 @@ export function NewArenas({ maps, modes, act, onOpen, onClose }: { maps: string[
     onOpen(file)
   })
 
-  if (maps.length === 0) return <Dialog title="New arena" onClose={onClose}><p>The maps come from the practice server, and it was not found. Close PeekLab and start Repair.cmd.</p></Dialog>
+  if (maps.length === 0) return <Dialog title="New arena" onClose={onClose}><p>The maps come from the practice server, and it was not found. Right-click the PeekLab icon by the clock and choose Repair.</p></Dialog>
   return (
     <Dialog title="New arena" onClose={onClose}>
       <form onSubmit={e => { e.preventDefault(); void create() }}>

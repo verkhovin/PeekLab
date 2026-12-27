@@ -3,9 +3,10 @@ import { api, listen, Problem, type EditorFile, type Library, type Live, type Mo
 import { Editor } from './editor/Editor'
 import { Logo } from './Logo'
 import { LibraryPage } from './LibraryPage'
-import { mapName, mapOf } from './plan'
+import { isOff, mapName, mapOf } from './plan'
 import { Practice } from './Practice'
 import { ServerBar } from './ServerBar'
+import { SetupPage } from './SetupPage'
 import { ImportDialog, type ImportFile } from './ImportDialog'
 
 /** Runs an action, and shows its problem to the user when it fails. */
@@ -115,6 +116,10 @@ export function App() {
   }
 
   const map = mapOf(live.server, mapChoice)
+  const settingUp = !!live.setup
+  const quit = () => {
+    if (isOff(live.server) || confirm('Quit PeekLab? This also stops the practice server.')) void act(() => api.quit())
+  }
   const chooseMap = (next: string) => {
     setMapChoice(next)
     localStorage.setItem('peeklab.map', next)
@@ -124,22 +129,24 @@ export function App() {
     <>
       <header className="top">
         <Logo />
-        <nav>
+        <nav hidden={settingUp}>
           <button className="tab" aria-current={page === 'practice' ? 'page' : undefined} onClick={() => setPage('practice')}>Practice</button>
           <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>
         </nav>
-        <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />
+        {!settingUp && <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />}
+        <button className="link quit" disabled={lost} onClick={quit}>Quit</button>
       </header>
       {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
-      {live.server.status === 'failed' && !lost && (
-        <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span></p>
+      {live.server.status === 'failed' && !lost && !settingUp && (
+        <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span> <button onClick={() => act(() => api.repair())}>Repair</button></p>
       )}
+      {live.setup && <SetupPage setup={live.setup} act={act} />}
       {/* Both pages stay alive, so that nothing is lost when switching. */}
-      <main hidden={page !== 'practice'}><Practice live={live} map={map} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
-      <main hidden={page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
+      <main hidden={settingUp || page !== 'practice'}><Practice live={live} map={map} modes={modes} library={library} settings={fixed.settings} weapons={fixed.weapons} act={act} onMake={make} /></main>
+      <main hidden={settingUp || page !== 'library' || !!editing}><LibraryPage library={library} modes={modes} maps={live.server.maps} act={act} onFile={open} onEdit={setEditing} /></main>
       {editing && (
-        <main className="editing" hidden={page !== 'library'}>
-          <Editor key={(editing.json as { id: string }).id} file={editing} modes={modes} settings={fixed.settings} weapons={fixed.weapons} visible={page === 'library'} act={act} say={say} onClose={() => setEditing(undefined)} />
+        <main className="editing" hidden={settingUp || page !== 'library'}>
+          <Editor key={(editing.json as { id: string }).id} file={editing} modes={modes} settings={fixed.settings} weapons={fixed.weapons} visible={page === 'library' && !settingUp} act={act} say={say} onClose={() => setEditing(undefined)} />
         </main>
       )}
       {dragging && <div className="drop">Drop to look inside. Nothing is added yet.</div>}

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using PeekLab.Domain;
+using PeekLab.Panel.Setup;
 
 namespace PeekLab.Panel;
 
@@ -30,15 +31,16 @@ public static class PanelApi
             app.Services.GetRequiredService<LibraryService>(), app.Services.GetRequiredService<LiveFeed>());
         var ratings = app.Services.GetRequiredService<RatingStore>();
         var results = app.Services.GetRequiredService<ResultStore>();
+        var setup = app.Services.GetRequiredService<SetupService>();
         live.State = () =>
         {
             // The plugin connects a moment before the server counts as ready.
             var (view, state) = (game.View, link.State);
-            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View, results = results.View };
+            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View, results = results.View, setup = setup.View };
         };
         link.Content = () => library.ForPlugin(OnlyUser);
 
-        app.MapGet(RequestGuard.PingPath, () => "peeklab");
+        app.MapGet(RequestGuard.PingPath, () => $"peeklab {ServerSetup.Version}");
         app.Map(Link.Path, link.Handle);
 
         var api = app.MapGroup("/api");
@@ -46,9 +48,19 @@ public static class PanelApi
         api.MapGet("/settings", () => Settings.All.Select(s => new { s.Name, s.Kind, s.Group, s.Label, s.Unit, s.Min, s.Max, affectsDifficulty = Settings.AffectsDifficulty(s.Name) }));
         api.MapGet("/weapons", () => Settings.Weapons);
 
+        api.MapPost("/quit", (HttpContext http, IHostApplicationLifetime life) =>
+        {
+            http.Response.OnCompleted(() => { life.StopApplication(); return Task.CompletedTask; });
+            return Answer(null);
+        });
+
         var server = api.MapGroup("/servers/{server}").AddEndpointFilter(async (context, next) =>
             context.HttpContext.GetRouteValue("server") as string == OnlyServer ? await next(context) : Results.NotFound());
-        server.MapPost("/start", async (StartServer body) => Answer(await game.Start(body.Map ?? "")));
+        // CS2 may have been updated since PeekLab started. The page shows the setup.
+        server.MapPost("/start", async (StartServer body) => setup.BeginIfNeeded()
+            ? Answer("PeekLab prepares the practice server first. Start again when it is ready.") : Answer(await game.Start(body.Map ?? "")));
+        server.MapPost("/repair", () => Answer(setup.Repair()));
+        server.MapPost("/find-game", async () => Answer(await setup.AskForGame()));
         server.MapPost("/map", async (StartServer body) => Answer(await game.ChangeMap(body.Map ?? "")));
         server.MapPost("/stop", async () => { await game.Stop(); return Answer(null); });
 
