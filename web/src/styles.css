@@ -63,9 +63,14 @@ nav { display: flex; gap: 22px; align-self: stretch; }
 .setup { max-width: 560px; margin: 14vh auto; padding: 0 28px; display: grid; gap: 16px; }
 .setup .main { justify-self: start; }
 .setup progress { width: 100%; height: 8px; accent-color: var(--accent); }
-.power { display: grid; place-items: center; width: 36px; padding: 0; margin-left: auto; }
-.power svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.server + .power { margin-left: 0; }
+.menu { position: relative; margin-left: auto; }
+.server + .menu { margin-left: 0; }
+.burger { display: grid; place-items: center; width: 36px; padding: 0; background: none; }
+.burger svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.choices { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); box-shadow: 0 8px 24px #0008; }
+.choices button { width: 100%; min-width: 170px; text-align: left; background: none; }
+.choices p { display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 250px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--deep); font-size: 13px; }
+.choices button:hover + p, .choices button:focus-visible + p { display: block; }
 
 .intro { display: grid; justify-items: start; gap: 6px; }
 .picker { max-width: 1420px; margin: 0 auto; padding: 34px 28px 60px; display: grid; gap: 28px; }

@@ -32,7 +32,7 @@ PeekLab $Version
 
 1. Double-click PeekLab.exe. Keep it together with the folder "files".
 2. PeekLab opens in your browser. The first start sets everything up and takes a few minutes.
-3. To stop, press the power button at the top of the page. It closes PeekLab and its practice server, but not your game.
+3. To stop, choose Quit PeekLab in the menu at the top right of the page. It stops PeekLab and its practice server, but not your game.
 
 PeekLab keeps running as an icon by the clock when you only close the page. After a few minutes without a player, it closes by itself.
 

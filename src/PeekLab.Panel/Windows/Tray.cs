@@ -73,7 +73,7 @@ internal sealed class Tray(string title, Action open, Action repair, Action quit
         AppendMenu(menu, text, 1, "Open PeekLab");
         AppendMenu(menu, text, 2, "Repair the practice server");
         AppendMenu(menu, line, 0, null);
-        AppendMenu(menu, text, 3, "Close PeekLab");
+        AppendMenu(menu, text, 3, "Quit PeekLab");
         SetMenuDefaultItem(menu, 1, 0);
         GetCursorPos(out var place);
         // Otherwise the menu stays open after a click somewhere else.

@@ -3,6 +3,7 @@ import { api, listen, Problem, type EditorFile, type Library, type Live, type Mo
 import { Editor } from './editor/Editor'
 import { Logo } from './Logo'
 import { LibraryPage } from './LibraryPage'
+import { Menu } from './Menu'
 import { isOff, mapName, mapOf } from './plan'
 import { Practice } from './Practice'
 import { ServerBar } from './ServerBar'
@@ -123,8 +124,8 @@ export function App() {
 
   const map = mapOf(live.server, mapChoice)
   const settingUp = !!live.setup
-  const close = async () => {
-    if (!isOff(live.server) && !confirm('Close PeekLab? This also stops the practice server.')) return
+  const quit = async () => {
+    if (!isOff(live.server) && !confirm('Quit PeekLab? This also stops the practice server.')) return
     // The editor keeps the last change a moment after it was made.
     await new Promise(done => setTimeout(done, 500))
     if (!await act(() => api.quit())) return
@@ -146,9 +147,7 @@ export function App() {
           <button className="tab" aria-current={page === 'library' ? 'page' : undefined} onClick={() => setPage('library')}>Library</button>
         </nav>
         {!settingUp && <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />}
-        <button className="power" disabled={lost} title="Close PeekLab" aria-label="Close PeekLab" onClick={() => void close()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.6 6.6a7.6 7.6 0 1 0 10.8 0" /></svg>
-        </button>
+        <Menu disabled={lost} onQuit={() => void quit()} />
       </header>
       {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
       {live.server.status === 'failed' && !lost && !settingUp && (

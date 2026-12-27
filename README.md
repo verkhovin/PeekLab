@@ -40,9 +40,9 @@ The server is in the folder `PeekLab-server`: in your user folder, or directly o
 1. Start `PeekLab.exe`. The control panel opens in your browser.
 2. Press Start below a mode, and press **Join** when the server is ready. CS2 opens and connects.
 3. Each rep waits until you move. Change arenas and settings in the browser, or type in the chat of the game.
-4. To stop, press the power button at the top of the page. This closes PeekLab and the practice server, but not your game.
+4. To stop, choose **Quit PeekLab** in the menu at the top right of the page. This stops PeekLab and the practice server, but not your game.
 
-You can close the page while you play. PeekLab keeps running as an icon by the clock, next to the other small icons of Windows. Click the icon or start `PeekLab.exe` again to get the page back. When the page is closed and nobody is on the practice server for a few minutes, PeekLab closes by itself.
+You can close the page while you play. PeekLab keeps running as an icon by the clock, next to the other small icons of Windows. Click the icon or start `PeekLab.exe` again to get the page back. Right-click it to quit. When the page is closed and nobody is on the practice server for a few minutes, PeekLab closes by itself.
 
 <details>
 <summary>Chat commands</summary>
