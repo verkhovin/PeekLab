@@ -496,7 +496,11 @@ internal sealed class Session
     public void OnFire(int slot)
     {
         if (State != SessionState.Live) return;
-        if (slot == Slot) _rep!.Recorder.PlayerFired(Server.CurrentTime);
+        if (slot == Slot)
+        {
+            _rep!.Recorder.PlayerFired(Server.CurrentTime);
+            if (_rep.Settings.EndlessAmmo && Game.Pawn(slot) is { } pawn) Game.FillReserve(pawn);
+        }
         else if (Find(slot) is { } bot)
         {
             _rep!.BotShots++;

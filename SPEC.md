@@ -230,6 +230,7 @@ Settings are resolved in this order, where later wins:
 | `burstChance` | 0.8 | How often a bot with an automatic weapon shoots in bursts instead of single shots |
 | `dodgeChance` | 0.5 | How often a bot steps aside between two bursts |
 | `headshotOnly` | false | Only headshots damage bots |
+| `endlessAmmo` | true | The player never runs out of magazines, but still reloads |
 | `playerWeapon` | `ak47` | Weapon given to the player |
 | `botWeapon` | `ak47` | Weapon given to bots |
 | `repeatCount` | 1 | Reps of the same arena before moving on. 0 means endless |

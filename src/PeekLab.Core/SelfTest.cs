@@ -19,6 +19,8 @@ public sealed partial class PeekLabPlugin
     private int _testReps, _standIn = -1, _liveRep = -1, _testFailures, _restartSeed;
     private int _slowArenas;  // Skipped, so they have no result
     private List<string> _repSpots = [];
+    // Bullets in the magazine when the test took all the others away.
+    private int? _clip;
     private int _target = -1, _walkTo, _walkStep = 1, _blockedWays;
     private int _looseTicks, _linesBefore, _linesSeen;
     private double _walkedAt;
@@ -161,7 +163,7 @@ public sealed partial class PeekLabPlugin
             _liveRep = session.Results.Count;
             _repStart = now;
             _stances.Clear();
-            (_blocked, _blockedWays, _armed) = (false, 0, false);
+            (_blocked, _blockedWays, _armed, _clip) = (false, 0, false, null);
             if (session.LastGap > 0) _gaps.Add(session.LastGap);
             _repSpots = enemies.Select(e => e.SpotId).ToList();
             foreach (var (slot, spot, _) in enemies)
@@ -185,6 +187,14 @@ public sealed partial class PeekLabPlugin
             _armed = true;
             var settings = session.Resolve(session.Arena);
             if (!Game.Holds(me, settings.PlayerWeapon) || !enemies.All(e => Game.Pawn(e.Slot) is { } p && Game.Holds(p, settings.BotWeapon))) Check(false, $"rep {_liveRep + 1}: everyone holds a gun");
+            Game.EmptyReserve(me);
+            _clip = Game.Ammo(me)?.Clip;
+        }
+        if (Game.Ammo(me) is var (clip, full) && clip < _clip)
+        {
+            _clip = null;
+            var endless = session.Resolve(session.Arena!).EndlessAmmo;
+            Check(full == endless, $"rep {_liveRep + 1}: endless ammo is {(endless ? "on" : "off")}");
         }
         _linesSeen = Math.Max(_linesSeen, Lines());
         CheckStances(session, now);

@@ -181,6 +181,10 @@
           "type": "boolean",
           "description": "Only headshots count"
         },
+        "endlessAmmo": {
+          "type": "boolean",
+          "description": "Endless ammo"
+        },
         "playerWeapon": {
           "enum": [
             "ak47",

@@ -53,6 +53,7 @@ public static class Settings
         Float("burstChance", "Behaviour", "Chance to shoot in bursts", "", 0, 1, s => s.BurstChance, (s, v) => s with { BurstChance = v }),
         Float("dodgeChance", "Behaviour", "Chance of a side step after a burst", "", 0, 1, s => s.DodgeChance, (s, v) => s with { DodgeChance = v }),
         Bool("headshotOnly", "Weapons", "Only headshots count", s => s.HeadshotOnly, (s, v) => s with { HeadshotOnly = v }),
+        Bool("endlessAmmo", "Weapons", "Endless ammo", s => s.EndlessAmmo, (s, v) => s with { EndlessAmmo = v }),
         Weapon("playerWeapon", "Weapons", "Your weapon", s => s.PlayerWeapon, (s, v) => s with { PlayerWeapon = v }),
         Weapon("botWeapon", "Weapons", "Bot weapon", s => s.BotWeapon, (s, v) => s with { BotWeapon = v }),
         Int("repeatCount", "Order", "Reps per arena, 0 is endless", "", 0, 10000, s => s.RepeatCount, (s, v) => s with { RepeatCount = v }),

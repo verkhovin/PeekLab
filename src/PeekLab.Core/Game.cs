@@ -152,9 +152,32 @@ internal static class Game
             if (w.As<CCSWeaponBase>().VData is not { MaxClip1: > 0 } data) continue;
             w.Clip1 = data.MaxClip1;
             Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_iClip1");
-            w.ReserveAmmo[0] = data.PrimaryReserveAmmoMax;
-            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_pReserveAmmo");
+            SetReserve(w, data.PrimaryReserveAmmoMax);
         }
+    }
+
+    /// <summary>Fills up the bullets outside the magazine of the gun in the hands.</summary>
+    public static void FillReserve(CCSPlayerPawn pawn)
+    {
+        if (Gun(pawn) is var (gun, data)) SetReserve(gun, data.PrimaryReserveAmmoMax);
+    }
+
+    public static void EmptyReserve(CCSPlayerPawn pawn)
+    {
+        if (Gun(pawn) is var (gun, _)) SetReserve(gun, 0);
+    }
+
+    /// <summary>Bullets in the magazine, and whether all the others are there.</summary>
+    public static (int Clip, bool Full)? Ammo(CCSPlayerPawn pawn) =>
+        Gun(pawn) is var (gun, data) ? (gun.Clip1, gun.ReserveAmmo[0] >= data.PrimaryReserveAmmoMax) : null;
+
+    private static (CBasePlayerWeapon Gun, CCSWeaponBaseVData Data)? Gun(CCSPlayerPawn pawn) =>
+        pawn.WeaponServices?.ActiveWeapon.Value is { IsValid: true } gun && gun.As<CCSWeaponBase>().VData is { MaxClip1: > 0 } data ? (gun, data) : null;
+
+    private static void SetReserve(CBasePlayerWeapon weapon, int bullets)
+    {
+        weapon.ReserveAmmo[0] = bullets;
+        Utilities.SetStateChanged(weapon, "CBasePlayerWeapon", "m_pReserveAmmo");
     }
 
     public static bool Holds(CCSPlayerPawn pawn, string weapon) =>

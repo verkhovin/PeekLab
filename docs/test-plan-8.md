@@ -12,6 +12,7 @@ Stop the server, close the PeekLab window, run `just deploy`, and start again. A
 | 6 | Let a bot shoot at you without killing it | Bursts with short pauses. It steps aside, crouches and stands up, also when it has no swing |
 | 7 | Hide after that | The bot goes back to its place |
 | 8 | Hold and Re-peek, 5 reps each | The same way of fighting |
+| 9 | Shoot more than 4 magazines in one rep | You still reload, but the bullets never run out |
 
 Tell me:
 
