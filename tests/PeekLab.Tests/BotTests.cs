@@ -301,6 +301,19 @@ public class BotTests
         Assert.Empty(w.Warnings);
     }
 
+    [Theory]
+    [InlineData(SwingStyle.Wide)]
+    [InlineData(SwingStyle.Jiggle)]
+    [InlineData(SwingStyle.Slide)]
+    public void Never_shoots_on_the_run(SwingStyle style)
+    {
+        // It wants to shoot from the first moment, so only its speed holds it back.
+        var w = new World(Exact with { ReactionMs = 0, RepeekReactionMs = 0, SwingMinMs = 50, SwingMaxMs = 400, BurstChance = 1, DodgeChance = 0.5f, CrouchChance = 0.4f }, Swing(style, Side.Left)) { VisibleFrom = 20 };
+        w.Run(60);
+        Assert.True(w.ShotsAt.Count > 20, $"{w.ShotsAt.Count} shots");
+        Assert.All(w.ShotsAt, s => Assert.InRange(s.Speed, 0, s.Crouch ? 75 : 60));
+    }
+
     [Fact]
     public void Slide_can_shoot_before_it_crouches()
     {

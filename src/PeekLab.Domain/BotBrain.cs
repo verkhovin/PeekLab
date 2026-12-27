@@ -18,7 +18,10 @@ public sealed class BotBrain
 {
     // The turn starts halfway through the reaction, so that the first shot can come at its end.
     private const double TurnStartsAt = 0.5;
-    private const float OnTarget = 0.25f, AccurateSpeed = 60f;
+    private const float OnTarget = 0.25f;
+    // CS2 is only accurate below 34% of the top speed: 73 units per second with an AK, which is also how fast it walks crouched.
+    // Nobody shoots faster than that. The bullet leaves a tick later, so a standing bot, which may be speeding up, needs a margin.
+    private const float AccurateSpeed = 60f, AccurateCrouched = 75f;
     private const double LeaveFightAfter = 1.0;
     private const float OvershootLimit = 32f;
     // A slide: the bot runs back until it is this fast, and only then crouches, so that it glides.
@@ -144,12 +147,12 @@ public sealed class BotBrain
         var (forward, left, reset) = Move(input);
 
         var onTarget = Aim(input);
-        // A jiggle and a slide are short, so the bot shoots before its aim is good, and also while it moves.
+        // A jiggle and a slide are short, so the bot shoots before its aim is good. It still has to be slow.
         var quick = _sight.Visible && now >= _sight.VisibleSince + _early
             && (_slide && State is BotState.Swinging or BotState.Fighting || IsSliding
                 || _jiggle && _jiggleShots > 0 && State is BotState.Swinging or BotState.Fighting);
-        var fire = now >= _nextShot && (quick
-            || onTarget && !_jiggle && State == BotState.Fighting && now >= ReactsAt && input.Velocity.FlatLength <= AccurateSpeed);
+        var fire = now >= _nextShot && input.Velocity.FlatLength <= (Crouches ? AccurateCrouched : AccurateSpeed)
+            && (quick || onTarget && !_jiggle && State == BotState.Fighting && now >= ReactsAt);
         if (fire)
         {
             if (!_shotInView) _bursts = _slide || Settings.IsAutomatic(_settings.BotWeapon) && _random.Next() < _settings.BurstChance;

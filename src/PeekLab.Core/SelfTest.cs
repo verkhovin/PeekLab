@@ -397,6 +397,8 @@ public sealed partial class PeekLabPlugin
         Check(results.Any(r => r.Outcome == RepOutcome.Success) && results.Any(r => r.Outcome == RepOutcome.Failure), "both sides win sometimes");
         Check(results.All(r => r.Peeks > 0), "a bot saw the player in every rep");
         Logger.LogInformation("SELFTEST stances: {Crouches} crouches, {Slides} slides, wrong in {Wrong} ticks", _crouches, _slides, _wrongStances);
+        var speeds = _session.ShotSpeeds;
+        Check(speeds.All(s => s < 85), $"bots do not shoot on the run: {speeds.Count(s => s >= 85)} of {speeds.Count} shots, the fastest at {speeds.DefaultIfEmpty().Max():F0} units per second");
         var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();
         Logger.LogInformation("SELFTEST coverage: {Count} spots used in {Arenas} arenas, never in view: {Unseen}",
             _coverage.Count, _coverage.Keys.Select(k => k.Arena).Distinct().Count(), List(unseen));

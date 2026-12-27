@@ -128,6 +128,8 @@ internal sealed class Session
         _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
+    /// <summary>How fast the bots moved when they fired, for the self-test.</summary>
+    public List<float> ShotSpeeds { get; } = [];
     /// <summary>Time from the end of the last rep until the current one was ready for the player.</summary>
     public double LastGap { get; private set; }
 
@@ -504,6 +506,7 @@ internal sealed class Session
         else if (Find(slot) is { } bot)
         {
             _rep!.BotShots++;
+            if (Game.Pawn(slot) is { } shooter) ShotSpeeds.Add(Game.ToVec3(shooter.AbsVelocity).FlatLength);
             if (bot.Brain.IsSliding) _rep.SlideShots++;
         }
     }
