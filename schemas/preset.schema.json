@@ -79,15 +79,9 @@
         },
         "botCount": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 30,
-          "description": "Bots"
-        },
-        "spotShare": {
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 1,
-          "description": "Share of bots that play"
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Most bots, 0 is all"
         },
         "areaRadius": {
           "type": "integer",

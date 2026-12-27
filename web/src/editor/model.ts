@@ -8,7 +8,7 @@ export type Side = 'left' | 'right'
 export type Style = 'wide' | 'jiggle' | 'slide'
 export interface Swing { directions: Side[]; styles: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number; afterDeathOf?: string | null }
 export interface Spawn { pos: Point; yaw: number; pitch?: number }
-export interface Bot { id: string; pos: Point; yaw: number; stance?: 'stand' | 'crouch'; swing?: Swing | null; weight?: number; jitterRadius?: number; always?: boolean }
+export interface Bot { id: string; pos: Point; yaw: number; stance?: 'stand' | 'crouch'; swing?: Swing | null; jitterRadius?: number; chance?: number }
 export interface Zone { pos: Point; radius: number; activates?: string[] }
 export interface Arena {
   id: string; name: string; playerSpawns?: Spawn[]; botSpots?: Bot[]; route?: Zone[]; overrides?: Record<string, unknown>
@@ -63,7 +63,7 @@ export function place(arena: Arena, kind: Kind, pos: Point): { arena: Arena; ref
   // Looking at the player is the best guess.
   return add(arena, kind, {
     id: freeName('bot-1', (arena.botSpots ?? []).map(b => b.id)), pos, yaw: start ? yawTo(pos, start.pos) : 0,
-    stance: 'stand', swing: null, weight: 1, jitterRadius: 0,
+    stance: 'stand', swing: null, jitterRadius: 0,
   })
 }
 
@@ -101,10 +101,19 @@ export function splitStarts(arena: Arena, taken: string[]): Arena[] {
 }
 
 /** The game cannot hold more in one rep. */
-export const mostBots = 30
+export const mostBots = 40
 
-const some = (n: number, all: number, one: string, many: string) =>
-  n >= all ? (all === 1 ? `The ${one} plays` : all === 2 ? `Both ${many} play` : `All ${all} ${many} play`) : `${n} of ${all} ${many} ${n === 1 ? 'plays' : 'play'}, picked at random`
+/** Whether a bot may be missing in a rep, because of its own chance or that of the bot it waits for. */
+export function isSometimes(bots: Bot[], bot: Bot): boolean {
+  for (let b: Bot | undefined = bot, steps = 0; b && steps <= bots.length; steps++) {
+    if ((b.chance ?? 1) < 1) return true
+    const leader = leaderOf(b)
+    b = leader ? bots.find(o => o.id === leader) : undefined
+  }
+  return false
+}
+
+const count = (n: number) => `${n} ${n === 1 ? 'bot' : 'bots'}`
 
 /** What happens in one rep, in plain sentences. Without a known mode there is less to say. */
 export function describe(arena: Arena, mode: string, defaults: Record<string, string>): string[] {
@@ -112,23 +121,22 @@ export function describe(arena: Arena, mode: string, defaults: Record<string, st
   if (starts === 0 || bots.length === 0) return []
   const value = (name: string) => Number(arena.overrides?.[name] ?? defaults[name] ?? 0)
   const lines = [starts === 1 ? 'You begin at the player start.' : `You begin at 1 of ${starts} player starts, picked at random.`]
-  const leaders = bots.filter(b => !leaderOf(b)), partners = bots.length - leaders.length
-  if (mode === 'hold') {
-    const swing = leaders.filter(b => b.swing).length, still = leaders.length - swing
-    if (swing > 0) lines.push(`${some(Math.min(swing, value('botCount')), swing, 'bot', 'bots')}.`)
-    if (still > 0) lines.push(`${still === 1 ? '1 bot never plays' : `${still} bots never play`}, because Hold needs a swing.`)
-  } else if (mode === 'repeek') lines.push(`${some(Math.min(leaders.length, value('botCount')), leaders.length, 'bot', 'bots')}.`)
-  else if (mode === 'clear') {
-    const all = bots.length, playing = Math.min(mostBots, Math.max(1, Math.round(all * value('spotShare')))), always = bots.filter(b => b.always).length, out = all - playing
-    if (out <= 0 || always === all && all <= mostBots) lines.push(all === 1 ? 'The bot plays in every rep.' : `All ${all} bots play in every rep.`)
-    else {
-      lines.push(`About ${playing} of ${all} bots play. The other ${out === 1 ? 'one is' : `${out} are`} left out at random in each rep, most often where many stand close together.`)
-      lines.push(always > 0 ? `${always} always ${always === 1 ? 'plays' : 'play'}.` : 'To be sure of a bot, select it and choose Always.')
-      lines.push(all > mostBots ? `One rep has at most ${mostBots} bots.` : 'To use all of them, set "Share of bots that play" to 1 below.')
-    }
+  const partners = bots.filter(leaderOf), able = bots.filter(b => !leaderOf(b) && (mode !== 'hold' || b.swing)), still = bots.length - partners.length - able.length
+  const most = value('botCount'), limited = most > 0 && able.length > most
+  const all = limited ? able : [...able, ...partners], rare = all.filter(b => isSometimes(bots, b)).length, sure = all.length - rare
+  if (limited) {
+    lines.push(`${sure < most ? 'Up to ' : ''}${most} of ${count(all.length)} ${most === 1 ? 'plays' : 'play'}, picked at random. To use all of them, set "Most bots" to 0 below.`)
+    if (rare > 0) lines.push(`${rare} of them only ${rare === 1 ? 'plays' : 'play'} sometimes, so ${rare === 1 ? 'it is' : 'they are'} picked less often.`)
+  } else if (all.length > 0) {
+    lines.push(rare === 0 ? (all.length === 1 ? 'The bot plays in every rep.' : `All ${all.length} bots play in every rep.`)
+      : sure === 0 ? `${count(rare)} ${rare === 1 ? 'plays' : 'play'} sometimes. At least one is always there.`
+      : `${count(sure)} always ${sure === 1 ? 'plays' : 'play'}, and ${rare} sometimes.`)
+    if (rare === 0 && all.length > 1) lines.push('For some variety, select a bot and choose Sometimes.')
+    if (all.length > mostBots) lines.push(`That is too many: one rep has at most ${mostBots} bots, so some will be missing.`)
   }
+  if (still > 0) lines.push(`${still === 1 ? '1 bot never plays' : `${still} bots never play`}, because Hold needs a swing.`)
   if (mode === 'clear' && !bots.some(b => b.swing)) lines.push('No bot swings, so nobody attacks the player. About half of the bots should swing.')
-  if (partners > 0) lines.push(mode === 'clear' ? `${partners === 1 ? '1 of them swings' : `${partners} of them swing`} when another one dies.` : partners === 1 ? '1 more bot swings when another one dies.' : `${partners} more bots swing when another one dies.`)
+  if (partners.length > 0) lines.push(limited ? `${partners.length === 1 ? '1 more bot swings' : `${partners.length} more bots swing`} when another one dies.` : `${partners.length === 1 ? '1 of them swings' : `${partners.length} of them swing`} when another one dies.`)
   if (starts > 1) lines.push(`Every start has the same bots${(arena.route?.length ?? 0) > 0 ? ' and the same route' : ''}, so all of them should make sense from each start.`)
   return lines
 }
@@ -264,7 +272,7 @@ export interface Mark { isError: boolean; text: string; arena?: number; ref?: Re
 
 const fieldNames: Record<string, string> = {
   playerSpawns: 'Player starts', botSpots: 'Bots', route: 'Route', name: 'Name', id: 'Name', pos: 'Place', yaw: 'Direction', pitch: 'Up and down angle',
-  radius: 'Size', weight: 'How often', jitterRadius: 'Random shift', minDelayMs: 'Shortest wait', maxDelayMs: 'Longest wait', maxDistance: 'Farthest',
+  radius: 'Size', chance: 'Chance', jitterRadius: 'Random shift', minDelayMs: 'Shortest wait', maxDelayMs: 'Longest wait', maxDistance: 'Farthest',
   directions: 'Directions', styles: 'Swing', activates: 'Bots that it starts', afterDeathOf: 'Waiting for a death:', arenas: 'Arenas',
 }
 

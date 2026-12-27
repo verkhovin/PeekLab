@@ -70,14 +70,14 @@ public sealed partial class PeekLabPlugin
         var only = cmd.GetArg(2).Split(',', StringSplitOptions.RemoveEmptyEntries);
         _content = _content with
         {
-            Sets = _content.Sets.Select(s => s with { Arenas = s.Arenas.Where(a => only.Length == 0 || only.Contains(a.Id)).ToList() })
+            Sets = _content.Sets.Select(s => s with { Arenas = s.Arenas.Where(a => only.Length == 0 || only.Contains(a.Id)).Select(Partners.Everybody).ToList() })
                 .Where(s => s.Arenas.Count > 0).ToList(),
         };
         _checkingArenas = _restarted = _skipped = true;
         _slowArenas = 0;
         AddTimer(8, () => AddStandIn(slot =>
         {
-            foreach (var (name, value) in new[] { ("botCount", $"{PeekLabApi.MaxBots}"), ("maxActiveSwingers", "3"), ("spotShare", "1"), ("shuffleArenas", "false") })
+            foreach (var (name, value) in new[] { ("botCount", "0"), ("maxActiveSwingers", "3"), ("shuffleArenas", "false") })
                 SettingsOf(slot).Put(name, value);
             _standIn = slot;
             TellIfAny(slot, Start(slot, _testMode, []));

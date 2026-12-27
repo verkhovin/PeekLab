@@ -8,14 +8,13 @@ public sealed class RepeekMode : IPracticeMode
     public string Id => "repeek";
     public string DisplayName => "Re-peek";
     public string Description => "Peek a bot that holds an angle, then take the fight.";
-    public bool Uses(string setting) => setting is not ("spotShare" or "areaRadius" or "showRoute" or "maxActiveSwingers" or "peekGapMinMs" or "peekGapMaxMs" or "doublePeekChance" or "tradeChance"
+    public bool Uses(string setting) => setting is not ("areaRadius" or "showRoute" or "maxActiveSwingers" or "peekGapMinMs" or "peekGapMaxMs" or "doublePeekChance" or "tradeChance"
         or "swingMinMs" or "swingMaxMs" or "jiggleMinMs" or "jiggleMaxMs" or "jiggleChance" or "slideChance");
     public ModeSettings Defaults { get; } = new() { BotCount = 1 };
 
     public RepPlan PlanRep(RepRequest request) => new(
         request.Random.Pick(request.Arena.PlayerSpawns),
-        request.Random.PickSpots(request.Arena.Leaders(), request.Settings.BotCount, request.PreviousSpots).WithPartners(request.Arena)
-            .Select(spot => new BotPlan(spot, Swings: spot.IsPartner())).ToList());
+        request.WhoPlays().Select(spot => new BotPlan(spot, Swings: spot.IsPartner())).ToList());
 
     public void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill)
     {

@@ -14,7 +14,7 @@ public interface IPracticeMode
     string Description => "";
     ModeSettings Defaults { get; }
     /// <summary>Whether a setting does anything in this mode. The control panel hides the others.</summary>
-    /// <param name="setting">A name as in files and commands, for example "spotShare".</param>
+    /// <param name="setting">A name as in files and commands, for example "botCount".</param>
     bool Uses(string setting) => true;
 
     /// <summary>Says why this mode cannot use an arena, or returns null when it can.</summary>

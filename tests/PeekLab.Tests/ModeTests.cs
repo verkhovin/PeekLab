@@ -39,7 +39,7 @@ public partial class RulesTests
             var ids = string.Join(' ', hold.Select(b => b.Spot.Id));
             seen.Add(ids);
             // They never play without the bot that they wait for, or the rep could not end.
-            var clear = new ClearMode().PlanRep(new(arena, new() { SpotShare = 0.5f }, new SeededRandom(seed), [])).Bots.Select(b => b.Spot.Id).ToList();
+            var clear = new ClearMode().PlanRep(new(arena, new() { BotCount = 1 }, new SeededRandom(seed), [])).Bots.Select(b => b.Spot.Id).ToList();
             Assert.True(clear.Contains("a") || !clear.Contains("a2") && !clear.Contains("a3"));
         }
         Assert.Equal(["a a2 a3", "b"], seen.Order());
@@ -54,8 +54,8 @@ public partial class RulesTests
     [Fact]
     public void There_are_never_more_bots_than_the_game_allows()
     {
-        var spots = Enumerable.Range(0, 20).SelectMany(i => new[] { Swinger($"a{i}"), Swinger($"b{i}") with { Swing = Out with { AfterDeathOf = $"a{i}" } } });
-        Assert.Equal(PeekLabApi.MaxBots, new HoldMode().PlanRep(new(Arena("x", [.. spots]), new() { BotCount = 20 }, new SeededRandom(1), [])).Bots.Count);
+        var spots = Enumerable.Range(0, 30).SelectMany(i => new[] { Swinger($"a{i}"), Swinger($"b{i}") with { Swing = Out with { AfterDeathOf = $"a{i}" } } });
+        Assert.Equal(PeekLabApi.MaxBots, new HoldMode().PlanRep(new(Arena("x", [.. spots]), new() { BotCount = 25 }, new SeededRandom(1), [])).Bots.Count);
     }
 
     [Fact]
@@ -84,66 +84,73 @@ public partial class RulesTests
     // ---- Clear ----
 
     [Fact]
-    public void Clear_uses_most_of_the_bots_and_keeps_their_swings()
+    public void Without_a_chance_every_bot_of_the_arena_plays()
     {
         var arena = Arena("x", [.. Enumerable.Range(0, 14).Select(i => Spot($"s{i}")), .. Enumerable.Range(0, 6).Select(i => Swinger($"w{i}"))]);
-        var (mode, random, used) = (new ClearMode(), new SeededRandom(1), new HashSet<string>());
-        for (var i = 0; i < 100; i++)
+        var mode = new ClearMode();
+        for (var seed = 1; seed <= 20; seed++)
         {
-            var bots = mode.PlanRep(new(arena, mode.Defaults, random, [])).Bots;
-            Assert.Equal(17, bots.Select(b => b.Spot.Id).Distinct().Count());
+            var bots = mode.PlanRep(new(arena, mode.Defaults, new SeededRandom(seed), arena.BotSpots.Select(s => s.Id).ToList())).Bots;
+            Assert.Equal(arena.BotSpots, bots.Select(b => b.Spot));
             Assert.All(bots, b => Assert.Equal(b.Spot.Swing is not null, b.Swings));
-            used.UnionWith(bots.Select(b => b.Spot.Id));
         }
-        Assert.Equal(20, used.Count);
-        Assert.Equal(20, mode.PlanRep(new(arena, new() { SpotShare = 1 }, random, [])).Bots.Count);
         Assert.NotNull(mode.Problem(arena));
     }
 
-    [Fact]
-    public void Bots_that_always_play_are_never_left_out()
+    public static TheoryData<IPracticeMode> Modes => [new ClearMode(), new HoldMode(), new RepeekMode()];
+
+    [Theory]
+    [MemberData(nameof(Modes))]
+    public void Chances_mean_the_same_in_every_mode(IPracticeMode mode)
     {
-        var after = Out with { AfterDeathOf = "s1" };
-        var arena = Arena("x", [.. Enumerable.Range(0, 10).Select(i => Spot($"s{i}") with { Always = i == 0 }), Spot("t") with { Swing = after, Always = true }]);
-        for (var seed = 1; seed <= 100; seed++)
+        BotSpot After(string id, string leader, float chance = 1) => Spot(id, chance) with { Swing = Out with { AfterDeathOf = leader } };
+        // The partners stand in the same place as the bots that they wait for. That changes nothing.
+        var arena = Arena("x", Swinger("a"), Swinger("b"), Swinger("half") with { Chance = 0.5f }, After("half2", "half"), After("a2", "a", 0.25f));
+        var random = new SeededRandom(1);
+        var seen = new Dictionary<string, int>();
+        for (var i = 0; i < 4000; i++)
         {
-            var ids = new SeededRandom(seed).MostOf(arena, 0.5f).Select(s => s.Id).ToList();
-            Assert.Equal(6, ids.Count);
-            // s1 as well, because t waits for it.
-            Assert.Subset(ids.ToHashSet(), new HashSet<string> { "s0", "s1", "t" });
-            Assert.Contains("s0", new RepeekMode().PlanRep(new(Arena("y", Spot("a"), Spot("s0") with { Always = true }), new(), new SeededRandom(seed), ["s0"])).Bots.Select(b => b.Spot.Id));
+            var ids = mode.PlanRep(new(arena, new() { BotCount = 0 }, random, ["a", "b"])).Bots.Select(b => b.Spot.Id).ToList();
+            Assert.Equal(ids.Contains("half"), ids.Contains("half2"));
+            foreach (var id in ids) seen[id] = seen.GetValueOrDefault(id) + 1;
         }
+        Assert.Equal((4000, 4000), (seen["a"], seen["b"]));
+        Assert.InRange(seen["half"], 1880, 2120);
+        Assert.InRange(seen["a2"], 900, 1100);
     }
 
-    [Fact]
-    public void Crowded_bots_are_left_out_first_and_partners_go_with_their_leader()
+    [Theory]
+    [MemberData(nameof(Modes))]
+    public void A_number_of_bots_is_a_limit_in_every_mode(IPracticeMode mode)
     {
-        var arena = Arena("x", [.. Enumerable.Range(0, 10).Select(i => Spot($"far{i}") with { Position = new(1000 * i, 0, 0) }), .. Enumerable.Range(0, 4).Select(i => Spot($"near{i}") with { Position = new(20000 + 50 * i, 0, 0) })]);
-        var left = Enumerable.Range(1, 300).SelectMany(seed => arena.BotSpots.Except(new SeededRandom(seed).MostOf(arena, 0.85f))).ToList();
-        Assert.Equal(600, left.Count);
-        Assert.InRange(left.Count(s => s.Id.StartsWith("near")), 420, 599);
-
-        BotSpot After(string id, string leader) => Spot(id) with { Swing = Out with { AfterDeathOf = leader } };
-        var chain = Arena("y", Spot("a"), After("a2", "a"), After("a3", "a2"), Spot("b"), Spot("c"), Spot("d"));
-        for (var seed = 1; seed <= 100; seed++)
+        var arena = Arena("x", [.. Enumerable.Range(0, 8).Select(i => Swinger($"s{i}"))]);
+        var random = new SeededRandom(1);
+        List<string> before = [];
+        for (var i = 0; i < 200; i++)
         {
-            var ids = new SeededRandom(seed).MostOf(chain, 0.5f).Select(s => s.Id).ToList();
-            Assert.Equal(3, ids.Count);
-            Assert.True((!ids.Contains("a2") || ids.Contains("a")) && (!ids.Contains("a3") || ids.Contains("a2")));
+            var ids = mode.PlanRep(new(arena, new() { BotCount = 3 }, random, before)).Bots.Select(b => b.Spot.Id).ToList();
+            Assert.Equal(3, ids.Distinct().Count());
+            Assert.Empty(ids.Intersect(before));
+            before = ids;
         }
+        var rare = Arena("y", Swinger("a") with { Chance = 0.01f }, Swinger("b") with { Chance = 0.01f });
+        for (var i = 0; i < 200; i++) Assert.NotEmpty(mode.PlanRep(new(rare, new() { BotCount = 0 }, random, [])).Bots);
     }
 
     [Fact]
     public void An_arena_with_too_many_bots_still_works()
     {
-        BotSpot[] always = [.. Enumerable.Range(0, 40).Select(i => i % 2 == 0 ? Spot($"s{i}") with { Always = true } : Spot($"s{i}") with { Always = true, Swing = Out with { AfterDeathOf = $"s{i - 1}" } })];
-        foreach (var spots in new[] { always, [.. always.Select(s => s with { Always = false })] })
+        BotSpot[] spots = [.. Enumerable.Range(0, 60).Select(i => i % 2 == 0 ? Spot($"s{i}") : Spot($"s{i}") with { Swing = Out with { AfterDeathOf = $"s{i - 1}" } }), .. Enumerable.Range(0, 30).Select(i => Spot($"t{i}"))];
+        var seen = new HashSet<string>();
+        for (var seed = 1; seed <= 50; seed++)
         {
-            var bots = new SeededRandom(1).MostOf(Arena("x", spots), 1);
-            Assert.InRange(bots.Count, 20, PeekLabApi.MaxBots);
+            var bots = new ClearMode().PlanRep(new(Arena("x", spots), new(), new SeededRandom(seed), [])).Bots.Select(b => b.Spot).ToList();
+            Assert.Equal(PeekLabApi.MaxBots, bots.Count);
             Assert.All(bots, b => Assert.True(b.Swing is null || bots.Any(l => l.Id == b.Swing.AfterDeathOf)));
+            seen.UnionWith(bots.Select(b => b.Id));
         }
-        Assert.Single(new SeededRandom(1).MostOf(Arena("x", Spot("a")), 0.1f));
+        // Not always the same ones are missing.
+        Assert.True(seen.Count(id => id[0] == 't') == 30);
     }
 
     [Fact]

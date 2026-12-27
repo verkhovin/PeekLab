@@ -44,6 +44,7 @@ public static class ArenaLoader
             .Select(n => n.Done(new PlayerSpawn(n.Point("pos"), n.Float("yaw", null, -360, 360), n.Float("pitch", 0, -89, 89)))).ToList();
         var spots = node.List("botSpots", required: true).Select(ReadSpot).ToList();
         node.Unique("botSpots", spots.Select(s => s.Id));
+        if (spots.Count > PeekLabApi.MaxBots) node.Warn("botSpots", $"has {spots.Count} bots, but one rep can have at most {PeekLabApi.MaxBots}");
         for (var i = 0; i < spots.Count; i++)
         {
             if (spots[i].Swing?.AfterDeathOf is not { } leader) continue;
@@ -70,10 +71,16 @@ public static class ArenaLoader
         return true;
     }
 
-    private static BotSpot ReadSpot(ContentNode node) => node.Done(new BotSpot(
-        node.Id("id"), node.Point("pos"), node.Float("yaw", null, -360, 360),
-        node.OneOf("stance", Stance.Stand), node.Child("swing") is { } swing ? ReadSwing(swing) : null,
-        node.Float("weight", 1, 0.001f, 1000), node.Float("jitterRadius", 0, 0, 128), node.Flag("always")));
+    private static BotSpot ReadSpot(ContentNode node)
+    {
+        // Until December 2026, these two decided together with a setting who plays.
+        node.Ignore("weight");
+        node.Ignore("always");
+        return node.Done(new BotSpot(
+            node.Id("id"), node.Point("pos"), node.Float("yaw", null, -360, 360),
+            node.OneOf("stance", Stance.Stand), node.Child("swing") is { } swing ? ReadSwing(swing) : null,
+            node.Float("jitterRadius", 0, 0, 128), node.Float("chance", 1, 0.01f, 1)));
+    }
 
     private static SwingData ReadSwing(ContentNode node)
     {

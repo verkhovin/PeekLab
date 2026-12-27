@@ -14,7 +14,7 @@ public class ArenaLoaderTests
             "id": "one", "name": "One",
             "playerSpawns": [{ "pos": [1, 2, 3], "yaw": 90, "pitch": 5 }],
             "botSpots": [
-              { "id": "a", "pos": [100.5, 200, -8], "yaw": 270, "stance": "crouch", "weight": 2, "jitterRadius": 8,
+              { "id": "a", "pos": [100.5, 200, -8], "yaw": 270, "stance": "crouch", "weight": 2, "always": true, "chance": 0.25, "jitterRadius": 8,
                 "swing": { "directions": ["left"], "styles": ["wide", "jiggle"], "minDelayMs": 300, "maxDelayMs": 1500, "maxDistance": 96 } },
               { "id": "b", "pos": [0, 0, 0], "yaw": 0, "swing": null }
             ],
@@ -33,7 +33,7 @@ public class ArenaLoaderTests
         Assert.Equal(("mirage-test", "Test", "me", "de_mirage", "repeek"), (set.Id, set.Name, set.Author, set.Map, set.Mode));
         Assert.Equal(new PlayerSpawn(new(1, 2, 3), 90, 5), arena.PlayerSpawns[0]);
         var a = arena.BotSpots[0];
-        Assert.Equal((new Vec3(100.5f, 200, -8), 270f, Stance.Crouch, 2f, 8f), (a.Position, a.Yaw, a.Stance, a.Weight, a.JitterRadius));
+        Assert.Equal((new Vec3(100.5f, 200, -8), 270f, Stance.Crouch, 0.25f, 8f), (a.Position, a.Yaw, a.Stance, a.Chance, a.JitterRadius));
         Assert.Equal([Side.Left], a.Swing!.Directions);
         Assert.Equal([SwingStyle.Wide, SwingStyle.Jiggle], a.Swing.Styles);
         Assert.Equal((300, 1500, 96f), (a.Swing.MinDelayMs, a.Swing.MaxDelayMs, a.Swing.MaxDistance));
@@ -59,7 +59,7 @@ public class ArenaLoaderTests
     [InlineData("botSpots.0.pos", "[1, 2]", "arenas[0].botSpots[0].pos")]
     [InlineData("botSpots.0.pos", "[1, 2, 99999]", "arenas[0].botSpots[0].pos")]
     [InlineData("botSpots.0.yaw", "\"north\"", "arenas[0].botSpots[0].yaw")]
-    [InlineData("botSpots.0.weight", "0", "arenas[0].botSpots[0].weight")]
+    [InlineData("botSpots.0.chance", "0", "arenas[0].botSpots[0].chance")]
     [InlineData("botSpots.0.stance", "\"lying\"", "arenas[0].botSpots[0].stance")]
     [InlineData("botSpots.0.swing.minDelayMs", "2000", "arenas[0].botSpots[0].swing.minDelayMs")]
     [InlineData("botSpots.0.swing.directions", "[\"up\"]", "arenas[0].botSpots[0].swing.directions")]

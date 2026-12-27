@@ -216,6 +216,7 @@ h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .item.spawn .dot, .item.spawn .look { fill: var(--you); }
 .item.bot .dot, .item.bot .look { fill: var(--bot); }
 .item.partner .dot { fill: var(--deep); stroke: var(--bot); stroke-width: 3; }
+.item.sometimes .dot { fill-opacity: .4; stroke: var(--bot); stroke-dasharray: 4 3; }
 .item.partner .low { stroke: var(--bot); }
 .item .look { stroke: var(--deep); stroke-width: 1.5; }
 .item .low { fill: none; stroke: var(--deep); stroke-width: 2.5; pointer-events: none; }

@@ -101,7 +101,7 @@ python check.py ../../content/arenas/de_inferno
 What the builder does with the matches:
 
 - Points closer than 60 units are one position. Only **different players in different rounds** count, so one player who always stands in the same place does not win.
-- The weight of a bot is the square root of how often its place is used, and never less than a quarter of the most used one. So common places come more often, and rare ones still come.
+- How often a place is used decides the chance that its bot plays. In Re-peek it is the square root of the use, compared with the most used place, and never less than a quarter. In Hold and Clear, the third of the bots with the least used places plays in half of the reps, and the others always.
 - No bot is nearer than 170 units. That is a surprise, not aim practice.
 - All bots are hidden when the rep starts, also when somebody is a little off. A bot that must come into view does so by a clear margin. The game and the model differ by a few units, and a view that only just works in one often fails in the other.
 - In Re-peek, every bot comes into view within 150 units to the side, and stands ahead of you, not behind.

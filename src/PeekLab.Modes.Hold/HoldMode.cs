@@ -10,7 +10,6 @@ public sealed class HoldMode : IPracticeMode
     public string Id => "hold";
     public string DisplayName => "Hold";
     public string Description => "Hold a position while hidden bots swing out.";
-    public bool Uses(string setting) => setting is not "spotShare";
     public ModeSettings Defaults { get; } = new() { BotCount = 4 };
 
     public string? Problem(ArenaDefinition arena) =>
@@ -21,8 +20,7 @@ public sealed class HoldMode : IPracticeMode
 
     public RepPlan PlanRep(RepRequest request) => new(
         request.Random.Pick(request.Arena.PlayerSpawns),
-        request.Random.PickSpots(request.Arena.Leaders().Where(s => s.Swing is not null).ToList(), request.Settings.BotCount, request.PreviousSpots)
-            .WithPartners(request.Arena).Select(spot => new BotPlan(spot, Swings: true)).ToList());
+        request.WhoPlays(s => s.Swing is not null).Select(spot => new BotPlan(spot, Swings: true)).ToList());
 
     public void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill)
     {

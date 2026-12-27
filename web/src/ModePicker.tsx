@@ -27,7 +27,7 @@ interface Props {
 /** What the modes are about. A mode from a mod has only its own description. */
 const about: Record<string, { bots: string; win: string }> = {
   clear: {
-    bots: 'Most of them hold an angle. Some swing at you when you come close. Not every spot has a bot, so check them all.',
+    bots: 'Most of them hold an angle. Some swing at you when you come close. Some are not always there, so check every spot.',
     win: 'Every bot is dead and you are at the end of the route.',
   },
   hold: {

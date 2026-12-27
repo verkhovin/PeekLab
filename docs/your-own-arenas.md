@@ -12,16 +12,17 @@ You decide where things are. PeekLab decides how the bots fight. An arena withou
 
 ## Which bots play
 
-- **Clear:** nearly all of them. The setting "Share of bots that play" says how many, 85% if you do not change it. With 20 bots, 17 play and 3 are left out. Which 3 is random in every rep, so that nobody can learn the arena by heart.
-- **Hold and Re-peek:** the setting "Bots" says how many. They are picked at random. Hold only uses bots that swing.
+You decide. **Every bot that you place plays in every rep**, until you say something else. There are two things to change, and they work the same in every mode:
 
-Who is left out in Clear:
+- **On a bot:** Plays, "Sometimes", with a chance. A bot with 50% is there in about half of the reps. On the map it has a dashed circle. A few of these keep players from learning the arena by heart.
+- **In the settings of the arena:** "Most bots". 0 means all. Clear uses 0, Hold uses 4 and Re-peek uses 1, if you do not change it. When more bots are ready, some of them are picked at random, first those that did not play in the last rep.
 
-1. Never a bot that is set to **Always**.
-2. Most often one that stands close to others, within 200 units. A bot that guards a place alone is rarely left out.
-3. When a bot is left out, the bots that wait for its death are left out with it.
+Good to know:
 
-To use every bot in every rep, set "Share of bots that play" to 1 in the settings of the arena, or give all bots **Always**. One rep has at most 30 bots.
+- A bot that waits for the death of another one only plays when that one does, and comes on top of "Most bots".
+- Where bots stand makes no difference. Two bots right next to each other both play.
+- Hold only uses bots that swing.
+- One rep has at most 40 bots. The game itself does not add many more.
 
 The editor says all this for your arena, under "What happens in a rep".
 
@@ -41,8 +42,8 @@ All of this is optional.
 
 | You want | Do this |
 |---|---|
-| A bot in every rep | On the bot: Plays, "Always" |
-| All bots in every rep, in Clear | In the settings of the arena: Share of bots that play, 1 |
+| A bot that is not always there | On the bot: Plays, "Sometimes" |
+| All bots in every rep, in Hold or Re-peek | In the settings of the arena: Most bots, 0 |
 | Two bots that always come together, in Clear | Tick both in the same zone of the route |
 | Two bots of one zone, one after the other | Give them different waits |
 | A bot that comes at an exact place, in Clear | Tick it in the zone at that place |
@@ -50,7 +51,6 @@ All of this is optional.
 | A quick look, a wide swing or a slide | On the bot: How |
 | A bot that comes sooner or later after it was called, in Clear | On the bot: Shortest and Longest wait |
 | No trades except your own | In the settings of the arena: Chance that a kill is traded, 0 |
-| A place that is used more often | On the bot: How often |
-| More or fewer bots | In the settings of the arena: Share of bots that play, or Bots |
+| Fewer bots at a time | In the settings of the arena: Most bots |
 
 Reactions and aim are not part of a bot. They follow the rating of the player, so the same arena works for everyone.

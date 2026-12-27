@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { MapInfo } from '../api'
-import { add, change, copyOf, degrees, describe, edit, freeName, look, moveZone, paste, place, possibleLeaders, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toggleStyle, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
+import { add, change, copyOf, degrees, describe, edit, freeName, isSometimes, look, moveZone, paste, place, possibleLeaders, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toggleStyle, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
 import { Surface } from './surface'
 
 /** A ramp from 0 to 100, a flat floor above its left half, and a second area far away. */
@@ -104,21 +104,27 @@ test('a partner follows the name of its leader', () => {
 })
 
 test('a rep is described in words', () => {
-  const settings = { botCount: '4', spotShare: '0.7' }
-  expect(describe(pair, 'hold', settings)).toEqual(['You begin at the player start.', 'The bot plays.', '1 more bot swings when another one dies.'])
+  const settings = { botCount: '4' }, all = { botCount: '0' }
+  const variety = 'For some variety, select a bot and choose Sometimes.'
+  expect(describe(pair, 'hold', settings)).toEqual(['You begin at the player start.', 'All 2 bots play in every rep.', variety, '1 of them swings when another one dies.'])
   const starts = { ...arena, playerSpawns: [...arena.playerSpawns!, ...arena.playerSpawns!] }
-  expect(describe(starts, 'clear', settings)).toEqual(['You begin at 1 of 2 player starts, picked at random.', 'About 1 of 2 bots play. The other one is left out at random in each rep, most often where many stand close together.',
-    'To be sure of a bot, select it and choose Always.', 'To use all of them, set "Share of bots that play" to 1 below.',
+  expect(describe(starts, 'clear', all)).toEqual(['You begin at 1 of 2 player starts, picked at random.', 'All 2 bots play in every rep.', variety,
     'No bot swings, so nobody attacks the player. About half of the bots should swing.',
     'Every start has the same bots and the same route, so all of them should make sense from each start.'])
   expect(describe(arena, 'hold', settings)[1]).toBe('2 bots never play, because Hold needs a swing.')
-  expect(describe({ ...arena, overrides: { botCount: 1 } }, 'repeek', settings)[1]).toBe('1 of 2 bots plays, picked at random.')
-  const clear = (fields: object, bots = arena.botSpots!) => describe({ ...arena, botSpots: bots, ...fields }, 'clear', settings)
-  expect(clear({ overrides: { spotShare: 1 } })[1]).toBe('All 2 bots play in every rep.')
-  expect(clear({}, [{ ...arena.botSpots![0]!, always: true }, arena.botSpots![1]!])[2]).toBe('1 always plays.')
-  const many = Array.from({ length: 40 }, (_, i) => ({ ...arena.botSpots![0]!, id: `m-${i}` }))
-  expect(clear({ overrides: { spotShare: 1 } }, many)[1]).toContain('About 30 of 40 bots play. The other 10 are')
-  expect(clear({}, many)[3]).toBe('One rep has at most 30 bots.')
+  // The same words in every mode.
+  for (const mode of ['clear', 'repeek']) {
+    const say = (chances: number[], most = '0') => describe({ ...arena, botSpots: chances.map((chance, i) => ({ ...arena.botSpots![0]!, id: `m-${i}`, chance })) }, mode, { botCount: most }).slice(1)
+    expect(say([1, 1, 0.5])[0]).toBe('2 bots always play, and 1 sometimes.')
+    expect(say([0.5, 0.5])[0]).toBe('2 bots play sometimes. At least one is always there.')
+    expect(say([1, 1, 1], '1')[0]).toBe('1 of 3 bots plays, picked at random. To use all of them, set "Most bots" to 0 below.')
+    expect(say([1, 0.5, 0.5], '2').slice(0, 2)).toEqual(['Up to 2 of 3 bots play, picked at random. To use all of them, set "Most bots" to 0 below.', '2 of them only play sometimes, so they are picked less often.'])
+    expect(say(Array(41).fill(1))[2]).toBe('That is too many: one rep has at most 40 bots, so some will be missing.')
+  }
+  // Who waits for a bot that is not there is not there either.
+  const [x, y] = pair.botSpots!
+  expect(isSometimes([{ ...x!, chance: 0.5 }, y!], y!)).toBe(true)
+  expect(isSometimes([x!, y!], y!)).toBe(false)
   expect(describe({ id: 'e', name: 'E' }, 'hold', settings)).toEqual([])
 })
 

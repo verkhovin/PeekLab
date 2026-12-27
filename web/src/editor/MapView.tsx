@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type Ref as ReactRef } from 'react'
 import { api, type MapInfo } from '../api'
-import { allRefs, change, itemAt, leaderOf, itemsOf, place, same, shift, sideways, swingTo, yawTo, type Arena, type Bot, type Kind, type Mark, type Ref, type Side, type Zone } from './model'
+import { allRefs, change, isSometimes, itemAt, leaderOf, itemsOf, place, same, shift, sideways, swingTo, yawTo, type Arena, type Bot, type Kind, type Mark, type Ref, type Side, type Zone } from './model'
 import type { Point, Surface } from './surface'
 
 export type Tool = 'select' | Kind
@@ -222,8 +222,8 @@ export function MapView({ ref, map, surface, arena, arenaKey, refs, marks, floor
     const on = refs.some(o => same(o, r)), alone = single && same(single, r)
     const mark = marks.find(m => m.ref && same(m.ref, r))
     const here = surface.floorOf(item.pos[2]) === floor
-    const name = r.kind === 'bot' ? (item as Bot).id : r.kind === 'spawn' ? `Player start ${r.index + 1}` : `Route zone ${r.index + 1}`
-    const className = `item ${r.kind}${r.kind === 'bot' && leaderOf(item as Bot) ? ' partner' : ''}${on ? ' on' : ''}${here ? '' : ' away'}${mark ? ' marked' : ''}`
+    const name = r.kind === 'bot' ? `${(item as Bot).id}${isSometimes(arena.botSpots ?? [], item as Bot) ? ', plays sometimes' : ''}` : r.kind === 'spawn' ? `Player start ${r.index + 1}` : `Route zone ${r.index + 1}`
+    const className = `item ${r.kind}${r.kind === 'bot' && leaderOf(item as Bot) ? ' partner' : ''}${r.kind === 'bot' && isSometimes(arena.botSpots ?? [], item as Bot) ? ' sometimes' : ''}${on ? ' on' : ''}${here ? '' : ' away'}${mark ? ' marked' : ''}`
     const body = (
       <g className="grab" onPointerDown={e => onItem(e, r)}>
         <title>{mark ? `${name}: ${mark.text}` : name}</title>

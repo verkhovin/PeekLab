@@ -338,3 +338,12 @@ The user built an arena with 21 bots, and 9 played, whatever the settings said. 
 - **Bots stood still and fired one bullet every 0.4 seconds.** Only slides had bursts. The pros in our data shoot 5 bullets and pause 0.3 to 0.6 seconds, so now everybody does, and uses the pause for a side step or to crouch or stand up.
 - **It is a little harder, but the numbers are noisy.** Hold against a slow stand-in (1.2 s reaction): 0.6 hits per second in view before (25 reps, 9 won), 0.8 now (29 reps, 4 won). Two runs of the same version differed by a factor of two. In Clear against the fast stand-in there was no difference.
 - **Pulling the gun down in a burst made no difference** to the hits, so bots do not do it.
+
+## The arena decides who plays
+
+The player asked to "restrain the logic of bots removal and left it out fully to arena customization". 27 December 2026:
+
+- **The rule about crowds was wrong for trades.** A bot that trades stands close to the one it waits for, so both were left out most often. Now nobody is left out because of a place.
+- **One rule replaced three.** Clear used a share, Hold and Re-peek a number and weights. Now every bot has a chance, and `botCount` is an optional limit, in all modes.
+- **CS2 adds 46 bots at most.** With 64 places, the game adds 46 when it is asked for 50 or 60, and then stops without a word. So the limit is 40, and the server starts with 64 places.
+- **40 waiting bots do not fit in one column under the map.** They stand in columns of 16 now.

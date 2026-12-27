@@ -1,7 +1,7 @@
 # PeekLab: build spec
 
 Name: **PeekLab**. Tagline: open source peek and aim practice for CS2, built to be extended.
-Spec version: 0.11, 27 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread. Version 0.11 moves the swings out of the modes into the core, plays nearly every bot of a Clear arena, and allows 30 bots. All bots now fight in bursts, and step aside and crouch between them.
+Spec version: 0.12, 27 December 2026. Version 0.5 replaced the in-game menu and in-game editor with a control panel in the browser. Version 0.6 adds a rating per mode that sets the difficulty, and makes the bots slower by default. Version 0.7 adds swings after the death of another bot, changing the map without a restart, and a clear split between the rating and custom difficulty. Version 0.8 starts each rep with the player's first step, explains deaths, and keeps results per arena. Version 0.9 replaces the first arenas with ones made from pro matches, and counts the length of a swing from the moment the bot comes into view. Version 0.10 makes Clear press the player: trades, bots that come together, and an even spread. Version 0.11 moves the swings out of the modes into the core, plays nearly every bot of a Clear arena, and allows 30 bots. All bots now fight in bursts, and step aside and crouch between them. Version 0.12 leaves it to the arena which bots play, in every mode.
 
 ## 1. What we are building
 
@@ -160,7 +160,7 @@ One file per arena set, at `content/arenas/<map>/<mode>/<name>.json`.
             "maxDelayMs": 1500,
             "maxDistance": 96.0
           },
-          "weight": 1.0,
+          "chance": 1.0,
           "jitterRadius": 8.0
         }
       ],
@@ -180,9 +180,8 @@ Field rules:
 - `directions` are `left` and `right` from the bot's own point of view.
 - `styles` are `wide` (step out and fight), `jiggle` (step out and back) and `slide` (step out, start to shoot, and crouch back into cover while shooting). With several, the bot picks one for every swing.
 - `maxDistance` limits how far the bot moves from its spot.
-- `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot, on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 30 bots.
-- `always`, optional, is true for a bot that plays in every rep.
-- `weight` is how often the spot is picked compared with the others.
+- `afterDeathOf`, optional in `swing`, is the ID of another bot spot. This bot is its partner: it only plays in reps with that bot (and then with its own `chance`), on top of `botCount`, and swings when that bot dies. This is for trades. `maxActiveSwingers` does not hold it back. A partner can have a partner of its own. One rep has at most 40 bots, because CS2 itself adds no more than 46.
+- `chance`, optional, is how often the bot plays, from 0.01 to 1. Without it, the bot always plays. `weight` and `always` of older files are ignored.
 - `jitterRadius` moves the bot slightly at random. Skip the shift if the new place is blocked.
 - `route` is an ordered list of `{ "pos": [x, y, z], "radius": n, "activates": ["botSpotId"] }`. Only Clear uses it. `activates` can be empty.
 - `overrides` can replace any mode setting for this arena.
@@ -195,6 +194,15 @@ Validation:
 - One bad file must never stop the others from loading.
 - Errors name the file, the arena and the field.
 - Ship a JSON Schema file so that editors and CI can check contributions.
+
+### Which bots play
+
+The same in every mode:
+
+1. The mode says which bots it can use. Hold needs a swing, the others use all.
+2. Each of them plays with its own `chance`. A partner plays only when the bot that it waits for plays.
+3. Only when more are ready than `botCount`, some are picked at random. Those that did not play in the last rep come first.
+4. At least one bot always plays. Nobody else is left out, wherever they stand.
 
 ## 6. Settings and presets
 
@@ -209,9 +217,8 @@ Settings are resolved in this order, where later wins:
 | `reactionSpreadMs` | 100 | Random plus or minus added to each reaction |
 | `aimErrorDeg` | 2.0 | Random aim error, in degrees |
 | `trackingDelayMs` | 160 | How late a bot notices that the player stops or turns |
-| `botCount` | per mode | Number of bots in a rep |
+| `botCount` | per mode | Most bots in a rep, without partners. 0 is every bot that the arena wants. Hold 4, Re-peek 1, Clear 0 |
 | `maxActiveSwingers` | 2 | How many bots may swing at once |
-| `spotShare` | 0.85 | Clear: share of the bots of an arena that play |
 | `peekGapMinMs`, `peekGapMaxMs` | 300, 1500 | From one peek to the next, and until a bot comes out again |
 | `doublePeekChance` | 0.3 | Chance that a second bot comes out with the first |
 | `tradeChance` | 0, Clear 0.8 | Chance that a bot that is near comes out right after a kill |
@@ -388,7 +395,7 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 **Trains:** holding angles and reacting to peeks.
 
 - The player spawns in a defensive position with a small area, marked by a ring on the ground. Nothing pulls the player back.
-- `botCount` bots (default 4) start hidden. They come out one after the other, see section 8.
+- Up to `botCount` bots (default 4) start hidden. They come out one after the other, see section 8.
 - A bot that survives its swing hides and can swing again.
 - **Success:** all bots dead. **Failure:** the player dies.
 - **Stats:** kills, deaths, headshot rate, average time from a bot being visible to the kill, multi-kill reps.
@@ -398,7 +405,7 @@ Use the display name in the UI and docs, and the ID everywhere in code and files
 **Trains:** clearing a path while some enemies peek.
 
 - The player follows a `route` of zones. An optional line on the ground shows the path.
-- Nearly every bot of the arena plays, 85% by default (`spotShare`). The others are left out at random in each rep, most often where several stand within 200 units of each other, never one with `always`, and always together with the bots that wait for its death.
+- Every bot of the arena plays, except for the chance that the arena gives to a bot, see "Which bots play" in section 5.
 - Bots with swing data swing, see section 8. The others are static.
 - **Success:** the last zone is reached with all spawned bots dead. **Failure:** the player dies.
 - **Stats:** clear time, bots killed, spots where the player died, first-bullet accuracy.
@@ -473,7 +480,7 @@ A 2D map seen from above, in the control panel. Creating a simple arena should t
 | Item | On the map | In the side panel |
 |---|---|---|
 | Player spawn | Click to place, drag to move, drag a handle to turn | Up and down angle |
-| Bot | The same | Stance, weight, random shift |
+| Bot | The same, and a dashed circle for a bot that only plays sometimes | Stance, how often it plays, random shift |
 | Swing | Drag an arrow out of the bot, to one side or both. Its length is the farthest the bot goes | Any of wide, jiggle and slide, shortest and longest wait, and whether it waits for the death of another bot |
 | Route zone, for Clear | Click to place in order, drag the edge to resize | Which bots it activates |
 | Arena | | Name, author, setting overrides |
@@ -684,7 +691,7 @@ Automated tests must cover:
 
 - Arena loading and every validation rule
 - Settings order
-- The randomizer: same seed gives the same result, weights work, no immediate repeats
+- The randomizer: same seed gives the same result, chances work, no immediate repeats
 - Every bot and session state change, including cancelled reactions
 - The web API, including requests that must be refused
 - Export followed by import gives the same content, and damaged packs are refused

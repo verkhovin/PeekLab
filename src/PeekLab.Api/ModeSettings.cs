@@ -13,9 +13,8 @@ public sealed record ModeSettings
     public int TrackingDelayMs { get; init; } = 160;
     /// <summary>Time between the bot's shots while it sees the player. Much less than 400 lets recoil build up.</summary>
     public int ShotIntervalMs { get; init; } = 400;
-    public int BotCount { get; init; } = 1;
-    /// <summary>Share of the arena's bots that play in each rep. For modes that do not use <see cref="BotCount"/>.</summary>
-    public float SpotShare { get; init; } = 0.85f;
+    /// <summary>The most bots in a rep, without partners. 0 means every bot that the arena wants.</summary>
+    public int BotCount { get; init; }
     /// <summary>How far the player may go from the start, for modes that hold a position.</summary>
     public int AreaRadius { get; init; } = 150;
     /// <summary>Draws the route, or the area to hold, on the ground.</summary>

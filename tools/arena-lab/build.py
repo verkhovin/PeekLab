@@ -657,6 +657,7 @@ class Builder:
         if a["mode"] == "hold":
             leaders = sum("afterDeathOf" not in b["swing"] for b in bots)
             overrides.setdefault("botCount", min(a.get("bots", 3), leaders))
+        set_chances(bots, a["mode"], overrides.get("botCount", 0))
         return {"id": a["id"], "name": a["name"], "playerSpawns": [start], "botSpots": bots, "route": route, "overrides": overrides}
 
 
@@ -668,8 +669,20 @@ def spawn(p, yaw, pitch=0.0):
     return {"pos": place(p), "yaw": round((float(yaw) + 180) % 360 - 180, 1), "pitch": round(pitch, 1)}
 
 
+def set_chances(bots, mode, most):
+    """Turns how much the pros use a place into the chance that its bot plays. Only one plays in Re-peek, so there it is the
+    same number. In the others the third that is used least plays in half of the reps, but Hold always has enough bots."""
+    leaders = sorted((b for b in bots if not (b["swing"] or {}).get("afterDeathOf")), key=lambda b: b["weight"])
+    rare = [b["id"] for b in leaders[:max(0, min(len(leaders) // 3, len(leaders) - most))]]
+    for b in bots:
+        used = b.pop("weight")
+        chance = round(used, 2) if mode == "repeek" else 0.5 if b["id"] in rare else 1
+        if chance < 1:
+            b["chance"] = chance
+
+
 def weight(count, most):
-    """The most used place plays most, but a rare one still comes at least a quarter as often. The root keeps one place from winning every time."""
+    """How much a place is used, from a quarter to 1 for the most used one. The root keeps one place from winning every time."""
     return round(max(0.25, min(1.0, (count / most) ** 0.5)), 2)
 
 

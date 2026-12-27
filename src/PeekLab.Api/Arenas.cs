@@ -29,12 +29,12 @@ public sealed record ArenaDefinition(
 public sealed record PlayerSpawn(Vec3 Position, float Yaw, float Pitch);
 
 /// <summary>A place where a bot can stand. Without swing data the bot is static.</summary>
-/// <param name="Always">Plays in every rep, while others may be left out.</param>
+/// <param name="Chance">How often the bot plays. 1 is always.</param>
 public sealed record BotSpot(
-    string Id, Vec3 Position, float Yaw, Stance Stance, SwingData? Swing, float Weight, float JitterRadius, bool Always = false);
+    string Id, Vec3 Position, float Yaw, Stance Stance, SwingData? Swing, float JitterRadius, float Chance = 1);
 
 /// <param name="AfterDeathOf">
-/// The ID of another spot. This bot is its partner: it only plays together with that one, and swings when that one dies.
+/// The ID of another spot. This bot is its partner: it only plays when that one does, and swings when that one dies.
 /// </param>
 public sealed record SwingData(
     IReadOnlyList<Side> Directions, IReadOnlyList<SwingStyle> Styles,
@@ -47,57 +47,48 @@ public static class Partners
 
     public static bool IsPartner(this BotSpot spot) => spot.Swing?.AfterDeathOf is not null;
 
-    // Bots closer to each other than this are a crowd.
-    private const float Crowd = 200;
-
     /// <summary>
-    /// Most of the bots of an arena. The others are left out at random, first where many stand close together, and never one
-    /// that always plays. A bot takes its partners with it, because they would wait forever.
+    /// Who plays in a rep, the same in every mode. Each bot has its own chance, which the arena decides, and nobody else is
+    /// left out. Only when more are ready than <see cref="ModeSettings.BotCount"/>, some of them are picked at random, first
+    /// those that did not play in the last rep. Partners come on top of that number.
     /// </summary>
-    public static IReadOnlyList<BotSpot> MostOf(this IRandom random, ArenaDefinition arena, float share)
+    /// <param name="usable">The bots that the mode can use. Null means all.</param>
+    public static IReadOnlyList<BotSpot> WhoPlays(this RepRequest request, Func<BotSpot, bool>? usable = null)
     {
-        var left = arena.BotSpots.ToList();
-        var most = Math.Clamp((int)MathF.Round(left.Count * share, MidpointRounding.AwayFromZero), 1, PeekLabApi.MaxBots);
-        while (left.Count > most)
+        var (random, most) = (request.Random, request.Settings.BotCount);
+        var all = request.Arena.Leaders().Where(s => usable is null || usable(s)).ToList();
+        var ready = all.Where(s => random.Next() < s.Chance).ToList();
+        if (most > 0 && all.Count > most)
         {
-            var options = left.Select(s => (Spot: s, All: Followers(s, left)))
-                .Where(o => o.All.Count <= left.Count - most && !o.All.Any(s => s.Always)).ToList();
-            // More bots that always play than the game can hold.
-            if (options.Count == 0) return left.Count <= PeekLabApi.MaxBots ? left : left.OrderByDescending(s => s.Always && !s.IsPartner()).Take(most).ToList().Playable();
-            var roll = random.Next() * options.Sum(o => Odds(o.Spot));
-            var i = 0;
-            while (i < options.Count - 1 && (roll -= Odds(options[i].Spot)) >= 0) i++;
-            left.RemoveAll(options[i].All.Contains);
+            var fresh = all.Where(s => !request.PreviousSpots.Contains(s.Id)).ToList();
+            // Somebody new is always there, so that one bot never plays twice in a row.
+            if (fresh.Count > 0 && !ready.Any(fresh.Contains)) ready.Add(random.PickByChance(fresh));
+            ready = ready.Select(s => (Spot: s, Old: !fresh.Contains(s), Order: random.Next())).OrderBy(s => s.Old).ThenBy(s => s.Order)
+                .Take(most).Select(s => s.Spot).ToList();
         }
-        return left;
-
-        double Odds(BotSpot spot)
-        {
-            var close = left.Count(s => s != spot && (s.Position - spot.Position) is var d && d.FlatLength < Crowd && MathF.Abs(d.Z) < Crowd / 2);
-            return (1 + close) * (1 + close) / spot.Weight;
-        }
+        // A rep without a bot makes no sense.
+        if (ready.Count == 0 && all.Count > 0) ready.Add(random.PickByChance(all));
+        return ready.WithPartners(request.Arena, random);
     }
 
-    private static List<BotSpot> Followers(BotSpot spot, List<BotSpot> all)
-    {
-        List<BotSpot> found = [spot];
-        for (var i = 0; i < found.Count; i++) found.AddRange(all.Where(s => s.Swing?.AfterDeathOf == found[i].Id && !found.Contains(s)));
-        return found;
-    }
+    /// <summary>The same arena, but every bot always plays.</summary>
+    public static ArenaDefinition Everybody(ArenaDefinition arena) => arena with { BotSpots = arena.BotSpots.Select(s => s with { Chance = 1 }).ToList() };
 
-    /// <summary>Without partners whose leader is missing.</summary>
-    private static List<BotSpot> Playable(this List<BotSpot> spots)
+    private static BotSpot PickByChance(this IRandom random, List<BotSpot> spots)
     {
-        while (spots.RemoveAll(s => s.Swing?.AfterDeathOf is { } leader && spots.All(l => l.Id != leader)) > 0) { }
-        return spots;
+        var left = random.Next() * spots.Sum(s => s.Chance);
+        var i = 0;
+        while (i < spots.Count - 1 && (left -= spots[i].Chance) >= 0) i++;
+        return spots[i];
     }
 
     /// <summary>Adds the partners of the chosen spots, and the partners of those, up to the most bots in a rep.</summary>
-    public static IReadOnlyList<BotSpot> WithPartners(this IEnumerable<BotSpot> chosen, ArenaDefinition arena)
+    private static IReadOnlyList<BotSpot> WithPartners(this List<BotSpot> chosen, ArenaDefinition arena, IRandom random)
     {
-        var all = chosen.ToList();
+        // Without an order, an arena that is too big would always lose the same ones.
+        var all = chosen.Count <= PeekLabApi.MaxBots ? chosen : chosen.OrderBy(_ => random.Next()).ToList();
         for (var i = 0; i < all.Count; i++)
-            all.AddRange(arena.BotSpots.Where(s => s.Swing?.AfterDeathOf == all[i].Id && !all.Contains(s)).ToList());
+            all.AddRange(arena.BotSpots.Where(s => s.Swing?.AfterDeathOf == all[i].Id && !all.Contains(s) && random.Next() < s.Chance).ToList());
         return all.Take(PeekLabApi.MaxBots).ToList();
     }
 }

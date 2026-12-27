@@ -102,9 +102,9 @@ internal sealed class Session
         _random = new(seed);
         _rotation = new(set.Arenas, _random);
         // Adding bots is slow, so all that any arena may need join at the start.
-        // The number can differ per rep, because some bots bring partners.
+        // The number can differ per rep, because some bots bring partners. Here everybody is lucky.
         var trial = new SeededRandom(seed);
-        _mostBots = set.Arenas.Max(a => Enumerable.Range(0, 20).Max(_ => _mode.PlanRep(new(a, Resolve(a), trial, [])).Bots.Count));
+        _mostBots = set.Arenas.Max(a => Enumerable.Range(0, 20).Max(_ => _mode.PlanRep(new(Partners.Everybody(a), Resolve(a), trial, [])).Bots.Count));
         _machine.Changed += (from, to) => _log.LogDebug("Session {Slot}: {From} -> {To}", slot, from, to);
         if (Game.IsWarmup()) _log.LogWarning("The server is in warmup, although its settings switch that off");
         _log.LogInformation("Session started: slot {Slot}, mode {Mode}, set {Set}, seed {Seed}", slot, mode.Id, set.Id, seed);
@@ -375,8 +375,10 @@ internal sealed class Session
             if (slot == Slot || Find(slot) is { IsAlive: true } || Game.Pawn(slot) is not { } pawn) continue;
             // The spawn code can undo the freeze. A bot that keeps falling leaves the world and floods the server with errors.
             Game.Freeze(pawn, true);
-            var place = _rep.Plan.PlayerSpawn.Position with { Z = level - 75 * slot };
-            if (MathF.Abs(Game.Position(pawn).Z - place.Z) < 50) continue;
+            // In columns of 16, because very far down the world ends.
+            var place = _rep.Plan.PlayerSpawn.Position;
+            place = place with { X = place.X + 100 * (slot / 16), Z = level - 75 * (slot % 16) };
+            if ((Game.Position(pawn) - place) is var off && off.FlatLength < 50 && MathF.Abs(off.Z) < 50) continue;
             _driver.Attach(slot, 0, 0, Stance.Stand);
             Game.Teleport(pawn, place, 0, 0);
         }

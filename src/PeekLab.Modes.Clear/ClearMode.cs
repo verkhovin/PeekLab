@@ -2,20 +2,20 @@ using PeekLab.Api;
 
 namespace PeekLab.Modes.Clear;
 
-/// <summary>Clear a path from zone to zone. Nearly every bot of the arena plays, and those with a swing come out on the way.</summary>
+/// <summary>Clear a path from zone to zone. Those with a swing come out on the way.</summary>
 public sealed class ClearMode : IPracticeMode
 {
     public string Id => "clear";
     public string DisplayName => "Clear";
     public string Description => "Follow a route and clear every angle.";
-    public bool Uses(string setting) => setting is not ("botCount" or "areaRadius");
+    public bool Uses(string setting) => setting is not "areaRadius";
     public ModeSettings Defaults { get; } = new() { TradeChance = 0.8f };
 
     public string? Problem(ArenaDefinition arena) => arena.Route.Count > 0 ? null : "Clear needs a route";
 
     public RepPlan PlanRep(RepRequest request) => new(
         request.Random.Pick(request.Arena.PlayerSpawns),
-        request.Random.MostOf(request.Arena, request.Settings.SpotShare).Select(s => new BotPlan(s, Swings: s.Swing is not null)).ToList());
+        request.WhoPlays().Select(s => new BotPlan(s, Swings: s.Swing is not null)).ToList());
 
     public void OnZoneEntered(IRepContext rep, int zoneIndex)
     {

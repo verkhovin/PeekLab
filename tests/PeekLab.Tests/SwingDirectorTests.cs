@@ -10,7 +10,7 @@ public class SwingDirectorTests
 
     private sealed class Bot(string id, SwingData swing, float x) : ISwinger
     {
-        public BotSpot Spot { get; } = new(id, new(x, 100, 0), 0, Stance.Stand, swing, 1, 0);
+        public BotSpot Spot { get; } = new(id, new(x, 100, 0), 0, Stance.Stand, swing, 0);
         public bool IsAlive { get; set; } = true;
         public bool IsReady { get; set; } = true;
         public TimeSpan? After { get; private set; }

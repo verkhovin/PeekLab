@@ -120,7 +120,7 @@ public class ContentTests
     // ---- choosing arenas ----
 
     private static ArenaSet Set(string id, string mode = "repeek", string map = "de_mirage") => new(id, id, "", map, mode,
-        [.. new[] { "one", "two" }.Select(a => new ArenaDefinition(a, a, [new(default, 0, 0)], [new("s", default, 0, Stance.Stand, null, 1, 0)], [], new Dictionary<string, string>()))]);
+        [.. new[] { "one", "two" }.Select(a => new ArenaDefinition(a, a, [new(default, 0, 0)], [new("s", default, 0, Stance.Stand, null, 0)], [], new Dictionary<string, string>()))]);
 
     private static readonly ArenaSet[] Sets = [Set("a"), Set("b"), Set("h", "hold"), Set("other", map: "de_nuke")];
 

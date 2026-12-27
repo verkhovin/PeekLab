@@ -3,9 +3,9 @@ import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possi
 import type { Surface } from './surface'
 import { levelName } from './MapView'
 
-interface Props { mode: string; arena: Arena; item: Ref; marks: Mark[]; surface: Surface; onChange(arena: Arena, refs?: Ref[]): void; onSay(text: string): void }
+interface Props { arena: Arena; item: Ref; marks: Mark[]; surface: Surface; onChange(arena: Arena, refs?: Ref[]): void; onSay(text: string): void }
 
-export function ItemPanel({ mode, arena, item, marks, surface, onChange, onSay }: Props) {
+export function ItemPanel({ arena, item, marks, surface, onChange, onSay }: Props) {
   const found = itemAt(arena, item)!
   const set = (fields: Partial<Spawn & Bot & Zone>) => onChange(change(arena, item, fields))
   const [x, y, z] = found.pos
@@ -17,7 +17,7 @@ export function ItemPanel({ mode, arena, item, marks, surface, onChange, onSay }
       <h2>{item.kind === 'bot' ? 'Bot' : `${kindName[item.kind]} ${item.index + 1}`}</h2>
       {marks.map((m, i) => <p key={i} className={m.isError ? 'bad' : 'warn'}>{m.text}</p>)}
       {item.kind === 'spawn' && <SpawnFields spawn={found as Spawn} all={itemsOf(arena, 'spawn').length} set={set} />}
-      {item.kind === 'bot' && <BotFields mode={mode} arena={arena} bot={found as Bot} set={set} onSay={onSay} onRename={id => onChange(renameBot(arena, item.index, id))} />}
+      {item.kind === 'bot' && <BotFields arena={arena} bot={found as Bot} set={set} onSay={onSay} onRename={id => onChange(renameBot(arena, item.index, id))} />}
       {item.kind === 'zone' && (
         <ZoneFields arena={arena} zone={found as Zone} set={set}>
           <div className="field"><span>Place in the route</span>
@@ -43,9 +43,10 @@ function SpawnFields({ spawn, all, set }: { spawn: Spawn; all: number; set(field
   )
 }
 
-function BotFields({ mode, arena, bot, set, onRename, onSay }: { mode: string; arena: Arena; bot: Bot; set(fields: Partial<Bot>): void; onRename(id: string): void; onSay(text: string): void }) {
+function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bot; set(fields: Partial<Bot>): void; onRename(id: string): void; onSay(text: string): void }) {
   const swing = bot.swing
   const leader = leaderOf(bot), leaders = possibleLeaders(arena, bot)
+  const sometimes = (bot.chance ?? 1) < 1
   // A partner that comes after one and a half seconds is not a trade any more.
   const wait = (id: string | null) => setSwing({ afterDeathOf: id, ...id !== null && !leader && { minDelayMs: 150, maxDelayMs: 500 }, ...id === null && { minDelayMs: 300, maxDelayMs: 1500 } })
   const setSwing = (fields: Partial<Swing>) => set({ swing: { ...swing!, ...fields } })
@@ -86,11 +87,11 @@ function BotFields({ mode, arena, bot, set, onRename, onSay }: { mode: string; a
           <NumberField label="Longest wait" unit="ms" value={swing.maxDelayMs} min={0} max={60000} whole onChange={n => setSwing({ maxDelayMs: n, minDelayMs: Math.min(n, swing.minDelayMs) })} />
         </>
       )}
-      <Choice label="Plays" value={bot.always ? 'always' : 'some'} options={[['always', 'Always'], ['some', 'At random']]} onChange={v => set({ always: v === 'always' })} />
-      <p className="quiet">{bot.always ? `This bot is in every rep${leader ? `, and so is ${leader}` : ''}.` : mode === 'clear' ? 'Most bots play in each rep, and a few are left out at random.' : 'Each rep picks some of the bots at random.'}</p>
-      {!bot.always && !leader && <NumberField label="How often" unit="times" value={bot.weight ?? 1} min={0.001} max={1000} onChange={weight => set({ weight })} />}
+      <Choice label="Plays" value={sometimes ? 'some' : 'always'} options={[['always', 'Always'], ['some', 'Sometimes']]} onChange={v => v === 'some' ? !sometimes && set({ chance: 0.5 }) : set({ chance: 1 })} />
+      {sometimes && <NumberField label="Chance" unit="%" value={Math.round(bot.chance! * 100)} min={1} max={99} whole onChange={n => set({ chance: n / 100 })} />}
+      <p className="quiet">{leader ? `It plays ${sometimes ? 'in some of the reps' : 'in every rep'} that ${leader} plays in.` : sometimes ? 'It is left out in the other reps, and so are the bots that wait for its death.' : 'It is in every rep, unless "Most bots" allows fewer than the arena has.'}</p>
       <NumberField label="Random shift" unit="units" value={bot.jitterRadius ?? 0} min={0} max={128} onChange={jitterRadius => set({ jitterRadius })} />
-      <p className="quiet">{!bot.always && !leader && '2 times means that this place is used more often than others. '}The shift moves the bot a little in every rep.</p>
+      <p className="quiet">The shift moves the bot a little in every rep.</p>
     </>
   )
 }

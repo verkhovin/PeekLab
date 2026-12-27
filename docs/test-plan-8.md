@@ -4,10 +4,10 @@ Stop the server, close the PeekLab window, run `just deploy`, and start again. A
 
 | # | Do this | You should see |
 |---|---|---|
-| 1 | Open your arena in the editor, and look at "What happens in a rep" | How many bots play, and how the others are chosen |
-| 2 | Play it in Clear, 5 reps | 18 of your 21 bots |
-| 3 | Set "Share of bots that play" to 1 in the settings of the arena, save, play | All 21 |
-| 4 | Set it back, select a bot, choose Plays: Always, save, play 5 reps | That bot is there every time |
+| 1 | Open your arena in the editor, and look at "What happens in a rep" | "All 25 bots play in every rep", or your number |
+| 2 | Play it in Clear, 3 reps | All of them, every time |
+| 3 | Select a bot, choose Plays: Sometimes, chance 50, save | A dashed circle on the map, also for bots that wait for its death, and new numbers under "What happens in a rep" |
+| 4 | Play 5 reps | It is missing in some, together with the bots that wait for it. Nobody else is |
 | 5 | Kill a bot that another one waits for | The other one swings right after |
 | 6 | Let a bot shoot at you without killing it | Bursts with short pauses. It steps aside, crouches and stands up, also when it has no swing |
 | 7 | Hide after that | The bot goes back to its place |

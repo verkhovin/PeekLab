@@ -189,14 +189,11 @@
                   },
                   "description": "Leave it out for a bot that does not move"
                 },
-                "always": {
-                  "type": "boolean",
-                  "description": "Plays in every rep, while others may be left out"
-                },
-                "weight": {
+                "chance": {
                   "type": "number",
-                  "minimum": 0.001,
-                  "maximum": 1000
+                  "minimum": 0.01,
+                  "maximum": 1,
+                  "description": "How often the bot plays. 1 is always, and so is leaving it out"
                 },
                 "jitterRadius": {
                   "type": "number",

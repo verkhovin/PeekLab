@@ -25,6 +25,11 @@ internal sealed partial class ContentNode(JsonElement json, string path, string 
 
     public void Error(string field, string message) => issues.Add(new(true, file, arena, path + field, message));
 
+    public void Warn(string field, string message) => issues.Add(new(false, file, arena, path + field, message));
+
+    /// <summary>For a field of older files that means nothing any more.</summary>
+    public void Ignore(string name) => Get(name, false);
+
     public T Done<T>(T value)
     {
         WarnAboutUnknownFields();
@@ -59,14 +64,6 @@ internal sealed partial class ContentNode(JsonElement json, string path, string 
         if (value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out var number) && number >= min && number <= max) return number;
         Error(name, $"must be a number from {Show(min)} to {Show(max)}");
         return 0;
-    }
-
-    public bool Flag(string name)
-    {
-        if (Get(name, false) is not { } value) return false;
-        if (value.ValueKind is JsonValueKind.True or JsonValueKind.False) return value.GetBoolean();
-        Error(name, "must be true or false");
-        return false;
     }
 
     public int Int(string name, int? fallback, int min, int max)

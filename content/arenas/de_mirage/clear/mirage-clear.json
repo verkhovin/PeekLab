@@ -31,7 +31,6 @@
           "yaw": 37.2,
           "stance": "crouch",
           "swing": null,
-          "weight": 0.99,
           "jitterRadius": 6
         },
         {
@@ -44,7 +43,6 @@
           "yaw": 25.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.9,
           "jitterRadius": 6
         },
         {
@@ -57,7 +55,6 @@
           "yaw": 173.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.88,
           "jitterRadius": 6
         },
         {
@@ -70,7 +67,6 @@
           "yaw": 38.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.7,
           "jitterRadius": 6
         },
         {
@@ -83,7 +79,7 @@
           "yaw": 108.8,
           "stance": "crouch",
           "swing": null,
-          "weight": 0.5,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -96,7 +92,7 @@
           "yaw": 4.2,
           "stance": "stand",
           "swing": null,
-          "weight": 0.46,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -109,7 +105,6 @@
           "yaw": 174.8,
           "stance": "stand",
           "swing": null,
-          "weight": 0.8,
           "jitterRadius": 6
         },
         {
@@ -122,7 +117,6 @@
           "yaw": 74.2,
           "stance": "stand",
           "swing": null,
-          "weight": 0.66,
           "jitterRadius": 6
         },
         {
@@ -146,7 +140,6 @@
             "maxDelayMs": 700,
             "maxDistance": 136
           },
-          "weight": 1.0,
           "jitterRadius": 4
         },
         {
@@ -169,7 +162,6 @@
             "maxDelayMs": 700,
             "maxDistance": 304
           },
-          "weight": 0.78,
           "jitterRadius": 4
         },
         {
@@ -192,7 +184,6 @@
             "maxDelayMs": 700,
             "maxDistance": 200
           },
-          "weight": 0.71,
           "jitterRadius": 4
         },
         {
@@ -216,7 +207,6 @@
             "maxDelayMs": 700,
             "maxDistance": 112
           },
-          "weight": 0.62,
           "jitterRadius": 4
         },
         {
@@ -239,7 +229,7 @@
             "maxDelayMs": 700,
             "maxDistance": 192
           },
-          "weight": 0.42,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -262,7 +252,7 @@
             "maxDelayMs": 700,
             "maxDistance": 208
           },
-          "weight": 0.41,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -286,7 +276,6 @@
             "maxDelayMs": 700,
             "maxDistance": 112
           },
-          "weight": 0.66,
           "jitterRadius": 4
         },
         {
@@ -310,7 +299,7 @@
             "maxDelayMs": 700,
             "maxDistance": 144
           },
-          "weight": 0.55,
+          "chance": 0.5,
           "jitterRadius": 4
         }
       ],
@@ -446,7 +435,6 @@
           "yaw": 22.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.9,
           "jitterRadius": 6
         },
         {
@@ -459,7 +447,6 @@
           "yaw": -131.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.88,
           "jitterRadius": 6
         },
         {
@@ -472,7 +459,6 @@
           "yaw": -48.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.87,
           "jitterRadius": 6
         },
         {
@@ -485,7 +471,6 @@
           "yaw": 38.0,
           "stance": "stand",
           "swing": null,
-          "weight": 0.7,
           "jitterRadius": 6
         },
         {
@@ -498,7 +483,7 @@
           "yaw": 7.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.42,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -511,7 +496,6 @@
           "yaw": -146.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.8,
           "jitterRadius": 6
         },
         {
@@ -524,7 +508,6 @@
           "yaw": -70.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.67,
           "jitterRadius": 6
         },
         {
@@ -537,7 +520,6 @@
           "yaw": -49.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.67,
           "jitterRadius": 6
         },
         {
@@ -560,7 +542,6 @@
             "maxDelayMs": 700,
             "maxDistance": 184
           },
-          "weight": 1.0,
           "jitterRadius": 4
         },
         {
@@ -584,7 +565,6 @@
             "maxDelayMs": 700,
             "maxDistance": 136
           },
-          "weight": 0.59,
           "jitterRadius": 4
         },
         {
@@ -608,7 +588,7 @@
             "maxDelayMs": 700,
             "maxDistance": 160
           },
-          "weight": 0.5,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -631,7 +611,7 @@
             "maxDelayMs": 700,
             "maxDistance": 184
           },
-          "weight": 0.29,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -655,7 +635,7 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.25,
+          "chance": 0.5,
           "jitterRadius": 4
         }
       ],
@@ -760,7 +740,6 @@
           "yaw": 0.9,
           "stance": "stand",
           "swing": null,
-          "weight": 1.0,
           "jitterRadius": 6
         },
         {
@@ -773,7 +752,6 @@
           "yaw": -13.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.72,
           "jitterRadius": 6
         },
         {
@@ -786,7 +764,6 @@
           "yaw": 5.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.72,
           "jitterRadius": 6
         },
         {
@@ -799,7 +776,6 @@
           "yaw": -71.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.52,
           "jitterRadius": 6
         },
         {
@@ -812,7 +788,6 @@
           "yaw": -0.8,
           "stance": "stand",
           "swing": null,
-          "weight": 0.51,
           "jitterRadius": 6
         },
         {
@@ -825,7 +800,7 @@
           "yaw": -37.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.29,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -838,7 +813,6 @@
           "yaw": -64.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.96,
           "jitterRadius": 6
         },
         {
@@ -851,7 +825,6 @@
           "yaw": 178.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.68,
           "jitterRadius": 6
         },
         {
@@ -874,7 +847,6 @@
             "maxDelayMs": 700,
             "maxDistance": 216
           },
-          "weight": 0.7,
           "jitterRadius": 4
         },
         {
@@ -898,7 +870,7 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.36,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -922,7 +894,7 @@
             "maxDelayMs": 700,
             "maxDistance": 136
           },
-          "weight": 0.25,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -946,7 +918,7 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.25,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -959,7 +931,6 @@
           "yaw": 13.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.56,
           "jitterRadius": 6
         }
       ],
@@ -1044,7 +1015,6 @@
           "yaw": 74.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.93,
           "jitterRadius": 6
         },
         {
@@ -1057,7 +1027,6 @@
           "yaw": 126.8,
           "stance": "stand",
           "swing": null,
-          "weight": 0.81,
           "jitterRadius": 6
         },
         {
@@ -1070,7 +1039,6 @@
           "yaw": 167.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.75,
           "jitterRadius": 6
         },
         {
@@ -1083,7 +1051,7 @@
           "yaw": -177.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.3,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1096,7 +1064,6 @@
           "yaw": 81.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.84,
           "jitterRadius": 6
         },
         {
@@ -1109,7 +1076,6 @@
           "yaw": 76.6,
           "stance": "stand",
           "swing": null,
-          "weight": 0.63,
           "jitterRadius": 6
         },
         {
@@ -1122,7 +1088,6 @@
           "yaw": -32.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.57,
           "jitterRadius": 6
         },
         {
@@ -1135,7 +1100,7 @@
           "yaw": -177.2,
           "stance": "stand",
           "swing": null,
-          "weight": 0.28,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1159,7 +1124,6 @@
             "maxDelayMs": 700,
             "maxDistance": 120
           },
-          "weight": 0.84,
           "jitterRadius": 4
         },
         {
@@ -1183,7 +1147,6 @@
             "maxDelayMs": 700,
             "maxDistance": 120
           },
-          "weight": 0.72,
           "jitterRadius": 4
         },
         {
@@ -1207,7 +1170,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.66,
           "jitterRadius": 4
         },
         {
@@ -1230,7 +1192,7 @@
             "maxDelayMs": 700,
             "maxDistance": 256
           },
-          "weight": 0.38,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -1254,7 +1216,7 @@
             "maxDelayMs": 700,
             "maxDistance": 152
           },
-          "weight": 0.36,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -1278,7 +1240,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.65,
           "jitterRadius": 4
         },
         {
@@ -1302,7 +1263,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.39,
           "jitterRadius": 4
         },
         {
@@ -1326,7 +1286,7 @@
             "maxDelayMs": 700,
             "maxDistance": 136
           },
-          "weight": 0.35,
+          "chance": 0.5,
           "jitterRadius": 4
         }
       ],
@@ -1462,7 +1422,6 @@
           "yaw": -100.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.89,
           "jitterRadius": 6
         },
         {
@@ -1475,7 +1434,6 @@
           "yaw": -58.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.62,
           "jitterRadius": 6
         },
         {
@@ -1488,7 +1446,6 @@
           "yaw": -80.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.56,
           "jitterRadius": 6
         },
         {
@@ -1501,7 +1458,6 @@
           "yaw": -5.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.48,
           "jitterRadius": 6
         },
         {
@@ -1514,7 +1470,6 @@
           "yaw": 52.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.48,
           "jitterRadius": 6
         },
         {
@@ -1527,7 +1482,7 @@
           "yaw": -9.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.29,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1540,7 +1495,6 @@
           "yaw": -88.3,
           "stance": "crouch",
           "swing": null,
-          "weight": 0.66,
           "jitterRadius": 6
         },
         {
@@ -1553,7 +1507,6 @@
           "yaw": 21.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.55,
           "jitterRadius": 6
         },
         {
@@ -1577,7 +1530,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.87,
           "jitterRadius": 4
         },
         {
@@ -1601,7 +1553,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.75,
           "jitterRadius": 4
         },
         {
@@ -1625,7 +1576,6 @@
             "maxDelayMs": 700,
             "maxDistance": 152
           },
-          "weight": 0.6,
           "jitterRadius": 4
         },
         {
@@ -1649,7 +1599,6 @@
             "maxDelayMs": 700,
             "maxDistance": 136
           },
-          "weight": 0.51,
           "jitterRadius": 4
         },
         {
@@ -1673,7 +1622,7 @@
             "maxDelayMs": 700,
             "maxDistance": 136
           },
-          "weight": 0.42,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -1697,7 +1646,7 @@
             "maxDelayMs": 700,
             "maxDistance": 112
           },
-          "weight": 0.41,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -1721,7 +1670,7 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.41,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -1744,7 +1693,7 @@
             "maxDelayMs": 700,
             "maxDistance": 232
           },
-          "weight": 0.39,
+          "chance": 0.5,
           "jitterRadius": 4
         }
       ],
@@ -1871,7 +1820,6 @@
           "yaw": -140.6,
           "stance": "stand",
           "swing": null,
-          "weight": 1.0,
           "jitterRadius": 6
         },
         {
@@ -1884,7 +1832,6 @@
           "yaw": 172.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.48,
           "jitterRadius": 6
         },
         {
@@ -1897,7 +1844,7 @@
           "yaw": -86.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.42,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1910,7 +1857,7 @@
           "yaw": 173.6,
           "stance": "stand",
           "swing": null,
-          "weight": 0.36,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1923,7 +1870,6 @@
           "yaw": -156.9,
           "stance": "stand",
           "swing": null,
-          "weight": 0.73,
           "jitterRadius": 6
         },
         {
@@ -1936,7 +1882,6 @@
           "yaw": 146.2,
           "stance": "crouch",
           "swing": null,
-          "weight": 0.45,
           "jitterRadius": 6
         },
         {
@@ -1949,7 +1894,7 @@
           "yaw": -86.5,
           "stance": "stand",
           "swing": null,
-          "weight": 0.32,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -1962,7 +1907,6 @@
           "yaw": -170.7,
           "stance": "crouch",
           "swing": null,
-          "weight": 0.6,
           "jitterRadius": 6
         },
         {
@@ -1985,7 +1929,6 @@
             "maxDelayMs": 700,
             "maxDistance": 184
           },
-          "weight": 0.75,
           "jitterRadius": 4
         },
         {
@@ -2008,7 +1951,6 @@
             "maxDelayMs": 700,
             "maxDistance": 192
           },
-          "weight": 0.6,
           "jitterRadius": 4
         },
         {
@@ -2032,7 +1974,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.5,
           "jitterRadius": 4
         },
         {
@@ -2056,7 +1997,7 @@
             "maxDelayMs": 700,
             "maxDistance": 152
           },
-          "weight": 0.25,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -2079,7 +2020,6 @@
             "maxDelayMs": 700,
             "maxDistance": 176
           },
-          "weight": 0.6,
           "jitterRadius": 4
         },
         {
@@ -2103,7 +2043,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.53,
           "jitterRadius": 4
         },
         {
@@ -2127,7 +2066,7 @@
             "maxDelayMs": 700,
             "maxDistance": 168
           },
-          "weight": 0.25,
+          "chance": 0.5,
           "jitterRadius": 4
         }
       ],
@@ -2216,7 +2155,6 @@
           "yaw": -106.4,
           "stance": "stand",
           "swing": null,
-          "weight": 0.78,
           "jitterRadius": 6
         },
         {
@@ -2229,7 +2167,6 @@
           "yaw": -71.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.71,
           "jitterRadius": 6
         },
         {
@@ -2242,7 +2179,6 @@
           "yaw": -165.8,
           "stance": "stand",
           "swing": null,
-          "weight": 0.71,
           "jitterRadius": 6
         },
         {
@@ -2255,7 +2191,7 @@
           "yaw": -50.3,
           "stance": "stand",
           "swing": null,
-          "weight": 0.47,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -2268,7 +2204,7 @@
           "yaw": -14.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.41,
+          "chance": 0.5,
           "jitterRadius": 6
         },
         {
@@ -2281,7 +2217,6 @@
           "yaw": -9.7,
           "stance": "stand",
           "swing": null,
-          "weight": 0.58,
           "jitterRadius": 6
         },
         {
@@ -2294,7 +2229,6 @@
           "yaw": -61.1,
           "stance": "crouch",
           "swing": null,
-          "weight": 0.47,
           "jitterRadius": 6
         },
         {
@@ -2307,7 +2241,6 @@
           "yaw": -81.1,
           "stance": "stand",
           "swing": null,
-          "weight": 0.47,
           "jitterRadius": 6
         },
         {
@@ -2331,7 +2264,6 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.81,
           "jitterRadius": 4
         },
         {
@@ -2355,7 +2287,6 @@
             "maxDelayMs": 700,
             "maxDistance": 120
           },
-          "weight": 0.68,
           "jitterRadius": 4
         },
         {
@@ -2379,7 +2310,6 @@
             "maxDelayMs": 700,
             "maxDistance": 104
           },
-          "weight": 0.58,
           "jitterRadius": 4
         },
         {
@@ -2403,7 +2333,6 @@
             "maxDelayMs": 700,
             "maxDistance": 88
           },
-          "weight": 0.51,
           "jitterRadius": 4
         },
         {
@@ -2427,7 +2356,7 @@
             "maxDelayMs": 700,
             "maxDistance": 128
           },
-          "weight": 0.4,
+          "chance": 0.5,
           "jitterRadius": 4
         },
         {
@@ -2440,7 +2369,7 @@
           "yaw": -132.0,
           "stance": "stand",
           "swing": null,
-          "weight": 0.33,
+          "chance": 0.5,
           "jitterRadius": 6
         }
       ],

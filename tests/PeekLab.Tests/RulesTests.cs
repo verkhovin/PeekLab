@@ -7,7 +7,7 @@ namespace PeekLab.Tests;
 
 public partial class RulesTests
 {
-    private static BotSpot Spot(string id, float weight = 1) => new(id, default, 0, Stance.Stand, null, weight, 0);
+    private static BotSpot Spot(string id, float chance = 1) => new(id, default, 0, Stance.Stand, null, 0, chance);
     private static ArenaDefinition Arena(string id, params BotSpot[] spots) =>
         new(id, id, [new(default, 0, 0)], spots, [], new Dictionary<string, string>());
 
@@ -34,7 +34,7 @@ public partial class RulesTests
             var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name is "jiggleChance" or "slideChance" or "crouchChance" or "doublePeekChance" ? "0.5" : setting.Name is "dodgeChance" ? "0.6" : "99" };
             if (setting.Allowed.EndsWith(" 9") || setting.Name == "botCount") value = "7";
             if (setting.Name == "aimErrorDeg") value = "2.5";
-            if (setting.Name is "spotShare" or "tradeChance" or "burstChance") value = "0.5";
+            if (setting.Name is "tradeChance" or "burstChance") value = "0.5";
             var changed = setting.Write(new(), value);
             Assert.NotNull(changed);
             Assert.Equal(value, setting.Read(changed));
@@ -46,7 +46,7 @@ public partial class RulesTests
     [InlineData("aimErrorDeg", "NaN")]
     [InlineData("aimErrorDeg", "1,5")]
     [InlineData("reactionMs", "-1")]
-    [InlineData("botCount", "0")]
+    [InlineData("botCount", "-1")]
     [InlineData("playerWeapon", "c4")]
     public void Bad_values_are_refused(string name, string value) => Assert.Null(Settings.Find(name)!.Write(new(), value));
 
@@ -67,30 +67,31 @@ public partial class RulesTests
         string Run(int seed)
         {
             var random = new SeededRandom(seed);
-            return string.Concat(Enumerable.Range(0, 30).Select(_ => new RepeekMode().PlanRep(new(arena, new(), random, [])).Bots[0].Spot.Id));
+            return string.Concat(Enumerable.Range(0, 30).Select(_ => new RepeekMode().PlanRep(new(arena, new() { BotCount = 1 }, random, [])).Bots[0].Spot.Id));
         }
         Assert.Equal(Run(42), Run(42));
         Assert.NotEqual(Run(42), Run(43));
     }
 
     [Fact]
-    public void Weights_decide_how_often_a_spot_is_picked()
+    public void Chances_decide_who_is_picked_when_only_one_plays()
     {
         var random = new SeededRandom(1);
-        BotSpot[] spots = [Spot("a", 1), Spot("b", 3)];
-        var b = Enumerable.Range(0, 10000).Count(_ => random.PickSpots(spots, 1, [])[0].Id == "b");
-        Assert.InRange(b, 7300, 7700);
+        var arena = Arena("x", Spot("a", 0.25f), Spot("b", 0.75f));
+        var b = Enumerable.Range(0, 10000).Count(_ => new RepeekMode().PlanRep(new(arena, new() { BotCount = 1 }, random, [])).Bots.Single().Spot.Id == "b");
+        // Both are ready in 3 of 16 reps, and nobody in 3 of 16.
+        Assert.InRange(b, 7800, 8100 + 200);
     }
 
     [Fact]
     public void The_same_spot_never_comes_twice_in_a_row()
     {
         var random = new SeededRandom(1);
-        var arena = Arena("x", Spot("a", 100), Spot("b"), Spot("c"));
+        var arena = Arena("x", Spot("a"), Spot("b", 0.2f), Spot("c", 0.2f));
         string[] previous = [];
         for (var i = 0; i < 1000; i++)
         {
-            var next = new RepeekMode().PlanRep(new(arena, new(), random, previous)).Bots.Select(x => x.Spot.Id).ToArray();
+            var next = new RepeekMode().PlanRep(new(arena, new() { BotCount = 1 }, random, previous)).Bots.Select(x => x.Spot.Id).ToArray();
             Assert.DoesNotContain(next[0], previous);
             previous = next;
         }
@@ -100,9 +101,10 @@ public partial class RulesTests
     [Fact]
     public void Several_bots_get_different_spots()
     {
-        var picked = new SeededRandom(5).PickSpots([Spot("a"), Spot("b"), Spot("c")], 9, ["b"]);
-        Assert.Equal(["a", "b", "c"], picked.Select(s => s.Id).Order());
-        Assert.Equal("b", picked[^1].Id);
+        var arena = Arena("x", Spot("a"), Spot("b"), Spot("c"));
+        List<string> Play(int most) => new RepeekMode().PlanRep(new(arena, new() { BotCount = most }, new SeededRandom(5), ["b"])).Bots.Select(b => b.Spot.Id).Order().ToList();
+        Assert.Equal(["a", "c"], Play(2));
+        Assert.Equal(["a", "b", "c"], Play(9));
     }
 
     // ---- arena order ----
