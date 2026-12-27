@@ -27,7 +27,7 @@ public sealed class EditorService(IContentStore store, LibraryService library, L
 
     private readonly Lock _lock = new();
 
-    public IReadOnlyList<DraftInfo> Drafts(string user, Library content) => store.Drafts(user).Select(d => new DraftInfo(
+    public IReadOnlyList<DraftInfo> Drafts(string user, Library content) => store.Drafts(user).Where(d => content.CanEdit(d.Id)).Select(d => new DraftInfo(
         d.Id, Text(d.Json, "name"), Text(d.Json, "map"), Text(d.Json, "mode"), (d.Json["arenas"] as JsonArray)?.Count ?? 0,
         content.BuiltIn(ContentKind.ArenaSet, d.Id) is null)).ToList();
 
@@ -48,15 +48,17 @@ public sealed class EditorService(IContentStore store, LibraryService library, L
 
     public (EditorFile? File, string? Problem) Open(string user, string id)
     {
-        if (store.Drafts(user).FirstOrDefault(d => d.Id == id) is { Json: { } draft }) return (new(draft, true, null, Check(draft)), null);
-        if (store.Load(user).Sets.FirstOrDefault(s => s.Item.Id == id) is not { } set) return (null, "It does not exist any more.");
+        var content = store.Load(user);
+        // A draft of a built-in set waits until PeekLab runs with EditBuiltIn again.
+        if (content.CanEdit(id) && store.Drafts(user).FirstOrDefault(d => d.Id == id) is { Json: { } draft }) return (new(draft, true, null, Check(draft)), null);
+        if (content.Sets.FirstOrDefault(s => s.Item.Id == id) is not { } set) return (null, "It does not exist any more.");
         var json = set.Json.DeepClone().AsObject();
-        if (set.BuiltIn)
+        if (!set.CanEdit)
         {
             json["id"] = FreeId(user, id);
             json["name"] = $"{set.Item.Name} (my copy)";
         }
-        return (new(json, false, set.BuiltIn ? set.Item.Name : null, Check(json)), null);
+        return (new(json, false, set.CanEdit ? null : set.Item.Name, Check(json)), null);
     }
 
     /// <summary>Keeps the current state, also when it has problems.</summary>
@@ -101,7 +103,7 @@ public sealed class EditorService(IContentStore store, LibraryService library, L
             // The ID becomes a file name, so it is checked before anything else.
             if (JsonNode.Parse(text) is not JsonObject json || Text(json, "id") is not { Length: > 0 } id || !ArenaLoader.IsId(id))
                 return (null, "", "This is not an arena set.");
-            return store.Load(user).BuiltIn(ContentKind.ArenaSet, id) == true ? (null, "", "Built-in content cannot be changed.") : (json, id, null);
+            return store.Load(user).CanEdit(id) ? (json, id, null) : (null, "", "Built-in content cannot be changed.");
         }
         catch (Exception e) when (e is JsonException or ArgumentException) { return (null, "", "This is not an arena set."); }
     }

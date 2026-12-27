@@ -489,6 +489,46 @@ public sealed class PanelTests : IAsyncLifetime
         Assert.Equal("Built-in content cannot be changed.", await Post("/api/editor/keep", new { text = file["json"]!.ToJsonString() }));
     }
 
+    [Fact]
+    public async Task Developers_can_edit_the_built_in_arenas_themselves()
+    {
+        var content = Path.Combine(_folder, "content");
+        var path = Path.Combine(content, "arenas", "de_mirage", "hold", "mirage-hold.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "content", "arenas", "de_mirage", "hold", "mirage-hold.json"), path);
+        var before = File.ReadAllLines(path);
+        FileContentStore Store(bool edit) => new(new() { DataDir = Path.Combine(_folder, "own"), ContentDir = content, EditBuiltIn = edit });
+        var services = _app.Services;
+        EditorService Editor(FileContentStore store) => new(store, new(store, services.GetRequiredService<PluginLink>(), services.GetRequiredService<LiveFeed>()), services.GetRequiredService<LiveFeed>(), _game);
+
+        var store = Store(true);
+        var editor = Editor(store);
+        var file = editor.Open("", "mirage-hold").File!;
+        Assert.Equal(("mirage-hold", null), (file.Json["id"]!.GetValue<string>(), file.CopyOf));
+
+        // A browser drops the .0 of whole numbers. Only the real change may reach the file.
+        var text = System.Text.RegularExpressions.Regex.Replace(file.Json.ToJsonString(), @"(\d)\.0(?=[,\]}])", "$1");
+        Assert.NotEqual(file.Json.ToJsonString(), text);
+        var set = JsonNode.Parse(text)!.AsObject();
+        set["arenas"]![0]!["name"] = "Changed";
+        Assert.Null(editor.Keep("", set.ToJsonString()).Problem);
+
+        // Without the option, that draft is out of the way and everything is a copy again.
+        var player = Editor(Store(false));
+        Assert.Empty(player.Drafts("", Store(false).Load("")));
+        Assert.Equal("mirage-hold-2", player.Open("", "mirage-hold").File!.Json["id"]!.GetValue<string>());
+
+        Assert.True(editor.Open("", "mirage-hold").File!.IsDraft);
+        Assert.Null(await editor.Save("", set.ToJsonString()));
+        var after = File.ReadAllLines(path);
+        Assert.Equal(before.Length, after.Length);
+        Assert.Equal("""      "name": "Changed",""", Assert.Single(after.Except(before)));
+        Assert.Single(before.Zip(after), p => p.First != p.Second);
+        Assert.Empty(store.Drafts(""));
+        Assert.False(Directory.Exists(Path.Combine(_folder, "own", "arenas")));
+        Assert.True(store.Load("").Sets.Single().BuiltIn);
+    }
+
     [Theory]
     [InlineData("{")]
     [InlineData("[]")]

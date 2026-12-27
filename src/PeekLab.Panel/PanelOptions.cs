@@ -30,6 +30,8 @@ public sealed class PanelOptions
     /// <summary>Has their zips. What is missing here is downloaded.</summary>
     public string PackagesDir { get; set; } = Path.Combine(Files, "packages");
     public string ContentDir { get; set; } = Path.Combine(Files, "server", "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "content");
+    /// <summary>For developers: the editor changes the built-in arenas themselves, in ContentDir. Players get copies.</summary>
+    public bool EditBuiltIn { get; set; }
     public string WebDir { get; set; } = Path.Combine(Files, "web");
     /// <summary>Do only this in the console, without a page.</summary>
     public OnlyTask Only { get; set; }

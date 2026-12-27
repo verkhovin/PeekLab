@@ -6,8 +6,9 @@ namespace PeekLab.Panel;
 
 public enum ContentKind { ArenaSet, Preset }
 
-/// <param name="BuiltIn">Shipped with PeekLab, so it cannot be changed or deleted.</param>
-public sealed record Stored<T>(T Item, JsonObject Json, bool BuiltIn);
+/// <param name="BuiltIn">Shipped with PeekLab, so it cannot be deleted or replaced by an import.</param>
+/// <param name="CanEdit">Whether the editor may change it. Built-in arenas only with <see cref="PanelOptions.EditBuiltIn"/>.</param>
+public sealed record Stored<T>(T Item, JsonObject Json, bool BuiltIn, bool CanEdit);
 
 public sealed record Library(IReadOnlyList<Stored<ArenaSet>> Sets, IReadOnlyList<Stored<Preset>> Presets, IReadOnlyList<ContentIssue> Issues)
 {
@@ -15,6 +16,9 @@ public sealed record Library(IReadOnlyList<Stored<ArenaSet>> Sets, IReadOnlyList
     public bool? BuiltIn(ContentKind kind, string id) => kind == ContentKind.ArenaSet
         ? Sets.FirstOrDefault(s => s.Item.Id == id)?.BuiltIn
         : Presets.FirstOrDefault(p => p.Item.Id == id)?.BuiltIn;
+
+    /// <summary>Whether the editor may store an arena set with this ID. A free ID is fine.</summary>
+    public bool CanEdit(string id) => Sets.FirstOrDefault(s => s.Item.Id == id)?.CanEdit ?? true;
 }
 
 /// <summary>Where arenas and presets are kept. Files now, maybe a database later.</summary>
@@ -35,6 +39,7 @@ public interface IContentStore
 /// <summary>Files of the one local user. File names come only from checked IDs, never from a request.</summary>
 public sealed class FileContentStore(PanelOptions options) : IContentStore
 {
+    private string BuiltInArenas => Path.Combine(options.ContentDir, "arenas");
     private string Arenas => Path.Combine(options.DataDir, "arenas");
     private string Presets => Path.Combine(options.DataDir, "presets");
     private string DraftFolder => Path.Combine(options.DataDir, "drafts");
@@ -43,12 +48,17 @@ public sealed class FileContentStore(PanelOptions options) : IContentStore
     {
         var issues = new List<ContentIssue>();
         return new(
-            Read(Path.Combine(options.ContentDir, "arenas"), Arenas, ArenaLoader.Parse, s => s.Id, issues).Select(s => s.Stored).ToList(),
+            Read(BuiltInArenas, Arenas, ArenaLoader.Parse, s => s.Id, issues).Select(s => s.Stored with { CanEdit = !s.Stored.BuiltIn || options.EditBuiltIn }).ToList(),
             Read(Path.Combine(options.ContentDir, "presets"), Presets, Preset.Parse, p => p.Id, issues).Select(p => p.Stored).ToList(), issues);
     }
 
-    public void Save(string user, ArenaSet set, JsonObject json) =>
-        Write(Path.Combine(Arenas, set.Map, set.Mode, $"{set.Id}.json"), json, PathOf(Arenas, ArenaLoader.Parse, s => s.Id, set.Id));
+    public void Save(string user, ArenaSet set, JsonObject json)
+    {
+        var builtIn = options.EditBuiltIn ? PathOf(BuiltInArenas, ArenaLoader.Parse, s => s.Id, set.Id) : null;
+        // These files are in Git, so only real changes should show up there.
+        if (builtIn is not null) json = KeepNumbers(json, JsonNode.Parse(File.ReadAllText(builtIn)))!.AsObject();
+        Write(Path.Combine(builtIn is null ? Arenas : BuiltInArenas, set.Map, set.Mode, $"{set.Id}.json"), json, builtIn ?? PathOf(Arenas, ArenaLoader.Parse, s => s.Id, set.Id));
+    }
 
     public void Save(string user, Preset preset, JsonObject json) =>
         Write(Path.Combine(Presets, $"{preset.Id}.json"), json, PathOf(Presets, Preset.Parse, p => p.Id, preset.Id));
@@ -80,6 +90,26 @@ public sealed class FileContentStore(PanelOptions options) : IContentStore
     {
         var path = Path.Combine(DraftFolder, $"{id}.json");
         if (File.Exists(path)) File.Delete(path);
+    }
+
+    /// <summary>A browser writes 12.0 as 12. This returns a copy that writes equal numbers the way the old file did.</summary>
+    private static JsonNode? KeepNumbers(JsonNode? now, JsonNode? old)
+    {
+        switch (now, old)
+        {
+            case (JsonObject a, JsonObject b):
+                return new JsonObject(a.Select(p => KeyValuePair.Create(p.Key, KeepNumbers(p.Value, b[p.Key]))));
+            case (JsonArray a, JsonArray b):
+                // Arenas and bots can move in their list, so they are found by ID.
+                return new JsonArray(a.Select((item, i) => KeepNumbers(item,
+                    Id(item) is { } id ? b.FirstOrDefault(o => Id(o) == id) : i < b.Count ? b[i] : null)).ToArray());
+            case (JsonValue a, JsonValue b) when a.TryGetValue<double>(out var x) && b.TryGetValue<double>(out var y) && x == y:
+                return b.DeepClone();
+            default:
+                return now?.DeepClone();
+        }
+
+        static string? Id(JsonNode? node) => node is JsonObject o && o["id"] is JsonValue v && v.TryGetValue<string>(out var id) ? id : null;
     }
 
     /// <summary>The user may have put the file there under any name.</summary>
@@ -121,7 +151,7 @@ public sealed class FileContentStore(PanelOptions options) : IContentStore
                 var text = File.ReadAllText(path);
                 var (item, found) = parse(file, text);
                 issues.AddRange(found);
-                if (item is not null) all.Add((new(item, JsonNode.Parse(text)!.AsObject(), builtIn), path));
+                if (item is not null) all.Add((new(item, JsonNode.Parse(text)!.AsObject(), builtIn, !builtIn), path));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { issues.Add(new(true, file, null, "file", e.Message)); }
         }

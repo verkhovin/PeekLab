@@ -5,7 +5,7 @@ import { Dialog } from './Dialog'
 import { NewArenas } from './editor/NewArenas'
 import { mapName } from './plan'
 
-interface Row extends ContentRef { name: string; about: string; builtIn: boolean }
+interface Row extends ContentRef { name: string; about: string; builtIn: boolean; canEdit?: boolean }
 
 const idOf = (r: ContentRef) => `${r.kind}/${r.id}`
 
@@ -28,7 +28,7 @@ export function LibraryPage({ library, modes, maps, act, onFile, onEdit }: Props
   const modeName = (id: string) => modes.find(m => m.id === id)?.name ?? id
 
   const sets: Row[] = library.sets.map(s => ({
-    kind: 'arenaSet', id: s.id, name: s.name, builtIn: s.builtIn,
+    kind: 'arenaSet', id: s.id, name: s.name, builtIn: s.builtIn, canEdit: s.canEdit,
     about: `${modeName(s.mode)} on ${mapName(s.map)}, ${s.arenas.length} ${s.arenas.length === 1 ? 'arena' : 'arenas'}${s.author ? `, by ${s.author}` : ''}`,
   }))
   const presets: Row[] = library.presets.map(p => ({
@@ -53,7 +53,7 @@ export function LibraryPage({ library, modes, maps, act, onFile, onEdit }: Props
             </label>
             {r.builtIn && <span className="badge">Built in</span>}
             {library.drafts.some(d => !d.isNew && r.kind === 'arenaSet' && d.id === r.id) && <span className="badge">Unsaved changes</span>}
-            {r.kind === 'arenaSet' && <button onClick={() => edit(r.id)}>{r.builtIn ? 'Edit a copy' : 'Edit'}</button>}
+            {r.kind === 'arenaSet' && <button onClick={() => edit(r.id)}>{r.canEdit ? 'Edit' : 'Edit a copy'}</button>}
             <button onClick={() => act(() => api.copy({ kind: r.kind, id: r.id }), 'Copied.')}>Copy</button>
             {!r.builtIn && <button onClick={() => setDeleting(r)}>Delete</button>}
           </li>

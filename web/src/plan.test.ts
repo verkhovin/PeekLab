@@ -3,7 +3,7 @@ import type { ArenaSet, Setting } from './api'
 import { activeChanges, baseValue, chosen, difficultyOf, emptyPlan, follow, graph, resultText, parse, presetsFor, readPlan, toggle, usableChanges, withLevel } from './plan'
 
 const set = (id: string, ...arenas: string[]): ArenaSet =>
-  ({ id, name: id, author: '', map: 'de_mirage', mode: 'hold', builtIn: false, arenas: arenas.map(a => ({ id: a, name: a, spots: 1, overrides: {}, playerSpawns: [], botSpots: [], route: [] })) })
+  ({ id, name: id, author: '', map: 'de_mirage', mode: 'hold', builtIn: false, canEdit: true, arenas: arenas.map(a => ({ id: a, name: a, spots: 1, overrides: {}, playerSpawns: [], botSpots: [], route: [] })) })
 const sets = [set('s', 'a', 'b'), set('t', 'a')]
 const whole: Setting = { name: 'x', kind: 'whole', group: '', label: '', unit: '', min: 1, max: 9, affectsDifficulty: true }
 

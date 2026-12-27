@@ -11,6 +11,9 @@ import './web-packages.mjs'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const web = join(root, 'web')
 const args = process.argv.slice(2)
+// The panel wants a value after each option.
+const editBuiltIn = args.findIndex(a => a.toLowerCase() === '--editbuiltin')
+if (editBuiltIn >= 0 && !/^(true|false)$/i.test(args[editBuiltIn + 1] ?? '')) args.splice(editBuiltIn + 1, 0, 'true')
 const option = (name, normal) => {
   const at = args.findIndex(a => a.toLowerCase() === `--${name.toLowerCase()}`)
   return at < 0 ? normal : args[at + 1]

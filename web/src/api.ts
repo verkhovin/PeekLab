@@ -51,6 +51,8 @@ export interface Setting {
 }
 export interface ArenaSet {
   id: string; name: string; author: string; map: string; mode: string; builtIn: boolean
+  /** Otherwise the editor opens a copy. */
+  canEdit: boolean
   /** The places are only what a preview needs. The editor opens the whole file. */
   arenas: { id: string; name: string; spots: number; overrides: Values; playerSpawns: Spawn[]; botSpots: Bot[]; route: Zone[] }[]
 }

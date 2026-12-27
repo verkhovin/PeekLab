@@ -32,7 +32,7 @@ The page in `web/` uses only this. It is not stable yet.
 | `GET /api/maps/<map>` | | Position and size of the map pictures, the floors, and the walkable surface |
 | `GET /api/maps/<map>/floors/<number>` | | The picture of a floor as PNG, read from the user's own CS2 files |
 | `POST /api/editor/new` | `{ map, mode, name, author }` | An empty arena set with a free ID. Nothing is stored yet |
-| `POST /api/editor/open` | `{ id }` | The draft or the arena set. Built-in sets open as a copy. Returns `{ json, isDraft, copyOf, issues }` |
+| `POST /api/editor/open` | `{ id }` | The draft or the arena set. Built-in sets open as a copy, unless `canEdit` is true in the library. Returns `{ json, isDraft, copyOf, issues }` |
 | `POST /api/editor/keep` | `{ text }` | Store the set as a draft, also when it has problems. Returns `{ issues }` |
 | `POST /api/editor/save` | `{ text }` | Put it in the library and remove the draft. Refused when it has errors |
 | `POST /api/editor/discard` | `{ id }` | Delete the draft |

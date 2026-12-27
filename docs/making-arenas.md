@@ -127,7 +127,7 @@ Go through every picture and ask:
 - Do several bots stand almost on top of each other?
 - Does the player look the right way?
 
-Fix the plan and build again. Do not fix the arena files by hand, because the next build overwrites them.
+Fix the plan and build again. Do not fix the arena files by hand, because the next build overwrites them. The same goes for changes with `just dev --EditBuiltIn`: use that only for a map that you will not build again.
 
 ## 7. Check it in the game
 

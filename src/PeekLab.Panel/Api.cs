@@ -134,7 +134,7 @@ public static class PanelApi
         drafts,
         sets = library.Sets.Select(s => new
         {
-            s.Item.Id, s.Item.Name, s.Item.Author, s.Item.Map, s.Item.Mode, s.BuiltIn,
+            s.Item.Id, s.Item.Name, s.Item.Author, s.Item.Map, s.Item.Mode, s.BuiltIn, s.CanEdit,
             arenas = s.Item.Arenas.Select(a => new
             {
                 a.Id, a.Name, spots = a.BotSpots.Count, a.Overrides,
