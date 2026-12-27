@@ -78,7 +78,10 @@ This needs write access to the repository.
 1. Run `just release 0.1.0`. It checks that everything is on GitHub, and adds the version tag.
 2. GitHub builds and tests the zip, and makes a draft on the Releases page. Only people with write access can see it.
 3. Download the zip from the draft and try it, if possible on a PC without developer tools.
-4. Press **Edit** and **Publish release**.
+4. Scan the zip and `PeekLab.exe` on [VirusTotal](https://www.virustotal.com). Everything you upload there is shared with others. Programs without a certificate can get a false alarm: look into every alarm before you publish.
+5. Press **Edit**, add the links to the scans to the notes, and press **Publish release**.
+
+The build also makes a proof that the zip comes from this code. [How to check it](README.md#check-the-download).
 
 To get only a zip, start the Release workflow by hand on the Actions page, or run `just package 0.1.0` on your PC.
 

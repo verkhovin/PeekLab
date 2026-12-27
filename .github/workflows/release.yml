@@ -35,8 +35,10 @@ jobs:
     permissions:
       actions: read  # To get the zip of the first job
       contents: write
+      id-token: write  # These two are for the build proof
+      attestations: write
     steps:
-      - name: Make a draft of the release
+      - name: Get the zip
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -44,5 +46,19 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --name PeekLab
           # Always the same name, so that the link in the README gets the newest version.
           mv PeekLab-*.zip PeekLab.zip
-          sha256sum PeekLab.zip
-          gh release create "$GITHUB_REF_NAME" PeekLab.zip --draft --verify-tag --title "PeekLab ${GITHUB_REF_NAME#v}" --generate-notes
+      # Lets anyone check that this zip was built here, and from which commit. GitHub offers it only for public repositories.
+      - name: Make the build proof
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: PeekLab.zip
+      - name: Make a draft of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          hash=$(sha256sum PeekLab.zip | cut -d ' ' -f 1)
+          notes="SHA-256 of PeekLab.zip: \`$hash\`
+
+          [How to check the download](https://github.com/$GITHUB_REPOSITORY#check-the-download)"
+          gh release create "$GITHUB_REF_NAME" PeekLab.zip --draft --verify-tag --title "PeekLab ${GITHUB_REF_NAME#v}" --notes "$notes" --generate-notes

@@ -1,0 +1,25 @@
+# Opens pull requests for newer versions of what PeekLab is built with.
+# It cannot see the CS2 plugins in versions.json. Those are updated by hand, because each version fits only some builds of CS2.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      web: { patterns: ['*'], update-types: [minor, patch] }
+  - package-ecosystem: nuget
+    directories: ['/src/*', '/tests/*']
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    ignore:
+      # Must be the same version as in versions.json.
+      - dependency-name: CounterStrikeSharp.API
+    groups:
+      dotnet: { patterns: ['*'], update-types: [minor, patch] }

@@ -1,5 +1,8 @@
 # PeekLab
 
+[![Tests](https://github.com/verkhovin/PeekLab/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/verkhovin/PeekLab/actions/workflows/test.yml)
+[![CodeQL](https://github.com/verkhovin/PeekLab/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/verkhovin/PeekLab/actions/workflows/codeql.yml)
+
 Peek and aim practice for CS2, against bots on real maps. It runs on your own PC, is free and open source, and you can make your own arenas.
 
 **[Download PeekLab for Windows](https://github.com/verkhovin/PeekLab/releases/latest/download/PeekLab.zip)** (108 MB), then follow [Install](#install).
@@ -31,7 +34,7 @@ You do not need to install anything else.
 
 1. Download [PeekLab.zip](https://github.com/verkhovin/PeekLab/releases/latest/download/PeekLab.zip). This is always the newest version. Older ones are on the [Releases page](https://github.com/verkhovin/PeekLab/releases).
 2. Right-click the zip, choose **Extract All**, and pick a folder that you keep.
-3. Open the new folder and double-click `PeekLab.exe`. Windows may warn you, because PeekLab has no paid certificate. If you trust it, choose **More info**, then **Run anyway**.
+3. Open the new folder and double-click `PeekLab.exe`. Windows may warn you, because PeekLab has no paid certificate. You can [check the download](#check-the-download) first. If you trust it, choose **More info**, then **Run anyway**.
 
 PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, needs no internet, and is usually done within a few minutes. Your game is not changed, and it can stay open.
 
@@ -78,9 +81,28 @@ You can also write arenas by hand or with a program, because they are simple tex
 
 ## Safety and your data
 
+- **Your game stays as it is.** The plugins go only into the separate practice server. To save space, the server shares the big `.vpk` files with your game, and PeekLab only reads them.
+- **Bans:** PeekLab adds nothing to the CS2 that you play with, and you leave the practice server before you play a real match. But only Valve decides about bans, so nobody else can give you a guarantee.
+- **No admin rights.** PeekLab does not ask for them.
+- **Internet:** PeekLab sends no data about you anywhere. It downloads something only when one of the plugins in the zip is missing or damaged. Then it gets the same version from its authors, and checks its hash. CS2 itself, also as a server, can still talk to Steam.
 - The server and the control panel can only be reached from your own PC.
+- **Programs of others:** the zip has Metamod:Source, CounterStrikeSharp and BotController, exactly as their authors published them. We check that the files are the right ones, but we did not check all of their code. The versions and hashes are in [versions.json](versions.json).
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.
 - Your arenas, ratings and results are in `PeekLab-data` in your user folder. Do not share the file `secrets.json` in it.
+
+### Check the download
+
+Every version after 0.1.0 comes with a proof that GitHub built the zip from the code that you see here, and not somebody on their own PC. To check it, install the [GitHub CLI](https://cli.github.com), sign in with `gh auth login`, and run this in the folder of the zip:
+
+```powershell
+gh attestation verify PeekLab.zip --repo verkhovin/PeekLab
+```
+
+The notes of these versions also have the SHA-256 of the zip. Compare it with the result of `Get-FileHash PeekLab.zip`.
+
+Did you find a security problem? [Report it privately](SECURITY.md).
+
+### Remove PeekLab
 
 To remove PeekLab, close it and delete its folder and `PeekLab-server`. Delete `PeekLab-data` too if you do not want to keep your arenas and ratings.
 
