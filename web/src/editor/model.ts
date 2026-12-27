@@ -100,6 +100,10 @@ export function splitStarts(arena: Arena, taken: string[]): Arena[] {
   })
 }
 
+/** The settings that can be added to an arena. The order of the arenas belongs to the whole session, so one arena cannot decide it. */
+export const settingsToAdd = <T extends { name: string }>(settings: T[], known: object | undefined, now: object): T[] =>
+  settings.filter(s => s.name !== 'shuffleArenas' && (!known || s.name in known) && !(s.name in now))
+
 /** The game cannot hold more in one rep. */
 export const mostBots = 40
 

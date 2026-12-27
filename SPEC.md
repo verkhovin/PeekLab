@@ -234,7 +234,7 @@ Settings are resolved in this order, where later wins:
 | `playerWeapon` | `ak47` | Weapon given to the player |
 | `botWeapon` | `ak47` | Weapon given to bots |
 | `repeatCount` | 1 | Reps of the same arena before moving on. 0 means endless |
-| `shuffleArenas` | true | Random arena order |
+| `shuffleArenas` | true | Random arena order. It belongs to the whole session, so it does nothing in an arena, and the editor does not offer it |
 
 The swing and jiggle numbers come from pro matches, see [making arenas](docs/making-arenas.md). The others are starting guesses. Keep them all in config, because they will be tuned by playing.
 

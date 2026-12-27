@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { MapInfo } from '../api'
-import { add, change, copyOf, degrees, describe, edit, freeName, isSometimes, look, moveZone, paste, place, possibleLeaders, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toggleStyle, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
+import { add, change, copyOf, degrees, describe, edit, freeName, isSometimes, look, moveZone, paste, place, possibleLeaders, settingsToAdd, redo, remove, renameBot, shift, sideways, splitStarts, start, swingTo, toggleStyle, toId, toMark, undo, type Arena, type Bot, type SetFile } from './model'
 import { Surface } from './surface'
 
 /** A ramp from 0 to 100, a flat floor above its left half, and a second area far away. */
@@ -126,6 +126,13 @@ test('a rep is described in words', () => {
   expect(isSometimes([{ ...x!, chance: 0.5 }, y!], y!)).toBe(true)
   expect(isSometimes([x!, y!], y!)).toBe(false)
   expect(describe({ id: 'e', name: 'E' }, 'hold', settings)).toEqual([])
+})
+
+test('an arena cannot decide the order of the arenas', () => {
+  const settings = ['botCount', 'areaRadius', 'repeatCount', 'shuffleArenas'].map(name => ({ name }))
+  const names = (known: object | undefined, now = {}) => settingsToAdd(settings, known, now).map(s => s.name)
+  expect(names({ botCount: '4', repeatCount: '1', shuffleArenas: 'true' })).toEqual(['botCount', 'repeatCount'])
+  expect(names(undefined, { botCount: 2 })).toEqual(['areaRadius', 'repeatCount'])
 })
 
 test('player starts can become arenas of their own', () => {

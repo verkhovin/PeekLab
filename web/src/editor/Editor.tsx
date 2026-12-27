@@ -6,7 +6,7 @@ import { mapName } from '../plan'
 import { Field } from '../SettingsPanel'
 import { ItemPanel, TextField } from './ItemPanel'
 import { MapView, type MapHandle, type Tool } from './MapView'
-import { allRefs, copyOf, describe, edit, freeName, itemAt, kindName, look, paste, redo, remove, same, splitStarts, start, toId, toJson, toMark, undo, type Arena, type Clip, type History, type Kind, type Ref, type SetFile } from './model'
+import { allRefs, copyOf, describe, edit, freeName, itemAt, kindName, look, paste, redo, remove, same, settingsToAdd, splitStarts, start, toId, toJson, toMark, undo, type Arena, type Clip, type History, type Kind, type Ref, type SetFile } from './model'
 import { Surface } from './surface'
 
 interface Props {
@@ -317,8 +317,7 @@ function useDraft(file: EditorFile, set: SetFile, act: Act) {
 
 function Overrides({ arena, mode, settings, weapons, onChange }: { arena: Arena; mode?: Mode; settings: Setting[]; weapons: string[]; onChange(overrides: Record<string, unknown>): void }) {
   const now = arena.overrides ?? {}
-  const used = settings.filter(s => mode ? s.name in mode.settings : true)
-  const unset = used.filter(s => !(s.name in now))
+  const unset = settingsToAdd(settings, mode?.settings, now)
   return (
     <>
       <h3>Settings that this arena changes</h3>
