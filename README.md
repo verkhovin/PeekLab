@@ -45,7 +45,8 @@ The server is in the folder `PeekLab-server`: in your user folder, or directly o
 1. Start `PeekLab.exe`. The control panel opens in your browser.
 2. Press Start below a mode, and press **Join** when the server is ready. CS2 opens and connects.
 3. Each rep waits until you move. Change arenas and settings in the browser, or type in the chat of the game.
-4. To stop, choose **Quit PeekLab** in the menu at the top right of the page. This stops PeekLab and the practice server, but not your game.
+4. When you leave the practice server, it stops by itself after about 20 seconds. Start it again from the browser when you want to play more.
+5. To close PeekLab, choose **Quit PeekLab** in the menu at the top right of the page. This stops PeekLab and the practice server, but not your game.
 
 You can close the page while you play. PeekLab keeps running as an icon by the clock, next to the other small icons of Windows. Click the icon or start `PeekLab.exe` again to get the page back. Right-click it to quit. When the page is closed and nobody is on the practice server for a few minutes, PeekLab closes by itself.
 
@@ -82,7 +83,7 @@ You can also write arenas by hand or with a program, because they are simple tex
 ## Safety and your data
 
 - **Your game stays as it is.** The plugins go only into the separate practice server. To save space, the server shares the big `.vpk` files with your game, and PeekLab only reads them.
-- **Bans:** PeekLab is not a cheat. It does not change your CS2 or add anything to it. The bots and plugins run in a separate practice server, which you join like any community server. PeekLab is not made or approved by Valve.
+- **Bans:** PeekLab is not a cheat. It does not change your CS2 or add anything to it, and never looks at your running game. The bots and plugins run in a separate practice server, which you join like any community server. It stops when you leave. PeekLab is not made or approved by Valve.
 - **No admin rights.** PeekLab does not ask for them.
 - **Internet:** PeekLab sends no data about you anywhere. It only downloads a plugin again if one in the zip is missing or damaged. The practice server is Valve's own CS2 program, so it may contact Steam like CS2 normally does.
 - The server and the control panel can only be reached from your own PC.

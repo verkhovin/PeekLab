@@ -58,7 +58,8 @@ public sealed class PanelTests : IAsyncLifetime
         var options = new PanelOptions
         {
             Port = 0, GamePort = FreePort(), ServerDir = Path.Combine(_folder, "server"), DataDir = Path.Combine(_folder, "data"), WebDir = Path.Combine(_folder, "web"),
-            ContentDir = Path.Combine(AppContext.BaseDirectory, "content"), StartLimit = TimeSpan.FromSeconds(3), MapLimit = TimeSpan.FromSeconds(2), ServerArgs = "+test 1",
+            ContentDir = Path.Combine(AppContext.BaseDirectory, "content"), StartLimit = TimeSpan.FromSeconds(3), MapLimit = TimeSpan.FromSeconds(2),
+            LeaveLimit = TimeSpan.FromSeconds(0.5), LeaveLimitNewMap = TimeSpan.FromSeconds(2), ServerArgs = "+test 1",
         };
         var secrets = Secrets.LoadOrCreate(options.DataDir);
         Assert.Equal(secrets, Secrets.LoadOrCreate(options.DataDir));
@@ -288,6 +289,40 @@ public sealed class PanelTests : IAsyncLifetime
         Assert.Null(await answer);
         Assert.NotNull(View.NextMap);
         await Until(() => View.NextMap is null);
+    }
+
+    [Fact]
+    public async Task The_server_stops_when_the_player_leaves()
+    {
+        var gone = Mirage with { Player = PlayerState.None };
+        Assert.Null(await Post($"{Local}/start", new { map = "de_mirage" }));
+        using var plugin = await Plugin();
+        await Say(plugin, new(State: gone));
+        await Until(() => View.Status == ServerStatus.Ready);
+        // Nobody has joined yet.
+        await Task.Delay(900);
+        Assert.Equal(0, _game.Kills);
+
+        // Back in time.
+        await Say(plugin, new(State: Mirage));
+        await Say(plugin, new(State: gone));
+        await Task.Delay(200);
+        await Say(plugin, new(State: Mirage));
+        await Task.Delay(900);
+        Assert.Equal(0, _game.Kills);
+
+        // The game of the player loads the new map.
+        await Say(plugin, new(State: gone with { Map = "de_nuke" }));
+        await Task.Delay(900);
+        Assert.Equal(0, _game.Kills);
+        await Say(plugin, new(State: Mirage with { Map = "de_nuke" }));
+        await Task.Delay(100);
+
+        await Say(plugin, new(State: gone with { Map = "de_nuke" }));
+        await Until(() => View.Status == ServerStatus.Stopped);
+        Assert.Equal(1, _game.Kills);
+        // It can start again at once.
+        Assert.Null(await Post($"{Local}/start", new { map = "de_mirage" }));
     }
 
     [Fact]

@@ -14,6 +14,12 @@ internal static class ProcessGroup
         if (Group != 0) AssignProcessToJobObject(Group, process.Handle);
     }
 
+    /// <summary>Ends the programs in the group, and looks at no others.</summary>
+    public static void End()
+    {
+        if (Group != 0) TerminateJobObject(Group, 1);
+    }
+
     private static nint Create()
     {
         const int extendedLimits = 9;
@@ -41,4 +47,5 @@ internal static class ProcessGroup
     [DllImport("kernel32.dll", EntryPoint = "CreateJobObjectW", CharSet = CharSet.Unicode)] private static extern nint CreateJobObject(nint security, string? name);
     [DllImport("kernel32.dll")] private static extern bool SetInformationJobObject(nint job, int kind, ref Limits limits, int size);
     [DllImport("kernel32.dll")] private static extern bool AssignProcessToJobObject(nint job, nint process);
+    [DllImport("kernel32.dll")] private static extern bool TerminateJobObject(nint job, uint exitCode);
 }

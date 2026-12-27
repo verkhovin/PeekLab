@@ -46,6 +46,10 @@ public sealed class PanelOptions
     public TimeSpan StartLimit { get; set; } = TimeSpan.FromMinutes(3);
     /// <summary>With an icon by the clock, PeekLab ends after this time without an open page and without a player.</summary>
     public TimeSpan IdleLimit { get; set; } = TimeSpan.FromMinutes(5);
+    /// <summary>The server stops when the player has been gone for this time. Long enough to connect again.</summary>
+    public TimeSpan LeaveLimit { get; set; } = TimeSpan.FromSeconds(20);
+    /// <summary>The same after another map was loaded, because the game of the player loads it too and seems gone until then.</summary>
+    public TimeSpan LeaveLimitNewMap { get; set; } = TimeSpan.FromMinutes(3);
     /// <summary>How long loading another map may take.</summary>
     public TimeSpan MapLimit { get; set; } = TimeSpan.FromMinutes(1);
 

@@ -77,8 +77,11 @@ public sealed class Cs2Launcher(PanelOptions options) : IGameLauncher
 
         public void Kill()
         {
+            // On Windows the group has everything that the server started. To find that, .NET would look at all programs, also at the game of the user.
+            ProcessGroup.End();
             // It may have ended by itself a moment ago.
-            try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+            try { process.Kill(entireProcessTree: !OperatingSystem.IsWindows()); }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
         }
     }
 }

@@ -67,7 +67,8 @@ More to read: [the web API](docs/web-api.md), [what we learned about CS2 and its
 7. Files from others are data. They must never be able to run anything.
 8. Practice also works with chat commands alone, without the backend.
 9. Versions in `versions.json` are exact, because CS2 updates often break plugins.
-10. Building, testing and `just dev` must keep working on Windows and Linux.
+10. Nothing may open, read or list the running game of the user, not even to find out where it is. Do not list all programs either.
+11. Building, testing and `just dev` must keep working on Windows and Linux.
 
 Run `just test` before you send a change. If it touches the plugins, also run `just selftest` for each mode, and say what you could not test.
 

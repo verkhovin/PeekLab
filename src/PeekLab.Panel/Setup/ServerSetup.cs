@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -87,7 +86,7 @@ public sealed partial class ServerSetup(PanelOptions options)
             if (onlyFiles)
             {
                 if (!Directory.Exists(Csgo)) throw new SetupProblem($"There is no practice server in {options.ServerDir}.");
-                CheckNotRunning();
+                await CheckNotRunning();
                 PutFiles();
                 return;
             }
@@ -100,7 +99,7 @@ public sealed partial class ServerSetup(PanelOptions options)
                 if (!GameFolder.IsGame(game)) throw new SetupProblem("CS2 was not found on this PC.");
                 ChooseFolder(game!);
                 Check(game!);
-                CheckNotRunning();
+                await CheckNotRunning();
                 // An update of CS2 in the meantime must lead to another setup.
                 stamp = NewStamp(game!);
                 Directory.CreateDirectory(options.ServerDir);
@@ -110,7 +109,7 @@ public sealed partial class ServerSetup(PanelOptions options)
                 progress("Sharing the big files of CS2", Linking);
                 Share(game!);
             }
-            else CheckNotRunning();
+            else await CheckNotRunning();
 
             var packages = JsonSerializer.Deserialize<Versions>(File.ReadAllText(options.PackagesFile), JsonSerializerOptions.Web)!.Packages;
             var zips = await Download(packages, (name, p) => progress($"Downloading {name}", Downloading + p * (Installing - Downloading)));
@@ -144,21 +143,29 @@ public sealed partial class ServerSetup(PanelOptions options)
             throw new SetupProblem($"The folder {server} is needed for the practice server, but it has other files. Move or rename it.");
     }
 
-    /// <summary>The game of the user can stay open. Only a program from the server's own folder is in the way.</summary>
-    private void CheckNotRunning()
+    /// <summary>
+    /// Windows locks the file of a program while it runs, so the server's own file says enough. PeekLab must never look at
+    /// running programs for this, because one of them can be the game that the user plays.
+    /// </summary>
+    private async Task CheckNotRunning()
     {
-        var folder = Path.GetFullPath(options.ServerDir) + Path.DirectorySeparatorChar;
-        foreach (var process in Process.GetProcessesByName("cs2"))
+        var program = Path.Combine(options.ServerDir, "game", "bin", "win64", "cs2.exe");
+        if (!OperatingSystem.IsWindows() || !File.Exists(program)) return;
+        for (var attempt = 1; ; attempt++)
         {
-            using (process)
+            try
             {
-                string? program;
-                // It may end in this moment, or belong to another user.
-                try { program = OperatingSystem.IsWindows() ? ProgramPath.Of(process.Id) : process.MainModule?.FileName; }
-                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { continue; }
-                if (program?.StartsWith(folder, StringComparison.OrdinalIgnoreCase) == true)
-                    throw new SetupProblem("The practice server is running in another program. Stop it and try again. Your game can stay open.");
+                using var file = new FileStream(program, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+                return;
             }
+            // A write-protected file does not say anything about a running program.
+            catch (UnauthorizedAccessException) { return; }
+            catch (IOException e) when ((e.HResult & 0xFFFF) is 32 or 33)
+            {
+                if (attempt == 5) throw new SetupProblem("The practice server is still running. Stop it and try again. Your game can stay open.", e);
+            }
+            // An antivirus program can hold the file for a moment, and so can a server that has just stopped.
+            await Task.Delay(400);
         }
     }
 

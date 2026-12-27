@@ -136,8 +136,39 @@ public sealed class SetupTests : IDisposable
         try { await setup.Run((_, _) => { }); }
         finally { Stop(game); }
         var server = Run(Path.Combine(Server, "game", "bin", "win64", "cs2.exe"));
-        try { Assert.Contains("practice server is running", (await Assert.ThrowsAsync<SetupProblem>(() => setup.Run((_, _) => { }))).Message); }
+        try { Assert.Contains("practice server is still running", (await Assert.ThrowsAsync<SetupProblem>(() => setup.Run((_, _) => { }))).Message); }
         finally { Stop(server); }
+    }
+
+    [Fact]
+    public async Task Stopping_the_server_also_ends_what_it_started_and_nothing_else()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // The "server" is a command prompt that starts another program.
+        var child = Path.Combine(_folder, "child.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "PING.EXE"), child);
+        var program = Path.Combine(Server, "game", "bin", "win64", "cs2.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(program)!);
+        File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), program);
+        var other = Path.Combine(_folder, "other.exe");
+        File.Copy(child, other);
+        using var game = Process.Start(new ProcessStartInfo(other, "-n 60 127.0.0.1") { CreateNoWindow = true, UseShellExecute = false })!;
+        static bool Runs(string file)
+        {
+            try { using var _ = new FileStream(file, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete); return false; }
+            catch (IOException) { return true; }
+        }
+        async Task Until(bool runs) { for (var i = 0; i < 100 && Runs(child) != runs; i++) await Task.Delay(50); Assert.Equal(runs, Runs(child)); }
+        try
+        {
+            var server = new Cs2Launcher(_options).Start(["/c", child, "-n", "60", "127.0.0.1"], new Dictionary<string, string>());
+            await Until(true);
+            server.Kill();
+            await server.Exited.WaitAsync(TimeSpan.FromSeconds(5));
+            await Until(false);
+            Assert.False(game.HasExited);
+        }
+        finally { game.Kill(); game.WaitForExit(); }
     }
 
     [Fact]

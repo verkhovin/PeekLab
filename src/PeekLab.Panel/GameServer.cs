@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.NetworkInformation;
 using PeekLab.Domain;
 
@@ -110,11 +111,15 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
         live.Changed();
     }
 
-    public async Task Stop()
+    public Task Stop() => Stop(null);
+
+    /// <param name="only">Do nothing when another server runs by now.</param>
+    private async Task Stop(IGameProcess? only)
     {
         await _gate.WaitAsync();
         try
         {
+            if (only is not null && _process != only) return;
             if (_process is not { } process) { Set(ServerStatus.Stopped, null, null); return; }
             Set(ServerStatus.Stopping, null, _now.Map);
             _process = null;
@@ -141,10 +146,33 @@ public sealed class GameServer(PanelOptions options, IGameLauncher launcher, Plu
             if (link.Refused is { } refused) return refused;
             if (link.State is null) return "The server started, but PeekLab did not answer. A CS2 update may have broken the plugins.";
             Set(ServerStatus.Ready, null, _now.Map);
+            _ = StopWhenLeft(process);
             return null;
         });
         await process.Exited;
         await Finish(process, () => "The server closed unexpectedly.");
+    }
+
+    /// <summary>Nobody should play a real match while the practice server still runs, and nobody remembers to stop it.</summary>
+    private async Task StopWhenLeft(IGameProcess process)
+    {
+        string? played = null;
+        long? leftAt = null;
+        while (_process == process && !process.Exited.IsCompleted)
+        {
+            var changed = link.Changed;
+            if (link.State is { Player: not PlayerState.None } here) (played, leftAt) = (here.Map, null);
+            // Before the first visit the server waits. Without a link nobody knows who is there.
+            if (played is null || leftAt is null && link.State is not { Player: PlayerState.None }) { await Task.WhenAny(process.Exited, changed); continue; }
+
+            leftAt ??= Stopwatch.GetTimestamp();
+            var limit = _nextMap is not null || link.State is { } now && now.Map != played ? options.LeaveLimitNewMap : options.LeaveLimit;
+            var rest = limit - Stopwatch.GetElapsedTime(leftAt.Value);
+            if (rest > TimeSpan.Zero) { await Task.WhenAny(process.Exited, changed, Task.Delay(rest)); continue; }
+            log.LogInformation("The player left, so the server stops");
+            await Stop(process);
+            return;
+        }
     }
 
     /// <summary>Does nothing when this process was stopped or replaced in the meantime.</summary>
