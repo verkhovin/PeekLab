@@ -31,7 +31,7 @@ public sealed partial class PeekLabPlugin
     private BotBrain? _standInBrain;
     private BotOutput _standInLast;
     private double _repStart, _pauseSince;
-    private bool _waited, _letGo;
+    private bool _waited, _letGo, _standsStill;
     private readonly Dictionary<int, Vec3> _pausedAt = [];
     private readonly List<double> _gaps = [];
     private Listeners.OnMapStart? _afterMapChange;
@@ -125,6 +125,7 @@ public sealed partial class PeekLabPlugin
     private void TickSelfTest()
     {
         if (_standIn < 0 || _session is not { } session) return;
+        if (_standsStill) { if (session.State == SessionState.Ready) _driver!.Attach(_standIn, 0, session.PlayerSpawn.Yaw, Stance.Stand); return; }
         if (session.State == SessionState.Ready) TickPause(session);
         else _pauseSince = 0;
         if (session.State != SessionState.Live)
@@ -458,6 +459,63 @@ public sealed partial class PeekLabPlugin
                 Server.ExecuteCommand("quit");
             });
         });
+    }
+
+    /// <summary>On an empty server, CS2 forgets that the match had started. It wants to start a new one when both teams have players again.</summary>
+    [ConsoleCommand("peeklab_checkrejoin", "Check that a player can leave, come back and practise again, then quit: peeklab_checkrejoin <mode>")]
+    [CommandHelper(minArgs: 1, usage: "<mode>", whoCanExecute: CommandUsage.SERVER_ONLY)]
+    public void CheckRejoinCommand(CCSPlayerController? player, CommandInfo cmd)
+    {
+        (_testMode, _standsStill) = (cmd.GetArg(1), true);
+        AddTimer(8, () => AddStandIn(slot =>
+        {
+            _standIn = slot;
+            TellIfAny(slot, Start(slot, _testMode, []));
+            AddTimer(6, () =>
+            {
+                CheckPlaces("the first time");
+                Server.ExecuteCommand("bot_quota 0");
+                Server.ExecuteCommand($"kickid {Utilities.GetPlayerFromSlot(slot)?.UserId}");
+            });
+            AddTimer(8, () =>
+            {
+                Server.ExecuteCommand("bot_quota 0");
+                foreach (var bot in Game.Bots().ToList()) Server.ExecuteCommand($"kickid {bot.UserId}");
+            });
+            AddTimer(11, ComeBack);
+        }));
+    }
+
+    private void ComeBack() => AddStandIn(slot =>
+    {
+        _standIn = slot;
+        TellIfAny(slot, Start(slot, _testMode, []));
+        AddTimer(6, () =>
+        {
+            CheckPlaces("after coming back");
+            Server.ExecuteCommand("mp_restartgame 1");
+        });
+        AddTimer(11, () =>
+        {
+            CheckPlaces("after a new round");
+            // The game does this only for real players, so here it needs help.
+            Server.ExecuteCommand("mp_warmup_start");
+        });
+        AddTimer(23, () =>
+        {
+            Check(!Game.IsWarmup(), "a warmup ends at once");
+            CheckPlaces("after a warmup");
+            Logger.LogInformation("SELFTEST done: rejoin, {Failures} failed checks", _testFailures);
+            Server.ExecuteCommand("quit");
+        });
+    });
+
+    /// <summary>Nobody has moved yet, because the stand-in does not start the rep.</summary>
+    private void CheckPlaces(string when)
+    {
+        var off = _session is { State: SessionState.Ready } session && Game.Pawn(session.Slot) is { } pawn
+            ? (Game.Position(pawn) - session.PlayerSpawn.Position).FlatLength : -1;
+        Check(off is >= 0 and < 40, $"the player is in the arena {when}: {off:F0} units away, {_session?.State}");
     }
 
     /// <summary>Measures how bots really walk and aim: the bend of each walk, and how far the crosshair is off when they come to see the player.</summary>

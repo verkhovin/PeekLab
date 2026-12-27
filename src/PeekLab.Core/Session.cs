@@ -106,7 +106,6 @@ internal sealed class Session
         var trial = new SeededRandom(seed);
         _mostBots = set.Arenas.Max(a => Enumerable.Range(0, 20).Max(_ => _mode.PlanRep(new(Partners.Everybody(a), Resolve(a), trial, [])).Bots.Count));
         _machine.Changed += (from, to) => _log.LogDebug("Session {Slot}: {From} -> {To}", slot, from, to);
-        if (Game.IsWarmup()) _log.LogWarning("The server is in warmup, although its settings switch that off");
         _log.LogInformation("Session started: slot {Slot}, mode {Mode}, set {Set}, seed {Seed}", slot, mode.Id, set.Id, seed);
     }
 
@@ -141,6 +140,12 @@ internal sealed class Session
         // A rep that is still loading has not been played yet, so it just loads again.
         _replaySeed = _rep is { LiveSince: > 0 };
         Reload();
+    }
+
+    /// <summary>Something else moved everybody. What was played of this rep does not count.</summary>
+    public void PlaceAgain()
+    {
+        if (_machine.State != SessionState.Idle) Reload();
     }
 
     public void Skip(int step)

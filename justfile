@@ -70,3 +70,8 @@ selftest mode="repeek" reps="50":
 [windows]
 check-arenas mode="repeek":
     & scripts/start-server.ps1 -CheckArenas -Mode {{ mode }}
+
+# Check that practice goes on after the player leaves and comes back, and after a new round or warmup
+[windows]
+check-rejoin mode="repeek":
+    & scripts/start-server.ps1 -CheckRejoin -Mode {{ mode }}

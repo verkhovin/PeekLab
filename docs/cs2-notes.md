@@ -33,6 +33,7 @@ Notes for people who work on the code. Measured in December 2026 with CS2 1.42.0
 - `gamemode_casual.cfg` runs after the start-up commands. The engine then runs `gamemode_casual_server.cfg`, so our settings go there.
 - **An endless round works without warmup,** with `mp_ignore_round_win_conditions 1` and respawning. Do not add `mp_maxrounds 0`: CS2 then thinks that the game is over, and refuses bots.
 - **Respawned players are protected during warmup, even with `mp_respawn_immunitytime 0`.** Only `-1` turns it off.
+- **CS2 forgets the match when the last person leaves.** When that person comes back and the bots join the other team, it starts a warmup of some seconds and then a new round, even with `mp_warmuptime 0`. A new round puts everybody at the normal spawns. So the plugin ends every warmup, and places everybody again when a round starts. Bots that leave and join do not cause this, so `just check-rejoin` starts the round and the warmup itself.
 - `sv_human_autojoin_team 2` puts people in T. The plugin does it when that did not happen.
 - Keys of a frozen player still arrive, so a rep can wait for a move key. Keys that BotController presses do not show up there.
 - Blood and bullet marks are drawn by the game of the player. `r_cleardecals` is gone, so the plugin sends the network message `GE_ClearWorldDecalsEvent` (202).

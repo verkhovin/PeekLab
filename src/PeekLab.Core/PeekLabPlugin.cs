@@ -126,6 +126,8 @@ public sealed partial class PeekLabPlugin : BasePlugin
 
     private void OnTick()
     {
+        // The settings switch it off, but the game may want one when a player comes back to an empty server.
+        if (Server.TickCount % 32 == 0 && Game.IsWarmup()) Server.ExecuteCommand("mp_warmup_end");
         if (_session is { } session) Guard(() => { if (session.Tick() is { } problem) Fail(problem); });
         TickSelfTest();
         TickLink();
@@ -161,6 +163,14 @@ public sealed partial class PeekLabPlugin : BasePlugin
     [GameEventHandler]
     public HookResult OnDeath(EventPlayerDeath e, GameEventInfo info) =>
         Forward(s => s.OnDeath(e.Userid?.Slot ?? -1, e.Attacker?.Slot ?? -1, e.Weapon, e.Headshot));
+
+    /// <summary>The game has put everybody back at the normal spawns, for example because it thinks that a new match starts.</summary>
+    [GameEventHandler]
+    public HookResult OnRound(EventRoundStart e, GameEventInfo info)
+    {
+        if (_session is not null) Logger.LogInformation("The game started a new round, so the rep starts again");
+        return Forward(s => s.PlaceAgain());
+    }
 
     /// <summary>The server puts everybody in a team, see gamemode_casual_server.cfg. This is for when it does not.</summary>
     [GameEventHandler]

@@ -18,6 +18,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [
 | `just up` | Starts the built panel, the same as `PeekLab.cmd` | Windows |
 | `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
 | `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
+| `just check-rejoin clear` | Checks that practice goes on after the player leaves and comes back, and after a new round | Windows |
 | `just package 0.1.0` | Makes the zip for players in `dist` | Windows |
 | `just release 0.1.0` | Lets GitHub build a new version. See [below](#make-a-release) | Windows |
 
