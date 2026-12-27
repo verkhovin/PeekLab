@@ -32,8 +32,19 @@ public sealed class Cs2Launcher(PanelOptions options) : IGameLauncher
     public string? Problem =>
         !File.Exists(Program) ? $"There is no practice server in {options.ServerDir}. Close PeekLab and start Repair.cmd."
         : !File.Exists(Path.Combine(Csgo, "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "PeekLab.Core.dll"))
+        || !LoadsPlugins
             ? "The practice server is not finished. Close PeekLab and start Repair.cmd."
         : null;
+
+    /// <summary>A setup that was cut short leaves the original file, and then CS2 runs without any plugin.</summary>
+    private bool LoadsPlugins
+    {
+        get
+        {
+            var file = Path.Combine(Csgo, "gameinfo.gi");
+            return File.Exists(file) && File.ReadAllText(file).Contains("csgo/addons/metamod", StringComparison.Ordinal);
+        }
+    }
 
     public IReadOnlyList<string> Maps
     {

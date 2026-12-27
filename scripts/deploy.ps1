@@ -24,4 +24,13 @@ if (-not $isRelease) {
 $content = Join-Path $csgo 'addons\counterstrikesharp\plugins\PeekLab.Core\content'
 if (Test-Path -LiteralPath $content) { Remove-Item -LiteralPath $content -Recurse -Force }
 Get-ChildItem -LiteralPath $serverFiles | Copy-Item -Destination $csgo -Recurse -Force
+# Without this line CS2 loads no plugins. Setup and every CS2 update put back the original file, so this runs each time.
+$gi = Join-Path $csgo 'gameinfo.gi'
+$text = [IO.File]::ReadAllText($gi)
+if ($text -notmatch 'csgo/addons/metamod') {
+    $patched = [regex]::Replace($text, '(?m)^(\s*)Game_LowViolence.*$', "`$0`n`$1Game`tcsgo/addons/metamod", 1)
+    if ($patched -eq $text) { throw 'gameinfo.gi has a new format. Metamod was not added.' }
+    [IO.File]::WriteAllText($gi, $patched)
+}
+
 Write-Host 'PeekLab is up to date on the server.'

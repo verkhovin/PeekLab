@@ -87,15 +87,6 @@ foreach ($p in (Get-Content (Join-Path $root 'versions.json') -Raw | ConvertFrom
     Expand-Archive (Join-Path $root ".cache\$(Split-Path -Leaf $p.url)") $csgo -Force
 }
 
-# CS2 replaces gameinfo.gi in every update, so this runs each time.
-$gi = Join-Path $csgo 'gameinfo.gi'
-$text = [IO.File]::ReadAllText($gi)
-if ($text -notmatch 'csgo/addons/metamod') {
-    $patched = [regex]::Replace($text, '(?m)^(\s*)Game_LowViolence.*$', "`$0`n`$1Game`tcsgo/addons/metamod", 1)
-    if ($patched -eq $text) { throw 'gameinfo.gi has a new format. Metamod was not added.' }
-    [IO.File]::WriteAllText($gi, $patched)
-}
-
 Save-Note $serverNote $ServerDir
 & (Join-Path $PSScriptRoot 'deploy.ps1') -ServerDir $ServerDir
 if ($LinkFrom) { Save-Stamp $ServerDir $LinkFrom }

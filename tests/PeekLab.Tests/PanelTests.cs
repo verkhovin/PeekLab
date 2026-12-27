@@ -599,4 +599,22 @@ public sealed class PanelTests : IAsyncLifetime
         Assert.Contains("broken.json", library["issues"]!.AsArray().Single()!["text"]!.GetValue<string>());
         Assert.Equal(3, library["presets"]!.AsArray().Count);
     }
+
+    [Fact]
+    public void A_server_that_would_load_no_plugins_does_not_start()
+    {
+        var csgo = Path.Combine(_folder, "server", "game", "csgo");
+        var core = Path.Combine(csgo, "addons", "counterstrikesharp", "plugins", "PeekLab.Core");
+        foreach (var bin in new[] { "win64", "linuxsteamrt64" }) Directory.CreateDirectory(Path.Combine(_folder, "server", "game", "bin", bin));
+        Directory.CreateDirectory(core);
+        File.WriteAllText(Path.Combine(_folder, "server", "game", "bin", "win64", "cs2.exe"), "");
+        File.WriteAllText(Path.Combine(_folder, "server", "game", "bin", "linuxsteamrt64", "cs2"), "");
+        File.WriteAllText(Path.Combine(core, "PeekLab.Core.dll"), "");
+        var launcher = new Cs2Launcher(new() { ServerDir = Path.Combine(_folder, "server") });
+
+        File.WriteAllText(Path.Combine(csgo, "gameinfo.gi"), "Game\tcsgo");
+        Assert.Contains("not finished", launcher.Problem);
+        File.WriteAllText(Path.Combine(csgo, "gameinfo.gi"), "Game\tcsgo/addons/metamod\nGame\tcsgo");
+        Assert.Null(launcher.Problem);
+    }
 }
