@@ -31,7 +31,7 @@ interface Props {
 const about: Record<string, { bots: string; win: string }> = {
   clear: {
     bots: 'Most of them hold an angle. Some swing at you when you come close. Some are not always there, so check every spot.',
-    win: 'Every bot is dead and you are at the end of the route.',
+    win: 'Every bot is dead. You do not have to reach the end of the route.',
   },
   hold: {
     bots: 'They start hidden and swing at random times. A bot that survives its swing hides, and can come back.',

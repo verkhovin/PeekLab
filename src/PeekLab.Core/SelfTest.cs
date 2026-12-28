@@ -140,9 +140,7 @@ public sealed partial class PeekLabPlugin
         if (Game.Pawn(_standIn) is not { } me) return;
         if (enemies.Count == 0)
         {
-            // Everyone is dead, but a route also has to be walked to its end.
             if (now - _repStart > RepLimit) { Check(false, "a rep without living bots ends"); FinishArenaCheck(); return; }
-            if (session.Arena!.Route.Count > 0) WalkRoute(session.Arena.Route, Game.Position(me), now);
             _driver!.Apply(_standIn, _standInLast);
             return;
         }

@@ -21,21 +21,14 @@ public sealed class ClearMode : IPracticeMode
     {
         if (zoneIndex < rep.Arena.Route.Count - 1) return;
         if (rep.Bots.Count(b => b.IsAlive) is var left and > 0) rep.Show($"End of the route. {left} still alive");
-        EndIfClear(rep);
     }
 
     public void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill)
     {
-        EndIfClear(rep);
-        if (rep.ZonesEntered < rep.Arena.Route.Count && rep.Bots.All(b => !b.IsAlive)) rep.Show("All clear. Go to the end of the route");
+        if (rep.Bots.All(b => !b.IsAlive)) rep.EndRep(RepOutcome.Success);
     }
 
     public void OnPlayerDied(IRepContext rep, IPracticeBot? killer) => rep.EndRep(RepOutcome.Failure);
-
-    private static void EndIfClear(IRepContext rep)
-    {
-        if (rep.ZonesEntered == rep.Arena.Route.Count && rep.Bots.All(b => !b.IsAlive)) rep.EndRep(RepOutcome.Success);
-    }
 
     public IReadOnlyList<StatLine> Summarize(IReadOnlyList<RepResult> reps)
     {

@@ -154,17 +154,15 @@ public partial class RulesTests
     }
 
     [Fact]
-    public void Clear_needs_all_kills_and_the_last_zone()
+    public void Clear_ends_when_all_bots_die_anywhere_on_the_route()
     {
         var mode = new ClearMode();
         var arena = Arena("x", Spot("a")) with { Route = [Zone(0), Zone(9)] };
-        var rep = new Rep(false) { Arena = arena, ZonesEntered = 1 };
-        mode.OnBotKilled(rep, rep.Bots[0], new("ak47", true));
-        Assert.Null(rep.Ended);
-        rep.ZonesEntered = 2;
+        var rep = new Rep(true, false) { Arena = arena, ZonesEntered = 2 };
         mode.OnZoneEntered(rep, 1);
-        Assert.Equal(RepOutcome.Success, rep.Ended);
-        rep = new Rep(false) { Arena = arena, ZonesEntered = 2 };
+        mode.OnBotKilled(rep, rep.Bots[1], new("ak47", true));
+        Assert.Null(rep.Ended);
+        rep = new Rep(false, false) { Arena = arena, ZonesEntered = 0 };
         mode.OnBotKilled(rep, rep.Bots[0], new("ak47", true));
         Assert.Equal(RepOutcome.Success, rep.Ended);
     }
