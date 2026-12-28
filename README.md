@@ -101,13 +101,24 @@ You can also write arenas by hand or with a program, because they are simple tex
 
 ### Check the download
 
-Every version after 0.1.0 comes with a proof that GitHub built the zip from the code that you see here, and not somebody on their own PC. To check it, install the [GitHub CLI](https://cli.github.com), sign in with `gh auth login`, and run this in the folder of the zip:
+You can make sure that your zip is the official one and that nobody changed it. Open PowerShell in the folder of the zip and run this. You do not need to install anything:
+
+```powershell
+if ((irm "https://api.github.com/repos/verkhovin/PeekLab/attestations/sha256:$((Get-FileHash PeekLab.zip).Hash)").attestations) { "Download verified: this is an official PeekLab release." }
+```
+
+If you see **Download verified**, your zip is exactly the file that GitHub built from the code that you see here. If you see an error with **404** or **Not Found**, the zip is not an official one, or the download was damaged. Delete it and download it again from this page. If it also says **Cannot find path**, PowerShell is not in the folder of the zip. This works for every version after 0.1.0.
+
+<details>
+<summary>Check the signature too</summary>
+
+The command above asks GitHub if it knows your zip. To also check the signature on your own PC, install the [GitHub CLI](https://cli.github.com), sign in with `gh auth login`, and run this:
 
 ```powershell
 gh attestation verify PeekLab.zip --repo verkhovin/PeekLab
 ```
 
-The notes of these versions also have the SHA-256 of the zip. Compare it with the result of `Get-FileHash PeekLab.zip`.
+</details>
 
 Did you find a security problem? [Report it privately](SECURITY.md).
 
