@@ -4,9 +4,9 @@ import type { Act } from '../App'
 import { Dialog } from '../Dialog'
 import { mapName } from '../plan'
 
-export function NewArenas({ maps, modes, act, onOpen, onClose }: { maps: string[]; modes: Mode[]; act: Act; onOpen(file: EditorFile): void; onClose(): void }) {
+export function NewArenas({ maps, modes, first, act, onOpen, onClose }: { maps: string[]; modes: Mode[]; first?: string; act: Act; onOpen(file: EditorFile): void; onClose(): void }) {
   const [map, setMap] = useState(() => { const last = localStorage.getItem('peeklab.editor.map') ?? 'de_mirage'; return maps.includes(last) ? last : maps[0] ?? '' })
-  const [mode, setMode] = useState(modes[0]?.id ?? '')
+  const [mode, setMode] = useState(first ?? modes[0]?.id ?? '')
   const [name, setName] = useState('')
   const suggestion = `My ${mapName(map)} ${modes.find(m => m.id === mode)?.name ?? ''} arenas`
 

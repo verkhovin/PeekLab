@@ -33,6 +33,12 @@ export function readPlan(text: string | null): Plan {
 
 export const setsFor = (sets: ArenaSet[], mode: string, map: string) => sets.filter(s => s.mode === mode && s.map === map)
 
+/** The arena sets of each mode, in the order of the modes. The player's own come first. Modes that are not installed come last. */
+export function byMode(sets: ArenaSet[], modes: { id: string }[]): { mode: string; sets: ArenaSet[] }[] {
+  const ids = [...new Set([...modes.map(m => m.id), ...sets.map(s => s.mode)])]
+  return ids.map(mode => ({ mode, sets: sets.filter(s => s.mode === mode).sort((a, b) => Number(a.builtIn) - Number(b.builtIn)) }))
+}
+
 export const presetsFor = (presets: Preset[], mode: string) => presets.filter(p => !p.mode || p.mode === mode)
 
 /** The chosen arenas that still exist. When none does, for example on another map, all count again. */
@@ -134,6 +140,6 @@ export const mapOf = (server: Server, choice: string) =>
   isOff(server) ? (server.maps.includes(choice) ? choice : '') : server.nextMap ?? server.map ?? ''
 
 export const mapName = (map: string) => {
-  const name = map.replace(/^(de|cs)_/, '').replaceAll('_', ' ')
+  const name = map.replace(/^(de|cs)_/, '').replaceAll('_', ' ').replace(/([a-z])(\d)/, '$1 $2')
   return name.charAt(0).toUpperCase() + name.slice(1)
 }

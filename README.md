@@ -78,6 +78,12 @@ You can close the page while you play. PeekLab keeps running as an icon by the c
 
 Open the **Arena editor** at the top of the page and press **New arena**. [How to make a good arena, and how to share it](docs/your-own-arenas.md).
 
+![The arena editor, with a route, bots and swing arrows](docs/images/editor.webp)
+
+To share arenas, tick them in the list and press **Export**. You get one file, and your friends import it on the same page.
+
+![The list of arenas, with two of them ready to export](docs/images/arenas.webp)
+
 You can also write arenas by hand or with a program, because they are simple text files: [the arena format](docs/arena-format.md).
 
 ## Safety and your data
@@ -117,4 +123,4 @@ PeekLab is free software under the [AGPL-3.0](LICENSE).
 
 - It uses [Metamod:Source](https://www.metamodsource.net), [CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp) and [BotController](https://github.com/XBribo/CS2-Bot-Controller). They are in the zip, unchanged and with their own licences.
 - The positions of the arenas come from the [OpenCS2 dataset](https://huggingface.co/datasets/blanchon/opencs2_dataset_demo) (CC BY 4.0), with demos from HLTV.org.
-- PeekLab is not connected to Valve. The pictures of the modes are our own renderings of CS2, but the map and the characters in them belong to Valve, so the licence above does not cover them.
+- PeekLab is not connected to Valve. The pictures of the modes are our own renderings of CS2, but the maps and the characters in them belong to Valve, and so do the map pictures in the editor, so the licence above does not cover them.

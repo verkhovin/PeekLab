@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { ArenaSet, Setting } from './api'
-import { activeChanges, baseValue, chosen, difficultyOf, emptyPlan, follow, graph, resultText, parse, presetsFor, readPlan, toggle, usableChanges, withLevel } from './plan'
+import { byMode, mapName, activeChanges, baseValue, chosen, difficultyOf, emptyPlan, follow, graph, resultText, parse, presetsFor, readPlan, toggle, usableChanges, withLevel } from './plan'
 
 const set = (id: string, ...arenas: string[]): ArenaSet =>
   ({ id, name: id, author: '', map: 'de_mirage', mode: 'hold', builtIn: false, canEdit: true, arenas: arenas.map(a => ({ id: a, name: a, spots: 1, overrides: {}, playerSpawns: [], botSpots: [], route: [] })) })
@@ -85,4 +85,13 @@ test('the graph fills its box, and small changes look small', () => {
   expect(graph([1000, 1200], 100, 50, 5)).toEqual([{ x: 5, y: 45 }, { x: 95, y: 5 }])
   expect(graph([1000, 1010], 100, 50, 5)).toEqual([{ x: 5, y: 27 }, { x: 95, y: 23 }])
   expect(graph([1000], 100, 50, 5)).toEqual([{ x: 5, y: 25 }])
+})
+
+test('arena sets are grouped by mode, with the own ones first', () => {
+  const all = [{ ...set('built'), builtIn: true }, set('mine'), { ...set('mod'), mode: 'other' }]
+  expect(byMode(all, [{ id: 'clear' }, { id: 'hold' }]).map(g => [g.mode, g.sets.map(s => s.id)])).toEqual([['clear', []], ['hold', ['mine', 'built']], ['other', ['mod']]])
+})
+
+test('map names are easy to read', () => {
+  expect(['de_dust2', 'de_ancient_night', 'cs_office'].map(mapName)).toEqual(['Dust 2', 'Ancient night', 'Office'])
 })
