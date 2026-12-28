@@ -7,6 +7,8 @@ Peek and aim practice for CS2, against bots on real maps. It runs on your own PC
 
 **[Download PeekLab for Windows](https://github.com/verkhovin/PeekLab/releases/latest/download/PeekLab.zip)** (108 MB), then follow [Install](#install).
 
+![A rep on Mirage: two bots on the A site, and the line that shows the route](docs/images/game.webp)
+
 ![The start page of PeekLab, with the three modes](docs/images/start.webp)
 
 ## What you can practise
