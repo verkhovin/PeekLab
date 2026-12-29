@@ -102,13 +102,11 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
   )
 }
 const styles: [Style, string, string][] = [
-  ['wide', 'Wide', 'steps out, stops and fights'],
-  ['jiggle', 'Jiggle', 'steps out, shoots a few bullets and hides again'],
-  ['slide', 'Slide', 'steps out, runs straight back and crouches at speed, while shooting'],
-  ['shoulder', 'Shoulder', 'shows itself without a shot, and comes out for real right after it'],
+  ['wide', 'Wide', 'steps out, sometimes far, stops and fights'],
+  ['jiggle', 'Jiggle', 'shows half its body a few times, sometimes with a bullet or two, then peeks for real'],
+  ['slide', 'Slide', 'crouches at speed and glides while shooting, back to cover or into the open'],
+  ['quick', 'Quick', 'steps out, shoots a few bullets and hides again'],
   ['strafe', 'Strafe', 'changes sides between its bursts, in and out of cover'],
-  ['run', 'Run', 'runs on into the open, then stops and fights'],
-  ['crouch', 'Crouch', 'crouches while it stops'],
 ]
 const directions = (swing: Swing | null | undefined) => ['left', 'right'].filter(d => swing?.directions.includes(d as Side)).join(',')
 

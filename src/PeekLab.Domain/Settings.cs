@@ -60,20 +60,18 @@ public static class Settings
             "A bot nearby comes out right after you kill one"),
         Int("swingMinMs", "Behaviour", "Shortest swing once in view", "ms", 50, 5000, s => s.SwingMinMs, (s, v) => s with { SwingMinMs = v }),
         Int("swingMaxMs", "Behaviour", "Longest swing once in view", "ms", 50, 5000, s => s.SwingMaxMs, (s, v) => s with { SwingMaxMs = v }),
-        Int("jiggleMinMs", "Behaviour", "Shortest jiggle once in view", "ms", 50, 2000, s => s.JiggleMinMs, (s, v) => s with { JiggleMinMs = v }),
-        Int("jiggleMaxMs", "Behaviour", "Longest jiggle once in view", "ms", 50, 2000, s => s.JiggleMaxMs, (s, v) => s with { JiggleMaxMs = v }),
+        Int("quickMinMs", "Behaviour", "Shortest quick peek once in view", "ms", 50, 2000, s => s.QuickMinMs, (s, v) => s with { QuickMinMs = v }),
+        Int("quickMaxMs", "Behaviour", "Longest quick peek once in view", "ms", 50, 2000, s => s.QuickMaxMs, (s, v) => s with { QuickMaxMs = v }),
         Float("jiggleChance", "Behaviour", "Chance of a jiggle", "", 0, 1, s => s.JiggleChance, (s, v) => s with { JiggleChance = v },
-            "A quick peek with a few bullets, then back into cover"),
+            "The bot shows half of its body a few times, and then comes out for real"),
         Float("slideChance", "Behaviour", "Chance of a slide", "", 0, 1, s => s.SlideChance, (s, v) => s with { SlideChance = v },
-            "A swing that ends in a crouch"),
-        Float("shoulderChance", "Behaviour", "Chance of a shoulder peek", "", 0, 1, s => s.ShoulderChance, (s, v) => s with { ShoulderChance = v },
-            "The bot shows itself without a shot, and comes out for real right after it"),
+            "The bot crouches at speed and glides while it shoots"),
+        Float("quickChance", "Behaviour", "Chance of a quick peek", "", 0, 1, s => s.QuickChance, (s, v) => s with { QuickChance = v },
+            "A few bullets, then back into cover"),
         Float("strafeChance", "Behaviour", "Chance to strafe in and out", "", 0, 1, s => s.StrafeChance, (s, v) => s with { StrafeChance = v },
             "The bot changes sides between its bursts"),
-        Float("runChance", "Behaviour", "Chance of a run into the open", "", 0, 1, s => s.RunChance, (s, v) => s with { RunChance = v },
-            "The bot runs on for a while before it stops and fights"),
-        Float("crouchSwingChance", "Behaviour", "Chance to come out crouching", "", 0, 1, s => s.CrouchSwingChance, (s, v) => s with { CrouchSwingChance = v },
-            "The bot crouches while it stops"),
+        Float("farSwingChance", "Behaviour", "Wide swings that go far", "", 0, 1, s => s.FarSwingChance, (s, v) => s with { FarSwingChance = v },
+            "The bot runs on into the open before it stops and fights"),
         Float("crouchChance", "Behaviour", "Chance to crouch in a fight", "", 0, 1, s => s.CrouchChance, (s, v) => s with { CrouchChance = v }),
         Float("burstChance", "Behaviour", "Chance to shoot in bursts", "", 0, 1, s => s.BurstChance, (s, v) => s with { BurstChance = v }),
         Float("dodgeChance", "Behaviour", "Chance of a side step after a burst", "", 0, 1, s => s.DodgeChance, (s, v) => s with { DodgeChance = v }),
@@ -113,7 +111,7 @@ public static class Settings
     public static string? Conflict(ModeSettings s) =>
         s.SwingMinMs > s.SwingMaxMs ? "swingMinMs is above swingMaxMs"
         : s.PeekGapMinMs > s.PeekGapMaxMs ? "peekGapMinMs is above peekGapMaxMs"
-        : s.JiggleMinMs > s.JiggleMaxMs ? "jiggleMinMs is above jiggleMaxMs"
+        : s.QuickMinMs > s.QuickMaxMs ? "quickMinMs is above quickMaxMs"
         : null;
 
     private static Setting Int(string name, string group, string label, string unit, int min, int max, Func<ModeSettings, int> get, Func<ModeSettings, int, ModeSettings> set, string help = "") =>

@@ -48,17 +48,16 @@ public sealed record ModeSettings
     /// <summary>How long a wide swing goes on after the bot and the player see each other. Then the bot brakes and fights.</summary>
     public int SwingMinMs { get; init; } = 50;
     public int SwingMaxMs { get; init; } = 400;
-    /// <summary>The same for a jiggle. Then the bot stops, shoots a few bullets and goes back.</summary>
-    public int JiggleMinMs { get; init; } = 50;
-    public int JiggleMaxMs { get; init; } = 150;
+    /// <summary>The same for a quick peek. Then the bot stops, shoots a few bullets and goes back.</summary>
+    public int QuickMinMs { get; init; } = 50;
+    public int QuickMaxMs { get; init; } = 150;
     public float JiggleChance { get; init; } = 0.2f;
     /// <summary>For spots that allow it. More often than pros do it, so that there is something to practice.</summary>
-    public float SlideChance { get; init; } = 0.15f;
-    public float ShoulderChance { get; init; } = 0.1f;
+    public float SlideChance { get; init; } = 0.2f;
+    public float QuickChance { get; init; } = 0.1f;
     public float StrafeChance { get; init; } = 0.15f;
-    public float RunChance { get; init; } = 0.1f;
-    /// <summary>How often a bot already crouches when it stops, and not only later in the fight.</summary>
-    public float CrouchSwingChance { get; init; } = 0.05f;
+    /// <summary>How many of the wide swings go on far into the open.</summary>
+    public float FarSwingChance { get; init; } = 0.25f;
     /// <summary>How often a standing bot crouches shortly after its first shot.</summary>
     public float CrouchChance { get; init; } = 0.4f;
     /// <summary>How often a bot with an automatic weapon fights in bursts, like pros mostly do, and not with single shots.</summary>

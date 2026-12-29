@@ -159,10 +159,8 @@
                           "wide",
                           "jiggle",
                           "slide",
-                          "shoulder",
-                          "strafe",
-                          "run",
-                          "crouch"
+                          "quick",
+                          "strafe"
                         ]
                       }
                     },

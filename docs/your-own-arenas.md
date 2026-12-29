@@ -38,7 +38,7 @@ You can also decide it yourself:
 
 - To make a bot swing at an exact spot in Clear, select the route zone there and tick the bot. Tick two bots in one zone and they come out together. Give them different waits if you want one after the other.
 - To make a bot always trade another one, set When to "When a bot dies" and choose which bot it waits for. It then only plays in reps with that bot, and doesn't count towards "Most bots".
-- Leave Movement on Natural, and the bot does something else in every swing: it peeks wide, jiggles, slides, shows a shoulder, strafes in and out, runs into the open or crouches. It leaves out what does not fit its corner. Choose Limited only if a bot should never do some of these.
+- Leave Movement on Natural, and the bot does something else in every swing: it peeks wide, jiggles, slides, takes a quick peek or strafes in and out. It leaves out what does not fit its corner. Choose Limited only if a bot should never do some of these.
 
 There is no reaction time or aim to set on a bot. Those follow the rating of whoever is playing, so you and a much better friend can use the same arena.
 

@@ -5,7 +5,7 @@ import type { Point, Surface } from './surface'
 // No React in here, so it is easy to test.
 
 export type Side = 'left' | 'right'
-export const allStyles = ['wide', 'jiggle', 'slide', 'shoulder', 'strafe', 'run', 'crouch'] as const
+export const allStyles = ['wide', 'jiggle', 'slide', 'quick', 'strafe'] as const
 export type Style = typeof allStyles[number]
 export interface Swing { directions: Side[]; /** Without them, the bot mixes everything that fits its place. */ styles?: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number; afterDeathOf?: string | null }
 export interface Spawn { pos: Point; yaw: number; pitch?: number }

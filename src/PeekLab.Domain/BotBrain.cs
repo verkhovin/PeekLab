@@ -26,10 +26,10 @@ public sealed class BotBrain
     private const float OvershootLimit = 32f;
     // A slide: the bot runs back until it is this fast, and only then crouches, so that it glides.
     private const float SlideSpeedMin = 90f, SlideSpeedMax = 150f;
-    // In a jiggle and a slide the first bullets come this far into the reaction, to where the bot expects the player.
+    // In a quick peek and a slide the first bullets come this far into the reaction, to where the bot expects the player.
     private const double EarlyMin = 0.35, EarlyMax = 0.6, EarlyTurnStartsAt = 0.8;
-    // Bullets in a jiggle with an automatic weapon, before the bot hides again.
-    private const int JiggleShotsMin = 2, JiggleShotsMax = 4;
+    // Bullets in a quick peek with an automatic weapon, before the bot hides again.
+    private const int QuickShotsMin = 2, QuickShotsMax = 4;
     // Pros shoot about 5 bullets and then stop for a moment. Far away it is fewer.
     private const float BurstShotMs = 100f, BurstPauseMinMs = 300f, BurstPauseMaxMs = 600f, Near = 600f, Far = 1400f;
     // Most pros who crouch in a fight do it this long after their first shot.
@@ -40,11 +40,21 @@ public sealed class BotBrain
     // Pros come around a corner with the crosshair already about there. In half of the peeks it is within 2.5 degrees.
     private const float PreAimError = 3f;
 
-    // These styles go straight back into cover, so the corner has to be this close to it. A run needs this much room after the corner.
-    private const float CloseCorner = 90f, RunRoom = 60f;
-    // A run goes on this long in the open. A shoulder peek turns around this soon, and the real peek follows after a moment.
-    private const double RunMin = 0.45, RunMax = 0.9, ShoulderMin = 0.03, ShoulderMax = 0.12, AgainMin = 0.15, AgainMax = 0.5;
-    private const int MostShoulders = 2;
+    // Going straight back into cover only works when the corner is this close to it. A slide into the open needs this much room.
+    private const float CloseCorner = 90f, SlideRoom = 60f;
+    // A wide swing that goes far runs on this long in the open.
+    private const double FarMin = 0.45, FarMax = 0.9;
+    // A slide into the open, crouched.
+    private const double GlideMin = 0.4, GlideMax = 0.9;
+    private const float GlideSpeed = 73f;
+    // A jiggle shows about half of the body this many times. It turns around this close to the corner, and goes this far behind it.
+    private const int LooksMin = 1, LooksMax = 3;
+    private const float LookMin = -4f, LookMax = 8f, DipMin = 18f, DipMax = 34f;
+    // The bot still moves about this many seconds of travel while it turns around.
+    private const float TurnLead = 0.055f;
+    // In some looks after the first one, it shoots a bullet or two. It knows where the player is, so it hardly needs a reaction.
+    private const double LookShotChance = 0.4, LookReaction = 0.06, LookOn = 0.02;
+    private const float LookShotMin = 6f, LookShotMax = 14f;
     // A strafing bot changes sides this many times. It goes behind the corner or stops just before it, and then comes out again.
     private const int StrafesMin = 3, StrafesMax = 6, StrafeBurstMin = 2, StrafeBurstMax = 4;
     private const float StrafeIn = 28f, StrafeInOpen = 20f, StrafeOutMin = 24f, StrafeOutMax = 80f, ShortestStrafe = 16f;
@@ -63,19 +73,24 @@ public sealed class BotBrain
     private double _reaction, _early, _nextShot, _swingAt, _swingOn, _fightSince;
     private StrafeMotion? _motion;
     private SwingStyle _style;
-    private bool _jiggle, _slide, _waiting, _heldBack;
+    private bool _quick, _slide, _waiting, _heldBack;
     private bool _sliding, _crouch, _shotInView, _staysUp;
-    private int _burstLeft, _jiggleShots;
+    private int _burstLeft, _quickShots;
     private float _slideSpeed;
     private bool _bursts, _aside;
     private StrafeMotion? _step;
     private readonly Func<Vec3, Vec3, bool> _canStep;
+    private readonly Func<Vec3, Vec3, bool>? _sees;
     private double _crouchAt = double.PositiveInfinity, _crouchedAt;
     private readonly bool _onCall;
     // The direction of this swing, and how far the bot had gone when it came into view.
     private float _way;
     private float? _corner;
-    private int _shoulders, _strafes;
+    // Jiggle: the looks that are left, where this one ends, and how far behind the corner the next one starts.
+    private int _looks, _strafes;
+    private float? _lookEnd, _dip;
+    private bool _slideOut;
+    private double _glideUntil;
     private bool _strafeIn;
     private double _strafeWait;
     // Where the bot expects the player when it comes out, and how far off it is.
@@ -85,14 +100,16 @@ public sealed class BotBrain
     /// <param name="waits">It stays hidden until <see cref="Activate"/>.</param>
     /// <param name="onCall">It also waits again after every swing.</param>
     /// <param name="canStep">Whether a player can walk straight from one place to another. Null means always.</param>
+    /// <param name="sees">Whether nothing is between two points. With it, the bot knows its corner before it jiggles, like a player does.</param>
     public BotBrain(BotPlan plan, Vec3 position, ModeSettings settings, IRandom random, double now, bool waits = false, bool onCall = false,
-        Func<Vec3, Vec3, bool>? canStep = null)
+        Func<Vec3, Vec3, bool>? canStep = null, Func<Vec3, Vec3, bool>? sees = null)
     {
         if (plan.Swings && plan.Spot.Swing is null)
             throw new ArgumentException($"Spot '{plan.Spot.Id}' has no swing data.", nameof(plan));
         (_spot, _settings, _random, Home, _yaw) = (plan.Spot, settings, random, position, plan.Spot.Yaw);
         _madeAt = now;
         _canStep = canStep ?? ((_, _) => true);
+        _sees = sees;
         _target = new(settings.TrackingDelayMs / 1000.0);
         Swings = plan.Swings;
         State = Swings ? BotState.Hidden : BotState.Holding;
@@ -115,8 +132,8 @@ public sealed class BotBrain
     public double? ReactsAt => _sight.Visible ? _sight.VisibleSince + _reaction : null;
     public bool IsOut => Swings && State is (BotState.Swinging or BotState.Fighting or BotState.Returning);
 
-    /// <summary>On its way back into cover while shooting, first running and then crouching.</summary>
-    public bool IsSliding => _sliding && State == BotState.Returning;
+    /// <summary>Shoots while it moves, back into cover or on into the open, first running and then crouching.</summary>
+    public bool IsSliding => _sliding && State is BotState.Returning or BotState.Swinging;
     /// <summary>What it does in this swing, or did in the last one.</summary>
     public SwingStyle Style => _style;
     /// <summary>The same, but only while it is out and has come into view. Before that, it may still change its mind.</summary>
@@ -169,25 +186,25 @@ public sealed class BotBrain
         var (forward, left, reset) = Move(input);
 
         var onTarget = Aim(input);
-        // A jiggle and a slide are short, so the bot shoots before its aim is good. It still has to be slow.
-        var quick = _sight.Visible && now >= _sight.VisibleSince + _early
+        // A quick peek and a slide are short, so the bot shoots before its aim is good. It still has to be slow.
+        var early = _sight.Visible && now >= _sight.VisibleSince + (_style == SwingStyle.Jiggle ? LookReaction : _early)
             && (_slide && State is BotState.Swinging or BotState.Fighting || IsSliding
-                || _jiggle && _jiggleShots > 0 && State is BotState.Swinging or BotState.Fighting);
+                || _quick && _quickShots > 0 && State is BotState.Swinging or BotState.Fighting);
         var fire = now >= _nextShot && input.Velocity.FlatLength <= (Crouches ? AccurateCrouched : AccurateSpeed)
-            && (quick || onTarget && !_jiggle && State == BotState.Fighting && now >= ReactsAt);
+            && (early || onTarget && !_quick && State == BotState.Fighting && now >= ReactsAt);
         if (fire)
         {
             if (!_shotInView) _bursts = _slide || Settings.IsAutomatic(_settings.BotWeapon) && _random.Next() < _settings.BurstChance;
-            _nextShot = now + (_bursts ? UntilNextInBurst((input.Head - input.Eyes).FlatLength) : _settings.ShotIntervalMs) / 1000.0;
+            _nextShot = now + (_quick && _style == SwingStyle.Jiggle ? BurstShotMs : _bursts ? UntilNextInBurst((input.Head - input.Eyes).FlatLength) : _settings.ShotIntervalMs) / 1000.0;
             // Inside a burst only the recoil moves the bullets apart.
             if (_burstLeft == 0)
             {
                 NewError();
-                if (_shotInView && !quick && _strafes == 0) Evade(input);
+                if (_shotInView && !early && _strafes == 0) Evade(input);
             }
-            if (!_shotInView && !_crouch && !quick && !_staysUp && _random.Next() < _settings.CrouchChance)
+            if (!_shotInView && !_crouch && !early && !_staysUp && _random.Next() < _settings.CrouchChance)
                 _crouchAt = now + _random.Range(CrouchMin, CrouchMax);
-            if (_jiggle) _jiggleShots--;
+            if (_quick) _quickShots--;
             _shotInView = true;
             // The burst is over, so it moves before the next one.
             if (_burstLeft == 0 && _strafes > 0) Strafe(input);
@@ -264,10 +281,11 @@ public sealed class BotBrain
             _crouchAt = double.PositiveInfinity;
             if (_sight.Visible) (_crouch, _crouchedAt) = (true, now);
         }
-        else if (IsSliding && !_crouch && _sight.Visible && SpeedTowardHome(input) >= _slideSpeed) (_crouch, _crouchedAt) = (true, now);
+        else if (IsSliding && !_slideOut && !_crouch && _sight.Visible && SpeedTowardHome(input) >= _slideSpeed) (_crouch, _crouchedAt) = (true, now);
         else if (_crouch && !_sight.Visible && _sight.HiddenFor(now) > StandUpAfter)
         {
             // It lost the player by crouching, so it does not try that again. After a slide it is in cover, and runs the rest of the way.
+            // While it slides, it is the movement or the player that ends the view, and not the crouch.
             _staysUp |= !_sliding && now - _crouchedAt < CoverTooLow + StandUpAfter;
             _crouch = _sliding = false;
         }
@@ -298,38 +316,54 @@ public sealed class BotBrain
                 if (!input.MaySwing) { _heldBack = !_onCall; break; }
                 // Another bot was out. A new delay keeps this one from coming out at the same moment.
                 if (_heldBack) { _heldBack = false; PlanSwing(now); break; }
-                StartSwing(now, input.Head);
+                StartSwing(input);
                 return Step(input);
 
             case BotState.Swinging:
                 // A slide does not stop. The bot goes straight for the other key and keeps it down.
-                if (_slide && _sight.Visible && (now - _sight.VisibleSince >= _swingOn || _motion!.State == StrafeMotion.Status.Braking))
+                if (_slide && _slideOut)
+                {
+                    if (!_sliding && !_staysUp && _sight.Visible && now - _sight.VisibleSince >= _swingOn)
+                    {
+                        // It keeps the key down, so it glides on into the open while it slows down.
+                        _sliding = _crouch = true;
+                        _crouchedAt = now;
+                        _glideUntil = now + _random.Range(GlideMin, GlideMax);
+                    }
+                    if (_sliding && now >= _glideUntil) _motion!.Stop(now);
+                    // Crouched, it lets go of the key whenever it is too fast to shoot.
+                    else if (_sliding && _crouch && input.Velocity.FlatLength > GlideSpeed) return (0, 0, false);
+                }
+                else if (_slide && _sight.Visible && (now - _sight.VisibleSince >= _swingOn || _motion!.State == StrafeMotion.Status.Braking))
                 {
                     _sliding = true;
                     return Return(input, null);
                 }
-                // It only shows itself, so that the player shoots too early.
-                if (_style == SwingStyle.Shoulder && _sight.Visible && (now - _sight.VisibleSince >= _swingOn || _motion!.State == StrafeMotion.Status.Braking))
-                    return Return(input, null);
+                if (_style == SwingStyle.Jiggle && _corner is not null)
+                {
+                    // It only shows itself, so that the player shoots too early.
+                    if (!LookIsOver(input)) return Step(input);
+                    if (!_quick) return TurnBack(input);
+                    _motion!.Stop(now);
+                }
                 // Pros stop soon after they come into view, no matter how far away the corner was.
-                if (_sight.Visible && now - _sight.VisibleSince >= _swingOn) _motion!.Stop(now);
+                else if (!_slideOut && _sight.Visible && now - _sight.VisibleSince >= _swingOn) _motion!.Stop(now);
                 var keys = Step(input);
-                if (_style == SwingStyle.Crouch && !_crouch && !_staysUp && _sight.Visible && _motion!.State == StrafeMotion.Status.Braking)
-                    (_crouch, _crouchedAt) = (true, now);
                 if (_motion!.State == StrafeMotion.Status.Stuck)
                     return Return(input, $"stuck after {_motion.Travelled:F0} units of a swing");
                 if ((input.Position - Home).FlatLength > _spot.Swing!.MaxDistance + OvershootLimit)
                     return Return(input, $"went {(input.Position - Home).FlatLength:F0} units from its spot, the limit is {_spot.Swing.MaxDistance:F0}");
                 if (_motion.State != StrafeMotion.Status.Done) return keys;
-                if (_jiggle && (!_sight.Visible || _jiggleShots <= 0) || _style == SwingStyle.Shoulder) return Return(input, null);
-                // Nobody came into view, so there was nothing to slide away from.
-                _slide = false;
+                if (_style == SwingStyle.Jiggle && (!_quick || !_sight.Visible || _quickShots <= 0)) return TurnBack(input);
+                if (_quick && (!_sight.Visible || _quickShots <= 0)) return Return(input, null);
+                // The slide is over, or nobody came into view.
+                _slide = _sliding = _slideOut = false;
                 State = BotState.Fighting;
                 _fightSince = now;
                 break;
 
-            case BotState.Fighting when _jiggle && (!_sight.Visible || _jiggleShots <= 0):
-                return Return(input, null);
+            case BotState.Fighting when _quick && (!_sight.Visible || _quickShots <= 0):
+                return _style == SwingStyle.Jiggle ? TurnBack(input) : Return(input, null);
 
             case BotState.Fighting when _step is not null:
                 var step = _step.Step(now, input.Position, input.Velocity, _yaw);
@@ -355,21 +389,18 @@ public sealed class BotBrain
                 return Return(input, null);
 
             case BotState.Returning:
+                if (_dip is { } dip && !_sight.Visible && AlongWay(input) <= Math.Max(OvershootLimit / 4, (_corner ?? 0) - dip)) return LookAgain(input);
                 var back = Step(input);
                 if (_motion!.State is StrafeMotion.Status.Moving or StrafeMotion.Status.Braking) return back;
                 var off = (input.Position - Home).FlatLength;
                 var reset = _motion.State == StrafeMotion.Status.Stuck || off > OvershootLimit;
                 if (reset) Warning?.Invoke($"could not walk back, still {off:F0} units from its spot");
                 State = Swings ? BotState.Hidden : BotState.Holding;
-                _jiggle = _slide = _sliding = _crouch = _aside = false;
-                _burstLeft = _strafes = 0;
-                // The real peek comes right after a shoulder peek, and nobody has to call it.
-                if (Swings && _shoulders > 0) _swingAt = now + _random.Range(AgainMin, AgainMax);
-                else
-                {
-                    _waiting |= _onCall;
-                    if (Swings) PlanSwing(now);
-                }
+                _quick = _slide = _sliding = _slideOut = _crouch = _aside = false;
+                _burstLeft = _strafes = _looks = 0;
+                _dip = null;
+                _waiting |= _onCall;
+                if (Swings) PlanSwing(now);
                 return (0, 0, reset);
         }
         return (0, 0, false);
@@ -392,11 +423,59 @@ public sealed class BotBrain
         return Step(input);
     }
 
+    /// <summary>How far the bot is from its spot, in the direction of this swing.</summary>
+    private float AlongWay(in BotInput input)
+    {
+        var (sin, cos) = MathF.SinCos(_way * MathF.PI / 180);
+        return (input.Position.X - Home.X) * cos + (input.Position.Y - Home.Y) * sin;
+    }
+
+    /// <summary>The first look ends soon after the bot sees the player. After that it knows the corner, and turns around right there.</summary>
+    private bool LookIsOver(in BotInput input)
+    {
+        if (_motion!.State != StrafeMotion.Status.Moving) return true;
+        var at = AlongWay(input);
+        // The player moved, so the bot is in view earlier than before.
+        if (_sight.Visible && at < _corner) _corner = Math.Max(0, at);
+        if (_lookEnd is not { } end) return _sight.Visible && input.Now - _sight.VisibleSince >= _swingOn;
+        return at + input.Velocity.FlatLength * TurnLead >= _corner + end;
+    }
+
+    /// <summary>A look of a jiggle is over. The bot goes just behind the corner, or home when it never found the player.</summary>
+    private (float, float, bool) TurnBack(in BotInput input)
+    {
+        _dip = _corner is null ? null : (float)_random.Range(DipMin, DipMax);
+        return Return(input, null);
+    }
+
+    /// <summary>Comes out again for the next look of a jiggle, or for the real peek after the last one.</summary>
+    private (float, float, bool) LookAgain(in BotInput input)
+    {
+        _dip = null;
+        _shotInView = false;
+        _burstLeft = 0;
+        if (--_looks > 0)
+        {
+            _quick = _random.Next() < LookShotChance;
+            _quickShots = Settings.IsAutomatic(_settings.BotWeapon) && _random.Next() < 0.5 ? 2 : 1;
+            _lookEnd = (float)(_quick ? _random.Range(LookShotMin, LookShotMax) : _random.Range(LookMin, LookMax));
+        }
+        else
+        {
+            var real = _spot.Swing!.Styles.Where(s => s != SwingStyle.Jiggle && Fits(s)).ToList();
+            Begin(real.Count > 0 ? PickStyle(real) : SwingStyle.Wide);
+        }
+        _motion = new StrafeMotion(Home, _way, _spot.Swing!.MaxDistance, input.Now);
+        State = BotState.Swinging;
+        return Step(input);
+    }
+
     private void PlanSwing(double now) =>
         _swingAt = now + _random.Range(_spot.Swing!.MinDelayMs, _spot.Swing.MaxDelayMs) / 1000;
 
-    private void StartSwing(double now, Vec3 player)
+    private void StartSwing(in BotInput input)
     {
+        var (now, player) = (input.Now, input.Head);
         var (sin, cos) = Math.SinCos(_random.Range(0, 2 * Math.PI));
         var off = _random.Range(0, PreAimError);
         _expected = (player, (float)(sin * off / 2), (float)(cos * off));
@@ -405,26 +484,39 @@ public sealed class BotBrain
         _way = _spot.Yaw + (side == Side.Left ? 90 : -90);
         _corner = null;
         Begin(PickStyle(swing.Styles));
+        if (_style == SwingStyle.Jiggle && FindCorner(input) is { } corner) (_corner, _lookEnd) = (corner, (float)_random.Range(LookMin, LookMax));
         _motion = new StrafeMotion(Home, _way, swing.MaxDistance, now);
         State = BotState.Swinging;
     }
 
+    /// <summary>How far the bot has to go until it sees the player, or null when that is nowhere on its way.</summary>
+    private float? FindCorner(in BotInput input)
+    {
+        if (_sees is null) return null;
+        var (sin, cos) = MathF.SinCos(_way * MathF.PI / 180);
+        var height = input.Eyes.Z - input.Position.Z;
+        for (var far = 0f; far <= _spot.Swing!.MaxDistance; far += 4)
+            if (_sees(new(Home.X + cos * far, Home.Y + sin * far, Home.Z + height), input.Head)) return far;
+        return null;
+    }
+
     private void Begin(SwingStyle style)
     {
-        (_style, _jiggle, _slide) = (style, style == SwingStyle.Jiggle, style == SwingStyle.Slide);
-        // After a few shoulder peeks the real one has to come.
-        _shoulders = style == SwingStyle.Shoulder ? _shoulders + 1 : 0;
+        (_style, _quick, _slide) = (style, style == SwingStyle.Quick, style == SwingStyle.Slide);
+        _looks = style == SwingStyle.Jiggle ? LooksMin + (int)(_random.Next() * (LooksMax - LooksMin + 1)) : 0;
+        _lookEnd = _dip = null;
+        _slideOut = _slide && _corner is not null && CanSlideOut && (_corner > CloseCorner || _random.Next() < 0.5);
         _swingOn = style switch
         {
-            SwingStyle.Jiggle => _random.Range(_settings.JiggleMinMs, _settings.JiggleMaxMs) / 1000,
-            SwingStyle.Shoulder => _random.Range(ShoulderMin, ShoulderMax),
-            SwingStyle.Run => _random.Range(RunMin, RunMax),
-            // A slide needs room to get fast again on the way back, so it is one of the longer swings.
-            SwingStyle.Slide => _random.Range((_settings.SwingMinMs + _settings.SwingMaxMs) / 2f, _settings.SwingMaxMs) / 1000,
+            SwingStyle.Jiggle => _random.Range(0, LookOn),
+            SwingStyle.Quick => _random.Range(_settings.QuickMinMs, _settings.QuickMaxMs) / 1000,
+            SwingStyle.Wide when _random.Next() < _settings.FarSwingChance => _random.Range(FarMin, FarMax),
+            // On the way back it needs room to get fast again, so that is one of the longer swings.
+            SwingStyle.Slide when !_slideOut => _random.Range((_settings.SwingMinMs + _settings.SwingMaxMs) / 2f, _settings.SwingMaxMs) / 1000,
             _ => _random.Range(_settings.SwingMinMs, _settings.SwingMaxMs) / 1000,
         };
         _slideSpeed = (float)_random.Range(SlideSpeedMin, SlideSpeedMax);
-        _jiggleShots = Settings.IsAutomatic(_settings.BotWeapon) ? JiggleShotsMin + (int)(_random.Next() * (JiggleShotsMax - JiggleShotsMin + 1)) : 1;
+        _quickShots = Settings.IsAutomatic(_settings.BotWeapon) ? QuickShotsMin + (int)(_random.Next() * (QuickShotsMax - QuickShotsMin + 1)) : 1;
         _strafes = style == SwingStyle.Strafe ? StrafesMin + (int)(_random.Next() * (StrafesMax - StrafesMin + 1)) : 0;
         _strafeIn = false;
     }
@@ -436,22 +528,24 @@ public sealed class BotBrain
     private void FitStyle()
     {
         _corner = Math.Max(0, _motion!.Travelled);
-        if (Fits(_style)) return;
+        // Only now a slide can choose its direction.
+        if (Fits(_style)) { if (_slide) Begin(_style); return; }
         var others = _spot.Swing!.Styles.Where(Fits).ToList();
         if (others.Count > 0) Begin(PickStyle(others));
-
-        bool Fits(SwingStyle style) => style switch
-        {
-            SwingStyle.Jiggle or SwingStyle.Slide or SwingStyle.Shoulder => _corner <= CloseCorner,
-            SwingStyle.Run => _spot.Swing!.MaxDistance - _corner >= RunRoom,
-            _ => true,
-        };
     }
+
+    private bool Fits(SwingStyle style) => style switch
+    {
+        SwingStyle.Quick => _corner <= CloseCorner,
+        SwingStyle.Slide => _corner <= CloseCorner || CanSlideOut,
+        _ => true,
+    };
+
+    private bool CanSlideOut => !_staysUp && _spot.Swing!.MaxDistance - _corner >= SlideRoom;
 
     /// <summary>The chances are shares of all swings, and the rest are wide. When a spot allows only some styles, these keep their proportions.</summary>
     private SwingStyle PickStyle(IReadOnlyList<SwingStyle> styles)
     {
-        if (_shoulders >= MostShoulders) styles = styles.Any(s => s != SwingStyle.Shoulder) ? styles.Where(s => s != SwingStyle.Shoulder).ToList() : [SwingStyle.Wide];
         if (styles.Count == 1) return styles[0];
         var shares = styles.Select(Share).ToList();
         if (shares.Sum() <= 0) return _random.Pick(styles);
@@ -465,17 +559,15 @@ public sealed class BotBrain
     {
         SwingStyle.Jiggle => _settings.JiggleChance,
         SwingStyle.Slide => _settings.SlideChance,
-        SwingStyle.Shoulder => _settings.ShoulderChance,
+        SwingStyle.Quick => _settings.QuickChance,
         SwingStyle.Strafe => _settings.StrafeChance,
-        SwingStyle.Run => _settings.RunChance,
-        SwingStyle.Crouch => _settings.CrouchSwingChance,
-        _ => Math.Max(0, 1.0 - _settings.JiggleChance - _settings.SlideChance - _settings.ShoulderChance - _settings.StrafeChance - _settings.RunChance - _settings.CrouchSwingChance),
+        _ => Math.Max(0, 1.0 - _settings.JiggleChance - _settings.SlideChance - _settings.QuickChance - _settings.StrafeChance),
     };
 
     /// <summary>Turns toward the player once the reaction is far enough. Returns true when the view is on target.</summary>
     private bool Aim(in BotInput input)
     {
-        if (!_sight.Visible || input.Now < _sight.VisibleSince + _reaction * (_jiggle || _slide ? EarlyTurnStartsAt : TurnStartsAt)
+        if (!_sight.Visible || input.Now < _sight.VisibleSince + _reaction * (_quick || _slide ? EarlyTurnStartsAt : TurnStartsAt)
             || State is not (BotState.Fighting or BotState.Swinging) && !IsSliding)
         {
             _lastTarget = null;

@@ -329,8 +329,8 @@ public sealed partial class PeekLabPlugin
         var far = steps < 99 ? steps * 10 + 10 : 190;
         // It strafes to its left, so it looks to the right of its way.
         var spot = new BotSpot("stand-in", home, yaw + way - 90, Stance.Stand,
-            new([Side.Left], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, far), 1, 0);
-        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, JiggleChance = 0.4f, BurstChance = 0, DodgeChance = 0 };
+            new([Side.Left], [SwingStyle.Wide, SwingStyle.Quick], 200, 700, far), 1, 0);
+        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, QuickChance = 0.4f, FarSwingChance = 0, BurstChance = 0, DodgeChance = 0 };
         _standInBrain = new(new(spot, true), home, settings, new SeededRandom(_liveRep + 1), now);
         _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
         _standInBrain.Warning += _ => _blocked = true;
@@ -354,7 +354,7 @@ public sealed partial class PeekLabPlugin
             if (known && was.Slides && !slides)
             {
                 _slides++;
-                Logger.LogInformation("SELFTEST slide: {Units:F0} units back, top speed {Speed:F0}", (at - was.From).FlatLength, was.Top);
+                Logger.LogInformation("SELFTEST slide: {Units:F0} units, top speed {Speed:F0}", (at - was.From).FlatLength, was.Top);
             }
             if (style is { } shown && was.Style is null) _styles[shown] = _styles.GetValueOrDefault(shown) + 1;
             _stances[slot] = was with { Slides = slides, Style = style };
