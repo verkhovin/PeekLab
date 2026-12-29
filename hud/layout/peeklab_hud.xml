@@ -1,0 +1,44 @@
+<!--
+  The panel that PeekLab shows in the game. Players get it from a Workshop item, so a change here needs a new publish.
+  All words and numbers come from the plugin (GameHud.cs), and changing them needs none.
+
+  CS2 allows only Panel, Label, Image and Button here, no id on the outermost panel, and no style="". It says nothing when it refuses a file.
+-->
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/custom_game/peeklab_hud.vcss_c" />
+	</styles>
+
+	<Panel class="pl-screen" hittest="false">
+		<Panel id="pl" class="pl" hittest="false">
+
+			<Panel class="pl-card" hittest="false">
+				<Panel class="pl-top" hittest="false">
+					<Label id="pl_mode" class="pl-mode" text="{s:text}" hittest="false" />
+					<Label id="pl_rep" class="pl-rep" text="{s:text}" hittest="false" />
+				</Panel>
+				<Label id="pl_title" class="pl-title" text="{s:text}" hittest="false" />
+				<Panel class="pl-stats" hittest="false">
+					<Panel id="pl_stat_0" class="pl-stat" hittest="false">
+						<Label id="pl_value_0" class="pl-value" text="{s:text}" hittest="false" />
+						<Label id="pl_label_0" class="pl-label" text="{s:text}" hittest="false" />
+					</Panel>
+					<Panel id="pl_stat_1" class="pl-stat" hittest="false">
+						<Label id="pl_value_1" class="pl-value" text="{s:text}" hittest="false" />
+						<Label id="pl_label_1" class="pl-label" text="{s:text}" hittest="false" />
+					</Panel>
+					<Panel id="pl_stat_2" class="pl-stat" hittest="false">
+						<Label id="pl_value_2" class="pl-value" text="{s:text}" hittest="false" />
+						<Label id="pl_label_2" class="pl-label" text="{s:text}" hittest="false" />
+					</Panel>
+				</Panel>
+			</Panel>
+
+			<Panel id="pl_result" class="pl-card pl-result" hittest="false">
+				<Label id="pl_outcome" class="pl-outcome" text="{s:text}" hittest="false" />
+				<Label id="pl_details" class="pl-details" text="{s:text}" hittest="false" />
+			</Panel>
+
+		</Panel>
+	</Panel>
+</root>

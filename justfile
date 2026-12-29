@@ -56,6 +56,11 @@ up:
 apart *options:
     & scripts/apart.ps1 {{ options }}
 
+# Compile the panel that players see in the game, before publishing it. Needs the CS2 Workshop Tools
+[windows]
+hud *options:
+    & scripts/hud.ps1 {{ options }}
+
 # Make the zip for players, for example: just package 0.1.0
 [windows]
 package version:

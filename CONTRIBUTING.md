@@ -17,6 +17,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [
 | `just deploy` | Builds and copies to the CS2 server | Windows |
 | `just up` | Starts the built panel, the same as `PeekLab.cmd` | Windows |
 | `just apart` | Runs this checkout next to others, with its own server, data and ports. See [below](#try-several-versions-at-the-same-time) | Windows |
+| `just hud` | Compiles the panel in the game, before publishing it in the Workshop. Needs the CS2 Workshop Tools | Windows |
 | `just selftest hold 50` | Plays 50 reps on the server without a person | Windows |
 | `just check-arenas clear` | Checks that every bot spot of a mode comes into view | Windows |
 | `just check-switch` | Checks that another mode can start during practice, and that practice starts when the game lets no bots in | Windows |
@@ -56,6 +57,7 @@ Browser  <-- web API and live updates -->  Backend  <-- live link -->  PeekLab.C
 | `src/PeekLab.Modes.*` | Re-peek, Hold and Clear, each a plugin of its own |
 | `src/PeekLab.Panel` | The backend of the control panel |
 | `web` | The page of the control panel |
+| `hud` | The look of the panel in the game. Players get it from a Workshop item |
 | `content` | Built-in arenas, presets and the rules of the rating |
 | `schemas` | JSON Schemas for arena sets, presets and packs |
 | `server` | Settings of the CS2 server |
