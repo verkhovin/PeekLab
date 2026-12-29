@@ -13,7 +13,7 @@ internal sealed class GameHud : IHud
 {
     // The name of the source file. With any other name the game shows nothing and does not say why.
     private const string Layout = "panorama/layout/custom_game/peeklab_hud.xml";
-    private const int MostStats = 3;
+    private const int MostStats = 4;
 
     private CCSCustomHudLayout? _panel;
 
@@ -50,8 +50,6 @@ internal sealed class GameHud : IHud
         void Text(string id, string text) => panel.SetDialogVariableStringForPlayer(player, id, "text", text);
         void Class(string id, string name, bool on) => panel.SetHasClassForPlayer(player, id, name, on);
 
-        Text("pl_mode", view.Mode);
-        Text("pl_rep", view.Rep);
         Text("pl_title", view.Title);
         for (var i = 0; i < MostStats; i++)
         {
@@ -59,9 +57,7 @@ internal sealed class GameHud : IHud
             Class($"pl_stat_{i}", "on", stat is not null);
             Class($"pl_stat_{i}", "won", stat?.Good == true);
             Class($"pl_stat_{i}", "lost", stat?.Good == false);
-            if (stat is null) continue;
-            Text($"pl_value_{i}", stat.Value);
-            Text($"pl_label_{i}", stat.Label);
+            if (stat is not null) Text($"pl_stat_{i}", stat.Text);
         }
         Class("pl_result", "on", view.Result is not null);
         if (view.Result is { } result)

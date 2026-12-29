@@ -318,13 +318,11 @@ internal sealed class Session
     /// <summary>False when the player has no panel.</summary>
     private bool ShowPanel()
     {
-        List<HudStat> stats = [new($"{_results.Count(r => r.Outcome == RepOutcome.Success)} of {_results.Count}", "won")];
-        if (_settings.RatingOf(_mode.Id) is { } rating)
-            stats.Add(new(FormattableString.Invariant($"{rating:F0}"), _ratingChange is { } change ? FormattableString.Invariant($"rating {change.By:+0;-0;0}") : "rating",
-                _ratingChange is { By: not 0 } moved ? moved.By > 0 : null));
         // After a rep, its own number stays until the next one starts.
-        var number = _results.Count + (_result is null ? 1 : 0);
-        return _hud.Show(Slot, new(_mode.DisplayName, $"Rep {number}", _rep!.Arena.Name, stats, _result));
+        List<HudStat> stats = [new($"Rep {_results.Count + (_result is null ? 1 : 0)}"), new($"{_results.Count(r => r.Outcome == RepOutcome.Success)} won")];
+        if (_settings.RatingOf(_mode.Id) is { } rating) stats.Add(new(FormattableString.Invariant($"Rating {rating:F0}")));
+        if (_ratingChange is { } change) stats.Add(new(FormattableString.Invariant($"{change.By:+0;-0;0}"), change.By == 0 ? null : change.By > 0));
+        return _hud.Show(Slot, new(_rep!.Arena.Name, stats, _result));
     }
 
     /// <summary>Starts a rep that is ready. The arena check uses it, because nobody presses a key there.</summary>
@@ -524,8 +522,8 @@ internal sealed class Session
         if (rep.Death is not null) _log.LogInformation("{Death}", rep.Death.ToString().Replace('\n', ' '));
         _ratingChange = rating;
         var won = outcome == RepOutcome.Success;
-        _result = new(won, won ? "You won" : "You died", FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed")
-            + (rep.Death is null ? "" : $"\n{rep.Death}"));
+        _result = new(won, $"{(won ? "You won" : "You died")}, {result.Kills} of {result.Bots} killed",
+            rep.Death?.Short ?? FormattableString.Invariant($"{result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed"));
         if (!ShowPanel() && !Debug) _hud.Flash(Slot, _resultText);
         RepEnded?.Invoke(result, rating, rep.Again);
         _mode.OnRepEnded(rep, result);

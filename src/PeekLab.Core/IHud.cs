@@ -14,9 +14,9 @@ internal interface IHud
     void Forget();
 }
 
-/// <param name="Stats">At most 3.</param>
+/// <param name="Stats">At most 4, a word or two each.</param>
 /// <param name="Result">Null while a rep runs.</param>
-internal sealed record HudView(string Mode, string Rep, string Title, IReadOnlyList<HudStat> Stats, HudResult? Result);
-/// <param name="Good">Colours the label. Null for no colour.</param>
-internal sealed record HudStat(string Value, string Label, bool? Good = null);
+internal sealed record HudView(string Title, IReadOnlyList<HudStat> Stats, HudResult? Result);
+/// <param name="Good">Colours it. Null for no colour.</param>
+internal sealed record HudStat(string Text, bool? Good = null);
 internal sealed record HudResult(bool Won, string Title, string Details);

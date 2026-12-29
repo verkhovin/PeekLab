@@ -1,0 +1,7 @@
+The small in-game panel of PeekLab, a free practice server for CS2 that runs on your own PC.
+
+It shows the arena, your reps, how many you won, your rating, and how the last rep ended.
+
+Your game downloads this by itself when you join a PeekLab server. It does nothing without one, so there is no need to subscribe.
+
+PeekLab is free and open source: https://github.com/verkhovin/PeekLab
