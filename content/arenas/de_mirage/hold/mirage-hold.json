@@ -150,9 +150,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 240
@@ -232,9 +229,6 @@
             "directions": [
               "right"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 176
@@ -276,9 +270,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 176
@@ -297,9 +288,6 @@
           "swing": {
             "directions": [
               "left"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -358,9 +346,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 216
@@ -399,9 +384,6 @@
           "swing": {
             "directions": [
               "right"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -445,9 +427,6 @@
             "directions": [
               "right"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 168
@@ -467,9 +446,6 @@
             "directions": [
               "right"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 344
@@ -488,9 +464,6 @@
           "swing": {
             "directions": [
               "left"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -571,9 +544,6 @@
           "swing": {
             "directions": [
               "right"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -791,9 +761,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 240
@@ -832,9 +799,6 @@
           "swing": {
             "directions": [
               "right"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -877,9 +841,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 280
@@ -918,9 +879,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 208
@@ -958,9 +916,6 @@
           "swing": {
             "directions": [
               "left"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1101,9 +1056,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 208
@@ -1143,9 +1095,6 @@
             "directions": [
               "right"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 328
@@ -1164,9 +1113,6 @@
           "swing": {
             "directions": [
               "left"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1205,9 +1151,6 @@
           "swing": {
             "directions": [
               "right"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1350,9 +1293,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 280
@@ -1390,9 +1330,6 @@
           "swing": {
             "directions": [
               "left"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
@@ -1496,9 +1433,6 @@
             "directions": [
               "left"
             ],
-            "styles": [
-              "wide"
-            ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
             "maxDistance": 224
@@ -1517,9 +1451,6 @@
           "swing": {
             "directions": [
               "left"
-            ],
-            "styles": [
-              "wide"
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,

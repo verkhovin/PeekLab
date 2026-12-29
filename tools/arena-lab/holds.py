@@ -335,7 +335,7 @@ def arena(b, hold, prefix):
     card, used, bots, ids = hold["card"], set(), [], {}
     for o in card["bots"]:
         # The same swing as in the other arenas. All play equally often, so that nobody learns which ones to expect.
-        x = build.Builder.swing(b, (0, np.array(o["pos"]), o["way"], o["first"], o["last"]), np.array(card["start"]), used, 1, 1, DELAY if "after" not in o else b.plan["behaviour"]["tradeDelayMs"], jiggle="after" not in o, slide=True)
+        x = build.Builder.swing(b, (0, np.array(o["pos"]), o["way"], o["first"], o["last"]), np.array(card["start"]), used, 1, 1, DELAY if "after" not in o else b.plan["behaviour"]["tradeDelayMs"])
         x.pop("weight"); x.update({"chance": o["chance"]} if "chance" in o else {})
         ids[o.get("key")] = x["id"]; bots.append((x, o))
     for x, o in bots:

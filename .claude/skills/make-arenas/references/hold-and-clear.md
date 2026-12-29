@@ -60,7 +60,7 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 - **The way of the swing is one that pros walked.** Free places as in Re-peek do not work here, because the bot has to come from somewhere.
 - **The area is a place to play from.** There is something to hide behind in it. A larger area is not better: each unit more takes hidden places away from the bots.
 - The first look goes to where most enemies come from, not to a wall and not to the middle between two directions.
-- Leave `styles` out of a swing. Which movement a bot uses is the job of the mode, and limits in an arena made all bots move alike.
+- Leave `styles` out of a swing. Which movement a bot uses is the job of the mode, and limits in an arena made all bots move alike. What fits depends on the place: quick peeks and slides back need the corner within 90 units of the hidden spot, and slides into the open need 60 units of `maxDistance` after it. If neither is true, only wide, strafe and jiggle are left.
 
 The area that the game draws stays. It is a rule of the mode and not a hint. The most used place can be a bad one, if nobody can strafe into its view. Then take the next one near it.
 
