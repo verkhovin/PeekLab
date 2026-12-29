@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, toggleStyle, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
+import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, toggleStyle, allStyles, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
 import type { Surface } from './surface'
 import { levelName } from './MapView'
 
@@ -65,11 +65,16 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
         onChange={d => set({ swing: d === '' ? null : { ...swing ?? { minDelayMs: 300, maxDelayMs: 1500, maxDistance: 80 }, directions: d.split(',') as Side[] } })} />
       {swing && (
         <>
-          <div className="field" role="group" aria-label="How"><span>How</span>
-            <span className="choice"><button title="every style that fits the place of the bot" aria-pressed={!swing.styles} onClick={() => setSwing({ styles: undefined })}>Mix</button>{styles.map(([id, name, title]) => <button key={id} title={title} aria-pressed={swing.styles?.includes(id) ?? false} onClick={() => setSwing({ styles: toggleStyle(swing.styles, id) })}>{name}</button>)}</span>
-          </div>
-          <p className="quiet">{!swing.styles ? 'The bot does something else in every swing, and only what fits its place. This is best for most bots.'
-            : `${swing.styles.length > 1 ? 'The bot picks one of these for every swing. ' : ''}${styles.filter(([id]) => swing.styles!.includes(id)).map(([, name, title]) => `${name}: ${title}.`).join(' ')}`}</p>
+          <Choice label="Movement" value={swing.styles ? 'own' : 'natural'} options={[['natural', 'Natural'], ['own', 'Limited']]}
+            onChange={v => setSwing({ styles: v === 'natural' ? undefined : swing.styles ?? [...allStyles] })} />
+          {swing.styles ? (
+            <>
+              <p className="quiet">The bot only does what is on here, so it is easier to predict. Switch off what it should never do.</p>
+              {styles.map(([id, name, title]) => (
+                <label key={id} className="check long"><input type="checkbox" checked={swing.styles!.includes(id)} onChange={() => setSwing({ styles: toggleStyle(swing.styles, id) })} /><span>{name}: {title}</span></label>
+              ))}
+            </>
+          ) : <p className="quiet">The bot moves like a player: something else in every swing, and only what fits its place.</p>}
           {(leader || leaders.length > 0) && (
             <Choice label="When" value={leader ? 'after' : 'own'} options={[['own', 'By itself'], ['after', 'When a bot dies']]} onChange={w => w === 'own' ? leader && wait(null) : !leader && wait(leaders[0]!.id)} />
           )}
