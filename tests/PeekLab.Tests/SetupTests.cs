@@ -31,6 +31,7 @@ public sealed class SetupTests : IDisposable
 
         var files = Path.Combine(_folder, "files");
         Write(Path.Combine(files, "server", "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "content", "new.json"), "{}");
+        Write(Path.Combine(files, "server", "cfg", "plugin.cfg"), "ours");
         _options = new()
         {
             DataDir = Path.Combine(_folder, "data"), ServerDir = Path.Combine(_folder, "server"), GameDir = _game,
@@ -40,7 +41,10 @@ public sealed class SetupTests : IDisposable
         var zip = Path.Combine(_options.DataDir, "downloads", "plugin.zip");
         Directory.CreateDirectory(Path.GetDirectoryName(zip)!);
         using (var archive = ZipFile.Open(zip, ZipArchiveMode.Create))
-        using (var text = new StreamWriter(archive.CreateEntry("addons/metamod.vdf").Open())) text.Write("metamod");
+        {
+            using (var text = new StreamWriter(archive.CreateEntry("addons/metamod.vdf").Open())) text.Write("metamod");
+            using (var text = new StreamWriter(archive.CreateEntry("cfg/plugin.cfg").Open())) text.Write("settings of the plugin's author");
+        }
         Packages(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(zip))).ToLowerInvariant());
     }
 
@@ -70,6 +74,7 @@ public sealed class SetupTests : IDisposable
         Assert.InRange(steps.Max(), 0.5, 1);
         Assert.Equal("metamod", File.ReadAllText(Path.Combine(Csgo, "addons", "metamod.vdf")));
         Assert.True(File.Exists(Path.Combine(Csgo, "addons", "counterstrikesharp", "plugins", "PeekLab.Core", "content", "new.json")));
+        Assert.Equal("ours", File.ReadAllText(Path.Combine(Csgo, "cfg", "plugin.cfg")));
         Assert.Equal("\t\tGame_LowViolence\tcsgo_lv // text\n\t\tGame\tcsgo/addons/metamod\r\n\t\tGame\tcsgo\r\n", File.ReadAllText(Path.Combine(Csgo, "gameinfo.gi")));
         Assert.False(Directory.Exists(Path.Combine(Csgo, "addons", "other")));
         Assert.False(File.Exists(Path.Combine(Csgo, "match.dem")));

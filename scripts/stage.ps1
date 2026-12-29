@@ -3,8 +3,8 @@ param([Parameter(Mandatory)][string]$To)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (Test-Path -LiteralPath $To) { Remove-Item -LiteralPath $To -Recurse -Force }
-New-Item -ItemType Directory -Force (Join-Path $To 'cfg') | Out-Null
-Copy-Item (Join-Path $root 'server\*.cfg') (Join-Path $To 'cfg')
+New-Item -ItemType Directory -Force $To | Out-Null
+Copy-Item (Join-Path $root 'server') (Join-Path $To 'cfg') -Recurse
 
 $css = Join-Path $To 'addons\counterstrikesharp'
 function Copy-Build([string]$project, [string]$folder, [string[]]$files) {
