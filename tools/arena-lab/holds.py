@@ -3,6 +3,7 @@
     python holds.py de_mirage found            Where pros hold on this map, the most used places first
     python holds.py de_mirage map              Numbered pictures of all holds in holds/de_mirage.json
     python holds.py de_mirage card 2 7         Draws cards: your area, every bot, and where in your view it appears
+    python holds.py de_mirage trade 2 7        Adds bots to these cards that come when another one died, and draws them again
     python holds.py de_mirage approve 2 7      Keeps these cards in holds/de_mirage.json
     python holds.py de_mirage build --test     Writes the approved ones as a test set for the panel. Without --test: the built-in set
 
@@ -35,6 +36,10 @@ USED = 0.15    # ... and only places with at least this part of the pros within 
 SCREEN = 50    # Every bot appears within so many degrees of the first look, which is still on the screen
 LATE = 200     # A bot that runs farther than this before it is in view comes too late
 WALKS = 8      # Players who crossed a spot in any round, so that a corner there counts as a normal way
+TRADED = .6    # So many of the bots have one that trades them
+CHANCE = .5    # ... and how often that one is there
+APART = 42     # Two bots stand at least this far from each other. One is 32 wide
+THIN = 6       # With so few bots, all of them get traded
 SAME = 3       # So many bots at one angle, within 6 degrees
 
 
@@ -294,6 +299,77 @@ def places(b, hold):
     return out
 
 
+def trades(job):
+    """Bots that trade: each comes only when a certain other one died, in half of the reps, on top of the usual number of bots.
+    Some start next to the one they trade. Others come from somewhere else, because in a match the next one often does."""
+    hold, card = job
+    b, home = build.BUILDER, np.array(card["start"], float)
+    area, lead = fairness.area(b.g, home, card["radius"]), [dict(o) for o in card["bots"] if "after" not in o]
+    old = [o for o in card["bots"] if "after" in o and "trade" not in o]
+    for i, o in enumerate(lead):
+        o.setdefault("key", f"bot-{i + 1}")
+
+    def test(start, way, pros):
+        s = None if start is None else exact(b, start, way, home, area)
+        if s is None or s[0] > LATE or drops(b, start, way, s[1]) or not belongs(b, hold, home, s[2][None])[0]:
+            return None
+        angle = float((toward(home, s[2]) - card["yaw"] + 180) % 360 - 180)
+        return None if abs(angle) > SCREEN else dict(pos=start.round(1).tolist(), way=float((way + 180) % 360 - 180), first=s[0], last=s[1], shows=s[2].round(1).tolist(), pros=pros,
+                                                     dist=round(float(near(s[2], home))), angle=round(angle, 1), callout=b.name(s[2], set()))
+    beside = {}
+    for o in lead:
+        d, at = unit(o["way"]), np.array(o["pos"], float); across = np.array([-d[1], d[0], 0]); mine = beside[o["key"]] = []
+        for k, s in sorted(((k, s) for k in range(-24, 145, 24) for s in range(-120, 121, 24) if APART <= np.hypot(k, s) <= 170), key=lambda x: np.hypot(*x)):
+            if len(mine) >= 4:
+                break
+            start = b.stand(at - d * k + across * s)
+            if any(near(start, np.array(m["pos"])) < 30 for m in mine) if start is not None else True:
+                continue
+            for turn in (0, -20, 20):
+                t = test(start, o["way"] + turn, o["pros"])
+                if t and abs(t["angle"] - o["angle"]) < 15 and abs(t["dist"] - o["dist"]) < 300:
+                    mine.append(t); break
+    pool = [t for ts in beside.values() for t in ts]
+    ways = entries(b, STEPS, hold, home)[0] + corners(b, hold, home)
+    for e in ways:
+        for _, start, way in swings(b, e, home)[:6]:
+            if t := test(start, way, e["count"]):
+                pool.append(t); break
+    for o in lead:
+        beside[o["key"]] += [t for t in pool if near(np.array(t["pos"]), np.array(o["pos"])) < 260 and abs(t["angle"] - o["angle"]) < 15 and abs(t["dist"] - o["dist"]) < 300 and t not in beside[o["key"]]]
+
+    taken, out = [np.array(o["pos"]) for o in lead + old], []
+    free = lambda t: all(near(np.array(t["pos"]), p) >= APART for p in taken)
+    traded = {o["after"] for o in old}
+    # On a thin hold everybody gets traded, and some from two sides.
+    thin = len(lead) <= THIN
+    want = [(o, False) for o in sorted(lead, key=lambda o: (not any(free(t) for t in beside[o["key"]]), -o["pros"])) if o["key"] not in traded]
+    want = want + [(o, True) for o, _ in want[::2]] if thin else want
+    most, n = len(want) if thin else round(TRADED * len(lead)), len(old)
+    for o, second in want:
+        if n >= most:
+            break
+        # Another corner: clearly somewhere else in the view. The ones that pros used first, and those that arrive soon.
+        other = sorted((t for t in pool if free(t) and (abs(t["angle"] - o["angle"]) > 14 or abs(t["dist"] - o["dist"]) > 350)), key=lambda t: -min(t["pros"], 100) ** .5 + t["first"] / 25)
+        near_by = [t for t in beside[o["key"]] if free(t)]
+        for kind, ts in ((("other", other), ("beside", near_by)) if second or sum(x["trade"] == "other" for x in out) < sum(x["trade"] == "beside" for x in out) else (("beside", near_by), ("other", other))):
+            if ts:
+                out.append({**ts[0], "after": o["key"], "chance": CHANCE, "trade": kind}); taken.append(np.array(ts[0]["pos"])); n += 1
+                break
+    return hold["n"], {**card, "bots": [clear_of_walls(b, o) for o in lead + old + out]}
+
+
+def clear_of_walls(b, o):
+    """Rounding can push a bot into a wall that it only touched. Moves it back out, by less than a unit where possible."""
+    p = np.array(o["pos"], float)
+    for r in (0, .2, .5, 1, 2):
+        for turn in range(0, 360 if r else 1, 45):
+            q = (p + unit(turn) * r if r else p).round(1)
+            if b.g.can_stand([q + [0, 0, 1]])[0]:
+                return {**o, "pos": q.tolist()}
+    raise ValueError(f"No room at {o['pos']}")
+
+
 def try_place(job):
     """How good a hold is from one place: many bots, at different angles and distances, where pros really stood."""
     hold, home, used = job
@@ -347,18 +423,18 @@ def draw_card(g, hold, card, file):
     ax.add_patch(Wedge(p[:2], half * 2.9, card["yaw"] - 53, card["yaw"] + 53, color="white", alpha=.08))
     ax.add_patch(plt.Circle(p[:2], card["radius"], color="#4dff7a", alpha=.25, zorder=4))
     ax.plot(*p[:2], "o", ms=14, color="#4dff7a", mec="black", mew=2, zorder=9)
-    badge = lambda ax, x, y, i: ax.text(x, y, str(i), ha="center", va="center", fontsize=12, weight="bold", color="black", zorder=10, bbox=dict(boxstyle="circle,pad=.25", fc="#ff6b5e", ec="black", lw=1.5))
+    badge = lambda ax, x, y, i, colour: ax.text(x, y, str(i), ha="center", va="center", fontsize=12, weight="bold", color="black", zorder=10, bbox=dict(boxstyle="circle,pad=.25", fc=colour, ec="black", lw=1.5))
+    leaders = [o.get("key") for o in card["bots"] if "after" not in o]
+    number = lambda i, o: f"T{leaders.index(o['after']) + 1}" if "after" in o else str(i)
     for i, o in enumerate(card["bots"], 1):
         start, end = np.array(o["pos"]), np.array(o["pos"]) + unit(o["way"]) * o["last"]
         ax.plot(*np.array([p, o["shows"]])[:, :2].T, color="white", lw=1, alpha=.25, zorder=3)
         ax.annotate("", end[:2], start[:2], arrowprops=dict(arrowstyle="-|>", color="#ffd23e", lw=3, mutation_scale=20, shrinkA=0, shrinkB=0), zorder=8)
-        badge(ax, *start[:2], i)
-        if "after" in o:
-            ax.text(start[0], start[1] - half * .055, "only after " + str(1 + [x.get("key") for x in card["bots"]].index(o["after"])), ha="center", fontsize=12, color="white", zorder=10)
-    ax.set_title(f"{hold['n']}. {hold['short']}: {len(card['bots'])} bots", fontsize=24, color="white", weight="bold", loc="left")
+        badge(ax, *start[:2], number(i, o), "#6cc3ff" if "after" in o else "#ff6b5e")
+    ax.set_title(f"{hold['n']}. {hold['short']}: {len(leaders)} bots, {len(card['bots']) - len(leaders)} trade", fontsize=24, color="white", weight="bold", loc="left")
     ax = axes[1]; ax.set_facecolor("#262a2c"); side = max(60, max(abs(o["angle"]) for o in card["bots"]) + 8)
     for i, o in enumerate(card["bots"], 1):
-        badge(ax, -o["angle"], o["dist"], i)
+        badge(ax, -o["angle"], o["dist"], number(i, o), "#6cc3ff" if "after" in o else "#ff6b5e")
         ax.text(-o["angle"], o["dist"] - 38, o["callout"], ha="center", va="top", fontsize=12, color="white")
     ax.axvline(0, color="white", ls=":", alpha=.5); ax.set_xlim(-side, side); ax.set_ylim(0, max(o["dist"] for o in card["bots"]) + 150)
     ax.set_xlabel("left   <-   degrees from the start view   ->   right", fontsize=15, color="white"); ax.set_ylabel("distance", fontsize=15, color="white"); ax.tick_params(colors="white", labelsize=12); ax.grid(alpha=.15)
@@ -390,8 +466,9 @@ def arena(b, hold, prefix):
     for x, o in bots:
         if "after" in o:
             x["swing"]["afterDeathOf"] = ids[o["after"]]
+            x["id"] = next(i for i in (f"{ids[o['after']]}-trade{k}" for k in ("", "-2", "-3")) if i not in {y["id"] for y, _ in bots})
     return {"id": prefix + hold["id"], "name": hold["name"], "playerSpawns": [{"pos": card["start"], "yaw": card["yaw"], "pitch": 0.0}],
-            "botSpots": [x for x, _ in bots], "route": [], "overrides": {"areaRadius": card["radius"]}}
+            "botSpots": [x for x, _ in bots], "route": [], "overrides": {"areaRadius": card["radius"], **({"botCount": 3} if sum("after" not in o for o in card["bots"]) <= THIN else {})}}
 
 
 STEPS = WALKED = None
@@ -407,7 +484,7 @@ def begin(plan):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
+    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "trade", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
     a.add_argument("--test", action="store_true"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it")
     a = a.parse_args()
     plan = read(HERE / "plans" / f"{a.map}.json")
@@ -419,6 +496,15 @@ def main():
     want = [h for h in holds if h["n"] in a.numbers]
     if missing := set(a.numbers) - {h["n"] for h in want}:
         sys.exit(f"No hold {sorted(missing)}")
+    if a.what == "trade":
+        jobs = [(h, read(cards_dir(a.map) / f"hold-{h['n']}.json")) for h in holds if h["n"] in a.numbers]
+        g = build.Builder(plan, tracks=False).g
+        with cf.ProcessPoolExecutor(min(a.workers, len(jobs)), initializer=begin, initargs=(plan,)) as pool:
+            for (h, _), (n, card) in zip(jobs, pool.map(trades, jobs)):
+                write(cards_dir(a.map) / f"hold-{n}.json", card); draw_card(g, h, card, cards_dir(a.map) / f"hold-{n}.png")
+                extra = [o for o in card["bots"] if "after" in o]; names = {o["key"]: o["callout"] for o in card["bots"] if "after" not in o}
+                print(f"{n:>2} {h['short']:<22} {len(names):>2} bots, {len(extra)} trade: " + ", ".join(f"{names[o['after']]} > {o['callout']}{'' if o.get('trade') == 'beside' else ' (elsewhere)' if 'trade' in o else ' (before)'}" for o in extra))
+        return
     if a.what == "approve":
         return approve(a, file, path, holds, "hold", "hold")
     if a.what == "build":

@@ -42,10 +42,10 @@ def read(path):
     return json.loads(pathlib.Path(path).read_text(encoding="utf8"))
 
 
-def write(path, what):
+def write(path, what, indent=1):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(what, indent=1, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
+    path.write_text(json.dumps(what, indent=indent, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
 
 
 def cards_dir(name):
@@ -408,7 +408,7 @@ def build_set(a, file, path, items, plan, mode, make):
     made = build.keep_work_of_people(out, a.map, mode, made, by_hand.given_up(file, out, label, prefix, mode), record)
     title = f"{plan['name']} {'Re-peek' if mode == 'repeek' else mode.capitalize()}" + (" test" if a.test else "")
     head = {"formatVersion": 1, "id": out.stem, "name": title, "author": plan["author"], "map": a.map, "mode": mode}
-    write(out, {**head, **({k: v for k, v in read(out).items() if k != "arenas"} if out.exists() else {}), "arenas": made})
+    write(out, {**head, **({k: v for k, v in read(out).items() if k != "arenas"} if out.exists() else {}), "arenas": made}, indent=2)  # Like the editor, so that a change by hand stays a small change
     print(f"{len(made)} arenas in {out.resolve()}")
 
 

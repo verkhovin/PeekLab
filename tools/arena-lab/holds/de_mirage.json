@@ -13,7 +13,7 @@
     -168
    ],
    "yaw": 24,
-   "status": "proposed",
+   "status": "approved",
    "not": [
     "mid",
     "cat",
@@ -23,7 +23,308 @@
     "ladder",
     "underpass",
     "top-mid"
-   ]
+   ],
+   "card": {
+    "start": [
+     -1103.1,
+     -2497.3,
+     -168.0
+    ],
+    "yaw": 34.4,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -752.4,
+       -2039.4,
+       -180.0
+      ],
+      "way": -60.72364799294208,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -709.4,
+       -2116.2,
+       -180.0
+      ],
+      "pros": 1,
+      "dist": 548,
+      "angle": 9.7,
+      "callout": "firebox",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -767.4,
+       -2097.4,
+       -180.0
+      ],
+      "way": -77.88032873708866,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -754.0,
+       -2160.0,
+       -180.0
+      ],
+      "pros": 79,
+      "dist": 485,
+      "angle": 9.6,
+      "callout": "firebox",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -442.3,
+       -1955.3,
+       -180.0
+      ],
+      "way": -98.41436309640686,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -454.0,
+       -2034.4,
+       -180.0
+      ],
+      "pros": 47,
+      "dist": 797,
+      "angle": 1.1,
+      "callout": "firebox",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       154.1,
+       -1712.9,
+       -168.0
+      ],
+      "way": 155.38777502708888,
+      "first": 72.0,
+      "last": 112.0,
+      "shows": [
+       88.7,
+       -1682.9,
+       -168.0
+      ],
+      "pros": 133,
+      "dist": 1443,
+      "angle": 0.0,
+      "callout": "ramp",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -174.7,
+       -2029.3,
+       -168.0
+      ],
+      "way": 137.4900136401517,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -221.9,
+       -1986.0,
+       -168.0
+      ],
+      "pros": 37,
+      "dist": 1019,
+      "angle": -4.3,
+      "callout": "default",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -783.5,
+       -2522.6,
+       -168.0
+      ],
+      "way": 103.69086492513776,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -819.5,
+       -2374.9,
+       -171.6
+      ],
+      "pros": 1,
+      "dist": 309,
+      "angle": -11.1,
+      "callout": "ticket",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       83.2,
+       -2190.2,
+       -40.0
+      ],
+      "way": 101.53590673456284,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       70.4,
+       -2127.5,
+       -40.0
+      ],
+      "pros": 306,
+      "dist": 1230,
+      "angle": -16.9,
+      "callout": "balcony",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       32.9,
+       -2213.5,
+       -40.0
+      ],
+      "way": 99.46106465647892,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       21.1,
+       -2142.5,
+       -40.0
+      ],
+      "pros": 1,
+      "dist": 1179,
+      "angle": -16.9,
+      "callout": "balcony",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -285.2,
+       -2395.4,
+       -98.1
+      ],
+      "way": 126.75938016469001,
+      "first": 64.0,
+      "last": 128.0,
+      "shows": [
+       -323.5,
+       -2344.1,
+       -91.3
+      ],
+      "pros": 4,
+      "dist": 794,
+      "angle": -23.3,
+      "callout": "triple",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       92.8,
+       -2237.2,
+       -40.0
+      ],
+      "way": 101.53590673456284,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       70.4,
+       -2127.5,
+       -40.0
+      ],
+      "pros": 306,
+      "dist": 1230,
+      "angle": -16.9,
+      "callout": "balcony",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -124.6,
+       -2010.1,
+       -168.0
+      ],
+      "way": 137.4900136401517,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -177.6,
+       -1961.5,
+       -168.0
+      ],
+      "pros": 37,
+      "dist": 1069,
+      "angle": -4.3,
+      "callout": "default",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -740.6,
+       -1993.5,
+       -180.0
+      ],
+      "way": -97.88032873708866,
+      "first": 176.0,
+      "last": 264.0,
+      "shows": [
+       -764.8,
+       -2167.8,
+       -180.0
+      ],
+      "pros": 79,
+      "dist": 472,
+      "angle": 9.8,
+      "callout": "firebox",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -75.1,
+       -1974.6,
+       -168.0
+      ],
+      "way": 107.02081254955777,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -96.2,
+       -1905.8,
+       -168.0
+      ],
+      "pros": 24,
+      "dist": 1168,
+      "angle": -4.0,
+      "callout": "under-palace",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       298.7,
+       -1572.7,
+       -176.0
+      ],
+      "way": -174.91146395956267,
+      "first": 88.0,
+      "last": 120.0,
+      "shows": [
+       211.1,
+       -1580.5,
+       -173.2
+      ],
+      "pros": 1,
+      "dist": 1602,
+      "angle": 0.5,
+      "callout": "ramp",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     }
+    ]
+   }
   },
   {
    "n": 2,
@@ -191,7 +492,8 @@
       "dist": 706,
       "angle": 44.9,
       "callout": "jungle",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-1"
      },
      {
       "pos": [
@@ -211,7 +513,8 @@
       "dist": 907,
       "angle": 44.8,
       "callout": "jungle",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-2"
      },
      {
       "pos": [
@@ -231,7 +534,8 @@
       "dist": 1038,
       "angle": 38.6,
       "callout": "connector",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-3"
      },
      {
       "pos": [
@@ -251,7 +555,8 @@
       "dist": 1352,
       "angle": 36.8,
       "callout": "connector",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-4"
      },
      {
       "pos": [
@@ -271,7 +576,8 @@
       "dist": 338,
       "angle": -13.3,
       "callout": "firebox",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-5"
      },
      {
       "pos": [
@@ -291,7 +597,8 @@
       "dist": 1201,
       "angle": -15.5,
       "callout": "ramp",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-6"
      },
      {
       "pos": [
@@ -311,7 +618,8 @@
       "dist": 1104,
       "angle": -15.5,
       "callout": "ramp",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-7"
      },
      {
       "pos": [
@@ -331,7 +639,8 @@
       "dist": 723,
       "angle": -23.6,
       "callout": "under-palace",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-8"
      },
      {
       "pos": [
@@ -351,7 +660,8 @@
       "dist": 577,
       "angle": -37.4,
       "callout": "default",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-9"
      },
      {
       "pos": [
@@ -371,7 +681,8 @@
       "dist": 747,
       "angle": -44.6,
       "callout": "balcony",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-10"
      },
      {
       "pos": [
@@ -391,7 +702,162 @@
       "dist": 540,
       "angle": -48.9,
       "callout": "triple",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       348.0,
+       -1600.7,
+       -186.2
+      ],
+      "way": 151.97309969442915,
+      "first": 112.0,
+      "last": 144.0,
+      "shows": [
+       249.1,
+       -1548.0,
+       -176.0
+      ],
+      "pros": 656,
+      "dist": 1201,
+      "angle": -15.5,
+      "callout": "ramp",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       349.3,
+       -1547.0,
+       -186.9
+      ],
+      "way": 171.97309969442915,
+      "first": 88.0,
+      "last": 120.0,
+      "shows": [
+       262.2,
+       -1534.7,
+       -176.0
+      ],
+      "pros": 656,
+      "dist": 1220,
+      "angle": -15.3,
+      "callout": "ramp",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -4.7,
+       -1973.6,
+       -168.0
+      ],
+      "way": -104.89151662173438,
+      "first": 112.0,
+      "last": 192.0,
+      "shows": [
+       -33.4,
+       -2081.8,
+       -168.0
+      ],
+      "pros": 201,
+      "dist": 713,
+      "angle": -37.5,
+      "callout": "under-palace",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -115.5,
+       -2293.3,
+       -168.0
+      ],
+      "way": 108.78501977344422,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -138.6,
+       -2225.2,
+       -168.0
+      ],
+      "pros": 61,
+      "dist": 588,
+      "angle": -48.8,
+      "callout": "triple",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -150.3,
+       -2334.3,
+       -168.0
+      ],
+      "way": 108.78501977344422,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -186.4,
+       -2228.3,
+       -168.0
+      ],
+      "pros": 61,
+      "dist": 540,
+      "angle": -48.9,
+      "callout": "triple",
+      "after": "bot-11",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -626.8,
+       -829.8,
+       -264.0
+      ],
+      "way": -113.53056246410998,
+      "first": 96.0,
+      "last": 144.0,
+      "shows": [
+       -665.1,
+       -917.8,
+       -232.0
+      ],
+      "pros": 328,
+      "dist": 1334,
+      "angle": 36.2,
+      "callout": "connector",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -864.0,
+       -1422.8,
+       -168.0
+      ],
+      "way": 26.81001772361506,
+      "first": 56.0,
+      "last": 144.0,
+      "shows": [
+       -814.0,
+       -1397.6,
+       -168.0
+      ],
+      "pros": 48,
+      "dist": 857,
+      "angle": 44.7,
+      "callout": "jungle",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
      }
     ]
    }
@@ -409,7 +875,7 @@
     -174
    ],
    "yaw": 24,
-   "status": "proposed",
+   "status": "approved",
    "not": [
     "mid",
     "cat",
@@ -421,7 +887,288 @@
     "top-mid"
    ],
    "search": 144,
-   "side": 65
+   "side": 65,
+   "card": {
+    "start": [
+     -197.3,
+     -2115.6,
+     -168.0
+    ],
+    "yaw": 18.5,
+    "radius": 72,
+    "bots": [
+     {
+      "pos": [
+       188.0,
+       -1584.5,
+       -172.8
+      ],
+      "way": 161.45096140976364,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       43.9,
+       -1536.2,
+       -174.0
+      ],
+      "pros": 124,
+      "dist": 628,
+      "angle": 48.9,
+      "callout": "ramp",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       248.9,
+       -1486.4,
+       -176.0
+      ],
+      "way": 159.8739188316846,
+      "first": 168.0,
+      "last": 200.0,
+      "shows": [
+       91.2,
+       -1428.6,
+       -176.0
+      ],
+      "pros": 495,
+      "dist": 745,
+      "angle": 48.7,
+      "callout": "tetris",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       227.7,
+       -1535.9,
+       -176.0
+      ],
+      "way": 162.07865433964434,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       67.8,
+       -1484.2,
+       -176.0
+      ],
+      "pros": 1,
+      "dist": 685,
+      "angle": 48.7,
+      "callout": "ramp",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       155.7,
+       -1652.6,
+       -168.0
+      ],
+      "way": 177.13112159764853,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       83.8,
+       -1649.0,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 545,
+      "angle": 40.4,
+      "callout": "ramp",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       126.5,
+       -1695.5,
+       -168.0
+      ],
+      "way": 177.1828522835267,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       62.6,
+       -1692.4,
+       -168.0
+      ],
+      "pros": 224,
+      "dist": 497,
+      "angle": 39.9,
+      "callout": "ramp",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       149.7,
+       -2066.0,
+       -40.0
+      ],
+      "way": 161.21198203389076,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       51.2,
+       -2032.5,
+       -40.0
+      ],
+      "pros": 1,
+      "dist": 262,
+      "angle": 0.0,
+      "callout": "balcony",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       75.7,
+       -2274.5,
+       -40.0
+      ],
+      "way": 97.90178051428933,
+      "first": 96.0,
+      "last": 128.0,
+      "shows": [
+       62.5,
+       -2179.4,
+       -40.0
+      ],
+      "pros": 369,
+      "dist": 267,
+      "angle": -32.3,
+      "callout": "balcony",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       15.7,
+       -2237.2,
+       -40.0
+      ],
+      "way": 69.3825341240861,
+      "first": 56.0,
+      "last": 96.0,
+      "shows": [
+       35.2,
+       -2184.8,
+       -40.0
+      ],
+      "pros": 80,
+      "dist": 243,
+      "angle": -35.1,
+      "callout": "balcony",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       273.7,
+       -1438.8,
+       -176.0
+      ],
+      "way": 179.8739188316846,
+      "first": 184.0,
+      "last": 272.0,
+      "shows": [
+       89.7,
+       -1438.4,
+       -176.0
+      ],
+      "pros": 495,
+      "dist": 736,
+      "angle": 48.5,
+      "callout": "tetris",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       174.4,
+       -1697.9,
+       -168.0
+      ],
+      "way": 177.1828522835267,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       62.6,
+       -1692.4,
+       -168.0
+      ],
+      "pros": 224,
+      "dist": 497,
+      "angle": 39.9,
+      "callout": "ramp",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       233.5,
+       -1585.8,
+       -176.0
+      ],
+      "way": 161.45096140976364,
+      "first": 192.0,
+      "last": 280.0,
+      "shows": [
+       51.5,
+       -1524.7,
+       -174.8
+      ],
+      "pros": 124,
+      "dist": 641,
+      "angle": 48.7,
+      "callout": "ramp",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       28.2,
+       -2281.1,
+       -40.0
+      ],
+      "way": 77.90178051428933,
+      "first": 88.0,
+      "last": 136.0,
+      "shows": [
+       46.6,
+       -2195.1,
+       -40.0
+      ],
+      "pros": 369,
+      "dist": 257,
+      "angle": -36.5,
+      "callout": "balcony",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       49.1,
+       -2352.4,
+       -40.0
+      ],
+      "way": 89.38253412408608,
+      "first": 160.0,
+      "last": 200.0,
+      "shows": [
+       50.8,
+       -2192.4,
+       -40.0
+      ],
+      "pros": 80,
+      "dist": 260,
+      "angle": -35.7,
+      "callout": "balcony",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 4,
@@ -436,7 +1183,7 @@
     -164
    ],
    "yaw": -64,
-   "status": "proposed",
+   "status": "approved",
    "not": [
     "mid",
     "cat",
@@ -446,7 +1193,454 @@
     "ladder",
     "underpass",
     "top-mid"
-   ]
+   ],
+   "card": {
+    "start": [
+     -331.5,
+     -1504.1,
+     -164.0
+    ],
+    "yaw": -77.2,
+    "radius": 72,
+    "bots": [
+     {
+      "pos": [
+       141.5,
+       -1914.0,
+       -40.0
+      ],
+      "way": -105.91028062831577,
+      "first": 80.0,
+      "last": 160.0,
+      "shows": [
+       119.6,
+       -1990.9,
+       -40.0
+      ],
+      "pros": 1,
+      "dist": 664,
+      "angle": 30.0,
+      "callout": "balcony",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       87.1,
+       -1935.1,
+       -168.0
+      ],
+      "way": -154.76318285062843,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       0.2,
+       -1976.0,
+       -168.0
+      ],
+      "pros": 56,
+      "dist": 577,
+      "angle": 22.3,
+      "callout": "under-palace",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       131.1,
+       -2004.4,
+       -168.0
+      ],
+      "way": -150.34125378996973,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       47.7,
+       -2051.9,
+       -168.0
+      ],
+      "pros": 3,
+      "dist": 666,
+      "angle": 21.9,
+      "callout": "under-palace",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       211.8,
+       -2321.1,
+       -40.0
+      ],
+      "way": -164.84863491756371,
+      "first": 64.0,
+      "last": 120.0,
+      "shows": [
+       150.0,
+       -2337.8,
+       -40.0
+      ],
+      "pros": 417,
+      "dist": 963,
+      "angle": 17.2,
+      "callout": "palace",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       16.2,
+       -2297.5,
+       -40.0
+      ],
+      "way": 59.14553711875985,
+      "first": 56.0,
+      "last": 136.0,
+      "shows": [
+       44.9,
+       -2249.5,
+       -40.0
+      ],
+      "pros": 255,
+      "dist": 835,
+      "angle": 14.0,
+      "callout": "balcony",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       31.0,
+       -2362.4,
+       -40.0
+      ],
+      "way": 5.774784467021988,
+      "first": 64.0,
+      "last": 128.0,
+      "shows": [
+       94.7,
+       -2356.0,
+       -40.0
+      ],
+      "pros": 102,
+      "dist": 953,
+      "angle": 13.8,
+      "callout": "palace",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -212.9,
+       -2363.5,
+       -168.0
+      ],
+      "way": 44.354219318399345,
+      "first": 88.0,
+      "last": 136.0,
+      "shows": [
+       -150.0,
+       -2302.0,
+       -168.0
+      ],
+      "pros": 12,
+      "dist": 818,
+      "angle": 0.0,
+      "callout": "triple",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -234.9,
+       -2177.9,
+       -170.1
+      ],
+      "way": 49.76520278581515,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -193.6,
+       -2129.0,
+       -168.0
+      ],
+      "pros": 18,
+      "dist": 640,
+      "angle": -0.4,
+      "callout": "default",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -316.7,
+       -2189.2,
+       -172.7
+      ],
+      "way": -169.47541332711222,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -387.5,
+       -2202.4,
+       -174.7
+      ],
+      "pros": 128,
+      "dist": 701,
+      "angle": -17.4,
+      "callout": "default",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -682.2,
+       -2283.2,
+       -180.0
+      ],
+      "way": 6.911699051912166,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -563.0,
+       -2268.7,
+       -176.6
+      ],
+      "pros": 7,
+      "dist": 799,
+      "angle": -29.6,
+      "callout": "ninja",
+      "key": "bot-10"
+     },
+     {
+      "pos": [
+       -608.9,
+       -2181.1,
+       -180.0
+      ],
+      "way": -81.77994693041276,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -587.1,
+       -2331.6,
+       -172.1
+      ],
+      "pros": 12,
+      "dist": 866,
+      "angle": -30.0,
+      "callout": "ninja",
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       -707.9,
+       -2327.5,
+       -177.8
+      ],
+      "way": -44.967178495637796,
+      "first": 120.0,
+      "last": 176.0,
+      "shows": [
+       -623.0,
+       -2412.3,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 954,
+      "angle": -30.6,
+      "callout": "ninja",
+      "key": "bot-12"
+     },
+     {
+      "pos": [
+       -567.5,
+       -1700.6,
+       -175.7
+      ],
+      "way": -4.386943169645718,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -423.9,
+       -1711.7,
+       -169.4
+      ],
+      "pros": 1,
+      "dist": 227,
+      "angle": -36.8,
+      "callout": "site",
+      "key": "bot-13"
+     },
+     {
+      "pos": [
+       193.6,
+       -2280.4,
+       -40.0
+      ],
+      "way": -164.84863491756371,
+      "first": 72.0,
+      "last": 120.0,
+      "shows": [
+       124.1,
+       -2299.2,
+       -40.0
+      ],
+      "pros": 417,
+      "dist": 916,
+      "angle": 17.0,
+      "callout": "palace",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -273.9,
+       -2156.8,
+       -173.7
+      ],
+      "way": -149.47541332711222,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -384.2,
+       -2221.8,
+       -172.8
+      ],
+      "pros": 128,
+      "dist": 720,
+      "angle": -17.0,
+      "callout": "default",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       224.3,
+       -2367.4,
+       -40.0
+      ],
+      "way": 175.1513650824363,
+      "first": 64.0,
+      "last": 128.0,
+      "shows": [
+       160.6,
+       -2362.0,
+       -40.0
+      ],
+      "pros": 417,
+      "dist": 989,
+      "angle": 17.0,
+      "callout": "palace",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       258.1,
+       -2308.6,
+       -40.0
+      ],
+      "way": -164.84863491756371,
+      "first": 112.0,
+      "last": 168.0,
+      "shows": [
+       150.0,
+       -2337.8,
+       -40.0
+      ],
+      "pros": 417,
+      "dist": 963,
+      "angle": 17.2,
+      "callout": "palace",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       44.9,
+       -1921.9,
+       -168.0
+      ],
+      "way": -154.76318285062843,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -20.2,
+       -1952.6,
+       -168.0
+      ],
+      "pros": 56,
+      "dist": 546,
+      "angle": 22.0,
+      "callout": "under-palace",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -667.0,
+       -2208.8,
+       -180.0
+      ],
+      "way": 6.911699051912166,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -540.0,
+       -2193.4,
+       -180.0
+      ],
+      "pros": 7,
+      "dist": 720,
+      "angle": -29.6,
+      "callout": "firebox",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -284.2,
+       -2413.4,
+       -164.0
+      ],
+      "way": 44.354219318399345,
+      "first": 184.0,
+      "last": 232.0,
+      "shows": [
+       -152.8,
+       -2284.8,
+       -168.0
+      ],
+      "pros": 12,
+      "dist": 801,
+      "angle": 0.1,
+      "callout": "triple",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       140.9,
+       -1959.8,
+       -159.3
+      ],
+      "way": -150.34125378996973,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       29.7,
+       -2023.1,
+       -168.0
+      ],
+      "pros": 3,
+      "dist": 632,
+      "angle": 22.0,
+      "callout": "under-palace",
+      "after": "bot-11",
+      "chance": 0.5,
+      "trade": "other"
+     }
+    ]
+   }
   },
   {
    "n": 5,
@@ -461,7 +1655,7 @@
     -168
    ],
    "yaw": -31,
-   "status": "proposed",
+   "status": "approved",
    "notes": [
     "Person: a line to mid looks weird. Only the site, palace, ramp and stairs belong to it"
    ],
@@ -474,7 +1668,288 @@
     "ladder",
     "underpass",
     "top-mid"
-   ]
+   ],
+   "card": {
+    "start": [
+     -808.0,
+     -1311.0,
+     -168.0
+    ],
+    "yaw": -49.9,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -409.0,
+       -1684.3,
+       -168.0
+      ],
+      "way": -153.78941698755622,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -466.5,
+       -1712.6,
+       -173.2
+      ],
+      "pros": 72,
+      "dist": 527,
+      "angle": 0.3,
+      "callout": "site",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -336.2,
+       -1736.7,
+       -168.0
+      ],
+      "way": -129.10625280227512,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -391.7,
+       -1805.0,
+       -170.7
+      ],
+      "pros": 154,
+      "dist": 646,
+      "angle": 0.0,
+      "callout": "site",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -250.5,
+       -1801.0,
+       -168.0
+      ],
+      "way": -133.56958298598596,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -327.7,
+       -1882.1,
+       -168.4
+      ],
+      "pros": 95,
+      "dist": 746,
+      "angle": 0.0,
+      "callout": "site",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -275.3,
+       -2176.0,
+       -172.0
+      ],
+      "way": -164.96609093307114,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -337.1,
+       -2192.6,
+       -173.3
+      ],
+      "pros": 141,
+      "dist": 999,
+      "angle": -12.0,
+      "callout": "default",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -531.5,
+       -2124.4,
+       -180.0
+      ],
+      "way": -0.8217197379786683,
+      "first": 72.0,
+      "last": 144.0,
+      "shows": [
+       -459.5,
+       -2125.5,
+       -180.0
+      ],
+      "pros": 1,
+      "dist": 886,
+      "angle": -16.9,
+      "callout": "firebox",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -494.5,
+       -2231.9,
+       -176.8
+      ],
+      "way": 4.259575546574553,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -422.7,
+       -2226.5,
+       -174.1
+      ],
+      "pros": 1,
+      "dist": 993,
+      "angle": -17.3,
+      "callout": "ninja",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -508.1,
+       -2172.3,
+       -180.0
+      ],
+      "way": -165.4764666132853,
+      "first": 192.0,
+      "last": 248.0,
+      "shows": [
+       -693.9,
+       -2220.5,
+       -180.0
+      ],
+      "pros": 111,
+      "dist": 917,
+      "angle": -33.0,
+      "callout": "firebox",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -865.8,
+       -2356.7,
+       -168.3
+      ],
+      "way": -8.978467941897406,
+      "first": 136.0,
+      "last": 192.0,
+      "shows": [
+       -731.5,
+       -2377.9,
+       -174.4
+      ],
+      "pros": 1,
+      "dist": 1070,
+      "angle": -36.0,
+      "callout": "ticket",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -299.0,
+       -1767.0,
+       -168.0
+      ],
+      "way": -129.10625280227512,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -359.5,
+       -1841.5,
+       -169.4
+      ],
+      "pros": 154,
+      "dist": 695,
+      "angle": 0.1,
+      "callout": "site",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -343.2,
+       -1669.2,
+       -168.0
+      ],
+      "way": -129.10625280227512,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -423.9,
+       -1768.5,
+       -171.9
+      ],
+      "pros": 154,
+      "dist": 597,
+      "angle": -0.1,
+      "callout": "site",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -217.4,
+       -1766.2,
+       -168.0
+      ],
+      "way": -133.56958298598596,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -327.7,
+       -1882.1,
+       -168.4
+      ],
+      "pros": 95,
+      "dist": 746,
+      "angle": -0.0,
+      "callout": "site",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -235.2,
+       -2140.4,
+       -171.7
+      ],
+      "way": -144.96609093307114,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -326.9,
+       -2204.7,
+       -171.8
+      ],
+      "pros": 141,
+      "dist": 1015,
+      "angle": -11.8,
+      "callout": "default",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -858.3,
+       -2309.3,
+       -171.1
+      ],
+      "way": -28.978467941897406,
+      "first": 144.0,
+      "last": 216.0,
+      "shows": [
+       -732.3,
+       -2379.1,
+       -174.3
+      ],
+      "pros": 1,
+      "dist": 1071,
+      "angle": -36.0,
+      "callout": "ticket",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 6,
@@ -489,7 +1964,288 @@
     -168
    ],
    "yaw": 133,
-   "status": "proposed"
+   "status": "approved",
+   "card": {
+    "start": [
+     -592.1,
+     -1092.0,
+     -168.0
+    ],
+    "yaw": 98.4,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -794.0,
+       -788.4,
+       -262.0
+      ],
+      "way": 2.9715156182884357,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -730.1,
+       -785.1,
+       -264.0
+      ],
+      "pros": 1,
+      "dist": 337,
+      "angle": 15.8,
+      "callout": "mid",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -993.6,
+       -583.7,
+       -285.8
+      ],
+      "way": 6.316866071851848,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       -826.6,
+       -565.2,
+       -262.0
+      ],
+      "pros": 99,
+      "dist": 577,
+      "angle": 15.6,
+      "callout": "mid",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -1006.6,
+       -86.9,
+       -168.0
+      ],
+      "way": 10.21780781695918,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -943.6,
+       -75.6,
+       -168.0
+      ],
+      "pros": 61,
+      "dist": 1076,
+      "angle": 10.7,
+      "callout": "cat",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -933.1,
+       152.6,
+       -172.4
+      ],
+      "way": -12.543043725313652,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -870.6,
+       138.7,
+       -172.4
+      ],
+      "pros": 18,
+      "dist": 1262,
+      "angle": 4.4,
+      "callout": "short",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -965.9,
+       257.3,
+       -170.2
+      ],
+      "way": 7.360435134805215,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -894.5,
+       266.5,
+       -170.0
+      ],
+      "pros": 14,
+      "dist": 1392,
+      "angle": 4.1,
+      "callout": "short",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -493.4,
+       -494.7,
+       -164.3
+      ],
+      "way": 172.5858496031558,
+      "first": 192.0,
+      "last": 280.0,
+      "shows": [
+       -683.8,
+       -469.9,
+       -166.3
+      ],
+      "pros": 23,
+      "dist": 629,
+      "angle": 0.0,
+      "callout": "mid",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -500.6,
+       -565.9,
+       -276.8
+      ],
+      "way": 176.96121478427403,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -628.4,
+       -559.1,
+       -272.3
+      ],
+      "pros": 68,
+      "dist": 534,
+      "angle": -4.5,
+      "callout": "mid",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -543.1,
+       -769.4,
+       -258.1
+      ],
+      "way": -171.928909345371,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -606.4,
+       -778.4,
+       -262.0
+      ],
+      "pros": 313,
+      "dist": 314,
+      "angle": -5.8,
+      "callout": "mid",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -549.8,
+       -721.9,
+       -264.8
+      ],
+      "way": -171.928909345371,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -613.2,
+       -730.9,
+       -266.9
+      ],
+      "pros": 313,
+      "dist": 362,
+      "angle": -5.1,
+      "callout": "mid",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -495.6,
+       -762.7,
+       -257.1
+      ],
+      "way": -171.928909345371,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -606.5,
+       -778.4,
+       -262.0
+      ],
+      "pros": 313,
+      "dist": 314,
+      "angle": -5.8,
+      "callout": "mid",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -503.1,
+       -613.8,
+       -275.3
+      ],
+      "way": 176.96121478427403,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -623.0,
+       -607.5,
+       -274.0
+      ],
+      "pros": 68,
+      "dist": 486,
+      "angle": -4.8,
+      "callout": "mid",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -502.3,
+       -715.1,
+       -264.1
+      ],
+      "way": -171.928909345371,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -613.2,
+       -730.9,
+       -266.9
+      ],
+      "pros": 313,
+      "dist": 362,
+      "angle": -5.1,
+      "callout": "mid",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -487.2,
+       -447.1,
+       -167.4
+      ],
+      "way": 172.5858496031558,
+      "first": 200.0,
+      "last": 288.0,
+      "shows": [
+       -685.5,
+       -421.3,
+       -168.1
+      ],
+      "pros": 23,
+      "dist": 677,
+      "angle": -0.5,
+      "callout": "cat",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 7,
@@ -648,7 +2404,8 @@
       "dist": 483,
       "angle": 30.3,
       "callout": "cat",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-1"
      },
      {
       "pos": [
@@ -668,7 +2425,8 @@
       "dist": 675,
       "angle": 30.0,
       "callout": "cat",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-2"
      },
      {
       "pos": [
@@ -688,7 +2446,8 @@
       "dist": 487,
       "angle": 24.9,
       "callout": "cat",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-3"
      },
      {
       "pos": [
@@ -708,7 +2467,8 @@
       "dist": 685,
       "angle": 9.8,
       "callout": "cat",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-4"
      },
      {
       "pos": [
@@ -728,7 +2488,8 @@
       "dist": 1458,
       "angle": -0.4,
       "callout": "top-mid",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-5"
      },
      {
       "pos": [
@@ -748,7 +2509,8 @@
       "dist": 1705,
       "angle": -0.6,
       "callout": "top-mid",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-6"
      },
      {
       "pos": [
@@ -768,7 +2530,8 @@
       "dist": 1587,
       "angle": -0.6,
       "callout": "top-mid",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-7"
      },
      {
       "pos": [
@@ -788,7 +2551,8 @@
       "dist": 1590,
       "angle": -11.1,
       "callout": "mid-boxes",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-8"
      },
      {
       "pos": [
@@ -808,7 +2572,29 @@
       "dist": 1701,
       "angle": -11.2,
       "callout": "mid-boxes",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -650.0,
+       -860.0,
+       -254.0
+      ],
+      "way": 90.0,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -650.0,
+       -740.0,
+       -262.3
+      ],
+      "pros": 0,
+      "dist": 552,
+      "angle": -22.4,
+      "callout": "mid",
+      "fixed": true,
+      "key": "first"
      },
      {
       "pos": [
@@ -834,24 +2620,113 @@
      },
      {
       "pos": [
-       -650.0,
-       -860.0,
-       -254.0
+       240.1,
+       -197.1,
+       -167.6
       ],
-      "way": 90.0,
-      "first": 120.0,
-      "last": 208.0,
+      "way": -89.48976822583806,
+      "first": 56.0,
+      "last": 144.0,
       "shows": [
-       -650.0,
-       -740.0,
-       -262.3
+       240.6,
+       -253.1,
+       -167.5
       ],
-      "pros": 0,
-      "dist": 552,
-      "angle": -22.4,
-      "callout": "mid",
-      "fixed": true,
-      "key": "first"
+      "pros": 562,
+      "dist": 1506,
+      "angle": -0.6,
+      "callout": "top-mid",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       409.5,
+       -724.4,
+       -165.4
+      ],
+      "way": -102.54158229970525,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       395.6,
+       -786.9,
+       -164.9
+      ],
+      "pros": 224,
+      "dist": 1598,
+      "angle": -20.9,
+      "callout": "mid-boxes",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       446.3,
+       -560.0,
+       -160.7
+      ],
+      "way": 108.9966101955348,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       430.7,
+       -514.6,
+       -160.9
+      ],
+      "pros": 222,
+      "dist": 1640,
+      "angle": -11.3,
+      "callout": "mid-boxes",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -829.0,
+       -444.6,
+       -166.1
+      ],
+      "way": 135.45380598652343,
+      "first": 64.0,
+      "last": 96.0,
+      "shows": [
+       -874.6,
+       -399.7,
+       -162.8
+      ],
+      "pros": 65,
+      "dist": 439,
+      "angle": 24.5,
+      "callout": "cat",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       495.4,
+       -663.4,
+       -160.3
+      ],
+      "way": 91.85294923672848,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       490.2,
+       -503.5,
+       -160.5
+      ],
+      "pros": 128,
+      "dist": 1701,
+      "angle": -11.2,
+      "callout": "mid-boxes",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "beside"
      }
     ]
    }
@@ -869,7 +2744,7 @@
     -144
    ],
    "yaw": -88,
-   "status": "proposed",
+   "status": "approved",
    "search": 144,
    "side": 65,
    "not": [
@@ -879,7 +2754,308 @@
     "sandwich",
     "default",
     "firebox"
-   ]
+   ],
+   "card": {
+    "start": [
+     -745.0,
+     -165.1,
+     -160.0
+    ],
+    "yaw": -85.3,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -422.9,
+       -348.7,
+       -164.0
+      ],
+      "way": -139.6003001743628,
+      "first": 176.0,
+      "last": 224.0,
+      "shows": [
+       -557.0,
+       -462.8,
+       -167.6
+      ],
+      "pros": 1,
+      "dist": 352,
+      "angle": 27.6,
+      "callout": "mid",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -535.5,
+       -344.7,
+       -167.9
+      ],
+      "way": -165.04404978276253,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -620.5,
+       -367.4,
+       -163.9
+      ],
+      "pros": 169,
+      "dist": 237,
+      "angle": 26.9,
+      "callout": "cat",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -350.0,
+       -934.6,
+       -165.3
+      ],
+      "way": 21.009330544117773,
+      "first": 40.0,
+      "last": 80.0,
+      "shows": [
+       -312.7,
+       -920.3,
+       -166.4
+      ],
+      "pros": 20,
+      "dist": 870,
+      "angle": 25.1,
+      "callout": "mid-corner",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -529.8,
+       -984.2,
+       -168.0
+      ],
+      "way": -138.3504509921531,
+      "first": 72.0,
+      "last": 104.0,
+      "shows": [
+       -583.6,
+       -1032.0,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 882,
+      "angle": 5.9,
+      "callout": "connector",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -672.0,
+       -741.3,
+       -262.0
+      ],
+      "way": -96.27235244822378,
+      "first": 136.0,
+      "last": 224.0,
+      "shows": [
+       -686.8,
+       -876.5,
+       -246.0
+      ],
+      "pros": 390,
+      "dist": 714,
+      "angle": 0.0,
+      "callout": "connector",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -759.5,
+       -1108.4,
+       -168.0
+      ],
+      "way": -26.703897463759574,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -673.8,
+       -1151.6,
+       -168.0
+      ],
+      "pros": 31,
+      "dist": 989,
+      "angle": -0.6,
+      "callout": "connector",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -765.5,
+       -1208.4,
+       -168.0
+      ],
+      "way": -23.954310485113666,
+      "first": 104.0,
+      "last": 160.0,
+      "shows": [
+       -670.4,
+       -1250.6,
+       -168.0
+      ],
+      "pros": 118,
+      "dist": 1088,
+      "angle": -0.8,
+      "callout": "connector",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -1147.0,
+       -844.3,
+       -168.0
+      ],
+      "way": 98.26308722848995,
+      "first": 64.0,
+      "last": 136.0,
+      "shows": [
+       -1156.2,
+       -781.0,
+       -168.0
+      ],
+      "pros": 18,
+      "dist": 740,
+      "angle": -38.4,
+      "callout": "window",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -1206.3,
+       -589.3,
+       -168.0
+      ],
+      "way": -70.85566367215696,
+      "first": 128.0,
+      "last": 184.0,
+      "shows": [
+       -1164.4,
+       -710.2,
+       -168.0
+      ],
+      "pros": 24,
+      "dist": 688,
+      "angle": -42.3,
+      "callout": "window",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -719.7,
+       -736.1,
+       -264.4
+      ],
+      "way": -76.27235244822378,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -685.5,
+       -875.9,
+       -246.3
+      ],
+      "pros": 390,
+      "dist": 713,
+      "angle": 0.1,
+      "callout": "connector",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -753.9,
+       -1154.8,
+       -168.0
+      ],
+      "way": -23.954310485113666,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -673.5,
+       -1190.5,
+       -168.0
+      ],
+      "pros": 118,
+      "dist": 1028,
+      "angle": -0.7,
+      "callout": "connector",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -814.4,
+       -1306.0,
+       -168.0
+      ],
+      "way": -3.954310485113666,
+      "first": 152.0,
+      "last": 216.0,
+      "shows": [
+       -662.7,
+       -1316.5,
+       -168.0
+      ],
+      "pros": 118,
+      "dist": 1154,
+      "angle": -0.6,
+      "callout": "connector",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -489.1,
+       -346.3,
+       -166.4
+      ],
+      "way": -165.04404978276253,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -612.8,
+       -379.3,
+       -168.1
+      ],
+      "pros": 169,
+      "dist": 252,
+      "angle": 27.0,
+      "callout": "cat",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1247.6,
+       -605.0,
+       -168.0
+      ],
+      "way": -50.855663672156965,
+      "first": 136.0,
+      "last": 176.0,
+      "shows": [
+       -1161.8,
+       -710.5,
+       -168.0
+      ],
+      "pros": 24,
+      "dist": 686,
+      "angle": -42.1,
+      "callout": "window",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 9,
@@ -894,7 +3070,7 @@
     -167
    ],
    "yaw": -68,
-   "status": "proposed",
+   "status": "approved",
    "search": 144,
    "side": 65,
    "not": [
@@ -904,7 +3080,288 @@
     "sandwich",
     "default",
     "firebox"
-   ]
+   ],
+   "card": {
+    "start": [
+     -813.2,
+     149.5,
+     -173.5
+    ],
+    "yaw": -83.0,
+    "radius": 72,
+    "bots": [
+     {
+      "pos": [
+       -568.7,
+       -370.7,
+       -168.0
+      ],
+      "way": 174.11356466723572,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -688.1,
+       -358.4,
+       -160.5
+      ],
+      "pros": 271,
+      "dist": 523,
+      "angle": 6.8,
+      "callout": "cat",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -515.0,
+       -484.4,
+       -165.4
+      ],
+      "way": 172.81448773985062,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -665.8,
+       -465.4,
+       -166.7
+      ],
+      "pros": 32,
+      "dist": 632,
+      "angle": 6.5,
+      "callout": "mid",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -549.2,
+       -432.1,
+       -168.0
+      ],
+      "way": 178.73795234257057,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -677.2,
+       -429.3,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 595,
+      "angle": 6.2,
+      "callout": "cat",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -676.5,
+       -864.2,
+       -252.1
+      ],
+      "way": -93.66955638365333,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -680.6,
+       -928.1,
+       -220.2
+      ],
+      "pros": 263,
+      "dist": 1086,
+      "angle": 0.0,
+      "callout": "connector",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -753.4,
+       -1205.7,
+       -168.0
+      ],
+      "way": -37.09380536359589,
+      "first": 128.0,
+      "last": 192.0,
+      "shows": [
+       -651.3,
+       -1282.9,
+       -168.0
+      ],
+      "pros": 73,
+      "dist": 1442,
+      "angle": -0.6,
+      "callout": "connector",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -743.9,
+       -1130.5,
+       -168.0
+      ],
+      "way": 18.71788296498312,
+      "first": 64.0,
+      "last": 144.0,
+      "shows": [
+       -683.3,
+       -1110.0,
+       -177.3
+      ],
+      "pros": 1,
+      "dist": 1266,
+      "angle": -1.1,
+      "callout": "connector",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -996.6,
+       -114.2,
+       -168.0
+      ],
+      "way": 11.470244753231299,
+      "first": 136.0,
+      "last": 224.0,
+      "shows": [
+       -863.3,
+       -87.2,
+       -168.0
+      ],
+      "pros": 36,
+      "dist": 242,
+      "angle": -19.0,
+      "callout": "cat",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -950.6,
+       -66.3,
+       -168.0
+      ],
+      "way": -53.57968120288017,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -879.4,
+       -162.8,
+       -168.0
+      ],
+      "pros": 4,
+      "dist": 319,
+      "angle": -19.0,
+      "callout": "cat",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -521.0,
+       -375.6,
+       -167.4
+      ],
+      "way": 174.11356466723572,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       -688.1,
+       -358.4,
+       -160.5
+      ],
+      "pros": 271,
+      "dist": 523,
+      "angle": 6.8,
+      "callout": "cat",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -533.2,
+       -1333.4,
+       -160.0
+      ],
+      "way": 175.9437127374781,
+      "first": 64.0,
+      "last": 112.0,
+      "shows": [
+       -597.1,
+       -1328.8,
+       -168.0
+      ],
+      "pros": 17,
+      "dist": 1494,
+      "angle": 1.3,
+      "callout": "connector",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -752.9,
+       -1085.7,
+       -168.0
+      ],
+      "way": -37.09380536359589,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -670.0,
+       -1148.4,
+       -168.0
+      ],
+      "pros": 73,
+      "dist": 1306,
+      "angle": -0.7,
+      "callout": "connector",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -628.6,
+       -867.3,
+       -250.6
+      ],
+      "way": -93.66955638365333,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -632.7,
+       -931.1,
+       -218.7
+      ],
+      "pros": 263,
+      "dist": 1096,
+      "angle": 2.5,
+      "callout": "connector",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -467.4,
+       -490.4,
+       -164.1
+      ],
+      "way": 172.81448773985062,
+      "first": 200.0,
+      "last": 288.0,
+      "shows": [
+       -665.8,
+       -465.4,
+       -166.7
+      ],
+      "pros": 32,
+      "dist": 632,
+      "angle": 6.5,
+      "callout": "mid",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 10,
@@ -947,7 +3404,8 @@
       "dist": 1144,
       "angle": 43.6,
       "callout": "short",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-1"
      },
      {
       "pos": [
@@ -966,7 +3424,8 @@
       "pros": 19,
       "dist": 1025,
       "angle": 43.5,
-      "callout": "b-short"
+      "callout": "b-short",
+      "key": "bot-2"
      },
      {
       "pos": [
@@ -986,7 +3445,8 @@
       "dist": 856,
       "angle": 42.2,
       "callout": "b-arch",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-3"
      },
      {
       "pos": [
@@ -1005,7 +3465,8 @@
       "pros": 5,
       "dist": 561,
       "angle": 37.4,
-      "callout": "b-arch"
+      "callout": "b-arch",
+      "key": "bot-4"
      },
      {
       "pos": [
@@ -1025,7 +3486,8 @@
       "dist": 320,
       "angle": 36.7,
       "callout": "b-front",
-      "fixed": true
+      "fixed": true,
+      "key": "bot-5"
      },
      {
       "pos": [
@@ -1044,7 +3506,8 @@
       "pros": 39,
       "dist": 386,
       "angle": 0.0,
-      "callout": "b-default"
+      "callout": "b-default",
+      "key": "bot-6"
      },
      {
       "pos": [
@@ -1063,7 +3526,8 @@
       "pros": 13,
       "dist": 737,
       "angle": -18.3,
-      "callout": "b-back"
+      "callout": "b-back",
+      "key": "bot-7"
      },
      {
       "pos": [
@@ -1082,7 +3546,8 @@
       "pros": 5,
       "dist": 828,
       "angle": -18.4,
-      "callout": "b-back"
+      "callout": "b-back",
+      "key": "bot-8"
      },
      {
       "pos": [
@@ -1101,7 +3566,8 @@
       "pros": 6,
       "dist": 604,
       "angle": -18.5,
-      "callout": "b-back"
+      "callout": "b-back",
+      "key": "bot-9"
      },
      {
       "pos": [
@@ -1120,7 +3586,8 @@
       "pros": 1,
       "dist": 287,
       "angle": -26.7,
-      "callout": "b-default"
+      "callout": "b-default",
+      "key": "bot-10"
      },
      {
       "pos": [
@@ -1139,7 +3606,8 @@
       "pros": 6,
       "dist": 811,
       "angle": -27.5,
-      "callout": "b-back"
+      "callout": "b-back",
+      "key": "bot-11"
      },
      {
       "pos": [
@@ -1158,7 +3626,162 @@
       "pros": 7,
       "dist": 477,
       "angle": -28.0,
-      "callout": "b-default"
+      "callout": "b-default",
+      "key": "bot-12"
+     },
+     {
+      "pos": [
+       -1812.2,
+       316.7,
+       -168.0
+      ],
+      "way": -175.88196950831474,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -1955.9,
+       306.3,
+       -160.0
+      ],
+      "pros": 39,
+      "dist": 333,
+      "angle": -0.4,
+      "callout": "b-default",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -878.5,
+       268.6,
+       -169.9
+      ],
+      "way": -141.80633897975898,
+      "first": 80.0,
+      "last": 112.0,
+      "shows": [
+       -941.4,
+       219.2,
+       -172.3
+      ],
+      "pros": 28,
+      "dist": 1231,
+      "angle": 43.6,
+      "callout": "short",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1229.2,
+       239.2,
+       -168.5
+      ],
+      "way": 108.14585912743252,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1249.1,
+       300.1,
+       -165.0
+      ],
+      "pros": 37,
+      "dist": 914,
+      "angle": 42.4,
+      "callout": "b-arch",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1774.2,
+       377.2,
+       -166.7
+      ],
+      "way": 89.82362859292493,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1774.0,
+       441.2,
+       -166.8
+      ],
+      "pros": 14,
+      "dist": 373,
+      "angle": 36.4,
+      "callout": "b-front",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1684.8,
+       272.3,
+       -168.9
+      ],
+      "way": 47.247763011866795,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -1597.9,
+       366.3,
+       -169.9
+      ],
+      "pros": 5,
+      "dist": 565,
+      "angle": 37.2,
+      "callout": "b-arch",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1327.9,
+       232.2,
+       -168.0
+      ],
+      "way": 108.14585912743252,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1362.8,
+       338.6,
+       -168.0
+      ],
+      "pros": 37,
+      "dist": 794,
+      "angle": 42.4,
+      "callout": "b-arch",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -2243.7,
+       208.4,
+       -160.0
+      ],
+      "way": -32.43702985432918,
+      "first": 160.0,
+      "last": 240.0,
+      "shows": [
+       -2108.7,
+       122.6,
+       -160.0
+      ],
+      "pros": 7,
+      "dist": 477,
+      "angle": -28.0,
+      "callout": "b-default",
+      "after": "bot-12",
+      "chance": 0.5,
+      "trade": "beside"
      }
     ]
    },
@@ -1300,7 +3923,474 @@
     -168
    ],
    "yaw": 16,
-   "status": "proposed"
+   "status": "approved",
+   "card": {
+    "start": [
+     -2462.2,
+     210.3,
+     -167.4
+    ],
+    "yaw": 20.1,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -2217.6,
+       802.1,
+       -125.0
+      ],
+      "way": -50.17935656672904,
+      "first": 80.0,
+      "last": 160.0,
+      "shows": [
+       -2166.4,
+       740.7,
+       -128.0
+      ],
+      "pros": 41,
+      "dist": 607,
+      "angle": 40.7,
+      "callout": "van",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -1882.8,
+       732.4,
+       -48.0
+      ],
+      "way": 163.22200325608065,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -2020.7,
+       774.0,
+       -48.0
+      ],
+      "pros": 152,
+      "dist": 716,
+      "angle": 31.8,
+      "callout": "b-apps",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -2165.6,
+       504.5,
+       -168.0
+      ],
+      "way": -178.70489566686462,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -2229.6,
+       503.0,
+       -168.0
+      ],
+      "pros": 69,
+      "dist": 374,
+      "angle": 31.4,
+      "callout": "van",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -2138.4,
+       546.0,
+       -162.3
+      ],
+      "way": 89.97621712681348,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -2138.4,
+       618.0,
+       -150.8
+      ],
+      "pros": 5,
+      "dist": 521,
+      "angle": 31.4,
+      "callout": "van",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -2014.3,
+       490.1,
+       -164.6
+      ],
+      "way": -83.04898491492628,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -2000.8,
+       378.9,
+       -160.0
+      ],
+      "pros": 67,
+      "dist": 491,
+      "angle": 0.0,
+      "callout": "b-default",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -2070.8,
+       441.6,
+       -160.0
+      ],
+      "way": -97.364491416055,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -2083.1,
+       346.4,
+       -160.0
+      ],
+      "pros": 1,
+      "dist": 403,
+      "angle": -0.4,
+      "callout": "b-default",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -1646.9,
+       472.9,
+       -169.1
+      ],
+      "way": -19.768138856978254,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -1511.3,
+       424.2,
+       -167.0
+      ],
+      "pros": 5,
+      "dist": 975,
+      "angle": -7.4,
+      "callout": "b-arch",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -1813.8,
+       417.3,
+       -168.0
+      ],
+      "way": -93.68611964994683,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1817.9,
+       353.4,
+       -167.6
+      ],
+      "pros": 86,
+      "dist": 660,
+      "angle": -7.6,
+      "callout": "b-front",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -1296.9,
+       345.0,
+       -168.0
+      ],
+      "way": 120.26070979819883,
+      "first": 64.0,
+      "last": 128.0,
+      "shows": [
+       -1329.1,
+       400.3,
+       -168.0
+      ],
+      "pros": 42,
+      "dist": 1149,
+      "angle": -10.6,
+      "callout": "b-arch",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -1727.2,
+       167.4,
+       -167.6
+      ],
+      "way": 72.64926962447947,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -1703.3,
+       243.8,
+       -167.9
+      ],
+      "pros": 1,
+      "dist": 760,
+      "angle": -17.6,
+      "callout": "b-arch",
+      "key": "bot-10"
+     },
+     {
+      "pos": [
+       -1547.2,
+       144.2,
+       -168.2
+      ],
+      "way": 87.7865625866001,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -1543.2,
+       248.1,
+       -168.2
+      ],
+      "pros": 1,
+      "dist": 920,
+      "angle": -17.7,
+      "callout": "b-arch",
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       -1797.5,
+       182.3,
+       -165.7
+      ],
+      "way": 129.10896411728868,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1837.9,
+       232.0,
+       -162.7
+      ],
+      "pros": 27,
+      "dist": 625,
+      "angle": -18.1,
+      "callout": "b-default",
+      "key": "bot-12"
+     },
+     {
+      "pos": [
+       -2184.2,
+       89.1,
+       -160.0
+      ],
+      "way": 80.59398877661965,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -2172.5,
+       160.1,
+       -160.0
+      ],
+      "pros": 1,
+      "dist": 294,
+      "angle": -29.9,
+      "callout": "b-default",
+      "key": "bot-13"
+     },
+     {
+      "pos": [
+       -2092.1,
+       23.7,
+       -164.2
+      ],
+      "way": 76.44254919501958,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -2064.0,
+       140.3,
+       -160.0
+      ],
+      "pros": 11,
+      "dist": 404,
+      "angle": -30.1,
+      "callout": "b-default",
+      "key": "bot-14"
+     },
+     {
+      "pos": [
+       -1836.8,
+       718.5,
+       -48.0
+      ],
+      "way": 163.22200325608065,
+      "first": 192.0,
+      "last": 280.0,
+      "shows": [
+       -2020.7,
+       774.0,
+       -48.0
+      ],
+      "pros": 152,
+      "dist": 716,
+      "angle": 31.8,
+      "callout": "b-apps",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1249.0,
+       354.1,
+       -165.7
+      ],
+      "way": 120.26070979819883,
+      "first": 64.0,
+      "last": 136.0,
+      "shows": [
+       -1281.3,
+       409.4,
+       -168.0
+      ],
+      "pros": 42,
+      "dist": 1198,
+      "angle": -10.5,
+      "callout": "b-arch",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -2117.6,
+       505.6,
+       -168.0
+      ],
+      "way": -178.70489566686462,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -2229.6,
+       503.1,
+       -168.0
+      ],
+      "pros": 69,
+      "dist": 374,
+      "angle": 31.4,
+      "callout": "van",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1371.2,
+       329.4,
+       -168.0
+      ],
+      "way": 100.26070979819883,
+      "first": 64.0,
+      "last": 120.0,
+      "shows": [
+       -1382.6,
+       392.4,
+       -168.0
+      ],
+      "pros": 42,
+      "dist": 1095,
+      "angle": -10.5,
+      "callout": "b-arch",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1765.9,
+       414.2,
+       -165.8
+      ],
+      "way": -93.68611964994683,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -1769.0,
+       366.3,
+       -166.2
+      ],
+      "pros": 86,
+      "dist": 711,
+      "angle": -7.4,
+      "callout": "b-front",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -2269.8,
+       789.8,
+       -125.5
+      ],
+      "way": -30.17935656672904,
+      "first": 112.0,
+      "last": 176.0,
+      "shows": [
+       -2173.0,
+       733.5,
+       -128.0
+      ],
+      "pros": 41,
+      "dist": 598,
+      "angle": 41.0,
+      "callout": "van",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1767.2,
+       145.1,
+       -165.8
+      ],
+      "way": 129.10896411728868,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1837.9,
+       232.0,
+       -162.7
+      ],
+      "pros": 27,
+      "dist": 625,
+      "angle": -18.1,
+      "callout": "b-default",
+      "after": "bot-12",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1762.8,
+       462.1,
+       -165.8
+      ],
+      "way": -93.68611964994683,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -1769.0,
+       366.3,
+       -166.2
+      ],
+      "pros": 86,
+      "dist": 711,
+      "angle": -7.4,
+      "callout": "b-front",
+      "after": "bot-14",
+      "chance": 0.5,
+      "trade": "other"
+     }
+    ]
+   }
   },
   {
    "n": 12,
@@ -1315,10 +4405,339 @@
     -168
    ],
    "yaw": 71,
-   "status": "proposed",
+   "status": "approved",
    "notes": [
     "The market window is open in the game: bots behind it came into view from van (17). From here nearly all bots appear at one angle, 6 is the most"
-   ]
+   ],
+   "card": {
+    "start": [
+     -2049.2,
+     -580.7,
+     -168.0
+    ],
+    "yaw": 64.8,
+    "radius": 44,
+    "bots": [
+     {
+      "pos": [
+       -1950.6,
+       1.1,
+       -168.0
+      ],
+      "way": -66.26828413678993,
+      "first": 144.0,
+      "last": 224.0,
+      "shows": [
+       -1892.6,
+       -130.7,
+       -167.7
+      ],
+      "pros": 1,
+      "dist": 476,
+      "angle": 6.0,
+      "callout": "b-back",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -1960.6,
+       -78.2,
+       -166.0
+      ],
+      "way": -68.32951567125849,
+      "first": 128.0,
+      "last": 176.0,
+      "shows": [
+       -1913.4,
+       -197.2,
+       -166.0
+      ],
+      "pros": 8,
+      "dist": 407,
+      "angle": 5.7,
+      "callout": "b-back",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -1839.6,
+       228.6,
+       -162.2
+      ],
+      "way": -48.193617991969575,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -1781.0,
+       163.0,
+       -165.8
+      ],
+      "pros": 34,
+      "dist": 791,
+      "angle": 5.4,
+      "callout": "b-default",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1407.2,
+       467.7,
+       -168.0
+      ],
+      "way": 164.66475397014136,
+      "first": 136.0,
+      "last": 224.0,
+      "shows": [
+       -1538.4,
+       503.7,
+       -167.5
+      ],
+      "pros": 34,
+      "dist": 1199,
+      "angle": 0.0,
+      "callout": "b-arch",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1607.9,
+       59.9,
+       -168.1
+      ],
+      "way": 165.96075123951925,
+      "first": 120.0,
+      "last": 200.0,
+      "shows": [
+       -1724.3,
+       89.0,
+       -167.7
+      ],
+      "pros": 1,
+      "dist": 744,
+      "angle": -0.7,
+      "callout": "b-arch",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -1797.3,
+       -187.3,
+       -169.8
+      ],
+      "way": -170.47676266302102,
+      "first": 64.0,
+      "last": 120.0,
+      "shows": [
+       -1860.4,
+       -197.9,
+       -168.5
+      ],
+      "pros": 13,
+      "dist": 427,
+      "angle": -1.0,
+      "callout": "market-door",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -1871.6,
+       264.4,
+       -160.0
+      ],
+      "way": -48.193617991969575,
+      "first": 136.0,
+      "last": 224.0,
+      "shows": [
+       -1780.9,
+       163.0,
+       -165.7
+      ],
+      "pros": 34,
+      "dist": 791,
+      "angle": 5.4,
+      "callout": "b-default",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1819.8,
+       278.5,
+       -167.2
+      ],
+      "way": -48.193617991969575,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -1761.2,
+       212.9,
+       -165.8
+      ],
+      "pros": 34,
+      "dist": 844,
+      "angle": 5.3,
+      "callout": "b-arch",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1786.5,
+       -231.8,
+       -167.0
+      ],
+      "way": 169.52323733697898,
+      "first": 88.0,
+      "last": 136.0,
+      "shows": [
+       -1873.1,
+       -215.8,
+       -167.8
+      ],
+      "pros": 13,
+      "dist": 405,
+      "angle": -0.6,
+      "callout": "market-door",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1394.5,
+       514.0,
+       -165.5
+      ],
+      "way": -175.33524602985864,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -1538.0,
+       502.3,
+       -167.5
+      ],
+      "pros": 34,
+      "dist": 1198,
+      "angle": -0.1,
+      "callout": "b-arch",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1994.5,
+       -18.2,
+       -166.0
+      ],
+      "way": -66.26828413678993,
+      "first": 200.0,
+      "last": 248.0,
+      "shows": [
+       -1914.1,
+       -201.3,
+       -166.0
+      ],
+      "pros": 1,
+      "dist": 403,
+      "angle": 5.6,
+      "callout": "b-back",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1419.9,
+       421.4,
+       -168.0
+      ],
+      "way": 164.66475397014136,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -1558.8,
+       459.5,
+       -168.7
+      ],
+      "pros": 34,
+      "dist": 1150,
+      "angle": -0.0,
+      "callout": "b-arch",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1750.0,
+       -179.4,
+       -168.8
+      ],
+      "way": -170.47676266302102,
+      "first": 112.0,
+      "last": 168.0,
+      "shows": [
+       -1860.4,
+       -197.9,
+       -168.5
+      ],
+      "pros": 13,
+      "dist": 427,
+      "angle": -1.1,
+      "callout": "market-door",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1776.0,
+       474.2,
+       -165.8
+      ],
+      "way": -26.38247901116614,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1675.7,
+       424.4,
+       -170.1
+      ],
+      "pros": 18,
+      "dist": 1072,
+      "angle": 4.8,
+      "callout": "b-front",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1792.4,
+       396.4,
+       -165.8
+      ],
+      "way": -35.754903010556944,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -1714.5,
+       340.3,
+       -168.8
+      ],
+      "pros": 8,
+      "dist": 980,
+      "angle": 5.2,
+      "callout": "b-front",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "other"
+     }
+    ]
+   }
   },
   {
    "n": 13,
@@ -1333,10 +4752,415 @@
     -47
    ],
    "yaw": -31,
-   "status": "proposed",
+   "status": "approved",
    "notes": [
     "New. 93 pros, but a fight at close range"
-   ]
+   ],
+   "card": {
+    "start": [
+     -2060.0,
+     751.9,
+     -47.1
+    ],
+    "yaw": -43.0,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -1047.9,
+       586.1,
+       -80.0
+      ],
+      "way": 101.66997216551277,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -1064.1,
+       664.4,
+       -80.0
+      ],
+      "pros": 1,
+      "dist": 1000,
+      "angle": 38.0,
+      "callout": "apps",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -1148.0,
+       596.3,
+       -80.0
+      ],
+      "way": 105.6604576247073,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -1169.6,
+       673.3,
+       -80.0
+      ],
+      "pros": 7,
+      "dist": 894,
+      "angle": 38.0,
+      "callout": "apps",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -1099.4,
+       602.4,
+       -80.0
+      ],
+      "way": 118.41629694052858,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -1133.6,
+       665.7,
+       -80.0
+      ],
+      "pros": 744,
+      "dist": 930,
+      "angle": 37.7,
+      "callout": "apps",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1320.4,
+       187.2,
+       -167.6
+      ],
+      "way": 173.94668956237575,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -1471.5,
+       203.2,
+       -167.0
+      ],
+      "pros": 9,
+      "dist": 805,
+      "angle": 0.0,
+      "callout": "b-arch",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1246.3,
+       139.3,
+       -169.0
+      ],
+      "way": -170.25223131069026,
+      "first": 136.0,
+      "last": 184.0,
+      "shows": [
+       -1380.3,
+       116.3,
+       -162.7
+      ],
+      "pros": 55,
+      "dist": 931,
+      "angle": -0.1,
+      "callout": "b-arch",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -1417.8,
+       238.5,
+       -168.0
+      ],
+      "way": 178.6216790902173,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -1513.8,
+       240.8,
+       -167.0
+      ],
+      "pros": 1,
+      "dist": 748,
+      "angle": -0.1,
+      "callout": "b-arch",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -1733.9,
+       191.4,
+       -167.5
+      ],
+      "way": 8.878160374125883,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -1631.1,
+       207.5,
+       -170.0
+      ],
+      "pros": 1,
+      "dist": 693,
+      "angle": -8.8,
+      "callout": "b-arch",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -1830.4,
+       385.3,
+       -168.0
+      ],
+      "way": -13.020275357700598,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -1760.2,
+       369.0,
+       -166.1
+      ],
+      "pros": 5,
+      "dist": 486,
+      "angle": -8.9,
+      "callout": "b-front",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -1783.4,
+       266.3,
+       -165.7
+      ],
+      "way": -178.41748656704132,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -1903.3,
+       263.0,
+       -160.0
+      ],
+      "pros": 53,
+      "dist": 513,
+      "angle": -29.2,
+      "callout": "b-default",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -1908.3,
+       -144.0,
+       -166.1
+      ],
+      "way": -172.7018978452828,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1971.8,
+       -152.1,
+       -167.8
+      ],
+      "pros": 12,
+      "dist": 908,
+      "angle": -41.4,
+      "callout": "b-back",
+      "key": "bot-10"
+     },
+     {
+      "pos": [
+       -1911.3,
+       -43.7,
+       -165.8
+      ],
+      "way": -162.51957887871023,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -1980.0,
+       -65.3,
+       -166.0
+      ],
+      "pros": 3,
+      "dist": 821,
+      "angle": -41.4,
+      "callout": "b-back",
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       -1900.6,
+       -208.9,
+       -167.7
+      ],
+      "way": -174.6117282172054,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -1972.2,
+       -215.6,
+       -166.4
+      ],
+      "pros": 3,
+      "dist": 972,
+      "angle": -41.8,
+      "callout": "b-back",
+      "key": "bot-12"
+     },
+     {
+      "pos": [
+       -1118.8,
+       537.3,
+       -80.0
+      ],
+      "way": 98.41629694052858,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -1137.5,
+       664.0,
+       -80.0
+      ],
+      "pros": 744,
+      "dist": 927,
+      "angle": 37.6,
+      "callout": "apps",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1808.7,
+       313.6,
+       -168.0
+      ],
+      "way": -178.41748656704132,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -1960.7,
+       309.4,
+       -160.0
+      ],
+      "pros": 53,
+      "dist": 453,
+      "angle": -34.3,
+      "callout": "b-default",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1282.1,
+       206.2,
+       -168.0
+      ],
+      "way": -170.25223131069026,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       -1447.7,
+       177.8,
+       -167.0
+      ],
+      "pros": 55,
+      "dist": 839,
+      "angle": -0.2,
+      "callout": "b-arch",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1914.4,
+       -96.4,
+       -166.0
+      ],
+      "way": -172.7018978452828,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1977.9,
+       -104.5,
+       -165.7
+      ],
+      "pros": 12,
+      "dist": 860,
+      "angle": -41.5,
+      "callout": "b-back",
+      "after": "bot-10",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1315.3,
+       234.9,
+       -168.0
+      ],
+      "way": -166.05331043762425,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -1470.6,
+       196.4,
+       -167.0
+      ],
+      "pros": 9,
+      "dist": 810,
+      "angle": -0.3,
+      "callout": "b-arch",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1860.7,
+       -137.9,
+       -169.8
+      ],
+      "way": -172.7018978452828,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1971.8,
+       -152.1,
+       -167.8
+      ],
+      "pros": 12,
+      "dist": 908,
+      "angle": -41.4,
+      "callout": "b-back",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1866.8,
+       -90.3,
+       -167.6
+      ],
+      "way": -172.7018978452828,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1977.9,
+       -104.5,
+       -165.7
+      ],
+      "pros": 12,
+      "dist": 860,
+      "angle": -41.5,
+      "callout": "b-back",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "other"
+     }
+    ]
+   }
   },
   {
    "n": 14,
@@ -1351,14 +5175,301 @@
     -171
    ],
    "yaw": 170,
-   "status": "proposed",
+   "status": "approved",
    "planted": true,
    "notes": [
     "Person: from ticket towards CT spawn. The one towards the site is 1",
     "Thin wherever it stands: 5 bots"
    ],
    "search": 144,
-   "side": 65
+   "side": 65,
+   "card": {
+    "start": [
+     -741.3,
+     -2334.9,
+     -178.6
+    ],
+    "yaw": 173.9,
+    "radius": 44,
+    "bots": [
+     {
+      "pos": [
+       -988.8,
+       -2529.8,
+       -168.0
+      ],
+      "way": 102.96323181866205,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -1005.0,
+       -2459.7,
+       -168.0
+      ],
+      "pros": 36,
+      "dist": 292,
+      "angle": 31.4,
+      "callout": "ticket",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -1029.8,
+       -2559.3,
+       -168.0
+      ],
+      "way": 93.68915257520632,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -1035.5,
+       -2471.4,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 324,
+      "angle": 31.0,
+      "callout": "ticket",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -1648.3,
+       -2109.8,
+       -259.6
+      ],
+      "way": -76.92041355843766,
+      "first": 144.0,
+      "last": 192.0,
+      "shows": [
+       -1615.8,
+       -2250.1,
+       -252.7
+      ],
+      "pros": 24,
+      "dist": 879,
+      "angle": 0.6,
+      "callout": "ct",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1448.1,
+       -2169.0,
+       -242.8
+      ],
+      "way": -66.45238281502591,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -1406.5,
+       -2264.4,
+       -231.0
+      ],
+      "pros": 115,
+      "dist": 669,
+      "angle": 0.0,
+      "callout": "ct",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1058.2,
+       -2233.5,
+       -168.0
+      ],
+      "way": -100.47867175422738,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1069.8,
+       -2296.4,
+       -168.0
+      ],
+      "pros": 32,
+      "dist": 331,
+      "angle": -0.6,
+      "callout": "ticket",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -1467.3,
+       -2125.0,
+       -247.9
+      ],
+      "way": -66.45238281502591,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -1406.6,
+       -2264.3,
+       -231.0
+      ],
+      "pros": 115,
+      "dist": 669,
+      "angle": 0.0,
+      "callout": "ct",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1511.3,
+       -2144.2,
+       -251.2
+      ],
+      "way": -66.45238281502591,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -1460.1,
+       -2261.5,
+       -241.9
+      ],
+      "pros": 115,
+      "dist": 723,
+      "angle": 0.3,
+      "callout": "ct",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1601.5,
+       -2098.9,
+       -258.3
+      ],
+      "way": -76.92041355843766,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -1565.3,
+       -2254.8,
+       -250.6
+      ],
+      "pros": 24,
+      "dist": 828,
+      "angle": 0.5,
+      "callout": "ct",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1700.5,
+       -2097.3,
+       -262.5
+      ],
+      "way": -56.92041355843766,
+      "first": 184.0,
+      "last": 272.0,
+      "shows": [
+       -1600.1,
+       -2251.5,
+       -253.4
+      ],
+      "pros": 24,
+      "dist": 863,
+      "angle": 0.6,
+      "callout": "ct",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -978.0,
+       -2576.6,
+       -168.0
+      ],
+      "way": 102.96323181866205,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -1005.0,
+       -2459.6,
+       -168.0
+      ],
+      "pros": 36,
+      "dist": 292,
+      "angle": 31.4,
+      "callout": "ticket",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -925.3,
+       -2595.4,
+       -168.0
+      ],
+      "way": 113.68915257520632,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -989.5,
+       -2448.8,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 273,
+      "angle": 30.8,
+      "callout": "ticket",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1659.2,
+       -2063.0,
+       -262.6
+      ],
+      "way": -76.92041355843766,
+      "first": 192.0,
+      "last": 240.0,
+      "shows": [
+       -1615.7,
+       -2250.1,
+       -252.7
+      ],
+      "pros": 24,
+      "dist": 879,
+      "angle": 0.6,
+      "callout": "ct",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1565.4,
+       -2134.8,
+       -254.8
+      ],
+      "way": -73.64000076085262,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -1529.3,
+       -2257.6,
+       -247.8
+      ],
+      "pros": 1,
+      "dist": 792,
+      "angle": 0.5,
+      "callout": "ct",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     }
+    ]
+   }
   },
   {
    "n": 15,
@@ -1373,8 +5484,393 @@
     -168
    ],
    "yaw": -170,
-   "status": "proposed",
-   "planted": true
+   "status": "approved",
+   "planted": true,
+   "card": {
+    "start": [
+     90.2,
+     -1660.4,
+     -168.0
+    ],
+    "yaw": -153.7,
+    "radius": 72,
+    "bots": [
+     {
+      "pos": [
+       16.1,
+       -1959.9,
+       -168.0
+      ],
+      "way": 163.12476286326057,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -106.4,
+       -1922.8,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 328,
+      "angle": 26.9,
+      "callout": "under-palace",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -7.7,
+       -2049.0,
+       -168.0
+      ],
+      "way": 154.7236544437232,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -152.4,
+       -1980.7,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 402,
+      "angle": 26.6,
+      "callout": "default",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -989.5,
+       -2573.0,
+       -168.0
+      ],
+      "way": 100.35061742778305,
+      "first": 96.0,
+      "last": 152.0,
+      "shows": [
+       -1006.8,
+       -2478.6,
+       -168.0
+      ],
+      "pros": 41,
+      "dist": 1369,
+      "angle": 10.4,
+      "callout": "ticket",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1026.4,
+       -2330.8,
+       -168.0
+      ],
+      "way": -5.572641585300403,
+      "first": 128.0,
+      "last": 176.0,
+      "shows": [
+       -899.0,
+       -2343.2,
+       -168.0
+      ],
+      "pros": 94,
+      "dist": 1202,
+      "angle": 8.3,
+      "callout": "ticket",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -399.5,
+       -2172.7,
+       -177.8
+      ],
+      "way": 96.98673108021427,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       -419.9,
+       -2006.0,
+       -180.0
+      ],
+      "pros": 29,
+      "dist": 616,
+      "angle": 7.8,
+      "callout": "site",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -739.4,
+       -2140.6,
+       -180.0
+      ],
+      "way": 102.35239697922054,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -753.1,
+       -2078.1,
+       -180.0
+      ],
+      "pros": 36,
+      "dist": 941,
+      "angle": 0.0,
+      "callout": "firebox",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -762.2,
+       -1578.7,
+       -168.0
+      ],
+      "way": -86.57147048242953,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -757.9,
+       -1650.6,
+       -170.7
+      ],
+      "pros": 45,
+      "dist": 848,
+      "angle": -27.0,
+      "callout": "site",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -614.9,
+       -1586.5,
+       -168.0
+      ],
+      "way": -71.49670639969601,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -594.6,
+       -1647.2,
+       -170.4
+      ],
+      "pros": 23,
+      "dist": 685,
+      "angle": -27.4,
+      "callout": "stairs",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -350.9,
+       -1505.4,
+       -164.2
+      ],
+      "way": -104.8018865405812,
+      "first": 64.0,
+      "last": 96.0,
+      "shows": [
+       -367.2,
+       -1567.2,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 467,
+      "angle": -37.8,
+      "callout": "sandwich",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -274.8,
+       -1521.7,
+       -165.5
+      ],
+      "way": -87.08108119548294,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -271.5,
+       -1585.6,
+       -168.0
+      ],
+      "pros": 6,
+      "dist": 369,
+      "angle": -38.0,
+      "callout": "sandwich",
+      "key": "bot-10"
+     },
+     {
+      "pos": [
+       -512.2,
+       -1458.7,
+       -62.3
+      ],
+      "way": -84.1795800029716,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -507.3,
+       -1506.4,
+       -40.0
+      ],
+      "pros": 54,
+      "dist": 617,
+      "angle": -40.8,
+      "callout": "stairs",
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       -1074.2,
+       -2326.1,
+       -168.0
+      ],
+      "way": -5.572641585300403,
+      "first": 176.0,
+      "last": 224.0,
+      "shows": [
+       -899.0,
+       -2343.2,
+       -168.0
+      ],
+      "pros": 94,
+      "dist": 1202,
+      "angle": 8.3,
+      "callout": "ticket",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1121.9,
+       -2321.5,
+       -170.3
+      ],
+      "way": -25.572641585300403,
+      "first": 168.0,
+      "last": 200.0,
+      "shows": [
+       -970.4,
+       -2394.0,
+       -168.0
+      ],
+      "pros": 94,
+      "dist": 1290,
+      "angle": 8.4,
+      "callout": "ticket",
+      "after": "bot-11",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -714.3,
+       -1575.8,
+       -168.0
+      ],
+      "way": -86.57147048242953,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -710.0,
+       -1647.7,
+       -170.4
+      ],
+      "pros": 45,
+      "dist": 800,
+      "angle": -27.2,
+      "callout": "site",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -660.4,
+       -1601.7,
+       -168.0
+      ],
+      "way": -71.49670639969601,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -645.2,
+       -1647.3,
+       -170.4
+      ],
+      "pros": 23,
+      "dist": 736,
+      "angle": -27.3,
+      "callout": "site",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -781.2,
+       -2174.3,
+       -180.0
+      ],
+      "way": 82.35239697922054,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -769.4,
+       -2087.1,
+       -180.0
+      ],
+      "pros": 36,
+      "dist": 960,
+      "angle": 0.1,
+      "callout": "firebox",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -765.1,
+       -1530.8,
+       -168.0
+      ],
+      "way": -86.57147048242953,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -757.9,
+       -1650.6,
+       -170.7
+      ],
+      "pros": 45,
+      "dist": 848,
+      "angle": -27.0,
+      "callout": "site",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -569.4,
+       -1571.3,
+       -168.0
+      ],
+      "way": -91.49670639969601,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -571.5,
+       -1651.2,
+       -170.8
+      ],
+      "pros": 23,
+      "dist": 662,
+      "angle": -27.1,
+      "callout": "stairs",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 16,
@@ -1389,8 +5885,413 @@
     -40
    ],
    "yaw": 125,
-   "status": "proposed",
-   "planted": true
+   "status": "approved",
+   "planted": true,
+   "card": {
+    "start": [
+     68.9,
+     -2154.5,
+     -40.0
+    ],
+    "yaw": 144.4,
+    "radius": 56,
+    "bots": [
+     {
+      "pos": [
+       -435.6,
+       -2022.2,
+       -180.0
+      ],
+      "way": -94.9411930445913,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -442.5,
+       -2101.9,
+       -180.0
+      ],
+      "pros": 25,
+      "dist": 514,
+      "angle": 29.7,
+      "callout": "default",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -338.5,
+       -2039.1,
+       -176.3
+      ],
+      "way": 87.4948029456038,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -336.4,
+       -1991.1,
+       -174.0
+      ],
+      "pros": 1,
+      "dist": 437,
+      "angle": 13.6,
+      "callout": "default",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -62.2,
+       -1966.5,
+       -168.0
+      ],
+      "way": -178.01293660940644,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -222.1,
+       -1972.1,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 343,
+      "angle": 3.5,
+      "callout": "default",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -980.1,
+       -1523.7,
+       -166.3
+      ],
+      "way": 29.377670610173254,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -938.3,
+       -1500.2,
+       -168.0
+      ],
+      "pros": 29,
+      "dist": 1201,
+      "angle": 2.6,
+      "callout": "jungle",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1220.6,
+       -1159.7,
+       -168.0
+      ],
+      "way": -89.97364922701699,
+      "first": 72.0,
+      "last": 152.0,
+      "shows": [
+       -1220.5,
+       -1231.7,
+       -168.0
+      ],
+      "pros": 72,
+      "dist": 1586,
+      "angle": 0.0,
+      "callout": "jungle",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -779.4,
+       -1343.9,
+       -168.0
+      ],
+      "way": -146.75897022889248,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -839.7,
+       -1383.3,
+       -168.0
+      ],
+      "pros": 50,
+      "dist": 1192,
+      "angle": -4.7,
+      "callout": "jungle",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -567.9,
+       -1534.8,
+       -168.0
+      ],
+      "way": -99.94570253436562,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -579.0,
+       -1597.8,
+       -168.0
+      ],
+      "pros": 14,
+      "dist": 854,
+      "angle": -5.1,
+      "callout": "stairs",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -63.7,
+       -1856.8,
+       -168.0
+      ],
+      "way": -171.66063227652342,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       -229.9,
+       -1881.2,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 405,
+      "angle": -6.8,
+      "callout": "site",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -36.4,
+       -1715.3,
+       -168.0
+      ],
+      "way": -166.15342916806773,
+      "first": 184.0,
+      "last": 272.0,
+      "shows": [
+       -215.0,
+       -1759.4,
+       -168.0
+      ],
+      "pros": 3,
+      "dist": 487,
+      "angle": -18.7,
+      "callout": "site",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -58.8,
+       -1761.1,
+       -168.0
+      ],
+      "way": 172.84793297854156,
+      "first": 160.0,
+      "last": 248.0,
+      "shows": [
+       -217.6,
+       -1741.2,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 503,
+      "angle": -19.7,
+      "callout": "site",
+      "key": "bot-10"
+     },
+     {
+      "pos": [
+       -13.0,
+       -1616.7,
+       -168.3
+      ],
+      "way": 179.63827700694748,
+      "first": 192.0,
+      "last": 280.0,
+      "shows": [
+       -205.0,
+       -1615.4,
+       -168.0
+      ],
+      "pros": 1,
+      "dist": 605,
+      "angle": -27.5,
+      "callout": "tetris",
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       151.9,
+       -1422.4,
+       -176.0
+      ],
+      "way": -177.7671251190542,
+      "first": 144.0,
+      "last": 176.0,
+      "shows": [
+       8.0,
+       -1428.0,
+       -170.5
+      ],
+      "pros": 6,
+      "dist": 729,
+      "angle": -49.6,
+      "callout": "tetris",
+      "key": "bot-12"
+     },
+     {
+      "pos": [
+       -1220.6,
+       -1111.7,
+       -168.0
+      ],
+      "way": -89.97364922701699,
+      "first": 120.0,
+      "last": 200.0,
+      "shows": [
+       -1220.6,
+       -1231.7,
+       -168.0
+      ],
+      "pros": 72,
+      "dist": 1586,
+      "angle": 0.0,
+      "callout": "jungle",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1172.6,
+       -1135.7,
+       -168.0
+      ],
+      "way": -109.97364922701699,
+      "first": 112.0,
+      "last": 176.0,
+      "shows": [
+       -1210.9,
+       -1240.9,
+       -168.0
+      ],
+      "pros": 72,
+      "dist": 1572,
+      "angle": 0.1,
+      "callout": "jungle",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1024.6,
+       -1493.6,
+       -164.7
+      ],
+      "way": 29.377670610173254,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -982.7,
+       -1470.1,
+       -166.8
+      ],
+      "pros": 29,
+      "dist": 1255,
+      "angle": 2.5,
+      "callout": "jungle",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -808.5,
+       -1306.6,
+       -168.0
+      ],
+      "way": -126.75897022889248,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -856.4,
+       -1370.7,
+       -168.0
+      ],
+      "pros": 50,
+      "dist": 1213,
+      "angle": -4.7,
+      "callout": "jungle",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       129.8,
+       -1471.3,
+       -176.0
+      ],
+      "way": 162.23287488094581,
+      "first": 136.0,
+      "last": 168.0,
+      "shows": [
+       0.3,
+       -1429.8,
+       -169.7
+      ],
+      "pros": 6,
+      "dist": 728,
+      "angle": -49.0,
+      "callout": "tetris",
+      "after": "bot-12",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -733.0,
+       -1370.9,
+       -168.0
+      ],
+      "way": -146.75897022889248,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -799.9,
+       -1414.7,
+       -168.0
+      ],
+      "pros": 50,
+      "dist": 1141,
+      "angle": -4.8,
+      "callout": "jungle",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -386.5,
+       -2037.0,
+       -180.0
+      ],
+      "way": 87.4948029456038,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -383.3,
+       -1965.1,
+       -177.0
+      ],
+      "pros": 1,
+      "dist": 490,
+      "angle": 12.9,
+      "callout": "site",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 17,
@@ -1405,8 +6306,393 @@
     -168
    ],
    "yaw": -76,
-   "status": "proposed",
-   "planted": true
+   "status": "approved",
+   "planted": true,
+   "card": {
+    "start": [
+     -2325.2,
+     417.1,
+     -168.0
+    ],
+    "yaw": -61.7,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -1715.6,
+       -96.5,
+       -169.7
+      ],
+      "way": -129.39580276396512,
+      "first": 120.0,
+      "last": 168.0,
+      "shows": [
+       -1791.8,
+       -189.2,
+       -169.7
+      ],
+      "pros": 1,
+      "dist": 808,
+      "angle": 13.0,
+      "callout": "market-door",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -1850.8,
+       4.6,
+       -168.0
+      ],
+      "way": 177.30677306000018,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -1970.6,
+       10.3,
+       -167.6
+      ],
+      "pros": 6,
+      "dist": 540,
+      "angle": 12.8,
+      "callout": "b-back",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -1813.4,
+       -31.8,
+       -165.8
+      ],
+      "way": -125.72437036636249,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -1869.5,
+       -109.7,
+       -168.4
+      ],
+      "pros": 8,
+      "dist": 697,
+      "angle": 12.6,
+      "callout": "b-back",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1642.4,
+       -666.3,
+       -168.0
+      ],
+      "way": 165.79600244121525,
+      "first": 64.0,
+      "last": 96.0,
+      "shows": [
+       -1704.4,
+       -650.6,
+       -168.0
+      ],
+      "pros": 64,
+      "dist": 1235,
+      "angle": 1.9,
+      "callout": "kitchen",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1898.8,
+       -454.0,
+       -168.0
+      ],
+      "way": 87.35542325661311,
+      "first": 96.0,
+      "last": 144.0,
+      "shows": [
+       -1894.3,
+       -358.1,
+       -168.0
+      ],
+      "pros": 3,
+      "dist": 887,
+      "angle": 0.8,
+      "callout": "market-window",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -2149.1,
+       -40.6,
+       -165.8
+      ],
+      "way": 58.582549291887574,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -2111.6,
+       20.8,
+       -164.9
+      ],
+      "pros": 13,
+      "dist": 450,
+      "angle": 0.0,
+      "callout": "b-back",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -2184.9,
+       -3.3,
+       -168.0
+      ],
+      "way": 172.17893201495656,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -2248.3,
+       5.5,
+       -168.0
+      ],
+      "pros": 5,
+      "dist": 419,
+      "angle": -17.7,
+      "callout": "b-back",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -2068.4,
+       -223.3,
+       -167.1
+      ],
+      "way": -171.48134914689336,
+      "first": 136.0,
+      "last": 168.0,
+      "shows": [
+       -2202.9,
+       -243.5,
+       -163.4
+      ],
+      "pros": 1,
+      "dist": 672,
+      "angle": -17.8,
+      "callout": "b-back",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -2088.1,
+       -176.4,
+       -168.4
+      ],
+      "way": -179.12378352078306,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       -2216.0,
+       -178.4,
+       -168.6
+      ],
+      "pros": 5,
+      "dist": 605,
+      "angle": -17.9,
+      "callout": "b-back",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -2215.4,
+       -515.6,
+       -168.0
+      ],
+      "way": 159.9619567836616,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -2283.1,
+       -490.9,
+       -168.0
+      ],
+      "pros": 54,
+      "dist": 909,
+      "angle": -25.6,
+      "callout": "market",
+      "key": "bot-10"
+     },
+     {
+      "pos": [
+       -2204.3,
+       -618.0,
+       -168.0
+      ],
+      "way": -179.74709417426973,
+      "first": 72.0,
+      "last": 136.0,
+      "shows": [
+       -2276.3,
+       -618.3,
+       -168.0
+      ],
+      "pros": 24,
+      "dist": 1037,
+      "angle": -25.6,
+      "callout": "market",
+      "key": "bot-11"
+     },
+     {
+      "pos": [
+       -1595.9,
+       -678.1,
+       -168.0
+      ],
+      "way": 165.79600244121525,
+      "first": 112.0,
+      "last": 144.0,
+      "shows": [
+       -1704.4,
+       -650.6,
+       -168.0
+      ],
+      "pros": 64,
+      "dist": 1235,
+      "angle": 1.9,
+      "callout": "kitchen",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1822.4,
+       -633.1,
+       -168.0
+      ],
+      "way": -7.5856059844523145,
+      "first": 88.0,
+      "last": 120.0,
+      "shows": [
+       -1735.1,
+       -644.7,
+       -168.0
+      ],
+      "pros": 28,
+      "dist": 1215,
+      "angle": 0.8,
+      "callout": "kitchen",
+      "after": "bot-10",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -2204.5,
+       -570.0,
+       -168.0
+      ],
+      "way": -179.74709417426973,
+      "first": 72.0,
+      "last": 128.0,
+      "shows": [
+       -2276.5,
+       -570.3,
+       -168.0
+      ],
+      "pros": 24,
+      "dist": 989,
+      "angle": -25.5,
+      "callout": "market",
+      "after": "bot-11",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -2201.8,
+       -473.3,
+       -168.0
+      ],
+      "way": 179.9619567836616,
+      "first": 80.0,
+      "last": 160.0,
+      "shows": [
+       -2281.8,
+       -473.3,
+       -168.0
+      ],
+      "pros": 54,
+      "dist": 891,
+      "angle": -25.5,
+      "callout": "market",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1774.4,
+       -59.8,
+       -168.0
+      ],
+      "way": -125.72437036636249,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -1835.2,
+       -144.3,
+       -170.3
+      ],
+      "pros": 8,
+      "dist": 745,
+      "angle": 12.8,
+      "callout": "market-door",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -2170.3,
+       -532.0,
+       -168.0
+      ],
+      "way": 159.9619567836616,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -2283.0,
+       -490.9,
+       -168.0
+      ],
+      "pros": 54,
+      "dist": 909,
+      "angle": -25.6,
+      "callout": "market",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -2106.4,
+       -131.9,
+       -166.0
+      ],
+      "way": -171.48134914689336,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -2217.1,
+       -148.5,
+       -168.5
+      ],
+      "pros": 1,
+      "dist": 576,
+      "angle": -17.5,
+      "callout": "b-back",
+      "after": "bot-7",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 18,
@@ -1421,12 +6707,313 @@
     -48
    ],
    "yaw": -110,
-   "status": "proposed",
+   "status": "approved",
    "planted": true,
    "notes": [
     "Most pros there looked back into apartments (-19). That is no hold of the site, so the view is turned to it",
     "Person: that is good"
-   ]
+   ],
+   "card": {
+    "start": [
+     -1623.1,
+     827.7,
+     -48.0
+    ],
+    "yaw": -133.4,
+    "radius": 96,
+    "bots": [
+     {
+      "pos": [
+       -1443.2,
+       142.8,
+       -167.0
+      ],
+      "way": -175.42109830218988,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -1586.7,
+       131.3,
+       -168.0
+      ],
+      "pros": 17,
+      "dist": 697,
+      "angle": 46.4,
+      "callout": "b-arch",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -1444.7,
+       199.5,
+       -167.0
+      ],
+      "way": -164.0633565446835,
+      "first": 168.0,
+      "last": 256.0,
+      "shows": [
+       -1606.2,
+       153.3,
+       -168.5
+      ],
+      "pros": 1,
+      "dist": 675,
+      "angle": 44.8,
+      "callout": "b-arch",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -1961.0,
+       -152.3,
+       -167.9
+      ],
+      "way": -5.0852598024579265,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1849.5,
+       -162.2,
+       -170.2
+      ],
+      "pros": 6,
+      "dist": 1016,
+      "angle": 30.5,
+      "callout": "market-door",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1981.5,
+       -220.7,
+       -165.5
+      ],
+      "way": 6.699503146024483,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -1862.3,
+       -206.7,
+       -168.4
+      ],
+      "pros": 1,
+      "dist": 1062,
+      "angle": 30.4,
+      "callout": "market-door",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1912.9,
+       -4.0,
+       -167.7
+      ],
+      "way": 14.417461604323279,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -1812.1,
+       21.9,
+       -168.0
+      ],
+      "pros": 8,
+      "dist": 828,
+      "angle": 30.2,
+      "callout": "b-back",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -2319.4,
+       13.7,
+       -168.0
+      ],
+      "way": 103.03335162870115,
+      "first": 64.0,
+      "last": 112.0,
+      "shows": [
+       -2333.9,
+       76.1,
+       -168.0
+      ],
+      "pros": 33,
+      "dist": 1035,
+      "angle": 0.0,
+      "callout": "b-back",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -2106.3,
+       219.3,
+       -160.0
+      ],
+      "way": -165.4876031979434,
+      "first": 128.0,
+      "last": 160.0,
+      "shows": [
+       -2230.3,
+       187.2,
+       -160.0
+      ],
+      "pros": 1,
+      "dist": 883,
+      "angle": -0.1,
+      "callout": "b-back",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -2398.4,
+       163.4,
+       -166.4
+      ],
+      "way": -53.89982519154708,
+      "first": 72.0,
+      "last": 104.0,
+      "shows": [
+       -2356.0,
+       105.2,
+       -168.0
+      ],
+      "pros": 8,
+      "dist": 1029,
+      "angle": -2.0,
+      "callout": "b-back",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -1960.6,
+       630.6,
+       -44.0
+      ],
+      "way": 120.51072710596122,
+      "first": 56.0,
+      "last": 144.0,
+      "shows": [
+       -1989.0,
+       678.8,
+       -45.8
+      ],
+      "pros": 1,
+      "dist": 395,
+      "angle": -24.5,
+      "callout": "b-apps",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -2272.6,
+       24.5,
+       -168.0
+      ],
+      "way": 103.03335162870115,
+      "first": 96.0,
+      "last": 128.0,
+      "shows": [
+       -2294.3,
+       118.1,
+       -168.0
+      ],
+      "pros": 33,
+      "dist": 977,
+      "angle": -0.0,
+      "callout": "b-back",
+      "after": "bot-6",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -2360.8,
+       -20.5,
+       -156.9
+      ],
+      "way": 83.03335162870115,
+      "first": 80.0,
+      "last": 144.0,
+      "shows": [
+       -2351.0,
+       58.9,
+       -161.2
+      ],
+      "pros": 33,
+      "dist": 1059,
+      "angle": -0.0,
+      "callout": "b-back",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1959.4,
+       -16.0,
+       -165.8
+      ],
+      "way": 14.417461604323279,
+      "first": 152.0,
+      "last": 240.0,
+      "shows": [
+       -1812.2,
+       21.9,
+       -168.0
+      ],
+      "pros": 8,
+      "dist": 828,
+      "angle": 30.2,
+      "callout": "b-back",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -1924.2,
+       -56.5,
+       -166.0
+      ],
+      "way": 14.417461604323279,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       -1823.5,
+       -30.6,
+       -165.7
+      ],
+      "pros": 8,
+      "dist": 881,
+      "angle": 30.3,
+      "callout": "b-back",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -1956.7,
+       -104.5,
+       -166.0
+      ],
+      "way": -5.0852598024579265,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -1837.2,
+       -115.1,
+       -168.8
+      ],
+      "pros": 6,
+      "dist": 967,
+      "angle": 30.6,
+      "callout": "market-door",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 19,
@@ -1441,13 +7028,314 @@
     -152
    ],
    "yaw": -122,
-   "status": "proposed",
+   "status": "approved",
    "side": 65,
    "exact": [
     224,
     -346,
     -168
-   ]
+   ],
+   "card": {
+    "start": [
+     224.0,
+     -346.0,
+     -167.0
+    ],
+    "yaw": -170.5,
+    "radius": 56,
+    "bots": [
+     {
+      "pos": [
+       -363.0,
+       -597.5,
+       -271.9
+      ],
+      "way": -93.79389615743206,
+      "first": 136.0,
+      "last": 192.0,
+      "shows": [
+       -372.0,
+       -733.2,
+       -269.9
+      ],
+      "pros": 1,
+      "dist": 711,
+      "angle": 23.5,
+      "callout": "mid",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -215.8,
+       -540.6,
+       -237.5
+      ],
+      "way": -77.5688358961915,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -198.6,
+       -618.7,
+       -240.0
+      ],
+      "pros": 1,
+      "dist": 503,
+      "angle": 23.3,
+      "callout": "mid",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       -265.0,
+       -562.8,
+       -250.3
+      ],
+      "way": -3.7353958878300944,
+      "first": 136.0,
+      "last": 224.0,
+      "shows": [
+       -129.3,
+       -571.6,
+       -219.1
+      ],
+      "pros": 57,
+      "dist": 419,
+      "angle": 23.1,
+      "callout": "mid",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       -1162.2,
+       -782.0,
+       -168.0
+      ],
+      "way": 93.80550603266016,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -1166.5,
+       -718.1,
+       -168.0
+      ],
+      "pros": 993,
+      "dist": 1439,
+      "angle": 5.5,
+      "callout": "window",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       -1211.2,
+       -528.9,
+       -168.0
+      ],
+      "way": -87.15612979892818,
+      "first": 56.0,
+      "last": 144.0,
+      "shows": [
+       -1208.4,
+       -584.9,
+       -168.0
+      ],
+      "pros": 215,
+      "dist": 1452,
+      "angle": 0.0,
+      "callout": "window",
+      "key": "bot-5"
+     },
+     {
+      "pos": [
+       -1121.0,
+       -488.7,
+       -168.0
+      ],
+      "way": -93.01347731701924,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       -1125.2,
+       -568.6,
+       -168.0
+      ],
+      "pros": 26,
+      "dist": 1367,
+      "angle": -0.1,
+      "callout": "ladder",
+      "key": "bot-6"
+     },
+     {
+      "pos": [
+       -810.2,
+       -269.1,
+       -160.0
+      ],
+      "way": -103.87225691487517,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -825.6,
+       -331.3,
+       -167.1
+      ],
+      "pros": 1,
+      "dist": 1050,
+      "angle": -10.3,
+      "callout": "cat",
+      "key": "bot-7"
+     },
+     {
+      "pos": [
+       -711.0,
+       -271.2,
+       -160.0
+      ],
+      "way": -69.5090670954457,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -688.6,
+       -331.1,
+       -160.0
+      ],
+      "pros": 213,
+      "dist": 913,
+      "angle": -10.4,
+      "callout": "cat",
+      "key": "bot-8"
+     },
+     {
+      "pos": [
+       -866.4,
+       -264.1,
+       -167.3
+      ],
+      "way": -90.38182397082522,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -866.8,
+       -328.1,
+       -165.8
+      ],
+      "pros": 176,
+      "dist": 1091,
+      "angle": -10.4,
+      "callout": "cat",
+      "key": "bot-9"
+     },
+     {
+      "pos": [
+       -1159.0,
+       -829.9,
+       -168.0
+      ],
+      "way": 93.80550603266016,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -1166.4,
+       -718.1,
+       -168.0
+      ],
+      "pros": 993,
+      "dist": 1439,
+      "angle": 5.5,
+      "callout": "window",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -756.0,
+       -288.0,
+       -160.0
+      ],
+      "way": -69.5090670954457,
+      "first": 48.0,
+      "last": 136.0,
+      "shows": [
+       -739.2,
+       -333.0,
+       -163.6
+      ],
+      "pros": 213,
+      "dist": 963,
+      "angle": -10.3,
+      "callout": "cat",
+      "after": "bot-5",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -727.8,
+       -226.2,
+       -160.0
+      ],
+      "way": -69.5090670954457,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -688.6,
+       -331.2,
+       -160.0
+      ],
+      "pros": 213,
+      "dist": 913,
+      "angle": -10.4,
+      "callout": "cat",
+      "after": "bot-8",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -312.9,
+       -559.7,
+       -261.4
+      ],
+      "way": -3.7353958878300944,
+      "first": 184.0,
+      "last": 240.0,
+      "shows": [
+       -129.3,
+       -571.7,
+       -224.0
+      ],
+      "pros": 57,
+      "dist": 419,
+      "angle": 23.1,
+      "callout": "mid",
+      "after": "bot-9",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -410.9,
+       -594.3,
+       -275.0
+      ],
+      "way": -73.79389615743206,
+      "first": 144.0,
+      "last": 200.0,
+      "shows": [
+       -370.7,
+       -732.6,
+       -270.1
+      ],
+      "pros": 1,
+      "dist": 709,
+      "angle": 23.5,
+      "callout": "mid",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   },
   {
    "n": 20,
@@ -1462,12 +7350,235 @@
     -263
    ],
    "yaw": -144,
-   "status": "proposed",
+   "status": "approved",
    "search": 144,
    "side": 65,
    "notes": [
     "Thin wherever it stands: 4 bots"
-   ]
+   ],
+   "card": {
+    "start": [
+     663.4,
+     -1655.0,
+     -259.1
+    ],
+    "yaw": 171.8,
+    "radius": 44,
+    "bots": [
+     {
+      "pos": [
+       124.3,
+       -1642.7,
+       -168.0
+      ],
+      "way": 65.5754687436746,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       150.8,
+       -1584.4,
+       -172.8
+      ],
+      "pros": 133,
+      "dist": 517,
+      "angle": 0.4,
+      "callout": "ramp",
+      "key": "bot-1"
+     },
+     {
+      "pos": [
+       -36.0,
+       -1649.5,
+       -168.0
+      ],
+      "way": 69.84313003935569,
+      "first": 96.0,
+      "last": 184.0,
+      "shows": [
+       -2.9,
+       -1559.4,
+       -169.4
+      ],
+      "pros": 162,
+      "dist": 673,
+      "angle": 0.0,
+      "callout": "tetris",
+      "key": "bot-2"
+     },
+     {
+      "pos": [
+       73.0,
+       -1647.7,
+       -168.0
+      ],
+      "way": 84.87803273418501,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       80.2,
+       -1568.0,
+       -174.4
+      ],
+      "pros": 1,
+      "dist": 590,
+      "angle": -0.3,
+      "callout": "ramp",
+      "key": "bot-3"
+     },
+     {
+      "pos": [
+       455.4,
+       -1456.3,
+       -176.0
+      ],
+      "way": -150.81072889265727,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       378.6,
+       -1499.2,
+       -176.0
+      ],
+      "pros": 1,
+      "dist": 325,
+      "angle": -20.5,
+      "callout": "ramp",
+      "key": "bot-4"
+     },
+     {
+      "pos": [
+       9.1,
+       -1666.0,
+       -168.0
+      ],
+      "way": 69.84313003935569,
+      "first": 104.0,
+      "last": 192.0,
+      "shows": [
+       44.9,
+       -1568.4,
+       -174.1
+      ],
+      "pros": 162,
+      "dist": 625,
+      "angle": 0.2,
+      "callout": "ramp",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       168.0,
+       -1662.5,
+       -168.0
+      ],
+      "way": 85.5754687436746,
+      "first": 80.0,
+      "last": 168.0,
+      "shows": [
+       174.2,
+       -1582.8,
+       -173.0
+      ],
+      "pros": 133,
+      "dist": 495,
+      "angle": -0.2,
+      "callout": "ramp",
+      "after": "bot-1",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       68.7,
+       -1695.5,
+       -168.0
+      ],
+      "way": 84.87803273418501,
+      "first": 128.0,
+      "last": 216.0,
+      "shows": [
+       80.1,
+       -1568.0,
+       -174.4
+      ],
+      "pros": 1,
+      "dist": 590,
+      "angle": -0.3,
+      "callout": "ramp",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       -89.3,
+       -1655.5,
+       -168.0
+      ],
+      "way": 69.84313003935569,
+      "first": 112.0,
+      "last": 200.0,
+      "shows": [
+       -50.7,
+       -1550.3,
+       -168.0
+      ],
+      "pros": 162,
+      "dist": 722,
+      "angle": -0.1,
+      "callout": "tetris",
+      "after": "bot-4",
+      "chance": 0.5,
+      "trade": "other"
+     },
+     {
+      "pos": [
+       -52.5,
+       -1694.6,
+       -168.0
+      ],
+      "way": 69.84313003935569,
+      "first": 144.0,
+      "last": 232.0,
+      "shows": [
+       -2.9,
+       -1559.4,
+       -169.4
+      ],
+      "pros": 162,
+      "dist": 673,
+      "angle": 0.0,
+      "callout": "tetris",
+      "after": "bot-2",
+      "chance": 0.5,
+      "trade": "beside"
+     },
+     {
+      "pos": [
+       116.5,
+       -1699.8,
+       -168.0
+      ],
+      "way": 84.87803273418501,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       127.2,
+       -1580.3,
+       -173.2
+      ],
+      "pros": 1,
+      "dist": 541,
+      "angle": 0.3,
+      "callout": "ramp",
+      "after": "bot-3",
+      "chance": 0.5,
+      "trade": "beside"
+     }
+    ]
+   }
   }
  ],
  "byHand": {}
