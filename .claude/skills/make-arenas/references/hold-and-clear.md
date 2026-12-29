@@ -25,15 +25,29 @@ The player stays in a small area, and bots swing out at them. In Re-peek the que
 ```
 python holds.py de_mirage found     # where pros hold, the most used places first
 python holds.py de_mirage map       # numbered pictures of holds/de_mirage.json
+python holds.py de_mirage card 2 7  # the area, every bot with its swing, and where in the view each one appears
 ```
 
 1. Read `found` before the old list. On Mirage the old list lacked the most used CT position of the map (Firebox, 133 pros) and the CT inside apartments, because somebody had written the list from memory.
 2. Take a place when players have a name for it, about 40 pros use it (10 after a plant, there is less data), and most look the same way. Where the views differ a lot, it is a place to pass through and not a hold.
 3. Write it into `holds/<map>.json`: `n`, `id`, `short`, `name`, `part` (one picture each), `team`, `at`, `yaw`, `planted`, `status`, `notes`. Numbers never change. Keep the ID of an arena that exists, so that its results stay.
-4. Look at each picture. The cone is the view of the player, the red dots are where enemies fought from. Doubt a hold when the dots are not in the cone. After a plant, most pros in apartments looked away from the site, and most enemies of ticket came from behind.
+4. Look at each picture. The cone is the view of the player, the red dots are where enemies fought from. Doubt a hold when the dots are not in the cone. After a plant, most pros in apartments looked away from the site, and most enemies of ticket came from behind. A person split that one: from ticket toward the site, and from ticket toward CT spawn.
+5. **Nobody comes from behind, from too far, or from a place that is not part of the hold.** A person said this about Jungle, where a line went through connector to mid. The match data is full of such lines. Name the areas that do not belong in `not`.
+
+| Field for the card | Meaning |
+|---|---|
+| `not` | Names of areas that are not part of this hold |
+| `without` | Places `[x, y]` where no bot may appear, within 60 units |
+| `yaw`, `side` | The middle of the hold, and how many degrees beside it count, normally 55. Turn `yaw` when a direction that belongs to it is missing |
+| `look` | The first look, when the person wants another one than the tool chose |
+| `exact`, `radius` | The place and the area, when the person gives them |
 
 ### Judge a card (proposal)
 
+- **The place to stand decides everything.** The middle of where pros hold is often right behind their own cover. From there, all of mid appears at one angle, which is the edge of your own window, and no bot can hide. Moving 37 units gave 13 bots instead of 6. The tool tries up to 14 places that pros used and prefers different corners. Look at the right side of the card: a column of bots at one angle is the sign of this mistake.
+- **Every bot appears on the screen from the first look**, so within 50 degrees.
+- **At most 3 at one angle.** Look for copies that the tool does not notice, and take out the one with the fewest pros.
+- **A long run before it is in view is a doubt.** More than about 200 units means that the bot is late, and that you hear it coming.
 - **10 or more bots.** With 3 to 5, and up to 4 in each rep, you see nearly the same fight every time. That is what was wrong with 5 or 6 bots in Re-peek, and many Hold arenas have fewer.
 - **Two or three directions, and every one named.** The player should be able to say "ramp, palace, connector". All from one gap makes you hold a single pixel, and more than about 80 degrees to the side cannot be held by one person.
 - **Different distances and different edges** in each direction: near and far, left and right side of the same opening. Otherwise the crosshair never has to move.
@@ -47,7 +61,7 @@ The area that the game draws stays. It is a rule of the mode and not a hint. The
 
 ### Still missing in the tool
 
-`holds.py` has no `card`, `approve` and `build` yet. They need the same promises as in `peeks.py`: decisions in the JSON file, a test set first, and `by_hand.py` for the changes of people. `by_hand.take_over` reads Re-peek sets only, so it needs the mode as an argument.
+`holds.py` has no `approve` and `build` yet. They need the same promises as in `peeks.py`: decisions in the JSON file, a test set first, and `by_hand.py` for the changes of people. `by_hand.take_over` reads Re-peek sets only, so it needs the mode as an argument.
 
 ## Clear
 

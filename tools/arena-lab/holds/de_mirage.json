@@ -13,7 +13,17 @@
     -168
    ],
    "yaw": 24,
-   "status": "proposed"
+   "status": "proposed",
+   "not": [
+    "mid",
+    "cat",
+    "mid-corner",
+    "window",
+    "short",
+    "ladder",
+    "underpass",
+    "top-mid"
+   ]
   },
   {
    "n": 2,
@@ -30,7 +40,24 @@
    "yaw": 56,
    "status": "proposed",
    "notes": [
-    "New. The most used CT position of the map"
+    "New. The most used CT position of the map",
+    "Without: the third bot at the same angle in connector, only 3 pros"
+   ],
+   "not": [
+    "mid",
+    "cat",
+    "mid-corner",
+    "window",
+    "short",
+    "ladder",
+    "underpass",
+    "top-mid"
+   ],
+   "without": [
+    [
+     -716.9,
+     -1118.0
+    ]
    ]
   },
   {
@@ -46,7 +73,17 @@
     -174
    ],
    "yaw": 24,
-   "status": "proposed"
+   "status": "proposed",
+   "not": [
+    "mid",
+    "cat",
+    "mid-corner",
+    "window",
+    "short",
+    "ladder",
+    "underpass",
+    "top-mid"
+   ]
   },
   {
    "n": 4,
@@ -61,7 +98,17 @@
     -164
    ],
    "yaw": -64,
-   "status": "proposed"
+   "status": "proposed",
+   "not": [
+    "mid",
+    "cat",
+    "mid-corner",
+    "window",
+    "short",
+    "ladder",
+    "underpass",
+    "top-mid"
+   ]
   },
   {
    "n": 5,
@@ -76,7 +123,20 @@
     -168
    ],
    "yaw": -31,
-   "status": "proposed"
+   "status": "proposed",
+   "notes": [
+    "Person: a line to mid looks weird. Only the site, palace, ramp and stairs belong to it"
+   ],
+   "not": [
+    "mid",
+    "cat",
+    "mid-corner",
+    "window",
+    "short",
+    "ladder",
+    "underpass",
+    "top-mid"
+   ]
   },
   {
    "n": 6,
@@ -105,8 +165,11 @@
     -735,
     -168
    ],
-   "yaw": 52,
-   "status": "proposed"
+   "yaw": 20,
+   "status": "proposed",
+   "notes": [
+    "The view of most pros is 52, toward cat. 20 has connector and top mid in it too"
+   ]
   },
   {
    "n": 8,
@@ -206,9 +269,9 @@
   },
   {
    "n": 14,
-   "id": "post-plant-ticket",
-   "short": "Ticket, planted",
-   "name": "After the plant: hold A from ticket",
+   "id": "post-plant-ct",
+   "short": "Ticket to CT, planted",
+   "name": "After the plant: hold CT spawn from ticket",
    "part": "t",
    "team": "T",
    "at": [
@@ -216,11 +279,11 @@
     -2264,
     -171
    ],
-   "yaw": 40,
+   "yaw": 170,
    "status": "proposed",
    "planted": true,
    "notes": [
-    "Doubt: 20 of 57 fights are against CT spawn, behind the view of most"
+    "Person: from ticket towards CT spawn. The one towards the site is 1"
    ]
   },
   {
@@ -287,7 +350,8 @@
    "status": "proposed",
    "planted": true,
    "notes": [
-    "Most pros there looked back into apartments (-19). That is no hold of the site, so the view is turned to it"
+    "Most pros there looked back into apartments (-19). That is no hold of the site, so the view is turned to it",
+    "Person: that is good"
    ]
   },
   {

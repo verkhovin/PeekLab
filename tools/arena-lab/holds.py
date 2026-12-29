@@ -2,23 +2,35 @@
 
     python holds.py de_mirage found            Where pros hold on this map, the most used places first
     python holds.py de_mirage map              Numbered pictures of all holds in holds/de_mirage.json
+    python holds.py de_mirage card 2 7         Draws cards: your area, every bot, and where in your view it appears
 
 The pictures show the radar, which belongs to Valve, so they go to the data folder and are never committed.
 """
-import argparse, sys
+import argparse, concurrent.futures as cf, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 from matplotlib.patches import Wedge
-import build
-from build import TEAMS, clusters, near, off
-from peeks import HERE, OUTLINE, cards_dir, read
+import build, fairness
+from build import TEAMS, clusters, near, off, toward, unit
+from peeks import HERE, OUTLINE, cards_dir, read, write
+from select_demos import data_dir
 from plot import ground
 
 AROUND = 110   # A hold is everything this near to its place
 ENOUGH = 5     # An area is shown when so many enemies fought from there
+SIDE = 55      # Bots appear at most so many degrees beside the view, never from behind. "side" in a hold changes it
+FAR = 1800     # ... and not farther away than this. "far" in a hold changes it
+CLOSE = 220    # ... and not nearer
+AREAS = (96, 72, 56, 44)  # How far you may walk. The largest one that leaves enough bots hidden
+MOST, LEAST_PROS = 14, 3
+PLACES = 14    # So many places around a hold are tried, with this area:
+TRY_AREA = 56
+USED = 0.08    # ... and only places where at least this part of the pros stood
+SCREEN = 50    # Every bot appears within so many degrees of the first look, which is still on the screen
+SAME = 3       # So many bots at one angle, within 6 degrees
 
 
 def looks(yaw):
@@ -79,15 +91,263 @@ def draw_map(b, holds, out):
         plt.close(fig)
 
 
+# ---- cards ----
+
+def steps(name):
+    """Every step of every player, a few times per second. who is one player in one round."""
+    columns = {"X": "x", "Y": "y", "Z": "z", "duck_amount": "duck", "tick": "tick", "steamid": "steamid", "team_num": "team", "total_rounds_played": "round", "is_bomb_planted": "planted"}
+    parts = []
+    for i, file in enumerate(sorted((data_dir() / name / "parsed").glob("*/ticks.parquet"))):
+        t = pl.read_parquet(file, columns=list(columns)).rename(columns)
+        parts.append(t.with_columns(who=pl.col("steamid").cast(pl.Utf8).rank("dense").cast(pl.Int64) + 100 * pl.col("round").cast(pl.Int64) + 10000 * i).drop("steamid", "round"))
+    return pl.concat(parts).sort("who", "tick")
+
+
+def belongs(b, hold, home, p):
+    """Which places are part of this hold: in front of you, not too far, and not in an area that was taken out."""
+    d = near(p, home)
+    if len(p) == 1 and any(near(p[0], np.array(x[:2], float)) < 60 for x in hold.get("without", [])):
+        return np.zeros(1, bool)
+    ok = (d > CLOSE) & (d < hold.get("far", FAR)) & (off(np.degrees(np.arctan2(p[:, 1] - home[1], p[:, 0] - home[0])), hold["yaw"]) < hold.get("side", SIDE))
+    if hold.get("not") and ok.any():
+        i = np.flatnonzero(ok); ok[i] = [b.name(q, set()) not in hold["not"] for q in p[i]]
+    return ok
+
+
+def entries(b, t, hold, home):
+    """Where the other team walked into the view of somebody at home, and which way."""
+    t = t.filter((pl.col("team") == 5 - TEAMS[hold["team"]]) & (pl.col("planted") == bool(hold.get("planted"))))
+    p, who, tick = t.select("x", "y", "z").to_numpy().astype(float), t["who"].to_numpy(), t["tick"].to_numpy()
+    d = near(p, home); angle = off(np.degrees(np.arctan2(p[:, 1] - home[1], p[:, 0] - home[0])), hold["yaw"])
+    maybe = (d > CLOSE) & (d < hold.get("far", FAR)) & (angle < hold.get("side", SIDE))
+    maybe = np.convolve(maybe, np.ones(13), "same") > .5
+    p, who, tick, duck = p[maybe], who[maybe], tick[maybe], t["duck"].to_numpy()[maybe] > .5
+    seen = b.views(np.broadcast_to(home, p.shape), p, False, duck)
+    same = lambda k: (who[k:] == who[:-k]) & (tick[k:] - tick[:-k] == 4 * k)
+    i = np.arange(6, len(p) - 6)
+    i = i[seen[i] & seen[i + 2] & ~seen[i - 1] & ~seen[i - 4] & same(6)[i - 6] & same(6)[i]]
+    way = p[i + 3] - p[i - 4]; walks = np.hypot(way[:, 0], way[:, 1]) > 7 * build.STEP * build.MOVING
+    i, way = i[walks], way[walks]
+    keep = belongs(b, hold, home, p[i]); i, way = i[keep], way[keep]
+    yaw, out = np.degrees(np.arctan2(way[:, 1], way[:, 0])), []
+    for members, middle, count in clusters(p[i], who[i], LEAST_PROS, 60):
+        # Two ways through the same place are two different swings.
+        rest = members
+        for _ in range(2):
+            if not len(rest):
+                break
+            main = max(yaw[rest], key=lambda y: (off(yaw[rest], y) < 40).sum())
+            like = rest[off(yaw[rest], main) < 40]; rest = rest[off(yaw[rest], main) >= 70]
+            if (pros := len(set(who[i][like]))) >= LEAST_PROS:
+                out.append({"at": np.median(p[i][like], 0), "way": build.mean_yaw(yaw[like]), "count": pros, "places": p[i][like]})
+    return sorted(out, key=lambda e: -e["count"]), len(i)
+
+
+def swings(b, e, home, crouch=False):
+    """All straight strafes into view along the way of an entry, the best first: (score, start, way, first and last step in view).
+    Tested roughly and all at once. The few that are used get the exact tests in exact()."""
+    g, turns = b.g, np.array([0, -15, 15, -30, 30, -45, 45.])
+    centres = np.vstack([e["at"], e["places"][near(e["places"], e["at"]).argsort()[:6]]])
+    back = np.arange(28, 260, 12.)
+    c, w, k = (x.ravel() for x in np.meshgrid(np.arange(len(centres)), turns, back, indexing="ij")); c = c.astype(int)
+    ways = np.column_stack([np.cos(np.radians(e["way"] + w)), np.sin(np.radians(e["way"] + w)), 0 * w])
+    start = centres[c] - ways * k[:, None]
+    z = g.floor(start + [0, 0, 8]); ok = ~np.isnan(z) & (abs(z - centres[c][:, 2]) < 30)
+    start[ok, 2] = z[ok]; ok[ok] = g.can_stand(start[ok] + [0, 0, 1], crouch)
+    ok[ok] = ~b.views(start[ok], np.broadcast_to(home, (ok.sum(), 3)), crouch)
+    start, ways, c, w = start[ok], ways[ok], c[ok], w[ok]
+    if not len(start):
+        return []
+    go = np.arange(8, 420, 12.)
+    line = start[:, None] + ways[:, None] * go[None, :, None]
+    flat = line.reshape(-1, 3).copy(); z = g.floor(flat + [0, 0, 20]); lost = np.isnan(z); flat[~lost, 2] = z[~lost]
+    seen = (g.surely_sees(np.broadcast_to(home, flat.shape), flat, False, crouch) & ~lost).reshape(len(start), -1)
+    real = seen[:, :-3] & seen[:, 1:-2] & seen[:, 2:-1] & seen[:, 3:]
+    out = []
+    for i in np.flatnonzero(real.any(1)):
+        first = go[real[i].argmax()]
+        out.append((abs(w[i]) + abs(first - 70) / 4 + near(centres[c[i]], e["at"]) / 4, start[i], e["way"] + w[i]))
+    return sorted(out, key=lambda o: o[0])
+
+
+def exact(b, start, way, home, area, crouch=False):
+    """The tests of build.swing_bot for one strafe: hidden from the whole area, free to walk, and long enough in view."""
+    if not b.hidden_around(start, area, way):
+        return None
+    d, go = unit(way), np.arange(8, 420, 8.)
+    line = start + d * go[:, None]; z = b.g.floor(line + [0, 0, 20]); line[:, 2] = np.where(np.isnan(z), start[2], z)
+    walk = b.strafe(start, line)
+    seen = b.comes_into_view(home, line, crouch) & walk
+    run = [j for j in range(len(seen) - 5) if seen[j:j + 5].all()]
+    if not run:
+        return None
+    j = run[0]
+    while j + 1 < len(seen) and seen[j + 1] and go[j + 1] - go[run[0]] <= build.AFTER_SEEN:
+        j += 1
+    return (float(go[run[0]]), float(go[j]), line[run[0]]) if b.g.can_walk(start, line[j])[0] else None
+
+
+def find_bots(b, hold, home, ways, radius):
+    """The bots that nobody in the area sees before they swing. As different as possible, in angle and distance."""
+    area, found = fairness.area(b.g, home, radius), []
+    for e in ways:
+        # Starts that are close to each other pass or fail together, so the tries are spread out.
+        tried = []
+        for _, start, way in e["swings"]:
+            if len(tried) >= 10:
+                break
+            if any(near(start, s) < 20 and off(way, w) < 20 for s, w in tried):
+                continue
+            tried.append((start, way))
+            s = exact(b, start, way, home, area)
+            if s is None or not belongs(b, hold, home, s[2][None])[0]:
+                continue
+            first, last, shows = s
+            found.append(dict(pos=start.round(1).tolist(), way=float((way + 180) % 360 - 180), first=first, last=last, shows=shows.round(1).tolist(), pros=e["count"], dist=round(float(near(shows, home))),
+                              angle=round(float((toward(home, shows) - hold["yaw"] + 180) % 360 - 180), 1), callout=b.name(shows, set())))
+            break
+    out = []
+    most = max((o["pros"] for o in found), default=1)
+    alike = lambda o, x: 0 if near(np.array(o["pos"]), np.array(x["pos"])) < 48 else min(1, abs(o["angle"] - x["angle"]) / 12 + abs(o["dist"] - x["dist"]) / 350 + .25 * (off(o["way"], x["way"]) > 90))
+    while found and len(out) < MOST:
+        worth = [(min([alike(o, x) for x in out] or [1]), o) for o in found]
+        worth = [(new + .6 * (o["pros"] / most) ** .5, k) for k, (new, o) in enumerate(worth) if new > .12 and sum(abs(o["angle"] - x["angle"]) < 6 for x in out) < SAME]
+        if not worth:
+            break
+        out.append(found.pop(max(worth)[1]))
+    return sorted(out, key=lambda o: o["angle"], reverse=True)
+
+
+def places(b, hold):
+    """Where to stand: places around the hold that pros used, at least 24 units apart, the most used first."""
+    if "exact" in hold:
+        home = b.stand(np.array(hold["exact"], float))
+        return [] if home is None else [(home, 1.0)]
+    mine = around(b.holds, hold); mine = mine.filter(pl.Series(off(mine["yaw"].to_numpy(), hold["yaw"]) < 50))
+    used = mine.select("x", "y", "z").to_numpy()
+    out = []
+    for at in [np.array(hold["at"], float), *used[np.argsort(-(near(used[:, None], used[None]) < 32).sum(1))]]:
+        home = b.stand(at)
+        share = 0 if home is None else float((near(used, home) < 40).mean())
+        if share >= USED and not any(near(home, p) < 24 for p, _ in out):
+            out.append((home, share))
+        if len(out) >= PLACES:
+            break
+    return out
+
+
+def try_place(job):
+    """How good a hold is from one place: many bots, at different angles and distances, where pros really stood."""
+    hold, home, used = job
+    b = build.BUILDER
+    ways, times = entries(b, STEPS, hold, home)
+    for e in ways:
+        e["swings"] = swings(b, e, home)
+    ways = [e for e in ways if e["swings"]]
+    best = None
+    for radius in ([hold["radius"]] if "radius" in hold else (TRY_AREA,)):
+        bots = find_bots(b, hold, home, ways, radius)
+        # When everything appears at one angle, the edge of your own cover hides it, and no corner that they come around.
+        angles = {round(o["angle"] / 8) for o in bots}
+        usual = sum(o["pros"] ** .5 for o in bots) / max(sum(e["count"] ** .5 for e in ways), 1)
+        best = min(len(bots), 12) + 1.5 * min(len(angles), 7) + 4 * usual + 4 * used, bots, radius
+    if "radius" not in hold:
+        for radius in [r for r in AREAS if r > TRY_AREA]:
+            larger = find_bots(b, hold, home, ways, radius)
+            if len(larger) >= max(10, len(best[1]) - 1):
+                best = best[0], larger, radius
+                break
+    return best[0], home.round(1).tolist(), best[1], best[2], f"{times} times somebody walked into view, {len(ways)} different ways", used
+
+
+def make_card(b, hold, tries):
+    score, start, bots, radius, about, used = max(tries, key=lambda t: t[0])
+    if not bots:
+        return None
+    # The first look goes to where most come from: at a real direction, and not between two.
+    if "look" not in hold:
+        by_angle = sorted(bots, key=lambda o: o["angle"]); half = np.cumsum([o["pros"] ** .5 for o in by_angle])
+        turn = by_angle[int(np.searchsorted(half, half[-1] / 2))]["angle"]
+    else:
+        turn = hold["look"] - hold["yaw"]
+    bots = [{**o, "angle": round(o["angle"] - turn, 1)} for o in bots if abs(o["angle"] - turn) <= SCREEN]
+    card = dict(start=start, yaw=round((hold["yaw"] + turn + 180) % 360 - 180, 1), radius=radius, bots=bots)
+    write(cards_dir(b.map) / f"hold-{hold['n']}.json", card)
+    draw_card(b.g, hold, card, cards_dir(b.map) / f"hold-{hold['n']}.png")
+    show_card(b.map, hold, card, about + f". {used:.0%} of the pros stood within 40 units")
+    print("   other places: " + ", ".join(f"{[round(v) for v in s[:2]]} {len(o)} bots {q:.0f}" for q, s, o, *_ in sorted(tries, key=lambda t: -t[0])[1:5]))
+    return card
+
+
+def draw_card(g, hold, card, file):
+    p = np.array(card["start"]); every = np.array([p] + [o[k] for o in card["bots"] for k in ("pos", "shows")])[:, :2]
+    low, high = every.min(0) - 200, every.max(0) + 200; middle, half = (low + high) / 2, max(high - low) / 2
+    fig, axes = plt.subplots(1, 2, figsize=(21, 12), gridspec_kw=dict(width_ratios=[1.35, 1])); ax = axes[0]
+    ground(ax, g, (*(middle - half), *(middle + half))); ax.set_aspect("equal")
+    ax.add_patch(Wedge(p[:2], half * 2.9, card["yaw"] - 53, card["yaw"] + 53, color="white", alpha=.08))
+    ax.add_patch(plt.Circle(p[:2], card["radius"], color="#4dff7a", alpha=.25, zorder=4))
+    ax.plot(*p[:2], "o", ms=14, color="#4dff7a", mec="black", mew=2, zorder=9)
+    badge = lambda ax, x, y, i: ax.text(x, y, str(i), ha="center", va="center", fontsize=12, weight="bold", color="black", zorder=10, bbox=dict(boxstyle="circle,pad=.25", fc="#ff6b5e", ec="black", lw=1.5))
+    for i, o in enumerate(card["bots"], 1):
+        start, end = np.array(o["pos"]), np.array(o["pos"]) + unit(o["way"]) * o["last"]
+        ax.plot(*np.array([p, o["shows"]])[:, :2].T, color="white", lw=1, alpha=.25, zorder=3)
+        ax.annotate("", end[:2], start[:2], arrowprops=dict(arrowstyle="-|>", color="#ffd23e", lw=3, mutation_scale=20, shrinkA=0, shrinkB=0), zorder=8)
+        badge(ax, *start[:2], i)
+    ax.set_title(f"{hold['n']}. {hold['short']}: {len(card['bots'])} bots", fontsize=24, color="white", weight="bold", loc="left")
+    ax = axes[1]; ax.set_facecolor("#262a2c"); side = max(60, max(abs(o["angle"]) for o in card["bots"]) + 8)
+    for i, o in enumerate(card["bots"], 1):
+        badge(ax, -o["angle"], o["dist"], i)
+        ax.text(-o["angle"], o["dist"] - 38, o["callout"], ha="center", va="top", fontsize=12, color="white")
+    ax.axvline(0, color="white", ls=":", alpha=.5); ax.set_xlim(-side, side); ax.set_ylim(0, max(o["dist"] for o in card["bots"]) + 150)
+    ax.set_xlabel("left   <-   degrees from the start view   ->   right", fontsize=15, color="white"); ax.set_ylabel("distance", fontsize=15, color="white"); ax.tick_params(colors="white", labelsize=12); ax.grid(alpha=.15)
+    ax.set_title("Where they appear in your view", fontsize=24, color="white", weight="bold", loc="left")
+    fig.tight_layout(); fig.savefig(file, dpi=72, facecolor="#1b1b1b"); plt.close(fig)
+
+
+def show_card(name, hold, card, about):
+    print(f"\n{hold['n']}. {hold['short']}: start {card['start']}, yaw {card['yaw']}, area {card['radius']}. {about}")
+    for i, o in enumerate(card["bots"], 1):
+        print(f"  {i:>2} {o['callout']:<13} {o['dist']:>5} away, {-o['angle']:+4.0f} degrees, pros {o['pros']:>2}, in view after {o['first']:.0f}, swings {o['last']:.0f}, from {o['pos']}, height {o['shows'][2] - card['start'][2]:+.0f}")
+    angles = [o["angle"] for o in card["bots"]]
+    for bad, text in ((len(angles) < 10, f"only {len(angles)} bots, 10 or more is the aim"), (max(angles) - min(angles) < 25, "all bots come from nearly the same direction"),
+                      (card["radius"] < 72, f"a small area of {card['radius']}")):
+        if bad:
+            print("   LOOK:", text)
+    print("  ", cards_dir(name) / f"hold-{hold['n']}.png")
+
+
+STEPS = None
+
+
+def begin(plan):
+    global STEPS
+    build.begin(plan, False)
+    STEPS = steps(plan["map"])
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["found", "map"])
+    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
     a = a.parse_args()
-    b = build.Builder(read(HERE / "plans" / f"{a.map}.json"), tracks=False)
+    plan = read(HERE / "plans" / f"{a.map}.json")
     if a.what == "found":
-        found(b)
-    else:
-        draw_map(b, read(HERE / "holds" / f"{a.map}.json")["holds"], cards_dir(a.map))
+        return found(build.Builder(plan, tracks=False))
+    holds = read(HERE / "holds" / f"{a.map}.json")["holds"]
+    if a.what == "map":
+        return draw_map(build.Builder(plan, tracks=False), holds, cards_dir(a.map))
+    want = [h for h in holds if h["n"] in a.numbers]
+    if missing := set(a.numbers) - {h["n"] for h in want}:
+        sys.exit(f"No hold {sorted(missing)}")
+    b = build.Builder(plan, tracks=False)
+    jobs = [(h, home, used) for h in want for home, used in places(b, h)]
+    with cf.ProcessPoolExecutor(min(a.workers, len(jobs)), initializer=begin, initargs=(plan,)) as pool:
+        done = list(pool.map(try_place, jobs))
+    failed = 0
+    for h in want:
+        tries = [d for job, d in zip(jobs, done) if job[0]["n"] == h["n"]]
+        if not tries or make_card(b, h, tries) is None:
+            failed += 1; print(f"\n{h['n']}. {h['short']}: NO CARD, no swing works from {len(tries)} places")
+    return bool(failed)
 
 
 if __name__ == "__main__":
