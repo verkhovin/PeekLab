@@ -35,7 +35,7 @@ So use the tools for candidates, use your own judgement on every one of them, an
 For each mode, read its reference before step 2:
 
 - **Re-peek**: `references/repeek.md`. The tool, what makes a good start and good bots, and how to look at a card. Proven by playing.
-- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds the holds of a map, draws the cards and builds the sets. A person reviewed the first cards, but nobody has played them yet. For Clear, what we know so far.
+- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds the holds of a map, draws the cards, adds bots that trade and builds the sets. Mirage is done. For Clear, what we know so far.
 
 ## How to send something for review
 

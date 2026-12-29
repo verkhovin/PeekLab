@@ -1,6 +1,6 @@
 # Hold and Clear
 
-Clear still comes from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold is moving to numbered maps and cards, like Re-peek. The map step of Hold works. **The rules for its cards are a proposal: nobody has played an arena made with them.** When a person has, replace guesses here with what they said.
+Clear still comes from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
 
 For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures: numbered, about three first, doubts named, nothing in `content/arenas` before a yes.
 
@@ -10,6 +10,18 @@ For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into a
 - Variety: more places than play in one rep, a random shift where the place allows it, no two bots that are the same fight.
 - Look at each bot and ask whether it belongs to this situation, and whether somebody really stands or comes from there.
 - Decisions of people stay, apart from generated files.
+
+## Bots that trade
+
+A person made this a rule for both Hold and Clear: often there is another bot that trades the first one. It makes a rep more real, it trains the second fight, and it fills places with few bots.
+
+- **Quite a few, not all.** About 60% of the bots have one. On a hold with 6 bots or fewer, all of them, and some from two sides.
+- **Half of the time.** `chance` 0.5, so that nobody can count on it.
+- **On top of the limit.** A trading bot does not count toward the 4 bots of a rep. The game does this by itself.
+- **Not always from the same place.** About half start next to the bot they trade. The others come from another corner: one peeks from short, you kill them, and the next swings from connector.
+- They obey the same rules as every other bot: hidden from the whole area, a way that fits, and a swing that you can see.
+
+For Hold, `holds.py <map> trade <numbers>` adds them to finished cards. In the picture they are blue, and T4 trades bot 4. For Clear, `trade` in the plan says how many bots get one. The arenas of Clear do not follow this rule yet: only three of the seven on Mirage have trading bots, and just 2 to 4 each.
 
 ## What does not
 
@@ -45,7 +57,7 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 | `search` | For a thin card: tries free floor up to so many units around, for example 144, also where no pro held |
 | `key`, `after`, `chance` in `bots` | A bot with `after` only comes when the one with that `key` dies, in `chance` of the reps |
 
-### Judge a card (proposal)
+### Judge a card
 
 - **The place to stand decides everything.** The middle of where pros hold is often right behind their own cover. From there, all of mid appears at one angle, which is the edge of your own window, and no bot can hide. Moving 37 units gave 13 bots instead of 6. The tool tries up to 14 places that pros used and prefers different corners. Look at the right side of the card: a column of bots at one angle is the sign of this mistake.
 - **Stand on the ground, with room to move.** A person stood on the bumper of the van and found it weird. The tool leaves out places on objects and at edges. When the place moves, some directions can become hard to see. Take those out, as with apartments at Van.
@@ -74,13 +86,14 @@ Keep what the person approved. Copy those bots into `bots` of the hold, set `onl
 ### Build
 
 ```
+python holds.py de_mirage trade 2 7       # after the card and before the approval
 python holds.py de_mirage approve 2 7
 python holds.py de_mirage build --test    # the test set. Without --test: the built-in set, only when every hold has an approved card
 ```
 
 Changes of people in the editor are taken over into `byHand` of `holds/<map>.json`, as in `repeek.md`. Then check in the game with `peeklab_checkarenas hold`: every bot comes into view, and the circle of the area is drawn at a good part of its size. It once was a bright dot at the feet of the player.
 
-A hold that stays under 7 bots after `search` is a hold to drop or to merge. Say so, and do not fill it with copies.
+A hold that stays under 7 bots after `search` does not have to go. I proposed to drop three, and the person kept them and wanted trades there instead. With 6 or fewer, the build also lowers the rep to 3 bots, so that the reps differ.
 
 ## Clear
 
