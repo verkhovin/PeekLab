@@ -105,6 +105,9 @@ The player walks a route, and angles have to be cleared one by one. The question
 python clears.py de_mirage found      # chains of areas that pros walk, the most used first
 python clears.py de_mirage map        # numbered pictures of clears/de_mirage.json. Numbers after it draw only these
 python clears.py de_mirage card 1 6   # the route, every bot, and when and where in the view you meet it
+python clears.py de_mirage keep 6     # after feedback: every bot of this card stays, and a new card only adds
+python clears.py de_mirage approve 1 6
+python clears.py de_mirage build --test    # as for Hold
 ```
 
 1. Read `found` before the old list. It showed five kinds of retake where the old list had two, and that CTs push apartments, palace, mid and ramp often enough to train it.
@@ -119,6 +122,8 @@ python clears.py de_mirage card 1 6   # the route, every bot, and when and where
 |---|---|
 | `way`, `team`, `planted`, `part` | The chain, who walks it, and which picture it is in |
 | `not`, `without`, `side`, `far` | As in Hold: areas and places where no bot may be, and how far to the side (80) and away (1,500) they may be |
+| `more` | After `keep`: how many bots to add in an area, such as `{"connector": 2, "window": 2}`. A shorter view (200 units) is enough there, because a person asked for the place |
+| `bots`, `only` | The bots that stay, written by `keep`. Take one out or move it here |
 | `before`, `into` | How many units before the end of the first area it starts (260), and how far it goes into the last one (160) |
 
 ### Judge a card (proposal)
@@ -129,7 +134,11 @@ python clears.py de_mirage card 1 6   # the route, every bot, and when and where
 - **Look at the lower chart.** It shows the bots in the order in which you meet them. A gap of more than 350 units is a doubt, and so is a pile at one place.
 - **A swing stays in view while you walk on**, for 330 units. A trade starts up to 1.8 seconds after the kill. Without this rule, somebody who kept walking never met the bot, one stayed alive, and the rep did not end.
 - **A bot that trades is hidden for longer**, until 180 units past the place of the first one, because not everybody kills at once. All bots that were seen too early in the game were such ones. At 230 units none were seen, but a third of the trades were lost. At 180 it is about 3 in 100.
-- **Test in the game twice, and play normal reps too** (`peeklab_selftest`). The bot that stops a rep from ending is named in the log. When the model says yes and the game says no more than once at the same place, put it into `without`.
+- **Test in the game twice, and play normal reps too** (`peeklab_selftest`). The bot that stops a rep from ending is named in the log. When the model says yes and the game says no more than once at the same place, put it into `without`. Two runs can both pass by luck: one bot was missed in 3 of 6, so use three after a change.
+- **The game takes 40 bots in one arena.** The tool leaves out trades when a card has more, those with the fewest pros first.
+- **A long line is fine when it is a real angle.** A person kept a bot deep in connector, seen from mid, and wanted more there and in window. Another one far away was moved, not removed. So ask about far bots, and do not remove them by yourself.
+- **Adding bots elsewhere does not fill a gap.** Connector and window are only in view at the start of the route to short, so the empty part on short stayed. Check the lower chart again before you say that it is solved.
+- **Old arenas that were edited by hand come into the test set too.** When the person said that they go, set `use` to `card` for them in `byHand`. Their version stays in the file.
 
 ### Older rules for the bots
 

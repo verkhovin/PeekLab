@@ -4,6 +4,7 @@
     python clears.py de_mirage map             Numbered pictures of all routes in clears/de_mirage.json
     python clears.py de_mirage map 2 7         Only these
     python clears.py de_mirage card 2 7        Draws cards: the route, every bot, and when and where you meet it
+    python clears.py de_mirage keep 2 7        After feedback: all bots of these cards stay, and only "more" in the file adds others
     python clears.py de_mirage approve 2 7     Keeps these cards in clears/de_mirage.json
     python clears.py de_mirage build --test    Writes the approved ones as a test set for the panel. Without --test: the built-in set
 
@@ -38,9 +39,11 @@ STANDING = .45  # So much of the pool stands and holds an angle. The others swin
 TRADED = .6     # So many of the pool have one that trades them
 AWAY = 125      # A swing that turns farther from you than this runs away, and is no peek
 PASSED = 330    # A swing must be in view until you are so much farther, or somebody who walks on never meets it. One that trades starts up to 1.8 seconds after the kill
+LIMIT = 40      # The game takes no more bots in one arena (PeekLabApi.MaxBots)
+ASKED = 200     # ... and this much in the areas of "more", which a person asked for
 LATER = 180     # The one that trades stays hidden until you are so far past the place where you met the first. Not everybody kills at once
 CROWD = 3       # Standing bots that come into view within 200 units. About half of them play
-DELAY = (50, 300), (100, 300)  # Two at one place do not get the same, or the game lets the one with the shorter way wait
+DELAY = [(50 + 40 * k, 300) for k in range(6)]  # Those at one place do not get the same, or the game lets the one with the shorter way wait
 SIDES = ((2, False), (3, True), (3, False), (2, True))
 LABEL = lambda team, planted: f"{'CT' if team == 3 else 'T'} {'after' if planted else 'before'} the plant"
 
@@ -217,7 +220,9 @@ def works(b, route, way, m, start, turn, pros, waits=False, **more):
     s = holds.exact(b, start, turn, way.at(m), way.until(m + late))
     if s is None or s[0] > LATE or drops(b, start, turn, s[1]) or not holds.belongs(b, situation(route, way, m), way.at(m), s[2][None])[0] or near(way.line, start).min() < 60 or off(turn, toward(s[2], way.at(m))) > AWAY:
         return None
-    walk = way.line[(way.along > m) & (way.along < m + PASSED)]
+    # Somebody who asked for an area by name will look there, so a shorter view of it is enough.
+    asked = not waits and b.name(s[2], set()) in route.get("more", {})
+    walk = way.line[(way.along > m) & (way.along < m + (ASKED if asked else PASSED))]
     return describe(b, way, m, start, turn, s, pros, **more) if not len(walk) or b.stays_in_view((0, start, turn, *s[:2]), walk) else None
 
 
@@ -238,26 +243,25 @@ def at_point(job):
     return out
 
 
+def stand_bot(b, route, way, p, crouch, yaws, pros):
+    """One that waits for somebody on this route, behind something, and not in view at the start. None when it does not work there."""
+    g = b.g; d = near(way.line, p)
+    if d.min() < 60 or d.min() > route.get("far", FAR) or (view := fairness.first_view(g, way.line, way.along, p, crouch)) is None:
+        return None
+    m = view[0]; seen = g.surely_sees(np.broadcast_to(p, way.line.shape), way.line, crouch); early = way.line[way.along < 60]
+    if b.views(np.broadcast_to(p, early.shape), early, crouch).any() or any(g.shows(early, p, crouch, half=w).any() for w in build.BODY):
+        return None
+    if seen.sum() * 10 < build.IN_VIEW or not fairness.covered(g, p, crouch, view[1]) or not holds.belongs(b, situation(route, way, m), way.at(m), p[None])[0]:
+        return None
+    good = [y for y in yaws if off(y, toward(p, view[1])) < 45]
+    return dict(kind="stand", pos=p.round(1).tolist(), yaw=round(float(build.mean_yaw(good) if len(good) >= 2 else toward(p, view[1])), 1), crouch=crouch, shows=p.round(1).tolist(), pros=pros, m=round(m),
+                dist=round(float(near(p, way.at(m)))), angle=round(float((toward(way.at(m), p) - way.ahead(m) + 180) % 360 - 180), 1), callout=b.name(p, set()))
+
+
 def standing(job):
-    """Where they wait for somebody on this route, behind something, and not in view at the start."""
-    route, corners = job; b = build.BUILDER; g, way, out = b.g, Way(b.g, corners), []
+    route, corners = job; b = build.BUILDER; way = Way(b.g, corners)
     a = {"you": {"team": route["team"]}, "them": {"places": [EVERYWHERE]}, "planted": bool(route.get("planted"))}
-    for s in b.positions(a, 2):
-        p = s["at"]; d = near(way.line, p)
-        if d.min() < 60 or d.min() > route.get("far", FAR):
-            continue
-        view = fairness.first_view(g, way.line, way.along, p, s["crouch"])
-        if view is None:
-            continue
-        m = view[0]; seen = g.surely_sees(np.broadcast_to(p, way.line.shape), way.line, s["crouch"])
-        early = way.line[way.along < 60]
-        hidden = not (b.views(np.broadcast_to(p, early.shape), early, s["crouch"]).any() or any(g.shows(early, p, s["crouch"], half=w).any() for w in build.BODY))
-        if not hidden or seen.sum() * 10 < build.IN_VIEW or not fairness.covered(g, p, s["crouch"], view[1]) or not holds.belongs(b, situation(route, way, m), way.at(m), p[None])[0]:
-            continue
-        good = [y for y in s["yaws"] if off(y, toward(p, view[1])) < 45]
-        out.append(dict(kind="stand", pos=p.round(1).tolist(), yaw=round(float(build.mean_yaw(good) if len(good) >= 2 else toward(p, view[1])), 1), crouch=s["crouch"], shows=p.round(1).tolist(), pros=s["count"], m=round(m),
-                        dist=round(float(near(p, way.at(m)))), angle=round(float((toward(way.at(m), p) - way.ahead(m) + 180) % 360 - 180), 1), callout=b.name(p, set())))
-    return out
+    return [o for s in b.positions(a, 2) if (o := stand_bot(b, route, way, s["at"], s["crouch"], s["yaws"], s["count"]))]
 
 
 def beside(job):
@@ -279,14 +283,19 @@ def beside(job):
 
 def choose(route, way, stand, swing):
     """A pool that is spread over the whole way, with different directions and distances."""
-    want = max(10, round(way.far / EVERY * POOL)); out = [dict(o) for o in route.get("bots", [])]
-    if route.get("only"):
-        return out
+    want = max(10, round(way.far / EVERY * POOL)); out = [dict(o) for o in route.get("bots", []) if "after" not in o]
     part = lambda m: min(int(m / way.far * 6), 5)
     most = {k: max([o["pros"] for o in x] or [1]) for k, x in (("stand", stand), ("swing", swing))}
     left = [o for o in stand if o["pros"] >= (2 if route.get("planted") else 3)] + [o for o in swing if not o["trade"]]
     alike = lambda o, x: 0 if near(np.array(o["pos"]), np.array(x["pos"])) < 70 else min(1, abs(o["m"] - x["m"]) / 250 + abs(o["angle"] - x["angle"]) / 25 + abs(o["dist"] - x["dist"]) / 500)
-    while left and len(out) < want:
+    # What a person asked for on top, by the name of the area.
+    for area, n in route.get("more", {}).items():
+        for _ in range(n):
+            here = [o for o in left if o["callout"] == area and min([alike(o, x) for x in out] or [1]) > .15]
+            if not here:
+                print(f"   LOOK: no more bots work at {area}"); break
+            out.append(max(here, key=lambda o: min(alike(o, x) for x in out if x["callout"] == area) if any(x["callout"] == area for x in out) else 1 + o["pros"] / 1e4)); left.remove(out[-1])
+    while left and len(out) < want and not route.get("only"):
         have = np.bincount([part(o["m"]) for o in out], minlength=6); still = sum(o["kind"] == "stand" for o in out); best = None
         for k, o in enumerate(left):
             new = min([alike(o, x) for x in out] or [1])
@@ -303,13 +312,18 @@ def choose(route, way, stand, swing):
     return sorted(out, key=lambda o: o["m"])
 
 
-def add_trades(way, lead, close, swing):
+def add_keys(lead):
+    used = {o.get("key") for o in lead}
+    for o in lead:
+        if "key" not in o:
+            o["key"] = next(k for i in range(1, 99) if (k := f"bot-{i}") not in used); used.add(o["key"])
+
+
+def add_trades(way, lead, close, swing, old):
     """The same rule as in Hold: many bots have one that trades them in half of the reps, from right behind or from another corner."""
-    for i, o in enumerate(lead):
-        o["key"] = f"bot-{i + 1}"
-    out, taken = [], [np.array(o["pos"]) for o in lead]
+    out, taken = list(old), [np.array(o["pos"]) for o in lead + old]; traded = {o["after"] for o in old}
     free = lambda t: all(near(np.array(t["pos"]), p) >= APART for p in taken)
-    for o in sorted(lead, key=lambda o: (not close[o["key"]], -o["pros"])):
+    for o in sorted((o for o in lead if o["key"] not in traded), key=lambda o: (not close[o["key"]], -o["pros"])):
         if len(out) >= round(TRADED * len(lead)):
             break
         other = sorted((t for t in swing if t["trade"] and free(t) and -60 <= t["m"] - o["m"] <= 130 and near(np.array(t["shows"]), np.array(o["shows"])) > 200), key=lambda t: -min(t["pros"], 100) ** .5 + t["first"] / 25)
@@ -318,6 +332,9 @@ def add_trades(way, lead, close, swing):
         for kind, ts in kinds if sum(x["trade"] == "other" for x in out) < sum(x["trade"] == "beside" for x in out) else kinds[::-1]:
             if ts:
                 out.append({**ts[0], "after": o["key"], "chance": CHANCE, "trade": kind}); taken.append(np.array(ts[0]["pos"])); break
+    # The new ones go first, and then those that the fewest pros used.
+    while len(lead) + len(out) > LIMIT:
+        out.remove(min(out, key=lambda o: (o in old, o["pros"])))
     return out
 
 
@@ -332,10 +349,9 @@ def make_cards(b, s, routes, workers):
         for r in routes:
             n = r["n"]; way = ways[n]; stand[n] = stand[n].result(); swing[n] = [o for f in swing[n] for o in f.result()]
             lead = choose(r, way, stand[n], swing[n])
-            for i, o in enumerate(lead):
-                o["key"] = f"bot-{i + 1}"
+            add_keys(lead); old = [dict(o) for o in r.get("bots", []) if "after" in o]
             close = dict(zip([o["key"] for o in lead], pool.map(beside, [(r, lines[n], o) for o in lead])))
-            bots = [clear_of_walls(b, o) if o["kind"] == "swing" else o for o in lead + add_trades(way, lead, close, swing[n])]
+            bots = [clear_of_walls(b, o) if o["kind"] == "swing" else o for o in lead + add_trades(way, lead, close, swing[n], old)]
             card = dict(corners=way.corners.round(1).tolist(), points=[round(m, 1) for m in way.points], yaw=round(way.ahead(0), 1), play=min(MOST, max(6, round(way.far / EVERY))), bots=bots)
             write(cards_dir(b.map) / f"clear-{n}.json", card); draw_card(b.g, r, card, way, cards_dir(b.map) / f"clear-{n}.png")
             show_card(r, card, way, stand[n], swing[n])
@@ -401,12 +417,16 @@ def arena(b, route, prefix):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
+    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "keep", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
     a.add_argument("--test", action="store_true"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it")
     a = a.parse_args(); plan = read(HERE / "plans" / f"{a.map}.json")
     if a.what == "found":
         return found(areas(build.Namer(plan), a.map))
     path = HERE / "clears" / f"{a.map}.json"; file = read(path)
+    if a.what == "keep":
+        for r in (r for r in file["routes"] if r["n"] in a.numbers):
+            r["bots"], r["only"] = read(cards_dir(a.map) / f"clear-{r['n']}.json")["bots"], True
+        return write(path, file)
     if a.what == "approve":
         return approve(a, file, path, file["routes"], "clear", "clear")
     if a.what == "build":
