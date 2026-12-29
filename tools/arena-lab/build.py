@@ -6,13 +6,14 @@ The plan says which situations are worth an arena: who you are, where you are an
 their view, their swings and how often each one plays all come from the matches. Every place is checked with the map model.
 See docs/making-arenas.md.
 """
-import argparse, concurrent.futures as cf, hashlib, json, os, pathlib, sys, time
+import argparse, concurrent.futures as cf, json, os, pathlib, sys, time
 os.environ.setdefault("POLARS_MAX_THREADS", "2")  # Several arenas are made at the same time
 import numpy as np
 import polars as pl
 import check
 import fairness
 import geometry
+import sets
 from mine import MOVING, STEP, STILL
 from select_demos import data_dir
 
@@ -808,41 +809,6 @@ def dense(p, step):
     return np.column_stack([np.interp(s, d, p[:, k]) for k in range(3)])
 
 
-def fingerprint(arena):
-    """The same for the same arena, however its numbers are written."""
-    same = lambda x: {k: same(v) for k, v in x.items()} if isinstance(x, dict) else [same(v) for v in x] if isinstance(x, list) \
-        else float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else x
-    return hashlib.sha256(json.dumps(same(arena), sort_keys=True).encode()).hexdigest()[:16]
-
-
-def keep_work_of_people(file, plan_map, mode, arenas, replace, record=None):
-    """Somebody may have improved an arena in the editor. The builder only replaces what it made itself, which it knows from built.json."""
-    record = record or pathlib.Path(__file__).parent / "built.json"
-    built = json.loads(record.read_text(encoding="utf8")) if record.exists() else {}
-    old = {x["id"]: x for x in json.loads(file.read_text(encoding="utf8"))["arenas"]} if file.exists() else {}
-    out = []
-    for x in arenas:
-        key = f"{plan_map}/{mode}/{x['id']}"
-        if file.exists() and key in built and x["id"] not in old and f"{mode}/{x['id']}" not in replace:
-            print(f"LEFT OUT {key}: a person deleted it. Use --replace {mode}/{x['id']} to bring it back")
-            continue
-        if x["id"] in old and built.get(key) != fingerprint(old[x["id"]]) and f"{mode}/{x['id']}" not in replace:
-            print(f"KEPT {key}: a person changed it. Use --replace {mode}/{x['id']} to lose those changes")
-            x = old[x["id"]]
-        else:
-            built[key] = fingerprint(x)
-        out.append(x)
-    made = {x["id"] for x in arenas}
-    for i, x in old.items():
-        if i not in made and built.get(f"{plan_map}/{mode}/{i}") != fingerprint(x):
-            print(f"KEPT {plan_map}/{mode}/{i}: a person made or changed it")
-            out.append(x)
-        elif i not in made:
-            built.pop(f"{plan_map}/{mode}/{i}", None)  # The builder itself takes it away, so nobody deleted it
-    record.write_text(json.dumps(built, indent=1, sort_keys=True) + "\n", encoding="utf8", newline="\n")
-    return out
-
-
 BUILDER = None
 
 
@@ -867,13 +833,8 @@ def main():
     a = p.parse_args()
     plan = json.loads(pathlib.Path(a.plan).read_text(encoding="utf8"))
     wanted = [w for w in plan["arenas"] if (not a.only or a.only in (w["id"], f"{w['mode']}/{w['id']}")) and a.mode in (None, w["mode"])]
-    peeks = pathlib.Path(__file__).parent / "peeks" / f"{plan['map']}.json"
-    if a.mode != "repeek" and peeks.exists() and any(w["mode"] == "repeek" for w in wanted):
-        print(f"Re-peek of {plan['map']} is made from cards, see peeks.py. It stays as it is")
-        wanted = [w for w in wanted if w["mode"] != "repeek"]
-    # What is built somewhere else says nothing about the arenas in content.
-    out, content_dir = pathlib.Path(a.out).resolve(), (pathlib.Path(__file__).parent / "../../content/arenas").resolve()
-    record = None if out == content_dir else data_dir() / f"built-{hashlib.sha256(str(out).encode()).hexdigest()[:8]}.json"
+    if not wanted:
+        sys.exit(f"The plan has no such arena. Those of {plan['map']} may come from cards, see docs/making-arenas.md")
     with cf.ProcessPoolExecutor(min(a.workers, len(wanted)), initializer=begin, initargs=(plan,)) as pool:
         # Clear takes longest, so it goes first
         jobs = {i: pool.submit(one, wanted[i]) for i in sorted(range(len(wanted)), key=lambda i: wanted[i]["mode"] != "clear")}
@@ -881,12 +842,9 @@ def main():
     for mode in ("repeek", "hold", "clear"):
         arenas = [m[0] for w, m in zip(wanted, made) if w["mode"] == mode and m[0]]
         if arenas:
-            name = f"{plan['map'].split('_')[-1]}-{mode}"
-            file = pathlib.Path(a.out) / plan["map"] / mode / f"{name}.json"
-            file.parent.mkdir(parents=True, exist_ok=True)
-            arenas = keep_work_of_people(file, plan["map"], mode, arenas, a.replace, record)
-            content = {"formatVersion": 1, "id": name, "name": plan["name"], "author": plan["author"], "map": plan["map"], "mode": mode, "arenas": arenas}
-            file.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
+            _, _, kept = sets.add(sets.built_in(plan["map"], mode, a.out), plan, mode, arenas, [i.split("/")[1] for i in a.replace if i.startswith(f"{mode}/")])
+            for i in kept:
+                print(f"KEPT {mode}/{i}: it is there already, maybe with changes of a person. --replace {mode}/{i} loses those")
     for want, (arena, problem, report, took) in zip(wanted, made):
         for _, n, bots, text in report:
             print(f"\n{want['mode']}/{want['id']}: {n} samples, {text} ({took:.0f} s)")

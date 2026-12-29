@@ -1,6 +1,6 @@
 ---
 name: make-arenas
-description: Make, rework or judge PeekLab arenas on any CS2 map, with numbered maps and review cards that a person approves before anything is built. Use this whenever somebody wants arenas, peeks, holds, routes or bot positions for a map or a place ("do Inferno next", "make the other Mirage cards", "add a peek from ladder room", "this start feels weird", "the bots are too easy to learn"), wants a new map covered, or gives feedback after playing an arena, even if they do not say "arena" or "card". Covers Re-peek in full, and how to carry the method over to Hold and Clear.
+description: Make, rework or judge PeekLab arenas on any CS2 map, with numbered maps and review cards that a person approves before anything is built. Use this whenever somebody wants arenas, peeks, holds, routes or bot positions for a map or a place ("do Inferno next", "make the other Mirage cards", "add a peek from ladder room", "this start feels weird", "the bots are too easy to learn"), wants a new map covered, or gives feedback after playing an arena, even if they do not say "arena" or "card". Covers Re-peek, Hold and Clear, and arenas that need an update after new matches.
 ---
 
 # Making arenas
@@ -18,8 +18,8 @@ So use the tools for candidates, use your own judgement on every one of them, an
 ## The rules that keep the work safe
 
 - **No arena file changes before the card is approved.** Changing files first cost the person a lot of play tests.
-- **Decisions are stored apart from generated files**, in `tools/arena-lab/peeks/<map>.json`: what was approved, dropped or taken out, and why. A rebuild must never undo a decision.
-- **Never remove or overwrite what a person placed by hand**, even when a check complains about it. A rebuild once wiped 19 hand-made bots. That includes arenas they deleted. The builder prints `KEPT` or `LEFT OUT` for those. Use `--replace` only when the person asked for exactly that. After a change to the code that writes arenas, run `python test_by_hand.py`.
+- **The arena is the master copy**, with everything the person changed in the editor. A card is only a proposal, and when it has become an arena, its work is done. The lists of places and the cards are in the data folder (`~/arena-lab-data/<map>/peeks.json`, `holds.json`, `clears.json`), not in Git. The person decided this on purpose: they may be lost, and then we think again. So never build an arena again from an old card.
+- **Never remove or overwrite what a person placed by hand**, even when a check complains about it. A rebuild once wiped 19 hand-made bots. The tools keep every arena that you do not name, and print `KEPT`. Use `--replace` only when the person asked for exactly that. After a change to the code that writes arenas, run `python test_sets.py`.
 - **No arrows, hints or text in the game that explain an arena.** Three versions were tried and all confused people. If a start needs explaining, it is the wrong start. The arrow on a card is only for the review.
 
 ## The workflow
@@ -28,14 +28,25 @@ So use the tools for candidates, use your own judgement on every one of them, an
 2. **List the situations on a numbered map.** Send the pictures with a short table: the number, the name, how sure the start is. Coordinates or a list of names without a picture cannot be reviewed. The person answers "drop 6, add one from ladder room to mid".
 3. **Make cards for about three of them**, different kinds. Look at every picture yourself, fix what is wrong, and only then send them. More cards before the first feedback only multiply the same mistake.
 4. **Apply the feedback.** Decide whether each remark is about this card or about all of them. "Should be closer and off-angle" was said about one ramp and is now a rule for the whole mode. Write general ones into this skill, and special ones into `notes` of that peek.
-5. **Build the approved ones as a test set** in the person's own arenas, next to the built-in ones, and check it in the game.
-6. **The person plays.** Ask short questions: Is the start obvious? Are the close bots fair? Is it still fresh after 20 reps? Nothing counts as finished before this step, and nothing is pushed. They may fix things themselves in the editor. For Re-peek and Hold, `build` takes that over from the test set. A Clear arena that they changed in a test set must be carried over by you.
-7. **Make the rest of the cards**, then replace the built-in set as a whole.
+5. **Put the approved ones into the test set** with `test 4 7`, in the person's own arenas next to the built-in ones, and check it in the game.
+6. **The person plays.** Ask short questions: Is the start obvious? Are the close bots fair? Is it still fresh after 20 reps? Nothing counts as finished before this step, and nothing is pushed. They may fix things themselves in the editor, and those changes are part of the arena from then on.
+7. **Publish what they approved**: `python sets.py de_mirage clear publish ramp short`. It copies these arenas from the test set as they were played, and leaves the others alone. Then make the rest of the cards. An old arena that has to go is deleted in the editor (`just dev --EditBuiltIn`), after the person said so.
+
+## When an arena exists already
+
+New matches do not mean a new arena. The person wants to see what to add to theirs and what to take away.
+
+1. Make a new card for the same place from the new matches.
+2. Compare it with the arena in `content/arenas`: spots in both stay exactly where the arena has them. Spots only in the card may be added. Spots only in the arena may go, but not the ones that a person placed. The history of the file in Git shows those.
+3. Send one picture with the three groups and a reason for each suggestion. The person decides.
+4. `python sets.py <map> <mode> test <id>` copies the arena into the test set. Make only the agreed changes there, check it in the game, and let the person play. Then publish. Keep its ID, so that results stay.
+
+There is no tool for the comparison yet. Write it when this comes up for the first time.
 
 For each mode, read its reference before step 2:
 
 - **Re-peek**: `references/repeek.md`. The tool, what makes a good start and good bots, and how to look at a card. Proven by playing.
-- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds the holds of a map, draws the cards, adds bots that trade and builds the sets. Mirage is done. For Clear, what we know so far.
+- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds the holds of a map, draws the cards, adds bots that trade and makes the arenas. `clears.py` does the same for the routes of Clear. Mirage is done in all modes.
 
 ## How to send something for review
 
@@ -50,4 +61,4 @@ For each mode, read its reference before step 2:
 
 When a person corrects something that this skill did not warn about, add it here or in the reference, with the reason. A rule without its reason cannot be applied to the next map. When feedback contradicts a rule, the feedback wins: the old "no bot nearer than 300 units" was reasonable, and wrong.
 
-Pictures show Valve's radar and stay in the data folder. Commit the decisions, the plan, the arena files and `built.json`, never pictures or match data.
+Pictures show Valve's radar and stay in the data folder. Commit the arena files and the plan, never pictures, cards or match data.

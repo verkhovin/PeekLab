@@ -10,13 +10,13 @@ Run in `tools/arena-lab` with the Python of the data folder (`~/arena-lab-data/v
 python peeks.py de_mirage map             # map-T.png and map-CT.png, and how many peeks each one has
 python peeks.py de_mirage card 4 7 8      # card-4.png and so on. About a minute for three
 python peeks.py de_mirage approve 4 7     # after the person said yes
-python peeks.py de_mirage build --test    # approved cards as a test set in PeekLab-data
-python peeks.py de_mirage build           # the built-in set, once no peek is without a decision
+python peeks.py de_mirage test 4 7        # makes arenas from them in the test set, in PeekLab-data
+python sets.py de_mirage repeek publish ramp    # after playing: copies this arena from the test set into the built-in set
 ```
 
 Pictures and drafts go to `~/arena-lab-data/<map>/cards`. Use `--workers 2` while the person plays, because CS2 needs the PC.
 
-You write one entry per peek in `peeks/<map>.json`. `peeks/de_mirage.json` is the example.
+You write one entry per peek in `~/arena-lab-data/<map>/peeks.json`, a list called `peeks`:
 
 | Field | Meaning |
 |---|---|
@@ -32,12 +32,12 @@ You write one entry per peek in `peeks/<map>.json`. `peeks/de_mirage.json` is th
 | `notes` | Why it is like this |
 | `card` | Written by `approve`. Never edit or regenerate it without a new approval |
 
-`byHand`, next to `peeks`, holds the arenas that a person changed, added or deleted in the editor. Never edit it. It counts more than the cards:
+Changes of people:
 
-- Every `build` and `approve` first looks at the test set and the built-in set, and prints `TAKEN OVER` for what is new. Pass that on to the person. From then on, both sets are built with their version.
-- `approve` refuses a card for such an arena. With `--replace` the card counts again. Only do that when the person asked for it.
-- `build` stops when the set has unsaved changes in the editor, or when one arena was changed differently in both sets. Ask the person.
-- A copy of a set from before each build is in the `before` folder next to the cards.
+- `test` keeps an arena that is in the test set already, because the person may have changed it. With `--replace` the card counts. Only do that when they asked for it, or when they have not opened it yet.
+- `publish` copies the arena exactly as it is in the test set.
+- Both stop when the set has unsaved changes in the editor. Ask the person.
+- A copy of a set from before each change is in the `before` folder of the map, in the data folder.
 
 ## Choosing the peeks
 
@@ -85,7 +85,7 @@ The tool obeys the numbers. You check the sense, on the picture and in the print
 
 Fix, draw again, and look again. When the tool finds no corner, move `start` or add a `box`. Do not lower the rules in the code for one peek.
 
-Three finished examples are in `peeks/de_mirage.json`, all played and called very good: 3 (A ramp), 5 (Top mid) and 15 (Ladder room to mid).
+Three finished examples are in `content/arenas/de_mirage/repeek`, all played and called very good: A ramp, Top mid and Ladder room to mid.
 
 ## Check it in the game
 

@@ -1,11 +1,11 @@
 """Hold arenas, one card at a time, like peeks.py for Re-peek. How to judge them is in .claude/skills/make-arenas.
 
     python holds.py de_mirage found            Where pros hold on this map, the most used places first
-    python holds.py de_mirage map              Numbered pictures of all holds in holds/de_mirage.json
+    python holds.py de_mirage map              Numbered pictures of all holds in the list, holds.json in the data folder
     python holds.py de_mirage card 2 7         Draws cards: your area, every bot, and where in your view it appears
     python holds.py de_mirage trade 2 7        Adds bots to these cards that come when another one died, and draws them again
-    python holds.py de_mirage approve 2 7      Keeps these cards in holds/de_mirage.json
-    python holds.py de_mirage build --test     Writes the approved ones as a test set for the panel. Without --test: the built-in set
+    python holds.py de_mirage approve 2 7      The person said yes to these cards
+    python holds.py de_mirage test 2 7         Makes arenas from approved cards, in your own test set. sets.py then publishes them
 
 The pictures show the radar, which belongs to Valve, so they go to the data folder and are never committed.
 """
@@ -18,7 +18,7 @@ import polars as pl
 from matplotlib.patches import Wedge
 import build, fairness
 from build import TEAMS, clusters, near, off, toward, unit
-from peeks import HERE, OUTLINE, approve, build_set, cards_dir, read, write
+from peeks import HERE, OUTLINE, REPLACE, approve, cards_dir, make_test, read, store, write
 from select_demos import data_dir
 from plot import ground
 
@@ -456,7 +456,7 @@ def show_card(name, hold, card, about):
     print("  ", cards_dir(name) / f"hold-{hold['n']}.png")
 
 
-def arena(b, hold, prefix):
+def arena(b, hold):
     card, used, bots, ids = hold["card"], set(), [], {}
     for o in card["bots"]:
         # The same swing as in the other arenas. All play equally often, so that nobody learns which ones to expect.
@@ -467,7 +467,7 @@ def arena(b, hold, prefix):
         if "after" in o:
             x["swing"]["afterDeathOf"] = ids[o["after"]]
             x["id"] = next(i for i in (f"{ids[o['after']]}-trade{k}" for k in ("", "-2", "-3")) if i not in {y["id"] for y, _ in bots})
-    return {"id": prefix + hold["id"], "name": hold["name"], "playerSpawns": [{"pos": card["start"], "yaw": card["yaw"], "pitch": 0.0}],
+    return {"id": hold["id"], "name": hold["name"], "playerSpawns": [{"pos": card["start"], "yaw": card["yaw"], "pitch": 0.0}],
             "botSpots": [x for x, _ in bots], "route": [], "overrides": {"areaRadius": card["radius"], **({"botCount": 3} if sum("after" not in o for o in card["bots"]) <= THIN else {})}}
 
 
@@ -484,13 +484,13 @@ def begin(plan):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "trade", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
-    a.add_argument("--test", action="store_true"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it")
+    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "trade", "approve", "test"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
+    a.add_argument("--replace", action="store_true", help=REPLACE)
     a = a.parse_args()
     plan = read(HERE / "plans" / f"{a.map}.json")
     if a.what == "found":
         return found(build.Builder(plan, tracks=False))
-    path = HERE / "holds" / f"{a.map}.json"; file = read(path); holds = file["holds"]
+    path = store(a.map, "holds"); file = read(path); holds = file["holds"]
     if a.what == "map":
         return draw_map(build.Builder(plan, tracks=False), holds, cards_dir(a.map))
     want = [h for h in holds if h["n"] in a.numbers]
@@ -506,9 +506,9 @@ def main():
                 print(f"{n:>2} {h['short']:<22} {len(names):>2} bots, {len(extra)} trade: " + ", ".join(f"{names[o['after']]} > {o['callout']}{'' if o.get('trade') == 'beside' else ' (elsewhere)' if 'trade' in o else ' (before)'}" for o in extra))
         return
     if a.what == "approve":
-        return approve(a, file, path, holds, "hold", "hold")
-    if a.what == "build":
-        return build_set(a, file, path, holds, plan, "hold", arena)
+        return approve(a, file, path, holds, "hold")
+    if a.what == "test":
+        return make_test(a, holds, plan, "hold", arena)
     b = build.Builder(plan, tracks=False)
     jobs = [(h, home, used) for h in want for home, used in places(b, h)]
     with cf.ProcessPoolExecutor(min(a.workers, len(jobs)), initializer=begin, initargs=(plan,)) as pool:

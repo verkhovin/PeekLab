@@ -1,8 +1,7 @@
 # Hold and Clear
 
-Clear is moving to numbered maps and cards too. `clears.py` makes them. A person played the first three on Mirage and called them "alright", and asked for the rest without other changes, so these rules hold until they say more. The arenas that are built in still come from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
+Clear uses numbered maps and cards too. `clears.py` makes them. A person played the first three on Mirage and called them "alright", and asked for the rest without other changes, so these rules hold until they say more. Later they played all 16 and had them built in without a change. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
 
-For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures: numbered, about three first, doubts named, nothing in `content/arenas` before a yes.
 
 ## What carries over
 
@@ -36,13 +35,13 @@ The player stays in a small area, and bots swing out at them. In Re-peek the que
 
 ```
 python holds.py de_mirage found     # where pros hold, the most used places first
-python holds.py de_mirage map       # numbered pictures of holds/de_mirage.json
+python holds.py de_mirage map       # numbered pictures of ~/arena-lab-data/de_mirage/holds.json
 python holds.py de_mirage card 2 7  # the area, every bot with its swing, and where in the view each one appears
 ```
 
 1. Read `found` before the old list. On Mirage the old list lacked the most used CT position of the map (Firebox, 133 pros) and the CT inside apartments, because somebody had written the list from memory.
 2. Take a place when players have a name for it, about 40 pros use it (10 after a plant, there is less data), and most look the same way. Where the views differ a lot, it is a place to pass through and not a hold.
-3. Write it into `holds/<map>.json`: `n`, `id`, `short`, `name`, `part` (one picture each), `team`, `at`, `yaw`, `planted`, `status`, `notes`. Numbers never change. Keep the ID of an arena that exists, so that its results stay.
+3. Write it into the list `holds` in `~/arena-lab-data/<map>/holds.json`: `n`, `id`, `short`, `name`, `part` (one picture each), `team`, `at`, `yaw`, `planted`, `status`, `notes`. Numbers never change. Keep the ID of an arena that exists, so that its results stay.
 4. Look at each picture. The cone is the view of the player, the red dots are where enemies fought from. Doubt a hold when the dots are not in the cone. After a plant, most pros in apartments looked away from the site, and most enemies of ticket came from behind. A person split that one: from ticket toward the site, and from ticket toward CT spawn.
 5. **Nobody comes from behind, from too far, or from a place that is not part of the hold.** A person said this about Jungle, where a line went through connector to mid. The match data is full of such lines. Name the areas that do not belong in `not`.
 
@@ -88,10 +87,10 @@ Keep what the person approved. Copy those bots into `bots` of the hold, set `onl
 ```
 python holds.py de_mirage trade 2 7       # after the card and before the approval
 python holds.py de_mirage approve 2 7
-python holds.py de_mirage build --test    # the test set. Without --test: the built-in set, only when every hold has an approved card
+python holds.py de_mirage test 2 7    # makes arenas from them in the test set. "sets.py de_mirage hold publish <id>" after playing
 ```
 
-Changes of people in the editor are taken over into `byHand` of `holds/<map>.json`, as in `repeek.md`. Then check in the game with `peeklab_checkarenas hold`: every bot comes into view, and the circle of the area is drawn at a good part of its size. It once was a bright dot at the feet of the player.
+Changes of people in the editor are safe, see `repeek.md`. Then check in the game with `peeklab_checkarenas hold`: every bot comes into view, and the circle of the area is drawn at a good part of its size. It once was a bright dot at the feet of the player.
 
 A hold that stays under 7 bots after `search` does not have to go. I proposed to drop three, and the person kept them and wanted trades there instead. With 6 or fewer, the build also lowers the rep to 3 bots, so that the reps differ.
 
@@ -103,12 +102,12 @@ The player walks a route, and angles have to be cleared one by one. The question
 
 ```
 python clears.py de_mirage found      # chains of areas that pros walk, the most used first
-python clears.py de_mirage map        # numbered pictures of clears/de_mirage.json. Numbers after it draw only these
+python clears.py de_mirage map        # numbered pictures of ~/arena-lab-data/de_mirage/clears.json. Numbers after it draw only these
 python clears.py de_mirage card 1 6   # the route, every bot, and when and where in the view you meet it
 python clears.py de_mirage keep 6     # after feedback: every bot of this card stays, and a new card only adds
 python clears.py de_mirage drop 5 --at -552 -2138   # takes one bot out, and nothing takes its place
 python clears.py de_mirage approve 1 6
-python clears.py de_mirage build --test    # as for Hold
+python clears.py de_mirage test 1 6    # as for Hold
 ```
 
 1. Read `found` before the old list. It showed five kinds of retake where the old list had two, and that CTs push apartments, palace, mid and ramp often enough to train it.
@@ -143,7 +142,6 @@ python clears.py de_mirage build --test    # as for Hold
 - **The game takes 40 bots in one arena.** The tool leaves out trades when a card has more, those with the fewest pros first.
 - **A long line is fine when it is a real angle.** A person kept a bot deep in connector, seen from mid, and wanted more there and in window. Another one far away was moved, not removed. So ask about far bots, and do not remove them by yourself.
 - **Adding bots elsewhere does not fill a gap.** Connector and window are only in view at the start of the route to short, so the empty part on short stayed. Check the lower chart again before you say that it is solved.
-- **Old arenas that were edited by hand come into the test set too.** When the person said that they go, set `use` to `card` for them in `byHand`. Their version stays in the file.
 
 ### Older rules for the bots
 

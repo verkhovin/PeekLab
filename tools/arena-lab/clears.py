@@ -1,13 +1,13 @@
 """Clear arenas, one route at a time, like holds.py for Hold. How to judge them is in .claude/skills/make-arenas.
 
     python clears.py de_mirage found           Which areas pros walk through one after another, the most used ways first
-    python clears.py de_mirage map             Numbered pictures of all routes in clears/de_mirage.json
+    python clears.py de_mirage map             Numbered pictures of all routes in the list, clears.json in the data folder
     python clears.py de_mirage map 2 7         Only these
     python clears.py de_mirage card 2 7        Draws cards: the route, every bot, and when and where you meet it
     python clears.py de_mirage keep 2 7        After feedback: all bots of these cards stay, and only "more" in the file adds others
     python clears.py de_mirage drop 5 --at -552 -2138     Takes the bot at this place out of the card, and nothing takes its place. Then draw the card again
-    python clears.py de_mirage approve 2 7     Keeps these cards in clears/de_mirage.json
-    python clears.py de_mirage build --test    Writes the approved ones as a test set for the panel. Without --test: the built-in set
+    python clears.py de_mirage approve 2 7     The person said yes to these cards
+    python clears.py de_mirage test 2 7        Makes arenas from approved cards, in your own test set. sets.py then publishes them
 
 A route in the file is a chain of areas ("way", with the names of the callouts in the plan). The line is a real walk of one pro.
 The pictures show the radar, which belongs to Valve, so they go to the data folder and are never committed.
@@ -21,7 +21,7 @@ import polars as pl
 import build, fairness, holds
 from build import EVERYWHERE, TEAMS, dense, near, off, place, resample, spawn, toward, unit
 from holds import APART, CHANCE, LATE, clear_of_walls, drops, steps
-from peeks import HERE, OUTLINE, approve, build_set, cards_dir, read, write
+from peeks import HERE, OUTLINE, REPLACE, approve, cards_dir, make_test, read, store, write
 from plot import ground
 
 SHORT = 4       # An area counts when somebody was in it for so many steps, a quarter of a second
@@ -395,7 +395,7 @@ def show_card(route, card, way, stand, swing):
             print("   LOOK:", text)
 
 
-def arena(b, route, prefix):
+def arena(b, route):
     card, used, bots, ids = route["card"], set(), [], {}
     for o in card["bots"]:
         if o["kind"] == "stand":
@@ -413,17 +413,17 @@ def arena(b, route, prefix):
         calls = [x["id"] for x, o in bots if "after" not in o and o["kind"] == "swing" and o["m"] == round(m)]
         if calls or abs(reach - m).min() < 2:
             zones.append({"pos": place(line[min(np.searchsorted(along, m), len(line) - 1)]), "radius": 80, "activates": calls})
-    return {"id": prefix + route["id"], "name": route["name"], "playerSpawns": [spawn(corners[0], card["yaw"])], "botSpots": [x for x, _ in bots], "route": zones, "overrides": {"botCount": card["play"]}}
+    return {"id": route["id"], "name": route["name"], "playerSpawns": [spawn(corners[0], card["yaw"])], "botSpots": [x for x, _ in bots], "route": zones, "overrides": {"botCount": card["play"]}}
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "keep", "drop", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
-    a.add_argument("--test", action="store_true"); a.add_argument("--at", nargs=2, type=float, help="drop: where the bot is"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it")
+    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "keep", "drop", "approve", "test"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
+    a.add_argument("--at", nargs=2, type=float, help="drop: where the bot is"); a.add_argument("--replace", action="store_true", help=REPLACE)
     a = a.parse_args(); plan = read(HERE / "plans" / f"{a.map}.json")
     if a.what == "found":
         return found(areas(build.Namer(plan), a.map))
-    path = HERE / "clears" / f"{a.map}.json"; file = read(path)
+    path = store(a.map, "clears"); file = read(path)
     if a.what == "drop":
         r = next(r for r in file["routes"] if r["n"] == a.numbers[0]); bots = read(cards_dir(a.map) / f"clear-{r['n']}.json")["bots"]
         o = min(bots, key=lambda o: near(np.array(o["pos"]), np.array(a.at)))
@@ -439,9 +439,9 @@ def main():
             r["bots"], r["only"] = read(cards_dir(a.map) / f"clear-{r['n']}.json")["bots"], True
         return write(path, file)
     if a.what == "approve":
-        return approve(a, file, path, file["routes"], "clear", "clear")
-    if a.what == "build":
-        return build_set(a, file, path, file["routes"], plan, "clear", arena)
+        return approve(a, file, path, file["routes"], "clear")
+    if a.what == "test":
+        return make_test(a, file["routes"], plan, "clear", arena)
     b = build.Builder(plan, tracks=False)
     routes = [r for r in file["routes"] if r.get("status") != "dropped" and (not a.numbers or r["n"] in a.numbers)]
     if a.what == "card":

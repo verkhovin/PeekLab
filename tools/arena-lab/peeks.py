@@ -1,15 +1,15 @@
 """Re-peek arenas, one card at a time: a person approves each one before it becomes an arena. How to use it, and how to
 judge a card, is in .claude/skills/make-arenas.
 
-    python peeks.py de_mirage map              Numbered pictures of all peeks in peeks/de_mirage.json
+    python peeks.py de_mirage map              Numbered pictures of all peeks in the list
     python peeks.py de_mirage card 4 7         Draws cards: the start, the swing and every bot
-    python peeks.py de_mirage approve 4 7      Writes the cards into peeks/de_mirage.json. They never change by themselves again
-    python peeks.py de_mirage build --test     Approved cards as a set in your own arenas, to play them
-    python peeks.py de_mirage build            The same as the built-in set
+    python peeks.py de_mirage approve 4 7      The person said yes. These cards never change by themselves again
+    python peeks.py de_mirage test 4 7         Makes arenas from approved cards, in your own test set. sets.py then publishes them
 
-The pictures show the radar, which belongs to Valve, so they go to the data folder and are never committed.
+The list is peeks.json in the folder of the map in the data folder. It is only for the work on cards. What counts afterwards is the arena.
+The pictures show the radar, which belongs to Valve, so they are never committed either.
 """
-import argparse, concurrent.futures as cf, json, pathlib, sys
+import argparse, concurrent.futures as cf, json, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.patheffects as pe
@@ -17,12 +17,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 from matplotlib.patches import Wedge
-import build, by_hand, fairness, geometry
+import build, fairness, geometry, sets
 from build import BODY, SHIFT, TEAMS, near, off, toward, unit
 from plot import ground
 from select_demos import data_dir
+from sets import HERE, read, write
 
-HERE = pathlib.Path(__file__).parent
 SEARCH = 165               # The start is looked for this far around the place where pros start
 MARGIN = 12                # No part of a bot is in view until the player has moved more than this, in any direction
 SWING = 160                # Every bot comes into view within this much of the swing
@@ -31,21 +31,13 @@ CLOSE, CLOSE_BOTS = 700, 5 # So many bots nearer than this, off the usual angles
 FAR_BOTS, PER_CALLOUT = 9, 4
 MOVES = (56, 44, 32, 22, 12, 7)  # Sizes of the random shift, the largest one that fits is taken
 RANGES = np.array([30, 60, 90, 130, 180, 250, 350, 500])
+REPLACE = "test: also when the arena is in the test set already. Only when the person asked for it, because their changes there are lost"
 OUTLINE = [pe.withStroke(linewidth=4, foreground="black")]
 
 
-def store(name):
-    return HERE / "peeks" / f"{name}.json"
-
-
-def read(path):
-    return json.loads(pathlib.Path(path).read_text(encoding="utf8"))
-
-
-def write(path, what, indent=1):
-    path = pathlib.Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(what, indent=indent, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
+def store(name, mode="peeks"):
+    """The list of peeks, holds or clears of a map."""
+    return data_dir() / name / f"{mode}.json"
 
 
 def cards_dir(name):
@@ -337,18 +329,18 @@ def show_card(name, peek, card):
 
 # ---- arenas ----
 
-def arena(b, peek, prefix):
+def arena(b, peek):
     card, used = peek["card"], set()
-    return {"id": prefix + peek["id"], "name": peek["name"], "playerSpawns": [{"pos": card["start"], "yaw": card["yaw"], "pitch": 0.0}],
+    return {"id": peek["id"], "name": peek["name"], "playerSpawns": [{"pos": card["start"], "yaw": card["yaw"], "pitch": 0.0}],
             "botSpots": [{"id": b.name(o["pos"], used), "pos": o["pos"], "yaw": o["yaw"], "stance": "crouch" if o["crouch"] else "stand", "swing": None, "jitterRadius": o["move"]} for o in card["bots"]],
             "route": [], "overrides": {}}
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["map", "card", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int)
+    a.add_argument("map"); a.add_argument("what", choices=["map", "card", "approve", "test"]); a.add_argument("numbers", nargs="*", type=int)
     a.add_argument("--again", action="store_true", help="card: also draw approved ones again. The approved card stays until you approve the new one")
-    a.add_argument("--test", action="store_true"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it"); a.add_argument("--workers", type=int, default=4)
+    a.add_argument("--replace", action="store_true", help=REPLACE); a.add_argument("--workers", type=int, default=4)
     a = a.parse_args()
     file, plan = read(store(a.map)), read(HERE / "plans" / f"{a.map}.json")
     by_number = {p["n"]: p for p in file["peeks"]}
@@ -371,60 +363,26 @@ def main():
                     failed += 1; print(f"\n{peek['n']}. {peek['short']}: NO CARD, {problem}")
         sys.exit(1 if failed else 0)
     elif a.what == "approve":
-        approve(a, file, store(a.map), file["peeks"], "repeek", "card")
+        approve(a, file, store(a.map), file["peeks"], "card")
     else:
-        build_set(a, file, store(a.map), file["peeks"], plan, "repeek", arena)
+        make_test(a, file["peeks"], plan, "repeek", arena)
 
 
 # Hold uses these too, see holds.py.
 
-def approve(a, file, path, items, mode, card):
+def approve(a, file, path, items, card):
     by_number = {p["n"]: p for p in items}
-    look_for_edits(a.map, file, mode)
     for n in a.numbers:
-        mine = file["byHand"].get(by_number[n]["id"], {"use": "card"})
-        if mine["use"] != "card":
-            if not a.replace:
-                sys.exit(f"{n} was {'deleted' if mine['use'] == 'deleted' else 'changed'} by hand, and that counts. Use --replace only when the person wants the card instead. Nothing is approved")
-            mine["use"] = "card"
         by_number[n]["card"], by_number[n]["status"] = read(cards_dir(a.map) / f"{card}-{n}.json"), "approved"
     write(path, file)
 
 
-def build_set(a, file, path, items, plan, mode, make):
-    ready = [p for p in items if p.get("status") == "approved" and "card" in p and (not a.numbers or p["n"] in a.numbers)]
-    if not ready:
-        sys.exit("No approved cards")
-    if not a.test and (a.numbers or len(ready) < sum(p.get("status") != "dropped" for p in items)):
-        sys.exit("The built-in set is replaced as a whole, so every place needs an approved card first. Use --test until then")
-    label, out, record, prefix = sets(a.map, mode)[a.test]
-    if (draft := pathlib.Path.home() / "PeekLab-data" / "drafts" / f"{out.stem}.json").exists():
-        sys.exit(f"{out.stem} has changes in the editor that are not saved. The person has to save or discard them first ({draft})")
-    look_for_edits(a.map, file, mode)
-    write(path, file)
+def make_test(a, items, plan, mode, make):
+    ready = [p for p in items if p["n"] in a.numbers and p.get("status") == "approved" and "card" in p]
+    if not a.numbers or (missing := set(a.numbers) - {p["n"] for p in ready}):
+        sys.exit(f"Not approved: {sorted(missing)}" if a.numbers else "Which ones? Give their numbers")
     b = build.Namer(plan)
-    made = by_hand.arenas(file, [make(b, p, prefix) for p in ready], prefix)
-    by_hand.back_up(out, cards_dir(a.map) / "before")
-    made = build.keep_work_of_people(out, a.map, mode, made, by_hand.given_up(file, out, label, prefix, mode), record)
-    title = f"{plan['name']} {'Re-peek' if mode == 'repeek' else mode.capitalize()}" + (" test" if a.test else "")
-    head = {"formatVersion": 1, "id": out.stem, "name": title, "author": plan["author"], "map": a.map, "mode": mode}
-    write(out, {**head, **({k: v for k, v in read(out).items() if k != "arenas"} if out.exists() else {}), "arenas": made}, indent=2)  # Like the editor, so that a change by hand stays a small change
-    print(f"{len(made)} arenas in {out.resolve()}")
-
-
-def sets(name, mode="repeek"):
-    """The built-in set and the test set: label, file, record of what was built, and prefix of the arena IDs."""
-    short = name.split("_", 1)[1]
-    return (("built-in", HERE / "../../content/arenas" / name / mode / f"{short}-{mode}.json", HERE / "built.json", ""),
-            ("test", pathlib.Path.home() / "PeekLab-data" / "arenas" / name / mode / f"{short}-{mode}-test.json", cards_dir(name) / "built-test.json", "test-"))
-
-
-def look_for_edits(name, file, mode="repeek"):
-    try:
-        for text in by_hand.take_over(file, name, sets(name, mode), mode):
-            print("TAKEN OVER", text)
-    except ValueError as e:
-        sys.exit(str(e))
+    sets.to_test(sets.test_set(a.map, mode), plan, mode, [make(b, p) for p in ready], a.replace)
 
 
 if __name__ == "__main__":

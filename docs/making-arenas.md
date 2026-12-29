@@ -2,7 +2,9 @@
 
 This is the recipe behind the built-in arenas on Mirage and Dust 2. Follow it to do another map. The tools are in `tools/arena-lab`.
 
-**Re-peek is made in another way since December 2026**: one card per peek, which a person approves before it becomes an arena. Steps 1 to 4 are the same, and then `peeks.py` takes over. How to do that, and how to judge an arena in general, is in [the skill for agents](../.claude/skills/make-arenas/SKILL.md), which people can read as well. Once a map has a file in `peeks`, `build.py` leaves its Re-peek arenas alone.
+**Since December 2026, new arenas are made from cards**: a card is a picture of one proposed arena, and a person approves it before it becomes one. All arenas on Mirage were made like this. Steps 1 to 3 are the same, step 4 needs only the `callouts`, and then `peeks.py`, `holds.py` and `clears.py` take over. How to use them, and how to judge an arena, is in [the skill for agents](../.claude/skills/make-arenas/SKILL.md), which people can read as well. `build.py` and the `arenas` of a plan are the older way, which made the arenas on Dust 2.
+
+**The arena files are the master copy.** Cards, lists of places and match data are only for the work and stay in the data folder. No tool replaces or removes an arena that nobody named.
 
 Expect most of the work in steps 4 and 6: choosing the situations, and looking at the results. The rest is commands.
 
@@ -63,7 +65,7 @@ python plot.py de_inferno holds   # A picture of where they hold
 
 ## 4. Write the plan
 
-Copy `plans/de_mirage.json` and change it. This is the part that needs somebody who knows the map.
+Copy `plans/de_dust2.json` and change it. This is the part that needs somebody who knows the map.
 
 - **`callouts`**: names that players use, each with one or more points. Bots get the nearest name. A third number is the height, for places above each other.
 - **`arenas`**: one line per situation.
@@ -112,7 +114,7 @@ python build.py plans/de_inferno.json --out ../../content/arenas
 python check.py ../../content/arenas/de_inferno
 ```
 
-`--only hold/ticket` builds one arena, but then the file has only that one, so write it to another folder. The output says how many pros used each place, and which places were left out and why.
+`--only hold/ticket` builds one arena. An arena that is in the file already stays as it is. The output says how many pros used each place, and which places were left out and why.
 
 What the builder does with the matches:
 
@@ -143,9 +145,16 @@ Go through every picture and ask:
 - Do several bots stand almost on top of each other?
 - Does the player look the right way?
 
-Fix the plan and build again, or improve an arena by hand in the editor, with `just dev --EditBuiltIn`. The builder writes down in `built.json` what it made, and keeps every arena that somebody has changed since. An arena that somebody deleted stays away too. To replace one anyway, use `--replace clear/ramp`.
+Fix the plan and build again with `--replace hold/ticket`, or improve an arena by hand in the editor, with `just dev --EditBuiltIn`. `--replace` loses the changes that people made to that arena, so look at its history in Git first.
 
-Re-peek arenas made from cards go one step further: a change in the test set also reaches the built-in set. It is kept under `byHand` in `peeks/<map>.json`, and counts more than the card. `python test_by_hand.py` checks all of this.
+To work on arenas without touching the built-in ones, use your own test set:
+
+```powershell
+python sets.py de_inferno hold test ticket        # copies a built-in arena into the test set
+python sets.py de_inferno hold publish ticket     # copies it back, exactly as it is, with your changes
+```
+
+`python test_sets.py` checks that no tool loses the work of people.
 
 ## 7. Check it in the game
 
@@ -205,4 +214,4 @@ The bots do not copy this: a pro who survives a fight often moves. Half of them 
 
 ## What to commit
 
-Commit the plan, the decisions in `peeks`, the arena files and `built.json`. Never commit demos, tables made from them, map files, radar pictures or pictures from `plot.py`: they belong to others. Name the dataset when you publish arenas made with it.
+Commit the plan and the arena files. Never commit demos, tables made from them, map files, radar pictures or pictures from `plot.py`: they belong to others. Name the dataset when you publish arenas made with it.
