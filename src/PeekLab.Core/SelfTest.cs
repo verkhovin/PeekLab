@@ -36,7 +36,8 @@ public sealed partial class PeekLabPlugin
     private readonly List<double> _gaps = [];
     private Listeners.OnMapStart? _afterMapChange;
     // What each bot should do, since when, and from where.
-    private readonly Dictionary<int, (bool Crouches, double Since, bool Slides, Vec3 From, float Top)> _stances = [];
+    private readonly Dictionary<int, (bool Crouches, double Since, bool Slides, Vec3 From, float Top, SwingStyle? Style)> _stances = [];
+    private readonly Dictionary<SwingStyle, int> _styles = [];
     // How hard the bots press: seconds between two fights, and fights with two or more in view.
     private readonly List<double> _quiet = [];
     private double _calmSince;
@@ -328,8 +329,8 @@ public sealed partial class PeekLabPlugin
         var far = steps < 99 ? steps * 10 + 10 : 190;
         // It strafes to its left, so it looks to the right of its way.
         var spot = new BotSpot("stand-in", home, yaw + way - 90, Stance.Stand,
-            new([Side.Left], [SwingStyle.Wide, SwingStyle.Jiggle], 200, 700, far), 1, 0);
-        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, JiggleChance = 0.4f, BurstChance = 0, DodgeChance = 0 };
+            new([Side.Left], [SwingStyle.Wide, SwingStyle.Quick], 200, 700, far), 1, 0);
+        var settings = new ModeSettings { ReactionMs = 400, RepeekReactionMs = 250, TrackingDelayMs = 0, QuickChance = 0.4f, FarSwingChance = 0, BurstChance = 0, DodgeChance = 0 };
         _standInBrain = new(new(spot, true), home, settings, new SeededRandom(_liveRep + 1), now);
         _standInBrain.Warning += text => Logger.LogWarning("SELFTEST {Arena}: stand-in going {Way} degrees from its view {Text}", _session?.Arena?.Id, way, text);
         _standInBrain.Warning += _ => _blocked = true;
@@ -341,7 +342,7 @@ public sealed partial class PeekLabPlugin
     {
         var all = session.Stances.ToList();
         foreach (var gone in _stances.Keys.Except(all.Select(s => s.Slot)).ToList()) _stances.Remove(gone);
-        foreach (var (slot, crouches, slides) in all)
+        foreach (var (slot, crouches, slides, style) in all)
         {
             if (Game.Pawn(slot) is not { } pawn) continue;
             var at = Game.Position(pawn);
@@ -353,9 +354,10 @@ public sealed partial class PeekLabPlugin
             if (known && was.Slides && !slides)
             {
                 _slides++;
-                Logger.LogInformation("SELFTEST slide: {Units:F0} units back, top speed {Speed:F0}", (at - was.From).FlatLength, was.Top);
+                Logger.LogInformation("SELFTEST slide: {Units:F0} units, top speed {Speed:F0}", (at - was.From).FlatLength, was.Top);
             }
-            _stances[slot] = was with { Slides = slides };
+            if (style is { } shown && was.Style is null) _styles[shown] = _styles.GetValueOrDefault(shown) + 1;
+            _stances[slot] = was with { Slides = slides, Style = style };
             if (now - was.Since > 0.6 && pawn.ViewOffset.Z < 47.5f != crouches && _wrongStances++ % 64 == 0)
                 Check(false, $"{session.Arena!.Id}/{session.Enemies.First(e => e.Slot == slot).SpotId}: a bot that should {(crouches ? "crouch" : "stand")} for {now - was.Since:F1} s has its eyes at {pawn.ViewOffset.Z:F1}, it is at {at}, {now - _repStart:F1} s into the rep");
         }
@@ -399,6 +401,7 @@ public sealed partial class PeekLabPlugin
         Check(results.Any(r => r.Outcome == RepOutcome.Success) && results.Any(r => r.Outcome == RepOutcome.Failure), "both sides win sometimes");
         Check(results.All(r => r.Peeks > 0), "a bot saw the player in every rep");
         Logger.LogInformation("SELFTEST stances: {Crouches} crouches, {Slides} slides, wrong in {Wrong} ticks", _crouches, _slides, _wrongStances);
+        Logger.LogInformation("SELFTEST styles in view: {Styles}", string.Join(", ", _styles.OrderByDescending(s => s.Value).Select(s => $"{s.Key} {s.Value}")));
         var speeds = _session.ShotSpeeds;
         Check(speeds.All(s => s < 85), $"bots do not shoot on the run: {speeds.Count(s => s >= 85)} of {speeds.Count} shots, the fastest at {speeds.DefaultIfEmpty().Max():F0} units per second");
         var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();

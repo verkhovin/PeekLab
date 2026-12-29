@@ -61,17 +61,19 @@ test('swings go sideways, and disappear when they are very short', () => {
   expect(sideways(0, 'left').map(Math.round)).toEqual([0, 1])
   expect(sideways(90, 'right').map(Math.round)).toEqual([1, 0])
   const one = swingTo(bot('x'), 'right', 80.4)!
-  expect(one).toMatchObject({ directions: ['right'], maxDistance: 80, styles: ['wide'] })
+  expect(one).toMatchObject({ directions: ['right'], maxDistance: 80 })
+  expect(one.styles).toBeUndefined()
   const both = swingTo({ ...bot('x'), swing: one }, 'left', 5000)!
   expect(both).toMatchObject({ directions: ['left', 'right'], maxDistance: 1000 })
   expect(swingTo({ ...bot('x'), swing: both }, 'left', 3)).toMatchObject({ directions: ['right'] })
   expect(swingTo({ ...bot('x'), swing: one }, 'right', -20)).toBeNull()
 })
 
-test('a swing keeps at least one style', () => {
+test('a swing without styles is a mix', () => {
   expect(toggleStyle(['jiggle', 'wide'], 'slide')).toEqual(['wide', 'jiggle', 'slide'])
   expect(toggleStyle(['wide', 'jiggle'], 'wide')).toEqual(['jiggle'])
-  expect(toggleStyle(['slide'], 'slide')).toEqual(['slide'])
+  expect(toggleStyle(undefined, 'strafe')).toEqual(['strafe'])
+  expect(toggleStyle(['slide'], 'slide')).toBeUndefined()
 })
 
 test('copies get new names and wake each other', () => {

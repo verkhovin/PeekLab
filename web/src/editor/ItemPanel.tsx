@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, toggleStyle, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
+import { itemAt, itemsOf, kindName, moveZone, renameBot, change, leaderOf, possibleLeaders, toId, toggleStyle, allStyles, type Arena, type Bot, type Mark, type Ref, type Side, type Spawn, type Style, type Swing, type Zone } from './model'
 import type { Surface } from './surface'
 import { levelName } from './MapView'
 
@@ -62,13 +62,19 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
       <TextField label="Name" value={bot.id} onChange={rename} />
       <Choice label="Stance" value={bot.stance ?? 'stand'} options={[['stand', 'Stands'], ['crouch', 'Crouches']]} onChange={stance => set({ stance: stance as Bot['stance'] })} />
       <Choice label="Swing" value={directions(swing)} options={[['', 'No'], ['left', 'Left'], ['right', 'Right'], ['left,right', 'Both']]}
-        onChange={d => set({ swing: d === '' ? null : { ...swing ?? { styles: ['wide'], minDelayMs: 300, maxDelayMs: 1500, maxDistance: 80 }, directions: d.split(',') as Side[] } })} />
+        onChange={d => set({ swing: d === '' ? null : { ...swing ?? { minDelayMs: 300, maxDelayMs: 1500, maxDistance: 80 }, directions: d.split(',') as Side[] } })} />
       {swing && (
         <>
-          <div className="field" role="group" aria-label="How"><span>How</span>
-            <span className="choice">{styles.map(([id, name, title]) => <button key={id} title={title} aria-pressed={swing.styles.includes(id)} onClick={() => setSwing({ styles: toggleStyle(swing.styles, id) })}>{name}</button>)}</span>
-          </div>
-          <p className="quiet">{swing.styles.length > 1 ? 'The bot picks one of these for every swing. ' : ''}{styles.filter(([id]) => swing.styles.includes(id)).map(([, name, title]) => `${name}: ${title}.`).join(' ')}</p>
+          <Choice label="Movement" value={swing.styles ? 'own' : 'natural'} options={[['natural', 'Natural'], ['own', 'Limited']]}
+            onChange={v => setSwing({ styles: v === 'natural' ? undefined : swing.styles ?? [...allStyles] })} />
+          {swing.styles ? (
+            <>
+              <p className="quiet">The bot only does what is on here, so it is easier to predict. Switch off what it should never do.</p>
+              {styles.map(([id, name, title]) => (
+                <label key={id} className="check long"><input type="checkbox" checked={swing.styles!.includes(id)} onChange={() => setSwing({ styles: toggleStyle(swing.styles, id) })} /><span>{name}: {title}</span></label>
+              ))}
+            </>
+          ) : <p className="quiet">The bot moves like a player: something else in every swing, and only what fits its place.</p>}
           {(leader || leaders.length > 0) && (
             <Choice label="When" value={leader ? 'after' : 'own'} options={[['own', 'By itself'], ['after', 'When a bot dies']]} onChange={w => w === 'own' ? leader && wait(null) : !leader && wait(leaders[0]!.id)} />
           )}
@@ -96,9 +102,11 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
   )
 }
 const styles: [Style, string, string][] = [
-  ['wide', 'Wide', 'steps out, stops and fights'],
-  ['jiggle', 'Jiggle', 'steps out, shoots a few bullets and hides again'],
-  ['slide', 'Slide', 'steps out, runs straight back and crouches at speed, while shooting'],
+  ['wide', 'Wide', 'steps out, sometimes far, stops and fights'],
+  ['jiggle', 'Jiggle', 'shows half its body a few times, sometimes with a bullet or two, then peeks for real'],
+  ['slide', 'Slide', 'crouches at speed and glides while shooting, back to cover or into the open'],
+  ['quick', 'Quick', 'steps out, shoots a few bullets and hides again'],
+  ['strafe', 'Strafe', 'changes sides between its bursts, in and out of cover'],
 ]
 const directions = (swing: Swing | null | undefined) => ['left', 'right'].filter(d => swing?.directions.includes(d as Side)).join(',')
 

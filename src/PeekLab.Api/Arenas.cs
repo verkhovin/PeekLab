@@ -12,8 +12,19 @@ public enum Stance { Stand, Crouch }
 /// <summary>From the bot's own point of view.</summary>
 public enum Side { Left, Right }
 
-/// <summary>Wide: step out and fight. Jiggle: step out, shoot a few bullets and hide again. Slide: step out, run straight back, and crouch at speed, while shooting.</summary>
-public enum SwingStyle { Wide, Jiggle, Slide }
+public enum SwingStyle
+{
+    /// <summary>Step out, stop and fight. Sometimes it runs much further into the open first.</summary>
+    Wide,
+    /// <summary>Show half of the body around the corner a few times, mostly without a shot, and then come out for real.</summary>
+    Jiggle,
+    /// <summary>Crouch at speed and glide while shooting, back into cover or on into the open.</summary>
+    Slide,
+    /// <summary>Step out, shoot a few bullets and hide again.</summary>
+    Quick,
+    /// <summary>Step out and keep changing sides between the bursts, in and out of cover.</summary>
+    Strafe,
+}
 
 public sealed record ArenaSet(
     string Id, string Name, string Author, string Map, string Mode, IReadOnlyList<ArenaDefinition> Arenas);
@@ -38,7 +49,13 @@ public sealed record BotSpot(
 /// </param>
 public sealed record SwingData(
     IReadOnlyList<Side> Directions, IReadOnlyList<SwingStyle> Styles,
-    int MinDelayMs, int MaxDelayMs, float MaxDistance, string? AfterDeathOf = null);
+    int MinDelayMs, int MaxDelayMs, float MaxDistance, string? AfterDeathOf = null)
+{
+    /// <summary>What a bot does when the arena names no styles: everything. The bot leaves out what does not fit its corner.</summary>
+    public static readonly IReadOnlyList<SwingStyle> Mix = Enum.GetValues<SwingStyle>();
+    /// <summary>The same for a bot that trades a kill. It comes to fight, and not to look.</summary>
+    public static readonly IReadOnlyList<SwingStyle> TradeMix = Mix.Where(s => s is not (SwingStyle.Jiggle or SwingStyle.Quick)).ToList();
+}
 
 public static class Partners
 {

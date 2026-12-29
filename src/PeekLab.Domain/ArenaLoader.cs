@@ -84,9 +84,9 @@ public static class ArenaLoader
 
     private static SwingData ReadSwing(ContentNode node)
     {
-        var swing = new SwingData(node.Many<Side>("directions"), node.Many<SwingStyle>("styles"),
-            node.Int("minDelayMs", null, 0, 60000), node.Int("maxDelayMs", null, 0, 60000), node.Float("maxDistance", null, 1, 1000),
-            node.Text("afterDeathOf", "") is { Length: > 0 } leader ? leader : null);
+        var leader = node.Text("afterDeathOf", "") is { Length: > 0 } id ? id : null;
+        var swing = new SwingData(node.Many<Side>("directions"), node.Many("styles", leader is null ? SwingData.Mix : SwingData.TradeMix),
+            node.Int("minDelayMs", null, 0, 60000), node.Int("maxDelayMs", null, 0, 60000), node.Float("maxDistance", null, 1, 1000), leader);
         if (swing.MinDelayMs > swing.MaxDelayMs) node.Error("minDelayMs", $"{swing.MinDelayMs} is above maxDelayMs, {swing.MaxDelayMs}");
         return node.Done(swing);
     }

@@ -63,6 +63,7 @@ public class ArenaLoaderTests
     [InlineData("botSpots.0.stance", "\"lying\"", "arenas[0].botSpots[0].stance")]
     [InlineData("botSpots.0.swing.minDelayMs", "2000", "arenas[0].botSpots[0].swing.minDelayMs")]
     [InlineData("botSpots.0.swing.directions", "[\"up\"]", "arenas[0].botSpots[0].swing.directions")]
+    [InlineData("botSpots.0.swing.styles", "[\"moonwalk\"]", "arenas[0].botSpots[0].swing.styles")]
     [InlineData("botSpots.0.swing.styles", "[]", "arenas[0].botSpots[0].swing.styles")]
     [InlineData("botSpots.0.swing.afterDeathOf", "\"nobody\"", "arenas[0].botSpots[0].swing.afterDeathOf")]
     [InlineData("botSpots.0.swing.afterDeathOf", "\"a\"", "arenas[0].botSpots[0].swing.afterDeathOf")]
@@ -83,6 +84,23 @@ public class ArenaLoaderTests
         var error = issues.First(i => i.IsError);
         Assert.Equal(("bad.json", field), (error.File, error.Field));
         Assert.Equal(path[0] == '/' ? null : "one", error.Arena);
+    }
+
+    [Fact]
+    public void Swing_without_styles_is_a_mix_and_a_trader_comes_to_fight()
+    {
+        IReadOnlyList<SwingStyle> Styles(string? leader)
+        {
+            var root = JsonNode.Parse(Valid)!;
+            var swing = root["arenas"]![0]!["botSpots"]![0]!["swing"]!.AsObject();
+            swing.Remove("styles");
+            if (leader is not null) swing["afterDeathOf"] = leader;
+            var (set, issues) = ArenaLoader.Parse("f.json", root.ToJsonString());
+            Assert.True(set is not null, string.Join(", ", issues));
+            return set.Arenas[0].BotSpots[0].Swing!.Styles;
+        }
+        Assert.Equal(SwingData.Mix, Styles(null));
+        Assert.Equal(SwingData.TradeMix, Styles("b"));
     }
 
     [Fact]

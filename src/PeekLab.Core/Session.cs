@@ -124,8 +124,8 @@ internal sealed class Session
     public IEnumerable<(int Slot, string SpotId, int Sightings)> Enemies =>
         _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.SpotId, b.Brain.Sightings)) ?? [];
     /// <summary>For tests: what the living bots should be doing.</summary>
-    public IEnumerable<(int Slot, bool Crouches, bool Slides)> Stances =>
-        _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding)) ?? [];
+    public IEnumerable<(int Slot, bool Crouches, bool Slides, SwingStyle? Style)> Stances =>
+        _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding, b.Brain.ShownStyle)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
     /// <summary>How fast the bots moved when they fired, for the self-test.</summary>
@@ -349,7 +349,8 @@ internal sealed class Session
             var (plan, slot) = (rep.Plan.Bots[i], bots[i].Slot);
             var pawn = Game.Pawn(slot)!;
             var brain = new BotBrain(plan, Shift(pawn, plan.Spot, rep.Random), rep.Settings, rep.Random, now,
-                waits: plan.Spot.IsPartner(), onCall: !plan.Spot.IsPartner(), canStep: (from, to) => Game.CanStandAt(pawn, from, to));
+                waits: plan.Spot.IsPartner(), onCall: !plan.Spot.IsPartner(), canStep: (from, to) => Game.CanStandAt(pawn, from, to),
+                sees: (from, to) => Game.Sees(pawn, from, to));
             Game.Equip(bots[i], pawn, rep.Settings.BotWeapon, rep.Settings.BotArmour);
             Game.Freeze(pawn, false);
             Game.Teleport(pawn, brain.Home, 0, plan.Spot.Yaw);
@@ -452,7 +453,8 @@ internal sealed class Session
                 // A partner does not wait for others. It comes because one of them died.
                 var mayswing = bot.Spot.IsPartner() || rep.Active.Count(b => b.IsAlive && b.Brain.IsOut) < rep.Settings.MaxActiveSwingers;
                 var output = bot.Brain.Tick(new(now, Server.TickInterval, Game.Sees(pawn, eyes, head), Game.Sees(pawn, eyes, chest),
-                    eyes, head, chest, Game.Position(pawn), Game.ToVec3(pawn.AbsVelocity), mayswing));
+                    eyes, head, chest, Game.Position(pawn), Game.ToVec3(pawn.AbsVelocity), mayswing,
+                    !rep.Active.Any(b => b != bot && b.IsAlive && b.Brain.IsJiggling)));
                 bot.Last = output;
                 if (bot.Brain.SeesPlayer && bot.Saw?.At != bot.Brain.SeesSince) bot.Saw = (bot.Brain.SeesSince, Game.OffAim(human, Game.Head(pawn)));
                 if (output.ResetToSpot) Game.Teleport(pawn, bot.Brain.Home, output.Pitch, output.Yaw);

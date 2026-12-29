@@ -87,9 +87,9 @@ internal sealed partial class ContentNode(JsonElement json, string path, string 
     public T OneOf<T>(string name, T fallback) where T : struct, Enum =>
         Get(name, false) is { } value ? Read<T>(name, value) ?? fallback : fallback;
 
-    public IReadOnlyList<T> Many<T>(string name) where T : struct, Enum
+    public IReadOnlyList<T> Many<T>(string name, IReadOnlyList<T>? fallback = null) where T : struct, Enum
     {
-        if (Get(name, true) is not { } value) return [];
+        if (Get(name, fallback is null) is not { } value) return fallback ?? [];
         if (value.ValueKind == JsonValueKind.Array && value.GetArrayLength() > 0)
             return value.EnumerateArray().Select(v => Read<T>(name, v)).OfType<T>().Distinct().ToList();
         Error(name, "must be a list with at least one entry");

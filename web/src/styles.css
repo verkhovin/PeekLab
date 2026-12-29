@@ -222,6 +222,7 @@ kbd { font: 12px "Cascadia Mono", Consolas, monospace; color: var(--quiet); }
 .editor aside p { font-size: 14px; }
 h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.check.long { min-height: auto; padding: 6px 0; line-height: 1.35; }
 .actions.left { justify-content: flex-start; margin-top: 6px; }
 .tabs { display: grid; gap: 4px; }
 .tabs button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }

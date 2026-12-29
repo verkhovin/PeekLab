@@ -135,17 +135,17 @@
           "maximum": 5000,
           "description": "Longest swing once in view"
         },
-        "jiggleMinMs": {
+        "quickMinMs": {
           "type": "integer",
           "minimum": 50,
           "maximum": 2000,
-          "description": "Shortest jiggle once in view"
+          "description": "Shortest quick peek once in view"
         },
-        "jiggleMaxMs": {
+        "quickMaxMs": {
           "type": "integer",
           "minimum": 50,
           "maximum": 2000,
-          "description": "Longest jiggle once in view"
+          "description": "Longest quick peek once in view"
         },
         "jiggleChance": {
           "type": "number",
@@ -158,6 +158,24 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Chance of a slide"
+        },
+        "quickChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of a quick peek"
+        },
+        "strafeChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance to strafe in and out"
+        },
+        "farSwingChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Wide swings that go far"
         },
         "crouchChance": {
           "type": "number",
