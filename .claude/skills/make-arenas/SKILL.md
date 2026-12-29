@@ -35,7 +35,7 @@ So use the tools for candidates, use your own judgement on every one of them, an
 For each mode, read its reference before step 2:
 
 - **Re-peek**: `references/repeek.md`. The tool, what makes a good start and good bots, and how to look at a card. Proven by playing.
-- **Hold and Clear**: `references/hold-and-clear.md`. What we know so far. The method there has not been played yet.
+- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds and draws the holds of a map. The rules for its cards are a proposal that nobody has played yet. For Clear, what we know so far.
 
 ## How to send something for review
 

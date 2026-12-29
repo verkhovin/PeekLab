@@ -1,0 +1,324 @@
+{
+ "holds": [
+  {
+   "n": 1,
+   "id": "ticket",
+   "short": "Ticket",
+   "name": "Ticket: hold ramp and site",
+   "part": "a",
+   "team": "CT",
+   "at": [
+    -1009,
+    -2470,
+    -168
+   ],
+   "yaw": 24,
+   "status": "proposed"
+  },
+  {
+   "n": 2,
+   "id": "firebox",
+   "short": "Firebox",
+   "name": "Firebox: hold ramp",
+   "part": "a",
+   "team": "CT",
+   "at": [
+    -763,
+    -2142,
+    -180
+   ],
+   "yaw": 56,
+   "status": "proposed",
+   "notes": [
+    "New. The most used CT position of the map"
+   ]
+  },
+  {
+   "n": 3,
+   "id": "a-site",
+   "short": "Default A",
+   "name": "Default: hold palace and ramp",
+   "part": "a",
+   "team": "CT",
+   "at": [
+    -295,
+    -2162,
+    -174
+   ],
+   "yaw": 24,
+   "status": "proposed"
+  },
+  {
+   "n": 4,
+   "id": "sandwich",
+   "short": "Sandwich",
+   "name": "Sandwich: hold palace",
+   "part": "a",
+   "team": "CT",
+   "at": [
+    -264,
+    -1504,
+    -164
+   ],
+   "yaw": -64,
+   "status": "proposed"
+  },
+  {
+   "n": 5,
+   "id": "jungle",
+   "short": "Jungle",
+   "name": "Jungle: hold A site",
+   "part": "a",
+   "team": "CT",
+   "at": [
+    -808,
+    -1311,
+    -168
+   ],
+   "yaw": -31,
+   "status": "proposed"
+  },
+  {
+   "n": 6,
+   "id": "connector",
+   "short": "Connector",
+   "name": "Connector: hold mid",
+   "part": "mid",
+   "team": "CT",
+   "at": [
+    -520,
+    -984,
+    -168
+   ],
+   "yaw": 133,
+   "status": "proposed"
+  },
+  {
+   "n": 7,
+   "id": "window",
+   "short": "Window",
+   "name": "Window: hold mid",
+   "part": "mid",
+   "team": "CT",
+   "at": [
+    -1182,
+    -735,
+    -168
+   ],
+   "yaw": 52,
+   "status": "proposed"
+  },
+  {
+   "n": 8,
+   "id": "cat",
+   "short": "Cat",
+   "name": "Cat: hold top mid",
+   "part": "mid",
+   "team": "CT",
+   "at": [
+    -739,
+    -21,
+    -144
+   ],
+   "yaw": -88,
+   "status": "proposed"
+  },
+  {
+   "n": 9,
+   "id": "short",
+   "short": "Short",
+   "name": "Short: hold cat",
+   "part": "mid",
+   "team": "CT",
+   "at": [
+    -965,
+    295,
+    -167
+   ],
+   "yaw": -68,
+   "status": "proposed"
+  },
+  {
+   "n": 10,
+   "id": "van",
+   "short": "Van",
+   "name": "Van: hold apartments",
+   "part": "b",
+   "team": "CT",
+   "at": [
+    -2192,
+    712,
+    -102
+   ],
+   "yaw": 0,
+   "status": "proposed"
+  },
+  {
+   "n": 11,
+   "id": "bench",
+   "short": "Bench",
+   "name": "Bench: hold B site",
+   "part": "b",
+   "team": "CT",
+   "at": [
+    -2495,
+    277,
+    -168
+   ],
+   "yaw": 16,
+   "status": "proposed"
+  },
+  {
+   "n": 12,
+   "id": "market",
+   "short": "Market",
+   "name": "Market: hold B site",
+   "part": "b",
+   "team": "CT",
+   "at": [
+    -2011,
+    -591,
+    -168
+   ],
+   "yaw": 71,
+   "status": "proposed",
+   "notes": [
+    "Doubt: the market window is closed in the game, and the map model does not know that. Check in the game what is visible from here before drawing a card"
+   ]
+  },
+  {
+   "n": 13,
+   "id": "apps-ct",
+   "short": "Inside apartments",
+   "name": "Apartments: hold as CT",
+   "part": "b",
+   "team": "CT",
+   "at": [
+    -1984,
+    832,
+    -47
+   ],
+   "yaw": -31,
+   "status": "proposed",
+   "notes": [
+    "New. 93 pros, but a fight at close range"
+   ]
+  },
+  {
+   "n": 14,
+   "id": "post-plant-ticket",
+   "short": "Ticket, planted",
+   "name": "After the plant: hold A from ticket",
+   "part": "t",
+   "team": "T",
+   "at": [
+    -880,
+    -2264,
+    -171
+   ],
+   "yaw": 40,
+   "status": "proposed",
+   "planted": true,
+   "notes": [
+    "Doubt: 20 of 57 fights are against CT spawn, behind the view of most"
+   ]
+  },
+  {
+   "n": 15,
+   "id": "post-plant-ramp",
+   "short": "Ramp, planted",
+   "name": "After the plant: hold A from ramp",
+   "part": "t",
+   "team": "T",
+   "at": [
+    163,
+    -1694,
+    -168
+   ],
+   "yaw": -170,
+   "status": "proposed",
+   "planted": true
+  },
+  {
+   "n": 16,
+   "id": "post-plant-palace",
+   "short": "Balcony, planted",
+   "name": "After the plant: hold A from balcony",
+   "part": "t",
+   "team": "T",
+   "at": [
+    75,
+    -2231,
+    -40
+   ],
+   "yaw": 125,
+   "status": "proposed",
+   "planted": true
+  },
+  {
+   "n": 17,
+   "id": "post-plant-van",
+   "short": "Van, planted",
+   "name": "After the plant: hold B from van",
+   "part": "t",
+   "team": "T",
+   "at": [
+    -2216,
+    489,
+    -168
+   ],
+   "yaw": -76,
+   "status": "proposed",
+   "planted": true
+  },
+  {
+   "n": 18,
+   "id": "post-plant-b",
+   "short": "Apartments, planted",
+   "name": "After the plant: hold B from apartments",
+   "part": "t",
+   "team": "T",
+   "at": [
+    -1695,
+    812,
+    -48
+   ],
+   "yaw": -110,
+   "status": "proposed",
+   "planted": true,
+   "notes": [
+    "Most pros there looked back into apartments (-19). That is no hold of the site, so the view is turned to it"
+   ]
+  },
+  {
+   "n": 19,
+   "id": "top-mid",
+   "short": "Top mid, T",
+   "name": "Top mid: hold against a push",
+   "part": "t",
+   "team": "T",
+   "at": [
+    176,
+    -151,
+    -152
+   ],
+   "yaw": -122,
+   "status": "proposed"
+  },
+  {
+   "n": 20,
+   "id": "ramp",
+   "short": "A ramp, T",
+   "name": "A ramp: hold against a push",
+   "part": "t",
+   "team": "T",
+   "at": [
+    581,
+    -1502,
+    -263
+   ],
+   "yaw": -144,
+   "status": "proposed"
+  }
+ ]
+}

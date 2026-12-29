@@ -1,8 +1,8 @@
 # Hold and Clear
 
-These modes still come from `build.py` and a plan, as `docs/making-arenas.md` describes. The review with numbered maps and cards has only been proven for Re-peek. What follows is what carries over, and what we know from people who played.
+Clear still comes from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold is moving to numbered maps and cards, like Re-peek. The map step of Hold works. **The rules for its cards are a proposal: nobody has played an arena made with them.** When a person has, replace guesses here with what they said.
 
-There is no card tool for them yet. Draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures in the same way: numbered, about three first, doubts named, nothing in `content/arenas` before a yes. When this has worked for one map, make a tool like `peeks.py` and write down here what was learned.
+For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures: numbered, about three first, doubts named, nothing in `content/arenas` before a yes.
 
 ## What carries over
 
@@ -18,12 +18,36 @@ There is no card tool for them yet. Draw finished arenas with `plot.py <map> are
 
 ## Hold
 
-The player stays in a small area, and bots swing out at them.
+The player stays in a small area, and bots swing out at them. In Re-peek the question of a card is "where do I swing?". Here it is **"where will they come from, and can I stand here and be ready for it?"**
 
-- The area that the game draws stays. It is a rule of the mode and not a hint.
-- A bot is hidden from the whole area until it swings, not only from its middle.
-- Bots come from different sides, within about 80 degrees of where pros look there. Several from one gap make you hold a single pixel.
-- The most used place can be a bad one, if nobody can strafe into its view. Take the second one with `choice`.
+### Choose the holds
+
+```
+python holds.py de_mirage found     # where pros hold, the most used places first
+python holds.py de_mirage map       # numbered pictures of holds/de_mirage.json
+```
+
+1. Read `found` before the old list. On Mirage the old list lacked the most used CT position of the map (Firebox, 133 pros) and the CT inside apartments, because somebody had written the list from memory.
+2. Take a place when players have a name for it, about 40 pros use it (10 after a plant, there is less data), and most look the same way. Where the views differ a lot, it is a place to pass through and not a hold.
+3. Write it into `holds/<map>.json`: `n`, `id`, `short`, `name`, `part` (one picture each), `team`, `at`, `yaw`, `planted`, `status`, `notes`. Numbers never change. Keep the ID of an arena that exists, so that its results stay.
+4. Look at each picture. The cone is the view of the player, the red dots are where enemies fought from. Doubt a hold when the dots are not in the cone. After a plant, most pros in apartments looked away from the site, and most enemies of ticket came from behind.
+
+### Judge a card (proposal)
+
+- **10 or more bots.** With 3 to 5, and up to 4 in each rep, you see nearly the same fight every time. That is what was wrong with 5 or 6 bots in Re-peek, and many Hold arenas have fewer.
+- **Two or three directions, and every one named.** The player should be able to say "ramp, palace, connector". All from one gap makes you hold a single pixel, and more than about 80 degrees to the side cannot be held by one person.
+- **Different distances and different edges** in each direction: near and far, left and right side of the same opening. Otherwise the crosshair never has to move.
+- **Hidden from the whole area until the swing**, not only from its middle, and with a margin as in Re-peek. The first complaint of a player was that bots were seen before they swung.
+- **The way of the swing is one that pros walked.** Free places as in Re-peek do not work here, because the bot has to come from somewhere.
+- **The area is a place to play from.** There is something to hide behind in it. A larger area is not better: each unit more takes hidden places away from the bots.
+- The first look goes to where most enemies come from, not to a wall and not to the middle between two directions.
+- Leave `styles` out of a swing. Which movement a bot uses is the job of the mode, and limits in an arena made all bots move alike.
+
+The area that the game draws stays. It is a rule of the mode and not a hint. The most used place can be a bad one, if nobody can strafe into its view. Then take the next one near it.
+
+### Still missing in the tool
+
+`holds.py` has no `card`, `approve` and `build` yet. They need the same promises as in `peeks.py`: decisions in the JSON file, a test set first, and `by_hand.py` for the changes of people. `by_hand.take_over` reads Re-peek sets only, so it needs the mode as an argument.
 
 ## Clear
 
