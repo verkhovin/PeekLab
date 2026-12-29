@@ -75,6 +75,8 @@ internal sealed class Session
     private readonly ArenaChoice _choice;
     private readonly BotPool _pool;
     private readonly Markings _marks = new();
+    /// <inheritdoc cref="Markings.AreaReach"/>
+    public float? AreaReach => _marks.AreaReach;
     private readonly int _mostBots;
     private readonly SeededRandom _random;
     private readonly ArenaRotation _rotation;

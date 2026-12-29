@@ -194,6 +194,8 @@ public sealed partial class PeekLabPlugin
         if (!_armed && now - _repStart > 0.2)
         {
             _armed = true;
+            // On top of a small object the area once was a bright dot at the feet of the player.
+            if (_checkingArenas && session.AreaReach is { } reach) Check(reach > 0.4f, $"{session.Arena!.Id}: the edge of the area is drawn at {reach:P0} of its size");
             var settings = session.Resolve(session.Arena);
             if (!Game.Holds(me, settings.PlayerWeapon) || !enemies.All(e => Game.Pawn(e.Slot) is { } p && Game.Holds(p, settings.BotWeapon))) Check(false, $"rep {_liveRep + 1}: everyone holds a gun");
             if (Game.ArmourOf(me) != settings.PlayerArmour) Check(false, $"rep {_liveRep + 1}: the player has the armour of the settings");
