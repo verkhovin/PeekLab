@@ -91,7 +91,7 @@ Choose situations like this:
 3. Add one retake and one after-plant situation per site.
 4. Leave out situations with few samples. The builder says how many there are.
 
-Mirage has 35: 15 for Re-peek, 13 for Hold and 7 for Clear. Dust 2 has 34: 12, 15 and 7.
+Mirage has 51: 15 for Re-peek, 20 for Hold and 16 for Clear. Dust 2 has 34: 12, 15 and 7.
 
 ## 5. Build and check
 
