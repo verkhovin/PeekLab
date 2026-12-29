@@ -31,7 +31,7 @@ public partial class RulesTests
         Assert.Equal(properties, Settings.All.Select(s => s.Name.ToLowerInvariant()).Order());
         foreach (var setting in Settings.All)
         {
-            var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name is "jiggleChance" or "slideChance" or "crouchChance" or "doublePeekChance" ? "0.5" : setting.Name is "dodgeChance" ? "0.6" : "99" };
+            var value = setting.Read(new()) switch { "true" => "false", "false" => "true", "ak47" => "awp", _ => setting.Name is "jiggleChance" or "slideChance" or "shoulderChance" or "strafeChance" or "runChance" or "crouchSwingChance" or "crouchChance" or "doublePeekChance" ? "0.5" : setting.Name is "dodgeChance" ? "0.6" : "99" };
             if (setting.Allowed.EndsWith(" 9") || setting.Name == "botCount") value = "7";
             if (setting.Name == "aimErrorDeg") value = "2.5";
             if (setting.Name is "tradeChance" or "burstChance") value = "0.5";

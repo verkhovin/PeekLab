@@ -62,13 +62,14 @@ function BotFields({ arena, bot, set, onRename, onSay }: { arena: Arena; bot: Bo
       <TextField label="Name" value={bot.id} onChange={rename} />
       <Choice label="Stance" value={bot.stance ?? 'stand'} options={[['stand', 'Stands'], ['crouch', 'Crouches']]} onChange={stance => set({ stance: stance as Bot['stance'] })} />
       <Choice label="Swing" value={directions(swing)} options={[['', 'No'], ['left', 'Left'], ['right', 'Right'], ['left,right', 'Both']]}
-        onChange={d => set({ swing: d === '' ? null : { ...swing ?? { styles: ['wide'], minDelayMs: 300, maxDelayMs: 1500, maxDistance: 80 }, directions: d.split(',') as Side[] } })} />
+        onChange={d => set({ swing: d === '' ? null : { ...swing ?? { minDelayMs: 300, maxDelayMs: 1500, maxDistance: 80 }, directions: d.split(',') as Side[] } })} />
       {swing && (
         <>
           <div className="field" role="group" aria-label="How"><span>How</span>
-            <span className="choice">{styles.map(([id, name, title]) => <button key={id} title={title} aria-pressed={swing.styles.includes(id)} onClick={() => setSwing({ styles: toggleStyle(swing.styles, id) })}>{name}</button>)}</span>
+            <span className="choice"><button title="every style that fits the place of the bot" aria-pressed={!swing.styles} onClick={() => setSwing({ styles: undefined })}>Mix</button>{styles.map(([id, name, title]) => <button key={id} title={title} aria-pressed={swing.styles?.includes(id) ?? false} onClick={() => setSwing({ styles: toggleStyle(swing.styles, id) })}>{name}</button>)}</span>
           </div>
-          <p className="quiet">{swing.styles.length > 1 ? 'The bot picks one of these for every swing. ' : ''}{styles.filter(([id]) => swing.styles.includes(id)).map(([, name, title]) => `${name}: ${title}.`).join(' ')}</p>
+          <p className="quiet">{!swing.styles ? 'The bot does something else in every swing, and only what fits its place. This is best for most bots.'
+            : `${swing.styles.length > 1 ? 'The bot picks one of these for every swing. ' : ''}${styles.filter(([id]) => swing.styles!.includes(id)).map(([, name, title]) => `${name}: ${title}.`).join(' ')}`}</p>
           {(leader || leaders.length > 0) && (
             <Choice label="When" value={leader ? 'after' : 'own'} options={[['own', 'By itself'], ['after', 'When a bot dies']]} onChange={w => w === 'own' ? leader && wait(null) : !leader && wait(leaders[0]!.id)} />
           )}
@@ -99,6 +100,10 @@ const styles: [Style, string, string][] = [
   ['wide', 'Wide', 'steps out, stops and fights'],
   ['jiggle', 'Jiggle', 'steps out, shoots a few bullets and hides again'],
   ['slide', 'Slide', 'steps out, runs straight back and crouches at speed, while shooting'],
+  ['shoulder', 'Shoulder', 'shows itself without a shot, and comes out for real right after it'],
+  ['strafe', 'Strafe', 'changes sides between its bursts, in and out of cover'],
+  ['run', 'Run', 'runs on into the open, then stops and fights'],
+  ['crouch', 'Crouch', 'crouches while it stops'],
 ]
 const directions = (swing: Swing | null | undefined) => ['left', 'right'].filter(d => swing?.directions.includes(d as Side)).join(',')
 

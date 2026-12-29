@@ -73,6 +73,7 @@ public class BotTests
     private static readonly ModeSettings Exact = new()
     {
         ReactionMs = 450, RepeekReactionMs = 250, ReactionSpreadMs = 0, AimErrorDeg = 0, TrackingDelayMs = 0, SwingMinMs = 100, SwingMaxMs = 100, JiggleMinMs = 50, JiggleMaxMs = 50, CrouchChance = 0, BurstChance = 0, DodgeChance = 0,
+        ShoulderChance = 0, StrafeChance = 0, RunChance = 0, CrouchSwingChance = 0,
     };
     private static SwingData Swing(SwingStyle style, params Side[] sides) => new(sides, [style], 200, 400, 96);
 
@@ -305,6 +306,9 @@ public class BotTests
     [InlineData(SwingStyle.Wide)]
     [InlineData(SwingStyle.Jiggle)]
     [InlineData(SwingStyle.Slide)]
+    [InlineData(SwingStyle.Strafe)]
+    [InlineData(SwingStyle.Run)]
+    [InlineData(SwingStyle.Crouch)]
     public void Never_shoots_on_the_run(SwingStyle style)
     {
         // It wants to shoot from the first moment, so only its speed holds it back.
@@ -312,6 +316,97 @@ public class BotTests
         w.Run(60);
         Assert.True(w.ShotsAt.Count > 20, $"{w.ShotsAt.Count} shots");
         Assert.All(w.ShotsAt, s => Assert.InRange(s.Speed, 0, s.Crouch ? 75 : 60));
+    }
+
+    [Fact]
+    public void Shoulder_peek_shows_itself_without_a_shot_and_the_real_peek_follows()
+    {
+        var w = new World(Exact with { ShoulderChance = 1 }, Swing(SwingStyle.Shoulder, Side.Left) with { Styles = [SwingStyle.Shoulder, SwingStyle.Wide] }, onCall: true) { VisibleFrom = 20 };
+        w.Brain.Activate(0, 0);
+        w.Run(3, () => w.Brain.State == BotState.Returning);
+        Assert.InRange(w.Farthest, 21, 70);
+        w.Run(3, () => w.Brain.State == BotState.Hidden);
+        Assert.Empty(w.Shots);
+        // Nobody calls it again, and it never does more than two of them.
+        Assert.False(w.Brain.IsReady);
+        w.Run(4, () => w.Brain.State == BotState.Fighting);
+        Assert.Equal((BotState.Fighting, SwingStyle.Wide), (w.Brain.State, w.Brain.Style));
+        w.Run(1);
+        Assert.NotEmpty(w.Shots);
+        w.VisibleFrom = 1000;
+        w.Run(4, () => w.Brain.IsReady);
+        Assert.True(w.Brain.IsReady);
+        Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Strafing_bot_goes_in_and_out_of_cover_and_shoots_in_between()
+    {
+        var w = new World(Exact with { BurstChance = 1 }, Swing(SwingStyle.Strafe, Side.Left) with { MaxDistance = 170 }) { VisibleFrom = 80 };
+        var (turns, side) = (0, 0);
+        w.Run(3, () => w.Brain.State == BotState.Fighting);
+        w.Run(10, () =>
+        {
+            var now = w.Velocity.Y > 60 ? 1 : w.Velocity.Y < -60 ? -1 : side;
+            if (now != side) turns++;
+            side = now;
+            return false;
+        });
+        Assert.InRange(turns, 3, 7);
+        Assert.InRange(w.Farthest, 100, 180);
+        Assert.True(w.Shots.Count > 6, $"{w.Shots.Count} shots");
+        w.VisibleFrom = 1000;
+        w.Run(8, () => w.Brain.State == BotState.Hidden);
+        Assert.InRange(w.Position.FlatLength, 0, 12);
+        Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Run_goes_much_further_than_a_wide_swing()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Run, Side.Left) with { MaxDistance = 300 }) { VisibleFrom = 40 };
+        w.Run(4, () => w.Brain.State == BotState.Fighting);
+        Assert.InRange(w.Position.FlatLength, 120, 270);
+        w.Run(1);
+        Assert.NotEmpty(w.Shots);
+    }
+
+    [Fact]
+    public void Crouch_swing_is_down_before_the_first_shot()
+    {
+        var w = new World(Exact, Swing(SwingStyle.Crouch, Side.Left)) { VisibleFrom = 20 };
+        w.Run(3, () => w.Shots.Count > 0);
+        Assert.True(w.ShotsAt[0].Crouch);
+    }
+
+    /// <summary>What a bot does in 300 swings out of the mix.</summary>
+    private static Dictionary<SwingStyle, int> Mixed(float corner, float farthest)
+    {
+        var d = new ModeSettings();
+        var w = new World(d, Swing(SwingStyle.Wide, Side.Left) with { Styles = SwingData.Mix, MinDelayMs = 0, MaxDelayMs = 0, MaxDistance = farthest }) { VisibleFrom = corner };
+        var seen = new Dictionary<SwingStyle, int>();
+        for (var i = 0; i < 300; i++)
+        {
+            w.VisibleFrom = corner;
+            w.Run(5, () => w.Brain.State == BotState.Swinging);
+            w.Run(5, () => w.Brain.State is BotState.Fighting or BotState.Returning);
+            seen[w.Brain.Style] = seen.GetValueOrDefault(w.Brain.Style) + 1;
+            w.VisibleFrom = 1000;
+            w.Run(12, () => w.Brain.State == BotState.Hidden);
+        }
+        Assert.Empty(w.Warnings);
+        return seen;
+    }
+
+    [Fact]
+    public void Mix_uses_everything_that_fits_the_corner()
+    {
+        var near = Mixed(40, 130);
+        Assert.Equal(SwingData.Mix.Order(), near.Keys.Order());
+        Assert.All(near.Values, n => Assert.InRange(n, 5, 120));
+
+        Assert.Equal([SwingStyle.Wide, SwingStyle.Strafe, SwingStyle.Run, SwingStyle.Crouch], Mixed(150, 240).Keys.Order());
+        Assert.Equal([SwingStyle.Wide, SwingStyle.Strafe, SwingStyle.Crouch], Mixed(150, 190).Keys.Order());
     }
 
     [Fact]

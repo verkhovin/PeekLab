@@ -160,6 +160,7 @@ These numbers are about pros in general, so they are the same for all maps. They
 | The holder crouches | In 39% of the fights | A bot crouches where most pros crouch |
 | A standing player crouches after the first shot | Peekers 53%, holders 30%, usually 0.2 s after it | Crouching in a fight: 40% |
 | A peeker crouches back at least 20 units while shooting | 2% of the fights, 36 units and 7 bullets | Slides: 15%, more than pros, to have something to practice |
+| Strafes, runs and shoulder peeks | Not measured. Seen in a recording of another trainer | 15%, 10% and 10% |
 | Bullets before the first pause, rifles | 5, half between 3 and 8. The pause is 0.3 to 0.6 s | Bursts in every fight |
 
 A swing counts from the moment the bot **comes into view**, not from its first step. Before, a bot with a far corner often stopped while still hidden.

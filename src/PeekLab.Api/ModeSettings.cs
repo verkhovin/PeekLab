@@ -54,6 +54,11 @@ public sealed record ModeSettings
     public float JiggleChance { get; init; } = 0.2f;
     /// <summary>For spots that allow it. More often than pros do it, so that there is something to practice.</summary>
     public float SlideChance { get; init; } = 0.15f;
+    public float ShoulderChance { get; init; } = 0.1f;
+    public float StrafeChance { get; init; } = 0.15f;
+    public float RunChance { get; init; } = 0.1f;
+    /// <summary>How often a bot already crouches when it stops, and not only later in the fight.</summary>
+    public float CrouchSwingChance { get; init; } = 0.05f;
     /// <summary>How often a standing bot crouches shortly after its first shot.</summary>
     public float CrouchChance { get; init; } = 0.4f;
     /// <summary>How often a bot with an automatic weapon fights in bursts, like pros mostly do, and not with single shots.</summary>

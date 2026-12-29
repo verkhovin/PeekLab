@@ -12,8 +12,23 @@ public enum Stance { Stand, Crouch }
 /// <summary>From the bot's own point of view.</summary>
 public enum Side { Left, Right }
 
-/// <summary>Wide: step out and fight. Jiggle: step out, shoot a few bullets and hide again. Slide: step out, run straight back, and crouch at speed, while shooting.</summary>
-public enum SwingStyle { Wide, Jiggle, Slide }
+public enum SwingStyle
+{
+    /// <summary>Step out, stop and fight.</summary>
+    Wide,
+    /// <summary>Step out, shoot a few bullets and hide again.</summary>
+    Jiggle,
+    /// <summary>Step out, run straight back, and crouch at speed, while shooting.</summary>
+    Slide,
+    /// <summary>Show up for a moment without a shot, and come out for real right after it.</summary>
+    Shoulder,
+    /// <summary>Step out and keep changing sides between the bursts, in and out of cover.</summary>
+    Strafe,
+    /// <summary>Run on into the open, then stop and fight.</summary>
+    Run,
+    /// <summary>Step out and crouch while stopping.</summary>
+    Crouch,
+}
 
 public sealed record ArenaSet(
     string Id, string Name, string Author, string Map, string Mode, IReadOnlyList<ArenaDefinition> Arenas);
@@ -38,7 +53,13 @@ public sealed record BotSpot(
 /// </param>
 public sealed record SwingData(
     IReadOnlyList<Side> Directions, IReadOnlyList<SwingStyle> Styles,
-    int MinDelayMs, int MaxDelayMs, float MaxDistance, string? AfterDeathOf = null);
+    int MinDelayMs, int MaxDelayMs, float MaxDistance, string? AfterDeathOf = null)
+{
+    /// <summary>What a bot does when the arena names no styles: everything. The bot leaves out what does not fit its corner.</summary>
+    public static readonly IReadOnlyList<SwingStyle> Mix = Enum.GetValues<SwingStyle>();
+    /// <summary>The same for a bot that trades a kill. It comes to fight, and not to look.</summary>
+    public static readonly IReadOnlyList<SwingStyle> TradeMix = Mix.Where(s => s is not (SwingStyle.Jiggle or SwingStyle.Shoulder)).ToList();
+}
 
 public static class Partners
 {

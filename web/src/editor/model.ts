@@ -5,8 +5,9 @@ import type { Point, Surface } from './surface'
 // No React in here, so it is easy to test.
 
 export type Side = 'left' | 'right'
-export type Style = 'wide' | 'jiggle' | 'slide'
-export interface Swing { directions: Side[]; styles: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number; afterDeathOf?: string | null }
+export const allStyles = ['wide', 'jiggle', 'slide', 'shoulder', 'strafe', 'run', 'crouch'] as const
+export type Style = typeof allStyles[number]
+export interface Swing { directions: Side[]; /** Without them, the bot mixes everything that fits its place. */ styles?: Style[]; minDelayMs: number; maxDelayMs: number; maxDistance: number; afterDeathOf?: string | null }
 export interface Spawn { pos: Point; yaw: number; pitch?: number }
 export interface Bot { id: string; pos: Point; yaw: number; stance?: 'stand' | 'crouch'; swing?: Swing | null; jitterRadius?: number; chance?: number }
 export interface Zone { pos: Point; radius: number; activates?: string[] }
@@ -189,16 +190,16 @@ export function swingTo(bot: Bot, side: Side, distance: number): Swing | null {
   const others = (now?.directions ?? []).filter(d => d !== side)
   if (distance < 12) return others.length > 0 ? { ...now!, directions: others } : null
   return {
-    ...now ?? { styles: ['wide'], minDelayMs: 300, maxDelayMs: 1500 },
+    ...now ?? { minDelayMs: 300, maxDelayMs: 1500 },
     directions: (['left', 'right'] as const).filter(d => d === side || others.includes(d)),
     maxDistance: Math.min(1000, Math.round(distance)),
   } as Swing
 }
 
-/** Switches one style on or off. The last one stays, because a swing needs at least one. */
-export function toggleStyle(styles: Style[], style: Style): Style[] {
-  const next = (['wide', 'jiggle', 'slide'] as const).filter(s => styles.includes(s) !== (s === style))
-  return next.length > 0 ? next : styles
+/** Switches one style on or off. Without the last one, the bot mixes them all again. */
+export function toggleStyle(styles: Style[] | undefined, style: Style): Style[] | undefined {
+  const next = allStyles.filter(s => (styles ?? []).includes(s) !== (s === style))
+  return next.length > 0 ? next : undefined
 }
 
 export type Clip = { kind: Kind; item: Item }[]

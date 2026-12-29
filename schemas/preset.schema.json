@@ -159,6 +159,30 @@
           "maximum": 1,
           "description": "Chance of a slide"
         },
+        "shoulderChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of a shoulder peek"
+        },
+        "strafeChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance to strafe in and out"
+        },
+        "runChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance of a run into the open"
+        },
+        "crouchSwingChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Chance to come out crouching"
+        },
         "crouchChance": {
           "type": "number",
           "minimum": 0,

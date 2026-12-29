@@ -135,7 +135,6 @@
                   ],
                   "required": [
                     "directions",
-                    "styles",
                     "minDelayMs",
                     "maxDelayMs",
                     "maxDistance"
@@ -159,7 +158,11 @@
                         "enum": [
                           "wide",
                           "jiggle",
-                          "slide"
+                          "slide",
+                          "shoulder",
+                          "strafe",
+                          "run",
+                          "crouch"
                         ]
                       }
                     },

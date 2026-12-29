@@ -29,7 +29,6 @@ For checks while you type, use the [JSON Schema](../schemas/arena-set.schema.jso
           "stance": "stand",
           "swing": {
             "directions": ["left"],
-            "styles": ["wide", "jiggle"],
             "minDelayMs": 300,
             "maxDelayMs": 1500,
             "maxDistance": 96.0
@@ -71,10 +70,24 @@ A **swing**:
 | Field | Meaning |
 |---|---|
 | `directions` | `left`, `right` or both, as the bot sees it. Bots move exactly sideways from where they look |
-| `styles` | `wide` steps out and fights, `jiggle` steps out, shoots a few bullets and hides again, `slide` steps out, runs straight back and crouches at speed, shooting whenever it is slow enough to hit. With several, the bot picks one each time |
+| `styles` | Optional, and best left out: then the bot mixes all of them, and skips what does not fit its corner. With a list, it only uses those, and picks one each time. See below |
 | `minDelayMs`, `maxDelayMs` | How long the bot waits after it was called |
 | `maxDistance` | The farthest it goes from its place |
 | `afterDeathOf` | Optional. The ID of another bot. This one only plays together with it, and swings when it dies |
+
+The styles:
+
+| Style | What the bot does |
+|---|---|
+| `wide` | Steps out, stops and fights |
+| `jiggle` | Steps out, shoots a few bullets and hides again |
+| `slide` | Steps out, runs straight back and crouches at speed, shooting whenever it is slow enough to hit |
+| `shoulder` | Shows itself for a moment without a shot, and comes out for real right after it |
+| `strafe` | Changes sides between its bursts, in and out of cover |
+| `run` | Runs on into the open, then stops and fights |
+| `crouch` | Crouches while it stops |
+
+`jiggle`, `slide` and `shoulder` need a corner within 90 units of the bot, and `run` needs 60 units of room after the corner. If other styles are allowed, the bot uses those instead. A bot with `afterDeathOf` comes to fight, so its mix has no `jiggle` and no `shoulder`.
 
 A **zone of a route** has a `pos`, a `radius` and `activates`: the IDs of the bots that swing when the player gets there. The list can be empty.
 
@@ -91,7 +104,7 @@ Most arenas need none. Reactions and aim should follow the rating of the player,
 | `peekGapMinMs`, `peekGapMaxMs` | Time between two peeks | 300, 1500 |
 | `doublePeekChance` | Chance that two peek together | 0.3 |
 | `tradeChance` | Chance that a bot that is near answers a kill | 0, in Clear 0.8 |
-| `jiggleChance`, `slideChance` | How often a bot uses these styles, if its spot allows them | 0.2, 0.15 |
+| `jiggleChance`, `slideChance`, `shoulderChance`, `strafeChance`, `runChance`, `crouchSwingChance` | The shares of the styles. The rest is `wide`. If a spot allows only some, they keep their proportions | 0.2, 0.15, 0.1, 0.15, 0.1, 0.05 |
 | `crouchChance`, `burstChance`, `dodgeChance` | How bots fight | 0.4, 0.8, 0.5 |
 | `playerWeapon`, `botWeapon` | Weapons, such as `awp` or `usp_silencer` | `ak47` |
 | `playerArmour`, `botArmour` | `helmet` (with kevlar), `kevlar` or `none` | `helmet` |

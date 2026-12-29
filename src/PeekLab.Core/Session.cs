@@ -124,8 +124,8 @@ internal sealed class Session
     public IEnumerable<(int Slot, string SpotId, int Sightings)> Enemies =>
         _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.SpotId, b.Brain.Sightings)) ?? [];
     /// <summary>For tests: what the living bots should be doing.</summary>
-    public IEnumerable<(int Slot, bool Crouches, bool Slides)> Stances =>
-        _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding)) ?? [];
+    public IEnumerable<(int Slot, bool Crouches, bool Slides, SwingStyle? Style)> Stances =>
+        _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding, b.Brain.ShownStyle)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
     /// <summary>How fast the bots moved when they fired, for the self-test.</summary>
