@@ -1,6 +1,6 @@
 # Hold and Clear
 
-Clear still comes from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
+Clear is moving to numbered maps and cards too. The map step works (`clears.py`), cards do not exist yet, so finished arenas still come from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
 
 For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures: numbered, about three first, doubts named, nothing in `content/arenas` before a yes.
 
@@ -97,7 +97,30 @@ A hold that stays under 7 bots after `search` does not have to go. I proposed to
 
 ## Clear
 
-The player walks a route, and angles have to be cleared one by one.
+The player walks a route, and angles have to be cleared one by one. The question of a card is **"what do I have to clear next, and does it come from where I would check?"**
+
+### Choose the routes
+
+```
+python clears.py de_mirage found      # chains of areas that pros walk, the most used first
+python clears.py de_mirage map        # numbered pictures of clears/de_mirage.json. Numbers after it draw only these
+```
+
+1. Read `found` before the old list. It showed five kinds of retake where the old list had two, and that CTs push apartments, palace, mid and ramp often enough to train it.
+2. Write each route as a chain of 3 to 6 areas in `way`, with the callouts of the plan. The line is a real walk of one player, the one most like the others that works without a jump. About 20 walks are enough, after a plant 10.
+3. Look at the end of each line first. Many first tries stopped at the edge of the site, before anything there was cleared. Add an area to `way`, or raise `into`.
+4. Then the length: 1,200 to 2,300 units, 6 to 11 seconds without a stop. A shorter one has no room for enough bots.
+5. No route at all mostly means that pros jump or get boosted there. Start after the jump, as with palace from the balcony.
+6. Grey dots are enemies who mostly shot from behind the player. They do not belong to the route. If they are more than about a third of the fights, doubt the route.
+7. Two routes with the same first half are a doubt. Name it, and let the person decide.
+
+| Field | Meaning |
+|---|---|
+| `way`, `team`, `planted`, `part` | The chain, who walks it, and which picture it is in |
+| `before`, `into` | How many units before the end of the first area it starts (260), and how far it goes into the last one (160) |
+
+### Rules for the bots
+
 
 - The route line stays, for the same reason.
 - Bots seen before they swing are the most common complaint. Hidden means from every step of the route, also a little beside it.

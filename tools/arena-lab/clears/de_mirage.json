@@ -1,0 +1,289 @@
+{
+ "routes": [
+  {
+   "n": 1,
+   "id": "ramp",
+   "short": "A ramp",
+   "name": "A ramp to the site",
+   "part": "a-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "t-ramp",
+    "ramp",
+    "tetris",
+    "sandwich",
+    "site"
+   ],
+   "status": "proposed",
+   "into": 420
+  },
+  {
+   "n": 2,
+   "id": "under-palace",
+   "short": "Under palace",
+   "name": "A ramp and under palace to default",
+   "part": "a-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "t-ramp",
+    "ramp",
+    "under-palace",
+    "default"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 3,
+   "id": "palace",
+   "short": "Palace",
+   "name": "Palace to the site",
+   "part": "a-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "t-ramp",
+    "palace",
+    "balcony",
+    "default"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 4,
+   "id": "connector",
+   "short": "Mid to A",
+   "name": "Mid to connector and A site",
+   "part": "a-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "mid-corner",
+    "mid",
+    "connector",
+    "stairs",
+    "site"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 5,
+   "id": "jungle",
+   "short": "Mid to window",
+   "name": "Connector, jungle and window",
+   "part": "a-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "mid",
+    "connector",
+    "jungle",
+    "window"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 6,
+   "id": "short",
+   "short": "Mid to short and B",
+   "name": "Mid to short and B site",
+   "part": "b-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "mid",
+    "cat",
+    "short",
+    "b-short",
+    "b-arch",
+    "b-default"
+   ],
+   "status": "proposed",
+   "into": 200
+  },
+  {
+   "n": 7,
+   "id": "apartments",
+   "short": "Apartments to site",
+   "name": "Apartments to B site",
+   "part": "b-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "apps",
+    "b-apps",
+    "b-front",
+    "b-default"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 8,
+   "id": "bench",
+   "short": "Apartments to bench",
+   "name": "Apartments to van and bench",
+   "part": "b-attack",
+   "team": "T",
+   "planted": false,
+   "way": [
+    "apps",
+    "b-apps",
+    "van",
+    "bench"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 9,
+   "id": "retake-a",
+   "short": "Retake A, ticket",
+   "name": "Retake A from ticket",
+   "part": "retake",
+   "team": "CT",
+   "planted": true,
+   "way": [
+    "ct",
+    "ticket",
+    "ninja",
+    "default"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 10,
+   "id": "retake-a-jungle",
+   "short": "Retake A, jungle",
+   "name": "Retake A from jungle",
+   "part": "retake",
+   "team": "CT",
+   "planted": true,
+   "way": [
+    "window",
+    "jungle",
+    "stairs",
+    "site",
+    "firebox"
+   ],
+   "status": "proposed",
+   "into": 200
+  },
+  {
+   "n": 11,
+   "id": "retake-a-connector",
+   "short": "Retake A, connector",
+   "name": "Retake A from connector",
+   "part": "retake",
+   "team": "CT",
+   "planted": true,
+   "way": [
+    "mid",
+    "connector",
+    "stairs",
+    "site"
+   ],
+   "status": "proposed",
+   "into": 520
+  },
+  {
+   "n": 12,
+   "id": "retake-b",
+   "short": "Retake B, market",
+   "name": "Retake B from market",
+   "part": "retake",
+   "team": "CT",
+   "planted": true,
+   "way": [
+    "kitchen",
+    "market",
+    "b-back",
+    "bench"
+   ],
+   "status": "proposed",
+   "into": 300
+  },
+  {
+   "n": 13,
+   "id": "retake-b-short",
+   "short": "Retake B, short",
+   "name": "Retake B from short",
+   "part": "retake",
+   "team": "CT",
+   "planted": true,
+   "way": [
+    "cat",
+    "short",
+    "b-short",
+    "b-arch",
+    "b-front"
+   ],
+   "status": "proposed",
+   "into": 350
+  },
+  {
+   "n": 14,
+   "id": "push-apartments",
+   "short": "CT push apartments",
+   "name": "CT push into apartments",
+   "part": "ct-push",
+   "team": "CT",
+   "planted": false,
+   "way": [
+    "b-apps",
+    "apps",
+    "top-mid"
+   ],
+   "status": "proposed",
+   "into": 250,
+   "before": 700
+  },
+  {
+   "n": 15,
+   "id": "push-palace",
+   "short": "CT push palace",
+   "name": "CT push into palace",
+   "part": "ct-push",
+   "team": "CT",
+   "planted": false,
+   "way": [
+    "balcony",
+    "palace",
+    "t-ramp"
+   ],
+   "status": "proposed",
+   "into": 300,
+   "before": 200
+  },
+  {
+   "n": 16,
+   "id": "push-mid",
+   "short": "CT push mid",
+   "name": "CT push from connector to top mid",
+   "part": "ct-push",
+   "team": "CT",
+   "planted": false,
+   "way": [
+    "connector",
+    "mid",
+    "top-mid"
+   ],
+   "status": "proposed"
+  },
+  {
+   "n": 17,
+   "id": "push-ramp",
+   "short": "CT push ramp",
+   "name": "CT push down A ramp",
+   "part": "ct-push",
+   "team": "CT",
+   "planted": false,
+   "way": [
+    "tetris",
+    "ramp",
+    "t-ramp",
+    "palace-alley"
+   ],
+   "status": "proposed"
+  }
+ ]
+}
