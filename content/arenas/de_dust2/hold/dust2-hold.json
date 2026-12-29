@@ -43,8 +43,8 @@
         {
           "id": "pit-plat",
           "pos": [
-            974.3,
-            827.0,
+            951.7,
+            835.0,
             1.3
           ],
           "yaw": 70.6,
@@ -55,16 +55,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
+            "maxDistance": 152
           },
           "jitterRadius": 4
         },
         {
           "id": "blue",
           "pos": [
-            1064.0,
-            975.6,
-            -1.4
+            1052.1,
+            976.8,
+            -1.2
           ],
           "yaw": 84.4,
           "stance": "stand",
@@ -74,16 +74,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 176
           },
           "jitterRadius": 4
         },
         {
           "id": "long",
           "pos": [
-            1579.6,
-            1464.7,
-            0.7
+            1585.3,
+            1443.4,
+            0.8
           ],
           "yaw": 4.7,
           "stance": "stand",
@@ -93,16 +93,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 176
+            "maxDistance": 208
           },
           "jitterRadius": 4
         },
         {
           "id": "long-corner-2",
           "pos": [
-            1501.8,
-            1214.1,
-            -9.3
+            1516.1,
+            1168.3,
+            -3.6
           ],
           "yaw": 17.3,
           "stance": "stand",
@@ -112,16 +112,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 176
+            "maxDistance": 224
           },
           "jitterRadius": 4
         },
         {
           "id": "long-corner-3",
           "pos": [
-            1455.3,
-            1048.0,
-            -7.7
+            1481.0,
+            1011.6,
+            -7.4
           ],
           "yaw": 34.9,
           "stance": "stand",
@@ -131,18 +131,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 184
+            "maxDistance": 224
           },
           "jitterRadius": 4
         },
         {
           "id": "pit-plat-2",
           "pos": [
-            1334.5,
-            686.9,
-            -30.5
+            1424.4,
+            694.8,
+            -34.9
           ],
-          "yaw": 21.9,
+          "yaw": 51.9,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -150,17 +150,17 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 224
+            "maxDistance": 272
           },
           "jitterRadius": 4,
           "chance": 0.5
         },
         {
-          "id": "long-2",
+          "id": "long-corner-4",
           "pos": [
-            1541.7,
-            1343.4,
-            0.5
+            1553.1,
+            1312.1,
+            1.0
           ],
           "yaw": 12.5,
           "stance": "stand",
@@ -170,7 +170,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 168
+            "maxDistance": 216
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -178,6 +178,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -199,11 +200,11 @@
         {
           "id": "cross",
           "pos": [
-            1360.3,
-            2346.8,
-            18.9
+            1323.7,
+            2293.9,
+            13.4
           ],
-          "yaw": 175.3,
+          "yaw": 160.3,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -211,35 +212,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 184
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "long",
-          "pos": [
-            1549.0,
-            1647.7,
-            1.0
-          ],
-          "yaw": 153.4,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 176
+            "maxDistance": 240
           },
           "jitterRadius": 4
         },
         {
           "id": "long-corner",
           "pos": [
-            1354.9,
-            1234.7,
-            -8.4
+            1320.4,
+            1202.9,
+            1.0
           ],
           "yaw": 132.4,
           "stance": "stand",
@@ -249,16 +231,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 112
+            "maxDistance": 160
           },
           "jitterRadius": 4
         },
         {
           "id": "pit-plat",
           "pos": [
-            1420.6,
-            855.4,
-            -11.2
+            1367.7,
+            844.2,
+            -9.7
           ],
           "yaw": 104.4,
           "stance": "stand",
@@ -268,16 +250,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 112
+            "maxDistance": 168
           },
           "jitterRadius": 4
         },
         {
           "id": "long-corner-2",
           "pos": [
-            1380.6,
-            1095.0,
-            -8.8
+            1341.4,
+            1067.3,
+            -7.6
           ],
           "yaw": 125.1,
           "stance": "stand",
@@ -287,18 +269,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 112
+            "maxDistance": 160
           },
           "jitterRadius": 4
         },
         {
-          "id": "long-2",
+          "id": "long",
           "pos": [
-            1479.5,
-            1832.1,
-            -8.7
+            1370.2,
+            1732.4,
+            -7.5
           ],
-          "yaw": 155.0,
+          "yaw": 140.0,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -306,19 +288,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 208
+            "maxDistance": 336
           },
-          "jitterRadius": 4,
-          "chance": 0.5
+          "jitterRadius": 4
         },
         {
           "id": "cross-2",
           "pos": [
-            1441.5,
-            2164.7,
-            -9.1
+            1343.8,
+            2107.3,
+            -4.5
           ],
-          "yaw": 147.0,
+          "yaw": 132.0,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -326,18 +307,38 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 216
+            "maxDistance": 320
           },
           "jitterRadius": 4
         },
         {
           "id": "side-pit",
           "pos": [
-            1608.5,
-            982.9,
+            1650.4,
+            966.8,
             1.0
           ],
           "yaw": 66.4,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 240
+          },
+          "jitterRadius": 4,
+          "chance": 0.5
+        },
+        {
+          "id": "a-car",
+          "pos": [
+            1774.6,
+            2170.1,
+            3.8
+          ],
+          "yaw": 63.5,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -353,6 +354,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -372,49 +374,11 @@
       ],
       "botSpots": [
         {
-          "id": "blue",
-          "pos": [
-            799.8,
-            1006.7,
-            0.1
-          ],
-          "yaw": -65.5,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 184
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "long-doors",
-          "pos": [
-            794.0,
-            867.9,
-            -0.0
-          ],
-          "yaw": -101.2,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 296
-          },
-          "jitterRadius": 4
-        },
-        {
           "id": "a-car",
           "pos": [
-            1663.9,
-            2215.0,
-            1.0
+            1714.6,
+            2182.9,
+            2.3
           ],
           "yaw": -122.4,
           "stance": "stand",
@@ -424,16 +388,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 200
           },
           "jitterRadius": 4
         },
         {
           "id": "a-car-2",
           "pos": [
-            1642.5,
-            1807.4,
-            1.0
+            1667.7,
+            1833.1,
+            0.2
           ],
           "yaw": -44.4,
           "stance": "stand",
@@ -443,17 +407,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 176
           },
-          "jitterRadius": 4,
-          "chance": 0.5
+          "jitterRadius": 4
         },
         {
           "id": "side-pit",
           "pos": [
-            1640.8,
-            874.3,
-            -9.5
+            1684.4,
+            833.1,
+            -7.3
           ],
           "yaw": -133.4,
           "stance": "stand",
@@ -463,13 +426,14 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 200
           },
           "jitterRadius": 4
         }
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -508,30 +472,11 @@
           "jitterRadius": 4
         },
         {
-          "id": "long-doors",
-          "pos": [
-            672.8,
-            825.6,
-            0.1
-          ],
-          "yaw": 100.9,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 224
-          },
-          "jitterRadius": 4
-        },
-        {
           "id": "long-corner",
           "pos": [
-            1151.7,
-            1179.2,
-            0.3
+            1091.8,
+            1180.4,
+            0.2
           ],
           "yaw": 88.9,
           "stance": "stand",
@@ -541,16 +486,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 144
+            "maxDistance": 200
           },
           "jitterRadius": 4
         },
         {
           "id": "blue",
           "pos": [
-            953.1,
-            1039.2,
-            0.5
+            797.8,
+            1053.1,
+            0.3
           ],
           "yaw": 84.9,
           "stance": "stand",
@@ -560,18 +505,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 320
           },
           "jitterRadius": 4
         },
         {
-          "id": "long-doors-2",
+          "id": "long-doors",
           "pos": [
-            826.3,
-            937.6,
+            678.9,
+            999.9,
             0.1
           ],
-          "yaw": 88.5,
+          "yaw": 73.5,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -579,7 +524,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 168
+            "maxDistance": 328
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -587,8 +532,8 @@
         {
           "id": "side-pit",
           "pos": [
-            1636.4,
-            979.2,
+            1657.4,
+            967.6,
             1.0
           ],
           "yaw": 61.1,
@@ -599,33 +544,14 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
-          },
-          "jitterRadius": 4,
-          "chance": 0.5
-        },
-        {
-          "id": "pit",
-          "pos": [
-            1405.5,
-            414.9,
-            -133.4
-          ],
-          "yaw": 166.2,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 144
+            "maxDistance": 152
           },
           "jitterRadius": 4
         }
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -647,9 +573,9 @@
         {
           "id": "cat",
           "pos": [
-            127.5,
-            1501.1,
-            1.4
+            -52.3,
+            1515.5,
+            0.5
           ],
           "yaw": 85.8,
           "stance": "stand",
@@ -659,18 +585,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 152
+            "maxDistance": 336
           },
           "jitterRadius": 4
         },
         {
           "id": "cat-2",
           "pos": [
-            -125.5,
-            1380.5,
-            -0.2
+            -197.1,
+            1495.1,
+            0.5
           ],
-          "yaw": 86.5,
+          "yaw": 56.5,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -678,13 +604,14 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 208
+            "maxDistance": 264
           },
           "jitterRadius": 4
         }
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 48,
         "botCount": 2
       }
     },
@@ -706,8 +633,8 @@
         {
           "id": "mid-doors",
           "pos": [
-            -380.9,
-            1595.8,
+            -371.3,
+            1588.5,
             -126.8
           ],
           "yaw": 52.6,
@@ -718,16 +645,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
+            "maxDistance": 144
           },
           "jitterRadius": 4
         },
         {
           "id": "mid-doors-2",
           "pos": [
-            -459.0,
-            1504.4,
-            -125.6
+            -461.7,
+            1528.4,
+            -125.2
           ],
           "yaw": 10.0,
           "stance": "stand",
@@ -737,83 +664,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 224
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "mid-corner",
-          "pos": [
-            -508.7,
-            534.1,
-            9.0
-          ],
-          "yaw": 160.6,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 216
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "top-mid",
-          "pos": [
-            -384.6,
-            292.8,
-            -0.5
-          ],
-          "yaw": 24.0,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 184
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "mid",
-          "pos": [
-            -382.6,
-            1050.8,
-            -66.3
-          ],
-          "yaw": 20.9,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 152
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "mid-2",
-          "pos": [
-            -382.6,
-            836.7,
-            -15.4
-          ],
-          "yaw": 25.4,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 144
+            "maxDistance": 240
           },
           "jitterRadius": 4
         },
@@ -834,17 +685,16 @@
             "maxDelayMs": 3200,
             "maxDistance": 128
           },
-          "jitterRadius": 4,
-          "chance": 0.5
+          "jitterRadius": 4
         },
         {
-          "id": "mid-corner-2",
+          "id": "lower",
           "pos": [
-            -511.5,
-            470.0,
-            9.0
+            -476.3,
+            1346.8,
+            -116.2
           ],
-          "yaw": 154.2,
+          "yaw": 154.7,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -852,7 +702,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 144
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -860,6 +710,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -881,11 +732,11 @@
         {
           "id": "mid-doors",
           "pos": [
-            -447.8,
-            1645.0,
-            -125.7
+            -345.3,
+            1573.9,
+            -126.4
           ],
-          "yaw": 36.2,
+          "yaw": 51.2,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -893,18 +744,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 168
+            "maxDistance": 288
           },
           "jitterRadius": 4
         },
         {
           "id": "mid-doors-2",
           "pos": [
-            -342.3,
-            1857.7,
-            -120.2
+            -365.4,
+            1674.3,
+            -127.5
           ],
-          "yaw": 10.8,
+          "yaw": -4.2,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -912,7 +763,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 360
           },
           "jitterRadius": 4
         },
@@ -958,6 +809,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 48,
         "botCount": 3
       }
     },
@@ -979,87 +831,11 @@
         {
           "id": "b-default",
           "pos": [
-            -1470.5,
-            2457.6,
-            -0.0
+            -1527.2,
+            2451.5,
+            0.1
           ],
-          "yaw": 146.7,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 120
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "big-box",
-          "pos": [
-            -1765.7,
-            2258.7,
-            -0.2
-          ],
-          "yaw": 132.9,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 144
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "b-close",
-          "pos": [
-            -1710.4,
-            1944.1,
-            -3.1
-          ],
-          "yaw": 113.2,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 160
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "b-doors",
-          "pos": [
-            -1352.5,
-            2153.6,
-            2.0
-          ],
-          "yaw": 112.3,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 160
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "b-car",
-          "pos": [
-            -1691.1,
-            1764.7,
-            3.5
-          ],
-          "yaw": 99.4,
+          "yaw": 116.7,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -1072,13 +848,32 @@
           "jitterRadius": 4
         },
         {
-          "id": "b-close-2",
+          "id": "big-box",
           "pos": [
-            -1874.2,
-            1904.9,
-            0.0
+            -1783.3,
+            2242.4,
+            -0.3
           ],
-          "yaw": 127.8,
+          "yaw": 132.9,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "right"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 168
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-doors",
+          "pos": [
+            -1307.9,
+            2202.5,
+            2.1
+          ],
+          "yaw": 127.3,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -1086,16 +881,35 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 192
+            "maxDistance": 224
+          },
+          "jitterRadius": 4
+        },
+        {
+          "id": "b-site",
+          "pos": [
+            -1781.8,
+            2060.6,
+            -4.5
+          ],
+          "yaw": 142.8,
+          "stance": "stand",
+          "swing": {
+            "directions": [
+              "left"
+            ],
+            "minDelayMs": 700,
+            "maxDelayMs": 3200,
+            "maxDistance": 392
           },
           "jitterRadius": 4
         },
         {
           "id": "big-box-2",
           "pos": [
-            -1849.4,
-            2232.6,
-            -1.2
+            -1804.0,
+            2175.1,
+            -1.7
           ],
           "yaw": 40.1,
           "stance": "stand",
@@ -1105,27 +919,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 152
-          },
-          "jitterRadius": 4,
-          "chance": 0.5
-        },
-        {
-          "id": "b-default-2",
-          "pos": [
-            -1549.6,
-            2507.5,
-            1.9
-          ],
-          "yaw": 175.9,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 216
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -1133,6 +927,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -1154,9 +949,9 @@
         {
           "id": "b-close",
           "pos": [
-            -1953.9,
-            1851.1,
-            10.8
+            -1957.6,
+            1830.9,
+            25.5
           ],
           "yaw": -15.9,
           "stance": "stand",
@@ -1166,16 +961,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 160
           },
           "jitterRadius": 4
         },
         {
           "id": "b-close-2",
           "pos": [
-            -2101.7,
-            1864.0,
-            1.8
+            -2089.8,
+            1830.0,
+            14.3
           ],
           "yaw": 19.2,
           "stance": "stand",
@@ -1185,7 +980,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 192
           },
           "jitterRadius": 4
         },
@@ -1209,30 +1004,11 @@
           "jitterRadius": 4
         },
         {
-          "id": "b-plat-2",
-          "pos": [
-            -1889.7,
-            2432.8,
-            19.3
-          ],
-          "yaw": -10.6,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 144
-          },
-          "jitterRadius": 4
-        },
-        {
           "id": "b-default",
           "pos": [
-            -1632.8,
-            2638.2,
-            5.7
+            -1644.5,
+            2640.7,
+            6.1
           ],
           "yaw": -102.2,
           "stance": "stand",
@@ -1242,7 +1018,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
+            "maxDistance": 136
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -1250,9 +1026,9 @@
         {
           "id": "b-default-2",
           "pos": [
-            -1671.9,
-            2678.5,
-            8.7
+            -1653.6,
+            2744.9,
+            12.6
           ],
           "yaw": -12.2,
           "stance": "stand",
@@ -1262,7 +1038,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
+            "maxDistance": 216
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -1270,9 +1046,9 @@
         {
           "id": "back-plat",
           "pos": [
-            -1975.8,
-            2887.2,
-            31.5
+            -2030.0,
+            2912.9,
+            32.9
           ],
           "yaw": -115.4,
           "stance": "stand",
@@ -1282,18 +1058,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 152
+            "maxDistance": 216
           },
           "jitterRadius": 4
         },
         {
           "id": "b-default-3",
           "pos": [
-            -1648.7,
-            2823.6,
-            16.9
+            -1656.3,
+            2801.7,
+            16.8
           ],
-          "yaw": -79.3,
+          "yaw": -64.3,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -1301,13 +1077,14 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
+            "maxDistance": 120
           },
           "jitterRadius": 4
         }
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -1367,9 +1144,9 @@
         {
           "id": "big-box",
           "pos": [
-            -1850.6,
-            2270.0,
-            0.6
+            -1885.7,
+            2262.4,
+            -1.2
           ],
           "yaw": 102.2,
           "stance": "stand",
@@ -1379,27 +1156,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 144
-          },
-          "jitterRadius": 4,
-          "chance": 0.5
-        },
-        {
-          "id": "window",
-          "pos": [
-            -1405.0,
-            2536.0,
-            3.1
-          ],
-          "yaw": 77.9,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 176
+            "maxDistance": 184
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -1407,9 +1164,9 @@
         {
           "id": "b-site",
           "pos": [
-            -1958.3,
-            2212.0,
-            -1.7
+            -1950.3,
+            2244.0,
+            -2.0
           ],
           "yaw": -9.7,
           "stance": "stand",
@@ -1419,18 +1176,18 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 200
+            "maxDistance": 232
           },
           "jitterRadius": 4
         },
         {
           "id": "b-default",
           "pos": [
-            -1672.9,
-            2476.2,
-            9.2
+            -1693.7,
+            2494.0,
+            10.3
           ],
-          "yaw": 86.7,
+          "yaw": 71.7,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -1438,13 +1195,14 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 160
           },
           "jitterRadius": 4
         }
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -1466,8 +1224,8 @@
         {
           "id": "tunnel-exit",
           "pos": [
-            -1981.0,
-            1753.4,
+            -1980.2,
+            1742.7,
             31.6
           ],
           "yaw": 3.9,
@@ -1478,16 +1236,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 184
+            "maxDistance": 200
           },
           "jitterRadius": 4
         },
         {
           "id": "b-car",
           "pos": [
-            -1435.6,
-            2069.9,
-            2.9
+            -1438.6,
+            2015.7,
+            3.6
           ],
           "yaw": 1.8,
           "stance": "stand",
@@ -1497,36 +1255,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 104
+            "maxDistance": 160
           },
           "jitterRadius": 4
         },
         {
-          "id": "b-close",
-          "pos": [
-            -1709.7,
-            1914.6,
-            -1.1
-          ],
-          "yaw": -9.4,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "left"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 160
-          },
-          "jitterRadius": 4,
-          "chance": 0.5
-        },
-        {
           "id": "b-site",
           "pos": [
-            -2007.4,
-            2014.0,
-            -0.8
+            -2036.9,
+            2179.4,
+            -0.5
           ],
           "yaw": 10.1,
           "stance": "stand",
@@ -1536,19 +1274,19 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 152
+            "maxDistance": 320
           },
           "jitterRadius": 4,
           "chance": 0.5
         },
         {
-          "id": "b-close-2",
+          "id": "b-site-2",
           "pos": [
-            -2153.6,
-            1964.1,
-            4.1
+            -2120.8,
+            2175.9,
+            1.2
           ],
-          "yaw": 31.4,
+          "yaw": 1.4,
           "stance": "stand",
           "swing": {
             "directions": [
@@ -1556,16 +1294,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 168
+            "maxDistance": 360
           },
           "jitterRadius": 4
         },
         {
-          "id": "b-site-2",
+          "id": "big-box",
           "pos": [
-            -1852.8,
-            2071.3,
-            -4.3
+            -1839.8,
+            2203.2,
+            -1.8
           ],
           "yaw": -3.5,
           "stance": "stand",
@@ -1575,13 +1313,14 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 152
+            "maxDistance": 280
           },
           "jitterRadius": 4
         }
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     },
@@ -1622,8 +1361,8 @@
         {
           "id": "pit-plat",
           "pos": [
-            974.3,
-            827.0,
+            951.7,
+            835.0,
             1.3
           ],
           "yaw": 70.6,
@@ -1634,16 +1373,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
+            "maxDistance": 152
           },
           "jitterRadius": 4
         },
         {
           "id": "blue",
           "pos": [
-            1064.0,
-            975.6,
-            -1.4
+            1052.1,
+            976.8,
+            -1.2
           ],
           "yaw": 84.4,
           "stance": "stand",
@@ -1653,7 +1392,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 176
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -1661,9 +1400,9 @@
         {
           "id": "long-corner-trade",
           "pos": [
-            1169.2,
-            1137.2,
-            -0.2
+            1157.2,
+            1136.1,
+            -0.1
           ],
           "yaw": 95.4,
           "stance": "stand",
@@ -1673,7 +1412,7 @@
             ],
             "minDelayMs": 200,
             "maxDelayMs": 1800,
-            "maxDistance": 128,
+            "maxDistance": 136,
             "afterDeathOf": "long-corner"
           },
           "jitterRadius": 4
@@ -1681,9 +1420,9 @@
         {
           "id": "pit-plat-trade",
           "pos": [
-            939.7,
-            801.0,
-            5.5
+            917.1,
+            809.0,
+            1.9
           ],
           "yaw": 70.6,
           "stance": "stand",
@@ -1693,7 +1432,7 @@
             ],
             "minDelayMs": 200,
             "maxDelayMs": 1800,
-            "maxDistance": 144,
+            "maxDistance": 168,
             "afterDeathOf": "pit-plat"
           },
           "jitterRadius": 4
@@ -1701,9 +1440,9 @@
         {
           "id": "blue-trade",
           "pos": [
-            1034.3,
-            918.2,
-            -0.4
+            995.5,
+            891.9,
+            0.2
           ],
           "yaw": 84.4,
           "stance": "stand",
@@ -1713,7 +1452,7 @@
             ],
             "minDelayMs": 200,
             "maxDelayMs": 1800,
-            "maxDistance": 152,
+            "maxDistance": 168,
             "afterDeathOf": "blue"
           },
           "jitterRadius": 4
@@ -1721,6 +1460,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 2
       }
     },
@@ -1742,9 +1482,9 @@
         {
           "id": "b-close",
           "pos": [
-            -1953.9,
-            1851.1,
-            10.8
+            -1957.6,
+            1830.9,
+            25.5
           ],
           "yaw": -15.9,
           "stance": "stand",
@@ -1754,16 +1494,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 136
+            "maxDistance": 160
           },
           "jitterRadius": 4
         },
         {
           "id": "b-close-2",
           "pos": [
-            -2101.7,
-            1864.0,
-            1.8
+            -2089.8,
+            1830.0,
+            14.3
           ],
           "yaw": 19.2,
           "stance": "stand",
@@ -1773,7 +1513,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 160
+            "maxDistance": 192
           },
           "jitterRadius": 4
         },
@@ -1800,9 +1540,9 @@
         {
           "id": "b-close-trade",
           "pos": [
-            -2018.2,
-            1844.5,
-            15.6
+            -1998.8,
+            1817.7,
+            33.0
           ],
           "yaw": -15.9,
           "stance": "stand",
@@ -1812,7 +1552,7 @@
             ],
             "minDelayMs": 200,
             "maxDelayMs": 1800,
-            "maxDistance": 152,
+            "maxDistance": 176,
             "afterDeathOf": "b-close"
           },
           "jitterRadius": 4
@@ -1820,9 +1560,9 @@
         {
           "id": "b-close-2-trade",
           "pos": [
-            -2059.8,
-            1853.2,
-            9.3
+            -2047.9,
+            1819.2,
+            33.0
           ],
           "yaw": 19.2,
           "stance": "stand",
@@ -1832,7 +1572,7 @@
             ],
             "minDelayMs": 200,
             "maxDelayMs": 1800,
-            "maxDistance": 160,
+            "maxDistance": 200,
             "afterDeathOf": "b-close-2"
           },
           "jitterRadius": 4
@@ -1860,6 +1600,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 2
       }
     },
@@ -1881,9 +1622,9 @@
         {
           "id": "short-stairs",
           "pos": [
-            357.2,
-            1849.5,
-            95.7
+            366.4,
+            1814.7,
+            101.5
           ],
           "yaw": 14.9,
           "stance": "stand",
@@ -1893,34 +1634,15 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 128
-          },
-          "jitterRadius": 4
-        },
-        {
-          "id": "under-a",
-          "pos": [
-            839.9,
-            2149.1,
-            -35.3
-          ],
-          "yaw": 60.0,
-          "stance": "stand",
-          "swing": {
-            "directions": [
-              "right"
-            ],
-            "minDelayMs": 700,
-            "maxDelayMs": 3200,
-            "maxDistance": 216
+            "maxDistance": 168
           },
           "jitterRadius": 4
         },
         {
           "id": "short-boxes",
           "pos": [
-            476.9,
-            1968.5,
+            479.7,
+            1953.7,
             132.5
           ],
           "yaw": 21.0,
@@ -1931,16 +1653,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 88
+            "maxDistance": 104
           },
           "jitterRadius": 4
         },
         {
-          "id": "under-a-2",
+          "id": "under-a",
           "pos": [
-            966.9,
-            2278.6,
-            10.4
+            953.1,
+            2362.3,
+            7.1
           ],
           "yaw": 15.7,
           "stance": "stand",
@@ -1950,7 +1672,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 248
+            "maxDistance": 336
           },
           "jitterRadius": 4
         },
@@ -1977,6 +1699,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 72,
         "botCount": 3
       }
     },
@@ -2055,8 +1778,8 @@
         {
           "id": "b-default",
           "pos": [
-            -1632.9,
-            2769.3,
+            -1623.7,
+            2769.1,
             65.0
           ],
           "yaw": -95.9,
@@ -2067,16 +1790,16 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 104
+            "maxDistance": 96
           },
           "jitterRadius": 4
         },
         {
           "id": "b-plat-2",
           "pos": [
-            -1878.6,
-            2473.3,
-            25.9
+            -1879.5,
+            2511.2,
+            29.0
           ],
           "yaw": -13.7,
           "stance": "stand",
@@ -2086,7 +1809,7 @@
             ],
             "minDelayMs": 700,
             "maxDelayMs": 3200,
-            "maxDistance": 144
+            "maxDistance": 168
           },
           "jitterRadius": 4,
           "chance": 0.5
@@ -2094,6 +1817,7 @@
       ],
       "route": [],
       "overrides": {
+        "areaRadius": 96,
         "botCount": 3
       }
     }

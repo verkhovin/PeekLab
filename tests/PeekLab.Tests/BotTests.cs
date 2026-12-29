@@ -202,6 +202,22 @@ public class BotTests
         Assert.True(errors.Count > 50);
     }
 
+    [Fact]
+    public void A_bot_knows_whether_it_was_found_before_its_swing()
+    {
+        var found = new World(Exact, Swing(SwingStyle.Wide, Side.Left), waits: true, onCall: true) { Visible = true };
+        found.Run(1);
+        Assert.Equal((BotState.Fighting, true), (found.Brain.State, found.Brain.WasFound));
+
+        // Seen for the first time in its swing, and again when it is back in cover.
+        var swung = new World(Exact, Swing(SwingStyle.Wide, Side.Left));
+        swung.Run(3, () => swung.Brain.State == BotState.Fighting);
+        swung.Run(4, () => swung.Brain.State == BotState.Hidden);
+        swung.Visible = true;
+        swung.Run(1);
+        Assert.False(swung.Brain.WasFound);
+    }
+
     [Theory]
     [InlineData(Side.Left, 0f)]
     [InlineData(Side.Right, 0f)]

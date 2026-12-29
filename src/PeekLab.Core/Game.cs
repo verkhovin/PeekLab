@@ -97,11 +97,13 @@ internal static class Game
     }
 
     /// <summary>The floor a short step away, up or down a slope or a stair, or null when something is in the way.</summary>
-    public static Vec3? StepTo(CCSPlayerPawn pawn, Vec3 from, float x, float y)
+    /// <param name="drop">How far down the floor may be. More than a stair is a ledge to jump down from.</param>
+    /// <param name="half">Half the width of the body. A thinner one does not get stuck at a wall that it touches.</param>
+    public static Vec3? StepTo(CCSPlayerPawn pawn, Vec3 from, float x, float y, float drop = 18, float half = 16)
     {
         var options = new TraceOptions { InteractsWith = Contents.Solid | Contents.PlayerClip, InteractsExclude = Contents.Player };
-        if (Trace.TraceHullShape(new(from.X, from.Y, from.Z + 18), new(x, y, from.Z + 18), new(-16, -16, 0), new(16, 16, 54), pawn, options).DidHit()) return null;
-        var floor = Trace.TraceEndShape(new(x, y, from.Z + 18), new(x, y, from.Z - 18), pawn, options);
+        if (Trace.TraceHullShape(new(from.X, from.Y, from.Z + 18), new(x, y, from.Z + 18), new(-half, -half, 0), new(half, half, 54), pawn, options).DidHit()) return null;
+        var floor = Trace.TraceEndShape(new(x, y, from.Z + 18), new(x, y, from.Z - drop), pawn, options);
         return floor.DidHit() ? new(x, y, floor.HitPoint.Z) : null;
     }
 

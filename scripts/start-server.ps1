@@ -6,6 +6,7 @@ param(
     [int]$SelfTest,        # Play this many reps without a person, then quit
     [ValidateSet('repeek', 'hold', 'clear')][string]$Mode = 'repeek',  # For the tests
     [switch]$CheckArenas,  # Check that every bot spot of a mode works, then quit
+    [string]$ArenaFile,    # With -CheckArenas: check this arena set and not the built-in ones
     [switch]$CheckRejoin,  # Check that a player can leave, come back and practise again, then quit
     [switch]$CheckSwitch,  # Check that another mode can start during practice, and what happens when no bots join, then quit
     [int]$Seed             # Repeat a session with the seed from the log
@@ -22,6 +23,7 @@ $serverArgs = @('-dedicated', '-console', '-condebug', '-ip', '127.0.0.1', '-por
     '+sv_lan', '1', '+game_type', '0', '+game_mode', '0', '+map', $Map)
 if ($Seed) { $serverArgs += '+peeklab_seed', $Seed }
 if ($CheckArenas) { $serverArgs += '+peeklab_checkarenas', $Mode }
+$env:PEEKLAB_CHECK_FILE = if ($ArenaFile) { (Resolve-Path $ArenaFile).Path }
 if ($CheckRejoin) { $serverArgs += '+peeklab_checkrejoin', $Mode }
 if ($CheckSwitch) { $serverArgs += '+peeklab_checkswitch' }
 if ($SelfTest) { $serverArgs += '+peeklab_selftest', $SelfTest, $Mode }

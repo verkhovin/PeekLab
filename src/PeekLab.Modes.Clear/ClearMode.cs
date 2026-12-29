@@ -17,6 +17,9 @@ public sealed class ClearMode : IPracticeMode
         request.Random.Pick(request.Arena.PlayerSpawns),
         request.WhoPlays().Select(s => new BotPlan(s, Swings: s.Swing is not null)).ToList());
 
+    public IEnumerable<Mark> Marks(ArenaDefinition arena, PlayerSpawn spawn, ModeSettings settings) =>
+        [new PathMark([spawn.Position, .. arena.Route.Select(z => z.Position)])];
+
     public void OnZoneEntered(IRepContext rep, int zoneIndex)
     {
         if (zoneIndex < rep.Arena.Route.Count - 1) return;

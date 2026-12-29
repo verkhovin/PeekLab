@@ -22,6 +22,8 @@ public sealed class HoldMode : IPracticeMode
         request.Random.Pick(request.Arena.PlayerSpawns),
         request.WhoPlays(s => s.Swing is not null).Select(spot => new BotPlan(spot, Swings: true)).ToList());
 
+    public IEnumerable<Mark> Marks(ArenaDefinition arena, PlayerSpawn spawn, ModeSettings settings) => [new AreaMark(spawn.Position, settings.AreaRadius)];
+
     public void OnBotKilled(IRepContext rep, IPracticeBot bot, KillInfo kill)
     {
         if (rep.Bots.All(b => !b.IsAlive)) rep.EndRep(RepOutcome.Success);
