@@ -2,6 +2,8 @@
 
 This is the recipe behind the built-in arenas on Mirage and Dust 2. Follow it to do another map. The tools are in `tools/arena-lab`.
 
+**Re-peek is made in another way since December 2026**: one card per peek, which a person approves before it becomes an arena. Steps 1 to 4 are the same, and then `peeks.py` takes over. How to do that, and how to judge an arena in general, is in [the skill for agents](../.claude/skills/make-arenas/SKILL.md), which people can read as well. Once a map has a file in `peeks`, `build.py` leaves its Re-peek arenas alone.
+
 Expect most of the work in steps 4 and 6: choosing the situations, and looking at the results. The rest is commands.
 
 ## The idea
@@ -77,6 +79,7 @@ Copy `plans/de_mirage.json` and change it. This is the part that needs somebody 
 | `planted` | `true` for retakes and after the plant, `false` before it |
 | `least` | How many different pros make a position. 5 normally, 3 for planted situations, which are rare |
 | `spots`, `bots` | How many places an arena has, and in Hold how many bots play in one rep. In Clear nearly all play |
+| `never` | Only for Re-peek: places `[x, y]` where no bot may stand. For a bot that the check in the game never sees, because the map has something there that the tools do not know |
 | `trade` | How many bots get a partner that trades them |
 
 A place is an area name from the game, or a box: `[x1, y1, x2, y2]`, with two heights at the end if needed. To find numbers, use the pictures or `getpos` in the game.
@@ -88,9 +91,21 @@ Choose situations like this:
 3. Add one retake and one after-plant situation per site.
 4. Leave out situations with few samples. The builder says how many there are.
 
-Mirage has 31: 11 for Re-peek, 13 for Hold and 7 for Clear. Dust 2 has 34: 12, 15 and 7.
+Mirage has 35: 15 for Re-peek, 13 for Hold and 7 for Clear. Dust 2 has 34: 12, 15 and 7.
 
 ## 5. Build and check
+
+The player moves, so every rule is about all the places where the player can be, and not only about the start. These rules are in `fairness.py`. The builder and the check both use them:
+
+| Mode | Rule |
+|---|---|
+| Clear | A bot that will swing is hidden from the whole route until it starts to move, also from 32 units beside the line |
+| Clear | At most 2 standing bots come into view within 200 units of the route |
+| Clear, Re-peek | A standing bot uses cover: one side step hides it, or its legs are hidden |
+| Hold | A bot is hidden from the whole circle that the game draws. The builder takes the largest circle, of 96, 72 or 48 units, that leaves enough bots |
+| Re-peek | One swing to the side brings every bot into view, and none is nearer than 110 units. At the start the player looks toward the fight, with open space ahead |
+
+A bot that breaks a rule is left out, so a crowded place gets fewer bots and not worse ones.
 
 ```powershell
 python build.py plans/de_inferno.json --out ../../content/arenas
@@ -103,9 +118,9 @@ What the builder does with the matches:
 
 - Points closer than 60 units are one position. Only **different players in different rounds** count, so one player who always stands in the same place does not win.
 - How often a place is used decides the chance that its bot plays. In Re-peek it is the square root of the use, compared with the most used place, and never less than a quarter. In Hold and Clear, the third of the bots with the least used places plays in half of the reps, and the others always.
-- No bot is nearer than 170 units. That is a surprise, not aim practice.
+- In Hold and Clear, no bot is nearer than 170 units. That is a surprise, not aim practice.
 - All bots are hidden when the rep starts, also when somebody is a little off. A bot that must come into view does so by a clear margin. The game and the model differ by a few units, and a view that only just works in one often fails in the other.
-- In Re-peek, every bot comes into view within 150 units to the side, and stands ahead of you, not behind.
+- In Re-peek, every bot comes into view within 150 units along one swing, and stands ahead of you, not behind.
 - In Hold, bots come from within 80 degrees of where the pros looked. In a match, a teammate covers the rest.
 - A swing is one straight strafe from cover, along the way that pros walked. It ends at most 90 units after the bot comes into view, and has no high step, because a strafing bot gets stuck there.
 - A route is one real walk of a player, the one most similar to all others that needs no jump, with as few straight parts as possible.
@@ -128,7 +143,9 @@ Go through every picture and ask:
 - Do several bots stand almost on top of each other?
 - Does the player look the right way?
 
-Fix the plan and build again. Do not fix the arena files by hand, because the next build overwrites them. The same goes for changes with `just dev --EditBuiltIn`: use that only for a map that you will not build again.
+Fix the plan and build again, or improve an arena by hand in the editor, with `just dev --EditBuiltIn`. The builder writes down in `built.json` what it made, and keeps every arena that somebody has changed since. An arena that somebody deleted stays away too. To replace one anyway, use `--replace clear/ramp`.
+
+Re-peek arenas made from cards go one step further: a change in the test set also reaches the built-in set. It is kept under `byHand` in `peeks/<map>.json`, and counts more than the card. `python test_by_hand.py` checks all of this.
 
 ## 7. Check it in the game
 
@@ -140,7 +157,7 @@ scripts\start-server.ps1 -Map de_inferno -CheckArenas -Mode hold
 scripts\start-server.ps1 -Map de_inferno -SelfTest 50 -Mode hold
 ```
 
-Do this for all three modes. Look for `SELFTEST FAILED`. The first test puts every bot of an arena in the game at once, and each one must come into view. In Clear only nine fit, chosen at random, so run it at least twice. The second plays normal reps with real fights.
+Do this for all three modes. Look for `SELFTEST FAILED`, and for `SELFTEST hidden`, which counts the bots that were seen before they swung. The first test puts every bot of an arena in the game at once, and each one must come into view. In Clear only nine fit, chosen at random, so run it at least twice. The second plays normal reps with real fights.
 
 Several servers can run at the same time on different ports. Start them a few seconds apart: they write one shared file at the start, and otherwise some of them come up without plugins.
 
@@ -184,6 +201,8 @@ The bots do not copy this: a pro who survives a fight often moves. Half of them 
 - **A swing was only tested from the exact place of the player.** Now it must also come into view after a step of 14 units. A plan entry can lower that with `moved` when too few swings are left.
 - **A route began long before the first bot.** The builder now starts it about 220 units before, and fills long empty parts with positions that only 2 pros or more used.
 
+- **Everything was only tested from the start.** The check reported 0 problems, but on the first two maps most swinging bots could be seen before they swung as soon as the player walked a few steps, and up to 6 standing bots came into view at once. Test the way that a player moves, not a single place.
+
 ## What to commit
 
-Commit the plan and the arena files. Never commit demos, tables made from them, map files, radar pictures or pictures from `plot.py`: they belong to others. Name the dataset when you publish arenas made with it.
+Commit the plan, the decisions in `peeks`, the arena files and `built.json`. Never commit demos, tables made from them, map files, radar pictures or pictures from `plot.py`: they belong to others. Name the dataset when you publish arenas made with it.

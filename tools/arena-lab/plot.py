@@ -59,6 +59,8 @@ def arenas(g, root, path):
             line = np.array([you["pos"]] + [z["pos"] for z in a["route"]])
             ax.plot(line[:, 0], line[:, 1], "-o", color="#4af", ms=4)
         arrow(you["pos"], you["yaw"], "#4f4", 90)
+        if s["mode"] == "hold":
+            ax.add_patch(plt.Circle(you["pos"][:2], a["overrides"].get("areaRadius", 150), color="#efb395", fill=False, lw=2))
         for b in a["botSpots"]:
             arrow(b["pos"], b["yaw"], "#f55", 60)
             ax.text(b["pos"][0], b["pos"][1], f"{b['id']} {b.get('chance', 1):g}", color="w", fontsize=8)
