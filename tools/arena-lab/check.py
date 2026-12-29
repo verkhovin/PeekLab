@@ -102,13 +102,14 @@ def unfair(g, mode, a):
         walk, by_id = fairness.beside(g, line), {b["id"]: b for b in bots}
         for m, zone in zip(reach, a["route"]):
             called = [by_id[i] for i in zone["activates"] if by_id[i]["swing"]]
-            longest = max([b["swing"]["maxDistance"] for b in called], default=0)
             for b in called:
+                # Only those with the same waits come together, and then the one with the shorter way starts later.
+                longest = max(c["swing"]["maxDistance"] for c in called if all(c["swing"][k] == b["swing"][k] for k in ("minDelayMs", "maxDelayMs")))
                 before = along <= fairness.walked_before(m, b["swing"]["maxDelayMs"], longest - b["swing"]["maxDistance"])
                 if given_away(b, walk[:, before].reshape(-1, 3)):
                     yield f"{b['id']}: can be seen from the route before it swings"
         seen = {b["id"]: v for b in bots if not b["swing"] and (v := fairness.first_view(g, line, along, at(b), b["stance"] == "crouch"))}
-        if (n := fairness.crowd([v[0] for v in seen.values()])) > fairness.CROWD:
+        if (n := fairness.crowd([v[0] for v in seen.values()])) > fairness.CROWD + (0 < a["overrides"].get("botCount", 0) < len(bots)):  # When only some of them play, one more is fine
             yield f"{n} standing bots come into view within {fairness.WINDOW} units"
         for i, v in seen.items():
             if not fairness.covered(g, at(by_id[i]), by_id[i]["stance"] == "crouch", v[1]):

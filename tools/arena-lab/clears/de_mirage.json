@@ -15,7 +15,7 @@
     "sandwich",
     "site"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 420
   },
   {
@@ -32,7 +32,7 @@
     "under-palace",
     "default"
    ],
-   "status": "proposed"
+   "status": "agreed"
   },
   {
    "n": 3,
@@ -48,7 +48,7 @@
     "balcony",
     "default"
    ],
-   "status": "proposed"
+   "status": "agreed"
   },
   {
    "n": 4,
@@ -65,7 +65,7 @@
     "stairs",
     "site"
    ],
-   "status": "proposed"
+   "status": "agreed"
   },
   {
    "n": 5,
@@ -81,7 +81,7 @@
     "jungle",
     "window"
    ],
-   "status": "proposed"
+   "status": "agreed"
   },
   {
    "n": 6,
@@ -99,13 +99,22 @@
     "b-arch",
     "b-default"
    ],
-   "status": "proposed",
-   "into": 200
+   "status": "agreed",
+   "into": 200,
+   "without": [
+    [
+     -2275,
+     361
+    ]
+   ],
+   "notes": [
+    "without: in the game, nobody on the route sees a bot at the back of the site there. Seen in 5 runs"
+   ]
   },
   {
    "n": 7,
    "id": "apartments",
-   "short": "Apartments to site",
+   "short": "Apartments to B",
    "name": "Apartments to B site",
    "part": "b-attack",
    "team": "T",
@@ -116,7 +125,10 @@
     "b-front",
     "b-default"
    ],
-   "status": "proposed"
+   "status": "agreed",
+   "notes": [
+    "Also has the bots of van and bench, from the old 8"
+   ]
   },
   {
    "n": 8,
@@ -132,7 +144,10 @@
     "van",
     "bench"
    ],
-   "status": "proposed"
+   "status": "dropped",
+   "notes": [
+    "Merged into 7: \"The fact we do not bring all the bots to the actual rep will make it vary enough\""
+   ]
   },
   {
    "n": 9,
@@ -148,7 +163,7 @@
     "ninja",
     "default"
    ],
-   "status": "proposed"
+   "status": "agreed"
   },
   {
    "n": 10,
@@ -165,7 +180,7 @@
     "site",
     "firebox"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 200
   },
   {
@@ -182,7 +197,7 @@
     "stairs",
     "site"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 520
   },
   {
@@ -199,7 +214,7 @@
     "b-back",
     "bench"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 300
   },
   {
@@ -217,7 +232,7 @@
     "b-arch",
     "b-front"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 350
   },
   {
@@ -233,7 +248,7 @@
     "apps",
     "top-mid"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 250,
    "before": 700
   },
@@ -250,7 +265,7 @@
     "palace",
     "t-ramp"
    ],
-   "status": "proposed",
+   "status": "agreed",
    "into": 300,
    "before": 200
   },
@@ -267,7 +282,7 @@
     "mid",
     "top-mid"
    ],
-   "status": "proposed"
+   "status": "agreed"
   },
   {
    "n": 17,
@@ -283,7 +298,7 @@
     "t-ramp",
     "palace-alley"
    ],
-   "status": "proposed"
+   "status": "agreed"
   }
  ]
 }

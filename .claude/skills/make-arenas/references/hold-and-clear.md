@@ -1,6 +1,6 @@
 # Hold and Clear
 
-Clear is moving to numbered maps and cards too. The map step works (`clears.py`), cards do not exist yet, so finished arenas still come from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
+Clear is moving to numbered maps and cards too. `clears.py` makes them. Nobody has played an arena from its cards yet, so the rules for them are a proposal. The arenas that are built in still come from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
 
 For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures: numbered, about three first, doubts named, nothing in `content/arenas` before a yes.
 
@@ -104,6 +104,7 @@ The player walks a route, and angles have to be cleared one by one. The question
 ```
 python clears.py de_mirage found      # chains of areas that pros walk, the most used first
 python clears.py de_mirage map        # numbered pictures of clears/de_mirage.json. Numbers after it draw only these
+python clears.py de_mirage card 1 6   # the route, every bot, and when and where in the view you meet it
 ```
 
 1. Read `found` before the old list. It showed five kinds of retake where the old list had two, and that CTs push apartments, palace, mid and ramp often enough to train it.
@@ -112,18 +113,29 @@ python clears.py de_mirage map        # numbered pictures of clears/de_mirage.js
 4. Then the length: 1,200 to 2,300 units, 6 to 11 seconds without a stop. A shorter one has no room for enough bots.
 5. No route at all mostly means that pros jump or get boosted there. Start after the jump, as with palace from the balcony.
 6. Grey dots are enemies who mostly shot from behind the player. They do not belong to the route. If they are more than about a third of the fights, doubt the route.
-7. Two routes with the same first half are a doubt. Name it, and let the person decide.
+7. Two routes with the same first half and the same site become one. A person merged apartments to site and apartments to bench: "we do not bring all the bots to the actual rep", so one pool with the bots of both varies enough. Two that split early, like ramp and under palace, stay apart.
 
 | Field | Meaning |
 |---|---|
 | `way`, `team`, `planted`, `part` | The chain, who walks it, and which picture it is in |
+| `not`, `without`, `side`, `far` | As in Hold: areas and places where no bot may be, and how far to the side (80) and away (1,500) they may be |
 | `before`, `into` | How many units before the end of the first area it starts (260), and how far it goes into the last one (160) |
 
-### Rules for the bots
+### Judge a card (proposal)
+
+- **The pool is about twice as big as a rep.** One bot plays for about 170 units of the route, never more than 10, and trades come on top. With 13 and their trades, the test player won only 4 of 20 reps.
+- **About half stand and hold an angle, the others swing.** Squares and circles in the picture.
+- **Nobody comes from more than 80 degrees to the side**, and nobody runs away from you. The first cards had bots nearly behind the player, and one that ran from mid into connector.
+- **Look at the lower chart.** It shows the bots in the order in which you meet them. A gap of more than 350 units is a doubt, and so is a pile at one place.
+- **A swing stays in view while you walk on**, for 330 units. A trade starts up to 1.8 seconds after the kill. Without this rule, somebody who kept walking never met the bot, one stayed alive, and the rep did not end.
+- **A bot that trades is hidden for longer**, until 180 units past the place of the first one, because not everybody kills at once. All bots that were seen too early in the game were such ones. At 230 units none were seen, but a third of the trades were lost. At 180 it is about 3 in 100.
+- **Test in the game twice, and play normal reps too** (`peeklab_selftest`). The bot that stops a rep from ending is named in the log. When the model says yes and the game says no more than once at the same place, put it into `without`.
+
+### Older rules for the bots
 
 
 - The route line stays, for the same reason.
 - Bots seen before they swing are the most common complaint. Hidden means from every step of the route, also a little beside it.
 - A mix: some hold an angle behind cover, others swing, and not more than 2 standing ones come into view together.
-- 12 to 20 bots, with no long empty part and no long walk before the first one.
-- The Mirage arenas ramp, palace and apartments hold bots that a person placed by hand. `check.py` and the check in the game complain about some of them. Leave them, and mention it.
+- No long empty part, and no long walk before the first one.
+- The old Mirage arenas ramp, palace and apartments hold bots that a person placed by hand. That person said yes to replacing all seven old arenas of Clear on Mirage. On other maps, ask first.
