@@ -74,7 +74,7 @@ internal sealed class Session
     private readonly PlayerSettings _settings;
     private readonly ArenaChoice _choice;
     private readonly BotPool _pool;
-    private readonly RouteLine _line = new();
+    private readonly Markings _marks = new();
     private readonly int _mostBots;
     private readonly SeededRandom _random;
     private readonly ArenaRotation _rotation;
@@ -87,6 +87,7 @@ internal sealed class Session
     private string? _lastArena;
     private string[] _lastSpots = [];
     private int _settle, _tick;
+    private int _putBack;
     private double _endedAt = -1;
     private string _resultText = "";
     private bool _replaySeed, _planAgain;
@@ -128,6 +129,8 @@ internal sealed class Session
         _rep?.Active.Where(b => b.IsAlive).Select(b => (b.Slot, b.Last.Crouch, b.Brain.IsSliding, b.Brain.ShownStyle)) ?? [];
     public int RepSeed => _rep?.Seed ?? 0;
     public IReadOnlyList<RepResult> Results => _results;
+    /// <summary>How many swinging bots there were in all reps, and how many of them were seen before they swung.</summary>
+    public (int Found, int All) Hidden { get; private set; }
     /// <summary>How fast the bots moved when they fired, for the self-test.</summary>
     public List<float> ShotSpeeds { get; } = [];
     /// <summary>Time from the end of the last rep until the current one was ready for the player.</summary>
@@ -192,7 +195,7 @@ internal sealed class Session
         if (_machine.State == SessionState.Idle) return null;
         _machine.Stop(Server.CurrentTime);
         _driver.ReleaseAll();
-        _line.Clear();
+        _marks.Clear();
         if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
         if (!keepBots) _pool.Clear();
         if (Utilities.GetPlayerFromSlot(Slot) is { IsValid: true, PlayerPawn.IsValid: true } player) Game.CleanUp(player);
@@ -208,7 +211,7 @@ internal sealed class Session
     {
         _machine.Stop(0);
         _driver.Forget();
-        _line.Forget();
+        _marks.Forget();
         _log.LogInformation("Session dropped: slot {Slot}, the map ended, {Count} reps", Slot, _results.Count);
         return _pool.Restore;
     }
@@ -257,7 +260,9 @@ internal sealed class Session
         if (_settle > 0)
         {
             HoldBots();
+            ParkOthers();
             if (++_settle <= SettleTicks) return;
+            if (PutBackAtStart()) { _settle = 1; return; }
             if (Game.Pawn(Slot) is { } armed) Game.GiveKnife(player, armed);
             if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, true);
             _lastArena = _rep!.Arena.Id;
@@ -288,7 +293,24 @@ internal sealed class Session
 
         Place(player, bots, now);
         ParkOthers();
+        _putBack = 0;
         _settle = 1;
+    }
+
+    /// <summary>
+    /// The game sometimes pushes a waiting player away from the start and up, for example in Re-peek on Long in Dust 2. By what is not known.
+    /// Only a few times per rep, so that a start on a slope cannot keep the rep from starting.
+    /// </summary>
+    private bool PutBackAtStart()
+    {
+        if (_putBack >= 3 || Game.Pawn(Slot) is not { } pawn) return false;
+        var spawn = _rep!.Plan.PlayerSpawn;
+        var (at, start) = (Game.Position(pawn), Game.OnFloor(pawn, spawn.Position));
+        if ((at - start) is var off && off.FlatLength < 6 && MathF.Abs(off.Z) < 20) return false;
+        _log.LogInformation("Arena {Arena}: the player was moved from the start {Start} to {At}, and goes back. State {State}", _rep.Arena.Id, start, at, _machine.State);
+        Game.Teleport(pawn, start, spawn.Pitch, spawn.Yaw);
+        _putBack++;
+        return true;
     }
 
     /// <summary>The player can look around and read the last result. The first step starts the rep.</summary>
@@ -298,6 +320,7 @@ internal sealed class Session
         ParkOthers();
         // Somebody can still die here, for example with the kill command.
         if (Game.Pawn(Slot) is null) { Reload(); return; }
+        if (PutBackAtStart()) return;
         // The pause is a good moment to change something, so it counts for this rep already.
         if (Resolve(_rep!.Arena) != _rep.Settings || Counts(_rep.Again) != _rep.Counts)
         {
@@ -371,10 +394,8 @@ internal sealed class Session
         Game.Freeze(human, false);
         var spawn = rep.Plan.PlayerSpawn;
         Game.Teleport(human, Game.OnFloor(human, spawn.Position), spawn.Pitch, spawn.Yaw);
-        if (!rep.Settings.ShowRoute) _line.Clear();
-        else if (rep.Arena.Route.Count > 0) _line.ShowRoute(rep.Arena);
-        else if (_mode.Uses("areaRadius")) _line.ShowArea(human, Game.OnFloor(human, spawn.Position), rep.Settings.AreaRadius);
-        else _line.Clear();
+        if (rep.Settings.ShowRoute) _marks.Show(human, (rep.Arena, spawn, rep.Settings), () => _mode.Marks(rep.Arena, spawn, rep.Settings));
+        else _marks.Clear();
     }
 
     /// <summary>
@@ -495,6 +516,10 @@ internal sealed class Session
         _endedAt = now;
         var result = rep.Recorder.Finish(now, rep.Arena.Id, outcome, rep.KilledBy);
         _results.Add(result);
+        var hidden = rep.Active.Where(b => b.Brain.Swings).ToList();
+        var found = hidden.Where(b => b.Brain.WasFound).Select(b => b.SpotId).ToList();
+        Hidden = (Hidden.Found + found.Count, Hidden.All + hidden.Count);
+        if (found.Count > 0) _log.LogInformation("Arena {Arena}: seen before the swing: {Spots}", rep.Arena.Id, string.Join(' ', found));
         var rating = rep.Counts ? _settings.Record(_mode.Id, outcome == RepOutcome.Success) : null;
         var ratingText = rating is null ? "" : FormattableString.Invariant($"{_mode.DisplayName} {rating.Now.Value:F0} ({rating.By:+0;-0;0})");
         _log.LogInformation("Rep {Number} ended: {Outcome} after {Seconds:F1} s, {Kills}/{Bots} killed, {Peeks} peeks, {Exposed:F1} s exposed, first bullets {Hits}/{Shots}, bot hits {BotHits}/{BotShots}, in slides {SlideHits}/{SlideShots}. {Rating}",

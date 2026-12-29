@@ -14,7 +14,7 @@ What works well in each mode:
 
 | Mode | Place |
 |---|---|
-| Re-peek | The player behind cover, and 4 to 8 bots, so you can't guess which one is there |
+| Re-peek | The player tight at a corner, and 10 or more bots at different distances, so you can't guess which one is there |
 | Hold | 4 to 8 bots that swing, from different sides. Bots without a swing don't play in this mode |
 | Clear | 12 to 20 bots along the whole route, about half of them with a swing |
 

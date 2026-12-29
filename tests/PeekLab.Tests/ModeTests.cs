@@ -13,6 +13,19 @@ public partial class RulesTests
     private static BotSpot Swinger(string id) => Spot(id) with { Swing = Out };
     private static RouteZone Zone(float x, params string[] activates) => new(new(x, 0, 0), 50, activates);
 
+    [Fact]
+    public void Each_mode_marks_what_the_player_should_do()
+    {
+        var arena = Arena("x", Swinger("a")) with { Route = [Zone(100), Zone(200)] };
+        var spawn = new PlayerSpawn(new(1, 2, 3), 0, 0);
+        var settings = new ModeSettings { AreaRadius = 70 };
+        Assert.Equal([spawn.Position, new(100, 0, 0), new(200, 0, 0)], Assert.IsType<PathMark>(Assert.Single(new ClearMode().Marks(arena, spawn, settings))).Places);
+        Assert.Equal(new AreaMark(spawn.Position, 70), Assert.Single(new HoldMode().Marks(arena, spawn, settings)));
+        IPracticeMode repeek = new RepeekMode();
+        Assert.Empty(repeek.Marks(arena, spawn, settings));
+        Assert.False(repeek.Uses("showRoute"));
+    }
+
     // ---- Hold ----
 
     [Fact]

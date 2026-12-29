@@ -23,6 +23,9 @@ public interface IPracticeMode
     /// <summary>Chooses the player spawn and the bots for one rep.</summary>
     RepPlan PlanRep(RepRequest request);
 
+    /// <summary>What the player sees on the ground, for example a route. Asked again when the arena, the start or the settings change.</summary>
+    IEnumerable<Mark> Marks(ArenaDefinition arena, PlayerSpawn spawn, ModeSettings settings) => [];
+
     void OnRepStarted(IRepContext rep) { }
     /// <summary>A bot sees the player. The first sighting in a rep is number 1.</summary>
     void OnBotSpotted(IRepContext rep, IPracticeBot bot, int sightingNumber) { }

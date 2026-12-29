@@ -50,7 +50,7 @@ public static class Settings
         Int("shotIntervalMs", "Behaviour", "Time between single shots", "ms", 60, 5000, s => s.ShotIntervalMs, (s, v) => s with { ShotIntervalMs = v }),
         Int("botCount", "Situation", "Most bots, 0 is all", "", 0, PeekLabApi.MaxBots, s => s.BotCount, (s, v) => s with { BotCount = v }),
         Int("areaRadius", "Situation", "Size of your area", "units", 32, 2000, s => s.AreaRadius, (s, v) => s with { AreaRadius = v }),
-        Bool("showRoute", "Situation", "Show the route or your area", s => s.ShowRoute, (s, v) => s with { ShowRoute = v }),
+        Bool("showRoute", "Situation", "Show the markings on the ground", s => s.ShowRoute, (s, v) => s with { ShowRoute = v }),
         Int("maxActiveSwingers", "Situation", "Bots swinging at once", "", 1, 9, s => s.MaxActiveSwingers, (s, v) => s with { MaxActiveSwingers = v },
             "More of them make it harder"),
         Int("peekGapMinMs", "Situation", "Shortest time between peeks", "ms", 0, 20000, s => s.PeekGapMinMs, (s, v) => s with { PeekGapMinMs = v }),

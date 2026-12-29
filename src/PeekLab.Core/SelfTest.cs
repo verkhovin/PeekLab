@@ -70,6 +70,15 @@ public sealed partial class PeekLabPlugin
     public void CheckArenasCommand(CCSPlayerController? player, CommandInfo cmd)
     {
         _testMode = cmd.GetArg(1);
+        // A set that is not built in, for example one that somebody still has to play. By a variable, because the game splits paths at the colon.
+        if (Environment.GetEnvironmentVariable("PEEKLAB_CHECK_FILE") is { Length: > 0 } file)
+        {
+            var (set, issues) = ArenaLoader.Parse(file, File.ReadAllText(file));
+            foreach (var issue in issues) Logger.LogWarning("SELFTEST {Issue}", issue);
+            Check(set is not null, $"{file} can be read");
+            if (set is null) { Server.ExecuteCommand("quit"); return; }
+            _content = new([set], []);
+        }
         var only = cmd.GetArg(2).Split(',', StringSplitOptions.RemoveEmptyEntries);
         _content = _content with
         {
@@ -404,6 +413,7 @@ public sealed partial class PeekLabPlugin
         Logger.LogInformation("SELFTEST styles in view: {Styles}", string.Join(", ", _styles.OrderByDescending(s => s.Value).Select(s => $"{s.Key} {s.Value}")));
         var speeds = _session.ShotSpeeds;
         Check(speeds.All(s => s < 85), $"bots do not shoot on the run: {speeds.Count(s => s >= 85)} of {speeds.Count} shots, the fastest at {speeds.DefaultIfEmpty().Max():F0} units per second");
+        Logger.LogInformation("SELFTEST hidden: {Found} of {All} swinging bots were seen before they swung", _session.Hidden.Found, _session.Hidden.All);
         var unseen = _coverage.Where(c => !c.Value).Select(c => $"{c.Key.Arena}/{c.Key.Spot}").Order().ToList();
         Logger.LogInformation("SELFTEST coverage: {Count} spots used in {Arenas} arenas, never in view: {Unseen}",
             _coverage.Count, _coverage.Keys.Select(k => k.Arena).Distinct().Count(), List(unseen));
@@ -419,7 +429,7 @@ public sealed partial class PeekLabPlugin
         AddTimer(1, () =>
         {
             Check(Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "only the stand-in is left after !stop");
-            Check(Lines() == _linesBefore && (_testMode != "clear" || _linesSeen > _linesBefore), $"the route line was shown and is gone ({_linesBefore}, {_linesSeen}, {Lines()})");
+            Check(Lines() == _linesBefore && (_linesSeen > _linesBefore) == (_testMode is "clear" or "hold"), $"the marks were shown if the mode has any, and are gone ({_linesBefore}, {_linesSeen}, {Lines()})");
             Check(Game.ReadCvar("bot_quota") == "1", "bot_quota is back to its old value");
             TellIfAny(slot, Start(slot, _testMode, []));
         });
