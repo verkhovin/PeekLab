@@ -29,13 +29,13 @@ So use the tools for candidates, use your own judgement on every one of them, an
 3. **Make cards for about three of them**, different kinds. Look at every picture yourself, fix what is wrong, and only then send them. More cards before the first feedback only multiply the same mistake.
 4. **Apply the feedback.** Decide whether each remark is about this card or about all of them. "Should be closer and off-angle" was said about one ramp and is now a rule for the whole mode. Write general ones into this skill, and special ones into `notes` of that peek.
 5. **Build the approved ones as a test set** in the person's own arenas, next to the built-in ones, and check it in the game.
-6. **The person plays.** Ask short questions: Is the start obvious? Are the close bots fair? Is it still fresh after 20 reps? Nothing counts as finished before this step, and nothing is pushed. They may fix things themselves in the editor. For Re-peek, `build` takes that over from the test set. A Hold or Clear arena that they changed in a test set must be carried over by you.
+6. **The person plays.** Ask short questions: Is the start obvious? Are the close bots fair? Is it still fresh after 20 reps? Nothing counts as finished before this step, and nothing is pushed. They may fix things themselves in the editor. For Re-peek and Hold, `build` takes that over from the test set. A Clear arena that they changed in a test set must be carried over by you.
 7. **Make the rest of the cards**, then replace the built-in set as a whole.
 
 For each mode, read its reference before step 2:
 
 - **Re-peek**: `references/repeek.md`. The tool, what makes a good start and good bots, and how to look at a card. Proven by playing.
-- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds and draws the holds of a map. The rules for its cards are a proposal that nobody has played yet. For Clear, what we know so far.
+- **Hold and Clear**: `references/hold-and-clear.md`. For Hold, `holds.py` finds the holds of a map, draws the cards and builds the sets. A person reviewed the first cards, but nobody has played them yet. For Clear, what we know so far.
 
 ## How to send something for review
 

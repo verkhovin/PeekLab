@@ -371,45 +371,57 @@ def main():
                     failed += 1; print(f"\n{peek['n']}. {peek['short']}: NO CARD, {problem}")
         sys.exit(1 if failed else 0)
     elif a.what == "approve":
-        look_for_edits(a.map, file)
-        for n in a.numbers:
-            mine = file["byHand"].get(by_number[n]["id"], {"use": "card"})
-            if mine["use"] != "card":
-                if not a.replace:
-                    sys.exit(f"{n} was {'deleted' if mine['use'] == 'deleted' else 'changed'} by hand, and that counts. Use --replace only when the person wants the card instead. Nothing is approved")
-                mine["use"] = "card"
-            by_number[n]["card"], by_number[n]["status"] = read(cards_dir(a.map) / f"card-{n}.json"), "approved"
-        write(store(a.map), file)
+        approve(a, file, store(a.map), file["peeks"], "repeek", "card")
     else:
-        ready = [p for p in file["peeks"] if p.get("status") == "approved" and "card" in p and (not a.numbers or p["n"] in a.numbers)]
-        if not ready:
-            sys.exit("No approved cards")
-        if not a.test and (a.numbers or len(ready) < sum(p.get("status") != "dropped" for p in file["peeks"])):
-            sys.exit("The built-in set is replaced as a whole, so every peek needs an approved card first. Use --test until then")
-        label, out, record, prefix = sets(a.map)[a.test]
-        if (draft := pathlib.Path.home() / "PeekLab-data" / "drafts" / f"{out.stem}.json").exists():
-            sys.exit(f"{out.stem} has changes in the editor that are not saved. The person has to save or discard them first ({draft})")
-        look_for_edits(a.map, file)
-        write(store(a.map), file)
-        b = build.Namer(plan)
-        made = by_hand.arenas(file, [arena(b, p, prefix) for p in ready], prefix)
-        by_hand.back_up(out, cards_dir(a.map) / "before")
-        made = build.keep_work_of_people(out, a.map, "repeek", made, by_hand.given_up(file, out, label, prefix), record)
-        head = {"formatVersion": 1, "id": out.stem, "name": f"{plan['name']} Re-peek" + (" test" if a.test else ""), "author": plan["author"], "map": a.map, "mode": "repeek"}
-        write(out, {**head, **({k: v for k, v in read(out).items() if k != "arenas"} if out.exists() else {}), "arenas": made})
-        print(f"{len(made)} arenas in {out.resolve()}")
+        build_set(a, file, store(a.map), file["peeks"], plan, "repeek", arena)
 
 
-def sets(name):
+# Hold uses these too, see holds.py.
+
+def approve(a, file, path, items, mode, card):
+    by_number = {p["n"]: p for p in items}
+    look_for_edits(a.map, file, mode)
+    for n in a.numbers:
+        mine = file["byHand"].get(by_number[n]["id"], {"use": "card"})
+        if mine["use"] != "card":
+            if not a.replace:
+                sys.exit(f"{n} was {'deleted' if mine['use'] == 'deleted' else 'changed'} by hand, and that counts. Use --replace only when the person wants the card instead. Nothing is approved")
+            mine["use"] = "card"
+        by_number[n]["card"], by_number[n]["status"] = read(cards_dir(a.map) / f"{card}-{n}.json"), "approved"
+    write(path, file)
+
+
+def build_set(a, file, path, items, plan, mode, make):
+    ready = [p for p in items if p.get("status") == "approved" and "card" in p and (not a.numbers or p["n"] in a.numbers)]
+    if not ready:
+        sys.exit("No approved cards")
+    if not a.test and (a.numbers or len(ready) < sum(p.get("status") != "dropped" for p in items)):
+        sys.exit("The built-in set is replaced as a whole, so every place needs an approved card first. Use --test until then")
+    label, out, record, prefix = sets(a.map, mode)[a.test]
+    if (draft := pathlib.Path.home() / "PeekLab-data" / "drafts" / f"{out.stem}.json").exists():
+        sys.exit(f"{out.stem} has changes in the editor that are not saved. The person has to save or discard them first ({draft})")
+    look_for_edits(a.map, file, mode)
+    write(path, file)
+    b = build.Namer(plan)
+    made = by_hand.arenas(file, [make(b, p, prefix) for p in ready], prefix)
+    by_hand.back_up(out, cards_dir(a.map) / "before")
+    made = build.keep_work_of_people(out, a.map, mode, made, by_hand.given_up(file, out, label, prefix, mode), record)
+    title = f"{plan['name']} {'Re-peek' if mode == 'repeek' else mode.capitalize()}" + (" test" if a.test else "")
+    head = {"formatVersion": 1, "id": out.stem, "name": title, "author": plan["author"], "map": a.map, "mode": mode}
+    write(out, {**head, **({k: v for k, v in read(out).items() if k != "arenas"} if out.exists() else {}), "arenas": made})
+    print(f"{len(made)} arenas in {out.resolve()}")
+
+
+def sets(name, mode="repeek"):
     """The built-in set and the test set: label, file, record of what was built, and prefix of the arena IDs."""
     short = name.split("_", 1)[1]
-    return (("built-in", HERE / "../../content/arenas" / name / "repeek" / f"{short}-repeek.json", HERE / "built.json", ""),
-            ("test", pathlib.Path.home() / "PeekLab-data" / "arenas" / name / "repeek" / f"{short}-repeek-test.json", cards_dir(name) / "built-test.json", "test-"))
+    return (("built-in", HERE / "../../content/arenas" / name / mode / f"{short}-{mode}.json", HERE / "built.json", ""),
+            ("test", pathlib.Path.home() / "PeekLab-data" / "arenas" / name / mode / f"{short}-{mode}-test.json", cards_dir(name) / "built-test.json", "test-"))
 
 
-def look_for_edits(name, file):
+def look_for_edits(name, file, mode="repeek"):
     try:
-        for text in by_hand.take_over(file, name, sets(name)):
+        for text in by_hand.take_over(file, name, sets(name, mode), mode):
             print("TAKEN OVER", text)
     except ValueError as e:
         sys.exit(str(e))

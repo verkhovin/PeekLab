@@ -41,13 +41,18 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 | `yaw`, `side` | The middle of the hold, and how many degrees beside it count, normally 55. Turn `yaw` when a direction that belongs to it is missing |
 | `look` | The first look, when the person wants another one than the tool chose |
 | `exact`, `radius` | The place and the area, when the person gives them |
+| `bots`, `only` | Bots that are fixed: `pos`, `way`, `pros`. With `only`, the tool adds no others |
+| `key`, `after`, `chance` in `bots` | A bot with `after` only comes when the one with that `key` dies, in `chance` of the reps |
 
 ### Judge a card (proposal)
 
 - **The place to stand decides everything.** The middle of where pros hold is often right behind their own cover. From there, all of mid appears at one angle, which is the edge of your own window, and no bot can hide. Moving 37 units gave 13 bots instead of 6. The tool tries up to 14 places that pros used and prefers different corners. Look at the right side of the card: a column of bots at one angle is the sign of this mistake.
 - **Every bot appears on the screen from the first look**, so within 50 degrees.
 - **At most 3 at one angle.** Look for copies that the tool does not notice, and take out the one with the fewest pros.
-- **A long run before it is in view is a doubt.** More than about 200 units means that the bot is late, and that you hear it coming.
+- **A long run before it is in view is a doubt.** A person took out one with 360 units. More than about 200 means that the bot is late, and that you hear it coming.
+- **No swing that drops down stairs or a ledge.** A person called that clunky (connector stairs on Mirage). Look at the heights along the way.
+- **Near and far on both sides.** A person missed close bots at Window, where most were 1,500 units away, and missed the palace side at Firebox, where most came from the left.
+- **Two that run out of the same opening, one after the other, are fun**, but only sometimes. Use `after` with a `chance` near 0.6.
 - **10 or more bots.** With 3 to 5, and up to 4 in each rep, you see nearly the same fight every time. That is what was wrong with 5 or 6 bots in Re-peek, and many Hold arenas have fewer.
 - **Two or three directions, and every one named.** The player should be able to say "ramp, palace, connector". All from one gap makes you hold a single pixel, and more than about 80 degrees to the side cannot be held by one person.
 - **Different distances and different edges** in each direction: near and far, left and right side of the same opening. Otherwise the crosshair never has to move.
@@ -59,9 +64,18 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 
 The area that the game draws stays. It is a rule of the mode and not a hint. The most used place can be a bad one, if nobody can strafe into its view. Then take the next one near it.
 
-### Still missing in the tool
+### After feedback
 
-`holds.py` has no `approve` and `build` yet. They need the same promises as in `peeks.py`: decisions in the JSON file, a test set first, and `by_hand.py` for the changes of people. `by_hand.take_over` reads Re-peek sets only, so it needs the mode as an argument.
+Keep what the person approved. Copy those bots into `bots` of the hold, set `only`, and add the new ones there, so that nothing else moves. Then look for a start from which the kept ones still work and the new ones are hidden, usually within 40 units. When no start keeps everybody, say which ones went and why.
+
+### Build
+
+```
+python holds.py de_mirage approve 2 7
+python holds.py de_mirage build --test    # the test set. Without --test: the built-in set, only when every hold has an approved card
+```
+
+Changes of people in the editor are taken over into `byHand` of `holds/<map>.json`, as in `repeek.md`. Then check in the game that every bot comes into view: `peeklab_checkarenas hold`.
 
 ## Clear
 
