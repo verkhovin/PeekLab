@@ -42,11 +42,14 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 | `look` | The first look, when the person wants another one than the tool chose |
 | `exact`, `radius` | The place and the area, when the person gives them |
 | `bots`, `only` | Bots that are fixed: `pos`, `way`, `pros`. With `only`, the tool adds no others |
+| `search` | For a thin card: tries free floor up to so many units around, for example 144, also where no pro held |
 | `key`, `after`, `chance` in `bots` | A bot with `after` only comes when the one with that `key` dies, in `chance` of the reps |
 
 ### Judge a card (proposal)
 
 - **The place to stand decides everything.** The middle of where pros hold is often right behind their own cover. From there, all of mid appears at one angle, which is the edge of your own window, and no bot can hide. Moving 37 units gave 13 bots instead of 6. The tool tries up to 14 places that pros used and prefers different corners. Look at the right side of the card: a column of bots at one angle is the sign of this mistake.
+- **Stand on the ground, with room to move.** A person stood on the bumper of the van and found it weird. The tool leaves out places on objects and at edges. When the place moves, some directions can become hard to see. Take those out, as with apartments at Van.
+- **A small area of 44 is fine for players**, and often doubles the bots. The tool starts with it and takes a larger one when that costs no bots.
 - **Every bot appears on the screen from the first look**, so within 50 degrees.
 - **At most 3 at one angle.** Look for copies that the tool does not notice, and take out the one with the fewest pros.
 - **A long run before it is in view is a doubt.** A person took out one with 360 units. More than about 200 means that the bot is late, and that you hear it coming.
@@ -57,7 +60,7 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 - **Two or three directions, and every one named.** The player should be able to say "ramp, palace, connector". All from one gap makes you hold a single pixel, and more than about 80 degrees to the side cannot be held by one person.
 - **Different distances and different edges** in each direction: near and far, left and right side of the same opening. Otherwise the crosshair never has to move.
 - **Hidden from the whole area until the swing**, not only from its middle, and with a margin as in Re-peek. The first complaint of a player was that bots were seen before they swung.
-- **The way of the swing is one that pros walked.** Free places as in Re-peek do not work here, because the bot has to come from somewhere.
+- **The way of the swing is one that pros walked.** Swings into the view of a real holder come first (many `pros`). Then the tool adds corners that at least 8 players passed at some time (`pros 1`), because after a plant there is little data. That gave 11 bots instead of 3.
 - **The area is a place to play from.** There is something to hide behind in it. A larger area is not better: each unit more takes hidden places away from the bots.
 - The first look goes to where most enemies come from, not to a wall and not to the middle between two directions.
 - Leave `styles` out of a swing. Which movement a bot uses is the job of the mode, and limits in an arena made all bots move alike. What fits depends on the place: quick peeks and slides back need the corner within 90 units of the hidden spot, and slides into the open need 60 units of `maxDistance` after it. If neither is true, only wide, strafe and jiggle are left.
@@ -75,7 +78,9 @@ python holds.py de_mirage approve 2 7
 python holds.py de_mirage build --test    # the test set. Without --test: the built-in set, only when every hold has an approved card
 ```
 
-Changes of people in the editor are taken over into `byHand` of `holds/<map>.json`, as in `repeek.md`. Then check in the game that every bot comes into view: `peeklab_checkarenas hold`.
+Changes of people in the editor are taken over into `byHand` of `holds/<map>.json`, as in `repeek.md`. Then check in the game with `peeklab_checkarenas hold`: every bot comes into view, and the circle of the area is drawn at a good part of its size. It once was a bright dot at the feet of the player.
+
+A hold that stays under 7 bots after `search` is a hold to drop or to merge. Say so, and do not fill it with copies.
 
 ## Clear
 

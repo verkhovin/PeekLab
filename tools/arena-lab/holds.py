@@ -29,10 +29,12 @@ CLOSE = 220    # ... and not nearer
 AREAS = (96, 72, 56, 44)  # How far you may walk. The largest one that leaves enough bots hidden
 MOST, LEAST_PROS = 14, 3
 DELAY = (700, 3200)  # Milliseconds that a bot waits after it was called
-PLACES = 14    # So many places around a hold are tried, with this area:
-TRY_AREA = 56
-USED = 0.08    # ... and only places where at least this part of the pros stood
+PLACES = 26    # So many places around a hold are tried, with this area:
+TRY_AREA = 44
+USED = 0.15    # ... and only places with at least this part of the pros within 70 units
 SCREEN = 50    # Every bot appears within so many degrees of the first look, which is still on the screen
+LATE = 200     # A bot that runs farther than this before it is in view comes too late
+WALKS = 8      # Players who crossed a spot in any round, so that a corner there counts as a normal way
 SAME = 3       # So many bots at one angle, within 6 degrees
 
 
@@ -146,6 +148,33 @@ def entries(b, t, hold, home):
     return sorted(out, key=lambda e: -e["count"]), len(i)
 
 
+def corners(b, hold, home):
+    """More ways into view, for holds with little data: edges between hidden and visible floor, where the other team walked at some time.
+    Nobody has to have met a holder there. That is why these count less than entries()."""
+    cells = WALKED[5 - TEAMS[hold["team"]]]
+    p = cells.select("x", "y", "z").to_numpy().astype(float); p = p[(near(p, home) > CLOSE) & (near(p, home) < hold.get("far", FAR) + 100)]
+    seen = b.views(np.broadcast_to(home, p.shape), p); inside = belongs(b, hold, home, p)
+    dark, out = p[~seen], []
+    for at in p[seen & inside]:
+        d = near(dark, at); there = dark[(d > 24) & (d < 110) & (abs(dark[:, 2] - at[2]) < 40)]
+        if not len(there):
+            continue
+        # From up to three sides, each at least 60 degrees apart.
+        ways = []
+        for q in there[near(there, at).argsort()]:
+            way = toward(q, at)
+            if len(ways) < 3 and all(off(way, w) > 60 for w in ways):
+                ways.append(way); out.append({"at": at, "way": way, "count": 1, "places": at[None], "corner": True})
+    # Enough different ones, and no copies, because each needs slow tests.
+    place = lambda e: (toward(home, e["at"]), near(e["at"], home), e["way"])
+    few = []
+    for e in sorted(out, key=lambda e: near(e["at"], home) % 97):
+        a = place(e)
+        if all(off(a[0], x[0]) / 6 + abs(a[1] - x[1]) / 120 + off(a[2], x[2]) / 90 > 1 for _, x in few):
+            few.append((e, a))
+    return [e for e, _ in few]
+
+
 def swings(b, e, home, crouch=False):
     """All straight strafes into view along the way of an entry, the best first: (score, start, way, first and last step in view).
     Tested roughly and all at once. The few that are used get the exact tests in exact()."""
@@ -190,6 +219,18 @@ def exact(b, start, way, home, area, crouch=False):
     return (float(go[run[0]]), float(go[j]), line[run[0]]) if b.g.can_walk(start, line[j])[0] else None
 
 
+def drops(b, start, way, last):
+    """A swing that falls off a ledge or the side of a stair looks clumsy."""
+    z = b.g.floor(start + unit(way) * np.arange(0, last + 1, 4.)[:, None] + [0, 0, 20])
+    return bool((np.diff(z) < -14).any())
+
+
+def on_top(b, home):
+    """Standing on an object or at an edge, where you fall down when you move."""
+    turn = np.radians(np.arange(0, 360, 30)); ring = np.concatenate([home + np.column_stack([np.cos(turn), np.sin(turn), 0 * turn]) * r for r in (24, 44)])
+    return float((b.g.floor(ring + [0, 0, 20]) < home[2] - 20).mean()) > .2
+
+
 def find_bots(b, hold, home, ways, radius):
     """The bots that nobody in the area sees before they swing. As different as possible, in angle and distance."""
     area, found, out = fairness.area(b.g, home, radius), [], []
@@ -214,7 +255,7 @@ def find_bots(b, hold, home, ways, radius):
                 continue
             tried.append((start, way))
             s = exact(b, start, way, home, area)
-            if s is None or not belongs(b, hold, home, s[2][None])[0]:
+            if s is None or s[0] > LATE or drops(b, start, way, s[1]) or not belongs(b, hold, home, s[2][None])[0]:
                 continue
             found.append(bot(start, way, s, e["count"]))
             break
@@ -236,13 +277,19 @@ def places(b, hold):
     if "exact" in hold:
         home = b.stand(np.array(hold["exact"], float))
         return [] if home is None else [(home, float((near(used, home) < 40).mean()))]
-    out = []
-    for at in [np.array(hold["at"], float), *used[np.argsort(-(near(used[:, None], used[None]) < 32).sum(1))]]:
+    out, busy = [], used[np.argsort(-(near(used[:, None], used[None]) < 32).sum(1))]
+    # Where pros stood first, and then the free floor around it: a step to the side can change everything that is hidden.
+    around_it = [busy[0] + [x, y, 0] for x in range(-108, 109, 36) for y in range(-108, 109, 36)]
+    if wide := hold.get("search"):
+        around_it = [busy[0] + [x, y, 0] for x in range(-wide, wide + 1, 48) for y in range(-wide, wide + 1, 48)]
+    for at in [np.array(hold["at"], float), *busy, *sorted(around_it, key=lambda q: -(near(used, q) < 70).sum())]:
+        if any(near(at, p) < 24 for p, _ in out):
+            continue
         home = b.stand(at)
-        share = 0 if home is None else float((near(used, home) < 40).mean())
-        if share >= USED and not any(near(home, p) < 24 for p, _ in out):
-            out.append((home, share))
-        if len(out) >= PLACES:
+        if home is None or (not wide and (near(used, home) < 70).mean() < USED) or on_top(b, home) or any(near(home, p) < 24 for p, _ in out):
+            continue
+        out.append((home, float((near(used, home) < 40).mean())))
+        if len(out) >= (60 if wide else PLACES):
             break
     return out
 
@@ -252,6 +299,7 @@ def try_place(job):
     hold, home, used = job
     b = build.BUILDER
     ways, times = entries(b, STEPS, hold, home)
+    ways += corners(b, hold, home)
     for e in ways:
         e["swings"] = swings(b, e, home)
     ways = [e for e in ways if e["swings"]]
@@ -260,12 +308,12 @@ def try_place(job):
         bots = find_bots(b, hold, home, ways, radius)
         # When everything appears at one angle, the edge of your own cover hides it, and no corner that they come around.
         angles = {round(o["angle"] / 8) for o in bots}
-        usual = sum(o["pros"] ** .5 for o in bots) / max(sum(e["count"] ** .5 for e in ways), 1)
+        usual = sum(o["pros"] ** .5 for o in bots) / max(sum(e["count"] ** .5 for e in ways if "corner" not in e), 1)
         best = min(len(bots), 12) + 1.5 * min(len(angles), 7) + 4 * usual + 4 * used, bots, radius
     if "radius" not in hold:
         for radius in [r for r in AREAS if r > TRY_AREA]:
             larger = find_bots(b, hold, home, ways, radius)
-            if len(larger) >= max(10, len(best[1]) - 1):
+            if len(larger) >= max(8, len(best[1]) - 1):
                 best = best[0], larger, radius
                 break
     return best[0], home.round(1).tolist(), best[1], best[2], f"{times} times somebody walked into view, {len(ways)} different ways", used
@@ -278,7 +326,8 @@ def make_card(b, hold, tries):
     # The first look goes to where most come from: at a real direction, and not between two.
     if "look" not in hold:
         by_angle = sorted(bots, key=lambda o: o["angle"]); half = np.cumsum([o["pros"] ** .5 for o in by_angle])
-        turn = by_angle[int(np.searchsorted(half, half[-1] / 2))]["angle"]
+        middle = by_angle[int(np.searchsorted(half, half[-1] / 2))]["angle"]
+        turn = max((o["angle"] for o in bots), key=lambda a: (sum(abs(o["angle"] - a) <= SCREEN for o in bots), -abs(a - middle)))
     else:
         turn = hold["look"] - hold["yaw"]
     bots = [{**o, "angle": round(o["angle"] - turn, 1)} for o in bots if abs(o["angle"] - turn) <= SCREEN]
@@ -345,13 +394,15 @@ def arena(b, hold, prefix):
             "botSpots": [x for x, _ in bots], "route": [], "overrides": {"areaRadius": card["radius"]}}
 
 
-STEPS = None
+STEPS = WALKED = None
 
 
 def begin(plan):
-    global STEPS
+    global STEPS, WALKED
     build.begin(plan, False)
     STEPS = steps(plan["map"])
+    cell = [(pl.col(k) / size).floor().alias("c" + k) for k, size in (("x", 32), ("y", 32), ("z", 48))]
+    WALKED = {team: STEPS.filter(pl.col("team") == team).group_by(cell).agg(pl.col("x", "y", "z").median(), pl.col("who").n_unique()).filter(pl.col("who") >= WALKS).sort("cx", "cy", "cz") for team in (2, 3)}
 
 
 def main():

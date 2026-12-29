@@ -419,7 +419,9 @@
     "ladder",
     "underpass",
     "top-mid"
-   ]
+   ],
+   "search": 144,
+   "side": 65
   },
   {
    "n": 4,
@@ -867,7 +869,17 @@
     -144
    ],
    "yaw": -88,
-   "status": "proposed"
+   "status": "proposed",
+   "search": 144,
+   "side": 65,
+   "not": [
+    "site",
+    "stairs",
+    "jungle",
+    "sandwich",
+    "default",
+    "firebox"
+   ]
   },
   {
    "n": 9,
@@ -882,13 +894,23 @@
     -167
    ],
    "yaw": -68,
-   "status": "proposed"
+   "status": "proposed",
+   "search": 144,
+   "side": 65,
+   "not": [
+    "site",
+    "stairs",
+    "jungle",
+    "sandwich",
+    "default",
+    "firebox"
+   ]
   },
   {
    "n": 10,
    "id": "van",
    "short": "Van",
-   "name": "Van: hold apartments",
+   "name": "Van: hold short and the site",
    "part": "b",
    "team": "CT",
    "at": [
@@ -896,74 +918,17 @@
     712,
     -102
    ],
-   "yaw": 0,
+   "yaw": -38,
    "status": "approved",
    "card": {
     "start": [
-     -2201.7,
-     657.8,
-     -101.8
+     -2112.0,
+     600.0,
+     -157.9
     ],
-    "yaw": -19.6,
-    "radius": 96,
+    "yaw": -61.6,
+    "radius": 44,
     "bots": [
-     {
-      "pos": [
-       -1430.1,
-       714.0,
-       -48.0
-      ],
-      "way": 156.67411856213755,
-      "first": 144.0,
-      "last": 232.0,
-      "shows": [
-       -1562.4,
-       771.1,
-       -48.0
-      ],
-      "pros": 540,
-      "dist": 649,
-      "angle": 29.6,
-      "callout": "b-apps"
-     },
-     {
-      "pos": [
-       -1511.7,
-       708.0,
-       -48.0
-      ],
-      "way": 165.088756611961,
-      "first": 160.0,
-      "last": 248.0,
-      "shows": [
-       -1666.3,
-       749.1,
-       -48.0
-      ],
-      "pros": 76,
-      "dist": 543,
-      "angle": 29.3,
-      "callout": "b-apps"
-     },
-     {
-      "pos": [
-       -1776.2,
-       680.0,
-       -48.0
-      ],
-      "way": 149.80101014659795,
-      "first": 72.0,
-      "last": 160.0,
-      "shows": [
-       -1838.4,
-       716.2,
-       -48.0
-      ],
-      "pros": 77,
-      "dist": 368,
-      "angle": 28.7,
-      "callout": "b-apps"
-     },
      {
       "pos": [
        -979.6,
@@ -971,36 +936,37 @@
        -167.7
       ],
       "way": -141.80633897975898,
-      "first": 64.0,
-      "last": 104.0,
+      "first": 56.0,
+      "last": 88.0,
       "shows": [
-       -1029.9,
-       241.1,
-       -171.4
+       -1023.6,
+       246.1,
+       -170.6
       ],
       "pros": 28,
-      "dist": 1244,
-      "angle": 0.0,
-      "callout": "short"
+      "dist": 1144,
+      "angle": 43.6,
+      "callout": "short",
+      "fixed": true
      },
      {
       "pos": [
-       -757.6,
-       23.6,
-       -165.1
+       -1026.4,
+       295.0,
+       -160.0
       ],
-      "way": 94.76101202294325,
-      "first": 88.0,
-      "last": 128.0,
+      "way": -173.43481874726493,
+      "first": 112.0,
+      "last": 168.0,
       "shows": [
-       -764.9,
-       111.2,
-       -170.6
+       -1137.6,
+       282.2,
+       -165.4
       ],
-      "pros": 82,
-      "dist": 1537,
-      "angle": -1.2,
-      "callout": "short"
+      "pros": 19,
+      "dist": 1025,
+      "angle": 43.5,
+      "callout": "b-short"
      },
      {
       "pos": [
@@ -1009,16 +975,36 @@
        -167.5
       ],
       "way": 108.14585912743252,
-      "first": 64.0,
-      "last": 152.0,
+      "first": 72.0,
+      "last": 160.0,
       "shows": [
-       -1302.2,
-       307.9,
+       -1304.7,
+       315.5,
        -168.0
       ],
       "pros": 37,
-      "dist": 965,
-      "angle": -1.7,
+      "dist": 856,
+      "angle": 42.2,
+      "callout": "b-arch",
+      "fixed": true
+     },
+     {
+      "pos": [
+       -1706.8,
+       315.0,
+       -168.6
+      ],
+      "way": 27.247763011866795,
+      "first": 120.0,
+      "last": 208.0,
+      "shows": [
+       -1600.1,
+       369.9,
+       -170.0
+      ],
+      "pros": 5,
+      "dist": 561,
+      "angle": 37.4,
       "callout": "b-arch"
      },
      {
@@ -1036,107 +1022,270 @@
        -168.0
       ],
       "pros": 14,
-      "dist": 426,
-      "angle": -7.3,
-      "callout": "b-front"
+      "dist": 320,
+      "angle": 36.7,
+      "callout": "b-front",
+      "fixed": true
      },
      {
       "pos": [
-       -1667.6,
-       196.9,
-       -169.9
+       -1808.8,
+       268.8,
+       -167.8
       ],
-      "way": 166.9389961414721,
-      "first": 80.0,
-      "last": 136.0,
+      "way": -175.88196950831474,
+      "first": 120.0,
+      "last": 208.0,
       "shows": [
-       -1745.6,
-       215.0,
-       -167.3
-      ],
-      "pros": 8,
-      "dist": 636,
-      "angle": -24.5,
-      "callout": "b-arch"
-     },
-     {
-      "pos": [
-       -1585.7,
-       135.7,
-       -168.1
-      ],
-      "way": -95.60660580927629,
-      "first": 72.0,
-      "last": 160.0,
-      "shows": [
-       -1592.8,
-       64.0,
-       -168.0
-      ],
-      "pros": 53,
-      "dist": 850,
-      "angle": -24.7,
-      "callout": "b-arch"
-     },
-     {
-      "pos": [
-       -1811.1,
-       347.4,
-       -168.0
-      ],
-      "way": -115.17224707579632,
-      "first": 88.0,
-      "last": 120.0,
-      "shows": [
-       -1848.5,
-       267.7,
+       -1928.5,
+       260.1,
        -160.0
       ],
-      "pros": 76,
-      "dist": 526,
-      "angle": -28.2,
+      "pros": 39,
+      "dist": 386,
+      "angle": 0.0,
       "callout": "b-default"
      },
      {
       "pos": [
-       -1811.8,
-       41.6,
-       -168.0
+       -1912.1,
+       -111.7,
+       -166.0
       ],
-      "way": 80.1441925619194,
+      "way": -168.532486795983,
       "first": 72.0,
       "last": 160.0,
       "shows": [
-       -1799.5,
-       112.6,
+       -1982.7,
+       -126.0,
        -165.8
       ],
-      "pros": 8,
-      "dist": 678,
-      "angle": -34.0,
+      "pros": 13,
+      "dist": 737,
+      "angle": -18.3,
+      "callout": "b-back"
+     },
+     {
+      "pos": [
+       -1896.1,
+       -213.5,
+       -167.6
+      ],
+      "way": -178.503653346007,
+      "first": 72.0,
+      "last": 160.0,
+      "shows": [
+       -1968.1,
+       -215.4,
+       -166.8
+      ],
+      "pros": 5,
+      "dist": 828,
+      "angle": -18.4,
+      "callout": "b-back"
+     },
+     {
+      "pos": [
+       -1944.0,
+       3.5,
+       -168.0
+      ],
+      "way": 178.17310732220545,
+      "first": 64.0,
+      "last": 152.0,
+      "shows": [
+       -2008.0,
+       5.5,
+       -168.0
+      ],
+      "pros": 6,
+      "dist": 604,
+      "angle": -18.5,
+      "callout": "b-back"
+     },
+     {
+      "pos": [
+       -2187.1,
+       286.3,
+       -160.0
+      ],
+      "way": 17.87930363448129,
+      "first": 88.0,
+      "last": 176.0,
+      "shows": [
+       -2103.3,
+       313.3,
+       -160.0
+      ],
+      "pros": 1,
+      "dist": 287,
+      "angle": -26.7,
       "callout": "b-default"
      },
      {
       "pos": [
-       -1663.1,
-       -185.6,
-       -168.0
+       -2215.1,
+       -241.1,
+       -163.9
       ],
-      "way": 62.09154089698589,
-      "first": 72.0,
-      "last": 160.0,
+      "way": 14.773586475304228,
+      "first": 120.0,
+      "last": 208.0,
       "shows": [
-       -1629.4,
-       -122.0,
-       -168.7
+       -2099.0,
+       -210.5,
+       -166.4
       ],
-      "pros": 10,
-      "dist": 967,
-      "angle": -34.1,
-      "callout": "market-door"
+      "pros": 6,
+      "dist": 811,
+      "angle": -27.5,
+      "callout": "b-back"
+     },
+     {
+      "pos": [
+       -2203.2,
+       182.7,
+       -160.0
+      ],
+      "way": -32.43702985432918,
+      "first": 112.0,
+      "last": 192.0,
+      "shows": [
+       -2108.6,
+       122.6,
+       -160.0
+      ],
+      "pros": 7,
+      "dist": 477,
+      "angle": -28.0,
+      "callout": "b-default"
      }
     ]
-   }
+   },
+   "exact": [
+    -2112,
+    600,
+    -157.9
+   ],
+   "bots": [
+    {
+     "pos": [
+      -979.6,
+      280.7,
+      -167.7
+     ],
+     "way": -141.80633897975898,
+     "pros": 28
+    },
+    {
+     "pos": [
+      -1026.4,
+      295.0,
+      -160.0
+     ],
+     "way": -173.43481874726493,
+     "pros": 19
+    },
+    {
+     "pos": [
+      -1282.3,
+      247.1,
+      -167.5
+     ],
+     "way": 108.14585912743252,
+     "pros": 37
+    },
+    {
+     "pos": [
+      -1706.8,
+      315.0,
+      -168.6
+     ],
+     "way": 27.247763011866795,
+     "pros": 5
+    },
+    {
+     "pos": [
+      -1822.1,
+      401.3,
+      -168.0
+     ],
+     "way": 89.82362859292493,
+     "pros": 14
+    },
+    {
+     "pos": [
+      -1808.8,
+      268.8,
+      -167.8
+     ],
+     "way": -175.88196950831474,
+     "pros": 39
+    },
+    {
+     "pos": [
+      -1912.1,
+      -111.7,
+      -166.0
+     ],
+     "way": -168.532486795983,
+     "pros": 13
+    },
+    {
+     "pos": [
+      -1896.1,
+      -213.5,
+      -167.6
+     ],
+     "way": -178.503653346007,
+     "pros": 5
+    },
+    {
+     "pos": [
+      -1944.0,
+      3.5,
+      -168.0
+     ],
+     "way": 178.17310732220545,
+     "pros": 6
+    },
+    {
+     "pos": [
+      -2187.1,
+      286.3,
+      -160.0
+     ],
+     "way": 17.87930363448129,
+     "pros": 1
+    },
+    {
+     "pos": [
+      -2215.1,
+      -241.1,
+      -163.9
+     ],
+     "way": 14.773586475304228,
+     "pros": 6
+    },
+    {
+     "pos": [
+      -2203.2,
+      182.7,
+      -160.0
+     ],
+     "way": -32.43702985432918,
+     "pros": 7
+    }
+   ],
+   "not": [
+    "b-apps"
+   ],
+   "notes": [
+    "Person: not on the bumper of the van, but on the ground, to move freely. Then no bots from apartments, because they are hard to see from there"
+   ],
+   "radius": 44,
+   "only": true,
+   "look": -61.6
   },
   {
    "n": 11,
@@ -1168,7 +1317,7 @@
    "yaw": 71,
    "status": "proposed",
    "notes": [
-    "Doubt: the market window is closed in the game, and the map model does not know that. Check in the game what is visible from here before drawing a card"
+    "The market window is open in the game: bots behind it came into view from van (17). From here nearly all bots appear at one angle, 6 is the most"
    ]
   },
   {
@@ -1205,8 +1354,11 @@
    "status": "proposed",
    "planted": true,
    "notes": [
-    "Person: from ticket towards CT spawn. The one towards the site is 1"
-   ]
+    "Person: from ticket towards CT spawn. The one towards the site is 1",
+    "Thin wherever it stands: 5 bots"
+   ],
+   "search": 144,
+   "side": 65
   },
   {
    "n": 15,
@@ -1289,7 +1441,13 @@
     -152
    ],
    "yaw": -122,
-   "status": "proposed"
+   "status": "proposed",
+   "side": 65,
+   "exact": [
+    224,
+    -346,
+    -168
+   ]
   },
   {
    "n": 20,
@@ -1304,7 +1462,12 @@
     -263
    ],
    "yaw": -144,
-   "status": "proposed"
+   "status": "proposed",
+   "search": 144,
+   "side": 65,
+   "notes": [
+    "Thin wherever it stands: 4 bots"
+   ]
   }
  ],
  "byHand": {}
