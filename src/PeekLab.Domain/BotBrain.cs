@@ -5,9 +5,10 @@ namespace PeekLab.Domain;
 public enum BotState { Hidden, Holding, Swinging, Fighting, Returning, Dead }
 
 /// <summary>What the game tells a bot each tick. Head and chest are points on the target.</summary>
+/// <param name="MayJiggle">False while another bot jiggles. Two at once look like a dance.</param>
 public readonly record struct BotInput(
     double Now, float DeltaTime, bool SeesHead, bool SeesChest,
-    Vec3 Eyes, Vec3 Head, Vec3 Chest, Vec3 Position, Vec3 Velocity, bool MaySwing);
+    Vec3 Eyes, Vec3 Head, Vec3 Chest, Vec3 Position, Vec3 Velocity, bool MaySwing, bool MayJiggle = true);
 
 /// <summary>What the bot does this tick. Movement is keyboard input relative to the view.</summary>
 /// <param name="ResetToSpot">The bot cannot walk back, so put it there.</param>
@@ -52,9 +53,12 @@ public sealed class BotBrain
     private const float LookMin = -4f, LookMax = 8f, DipMin = 18f, DipMax = 34f;
     // The bot still moves about this many seconds of travel while it turns around.
     private const float TurnLead = 0.055f;
-    // In some looks after the first one, it shoots a bullet or two. It knows where the player is, so it hardly needs a reaction.
-    private const double LookShotChance = 0.4, LookReaction = 0.06, LookOn = 0.02;
+    // In most looks after the first one, it shoots a bullet or two. It knows where the player is, so it hardly needs a reaction.
+    private const double LookShotChance = 0.7, LookReaction = 0.06, LookOn = 0.02;
     private const float LookShotMin = 6f, LookShotMax = 14f;
+    // A bot that saw the player a moment ago mostly comes out with the crosshair already there, and then needs only this part
+    // of its later reaction. It aims at where the player was, with its usual error, so moving away helps.
+    private const double RemembersFor = 5, PreAimChance = 0.75, PreAimMin = 0.5, PreAimMax = 0.85, PreAimFastest = 0.15;
     // A strafing bot changes sides this many times. It goes behind the corner or stops just before it, and then comes out again.
     private const int StrafesMin = 3, StrafesMax = 6, StrafeBurstMin = 2, StrafeBurstMax = 4;
     private const float StrafeIn = 28f, StrafeInOpen = 20f, StrafeOutMin = 24f, StrafeOutMax = 80f, ShortestStrafe = 16f;
@@ -95,6 +99,8 @@ public sealed class BotBrain
     private double _strafeWait;
     // Where the bot expects the player when it comes out, and how far off it is.
     private (Vec3 Place, float Pitch, float Yaw)? _expected;
+    private (double At, Vec3 Head)? _lastSeen;
+    private bool _preAims;
 
     /// <param name="position">Where the bot really stands, including the random shift.</param>
     /// <param name="waits">It stays hidden until <see cref="Activate"/>.</param>
@@ -138,6 +144,8 @@ public sealed class BotBrain
     public SwingStyle Style => _style;
     /// <summary>The same, but only while it is out and has come into view. Before that, it may still change its mind.</summary>
     public SwingStyle? ShownStyle => IsOut && _corner is not null ? _style : null;
+    /// <summary>Shows itself and hides again. The real peek after that does not count.</summary>
+    public bool IsJiggling => IsOut && _style == SwingStyle.Jiggle;
     private bool Crouches => _crouch || _spot.Stance == Stance.Crouch;
 
     public event Action<int>? Spotted;
@@ -166,6 +174,7 @@ public sealed class BotBrain
         if (State == BotState.Dead) return new(_pitch, _yaw, 0, 0, false, false, Crouches);
 
         var now = input.Now;
+        var wasHidden = !_sight.Visible;
         if (_sight.Update(now, input.SeesHead || input.SeesChest))
         {
             var ms = _sight.Count == 1 ? _settings.ReactionMs : _settings.RepeekReactionMs;
@@ -179,7 +188,20 @@ public sealed class BotBrain
             if (State == BotState.Swinging && _corner is null) FitStyle();
         }
 
-        if (_sight.Visible) _target.See(now, input.Head, input.Chest);
+        // Behind the corner of a jiggle it hides so briefly that this is not always a new sighting.
+        if (_preAims && wasHidden && _sight.Visible)
+        {
+            _preAims = false;
+            var later = _settings.RepeekReactionMs / 1000.0;
+            _reaction = Math.Min(later, Math.Max(PreAimFastest, later * _random.Range(PreAimMin, PreAimMax)));
+            _early = _reaction * _random.Range(EarlyMin, EarlyMax);
+        }
+
+        if (_sight.Visible)
+        {
+            _target.See(now, input.Head, input.Chest);
+            _lastSeen = (now, input.Head);
+        }
         else _target.Forget();
 
         ChangeStance(input);
@@ -463,7 +485,8 @@ public sealed class BotBrain
         else
         {
             var real = _spot.Swing!.Styles.Where(s => s != SwingStyle.Jiggle && Fits(s)).ToList();
-            Begin(real.Count > 0 ? PickStyle(real) : SwingStyle.Wide);
+            Begin(real.Count > 0 ? PickStyle(real, false) : SwingStyle.Wide);
+            PreAim(input.Now);
         }
         _motion = new StrafeMotion(Home, _way, _spot.Swing!.MaxDistance, input.Now);
         State = BotState.Swinging;
@@ -483,10 +506,18 @@ public sealed class BotBrain
         var side = _random.Pick(swing.Directions);
         _way = _spot.Yaw + (side == Side.Left ? 90 : -90);
         _corner = null;
-        Begin(PickStyle(swing.Styles));
+        Begin(PickStyle(swing.Styles, input.MayJiggle));
+        if (_style != SwingStyle.Jiggle) PreAim(now);
         if (_style == SwingStyle.Jiggle && FindCorner(input) is { } corner) (_corner, _lookEnd) = (corner, (float)_random.Range(LookMin, LookMax));
         _motion = new StrafeMotion(Home, _way, swing.MaxDistance, now);
         State = BotState.Swinging;
+    }
+
+    /// <summary>It saw the player just now, so it comes out ready to shoot at the same place.</summary>
+    private void PreAim(double now)
+    {
+        _preAims = _lastSeen is { } seen && now - seen.At < RemembersFor && _random.Next() < PreAimChance;
+        if (_preAims && _expected is { } e) _expected = e with { Place = _lastSeen!.Value.Head };
     }
 
     /// <summary>How far the bot has to go until it sees the player, or null when that is nowhere on its way.</summary>
@@ -531,7 +562,7 @@ public sealed class BotBrain
         // Only now a slide can choose its direction.
         if (Fits(_style)) { if (_slide) Begin(_style); return; }
         var others = _spot.Swing!.Styles.Where(Fits).ToList();
-        if (others.Count > 0) Begin(PickStyle(others));
+        if (others.Count > 0) Begin(PickStyle(others, false));
     }
 
     private bool Fits(SwingStyle style) => style switch
@@ -543,9 +574,15 @@ public sealed class BotBrain
 
     private bool CanSlideOut => !_staysUp && _spot.Swing!.MaxDistance - _corner >= SlideRoom;
 
-    /// <summary>The chances are shares of all swings, and the rest are wide. When a spot allows only some styles, these keep their proportions.</summary>
-    private SwingStyle PickStyle(IReadOnlyList<SwingStyle> styles)
+    /// <summary>
+    /// The chances are shares of all swings, and the rest are wide. When a spot allows only some styles, these keep their
+    /// proportions. Only the share of the jiggle never grows, because players notice too many of them at once.
+    /// </summary>
+    private SwingStyle PickStyle(IReadOnlyList<SwingStyle> allowed, bool mayJiggle)
     {
+        var styles = allowed.Where(s => s != SwingStyle.Jiggle).ToList();
+        if (styles.Count == 0) return SwingStyle.Jiggle;
+        if (mayJiggle && styles.Count < allowed.Count && _random.Next() < _settings.JiggleChance) return SwingStyle.Jiggle;
         if (styles.Count == 1) return styles[0];
         var shares = styles.Select(Share).ToList();
         if (shares.Sum() <= 0) return _random.Pick(styles);
@@ -557,7 +594,6 @@ public sealed class BotBrain
 
     private double Share(SwingStyle style) => style switch
     {
-        SwingStyle.Jiggle => _settings.JiggleChance,
         SwingStyle.Slide => _settings.SlideChance,
         SwingStyle.Quick => _settings.QuickChance,
         SwingStyle.Strafe => _settings.StrafeChance,

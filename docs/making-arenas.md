@@ -154,7 +154,7 @@ These numbers are about pros in general, so they are the same for all maps. They
 |---|---|---|
 | A peeker stops after coming into view | 0.19 s, nine of ten within 0.56 s | Length of a swing: 50 to 400 ms after coming into view |
 | A peeker goes on after coming into view | 23 units, nine of ten within 80 | End of a swing: at most 90 units |
-| A short look before the fight | 0.25 s, in 21% of the fights | Jiggles: 20% |
+| A short look before the fight | 0.25 s, in 21% of the fights | Jiggles: 8%, and never two bots at once. At 20% it felt like too many |
 | A teammate comes into view after a death | 1.2 s, half between 0.6 and 2.3 | Delay of a trade: 200 to 1800 ms before the bot starts |
 | First shot after coming into view | Holder 0.19 s, peeker 0.25 s | Not used. Bots are slower on purpose, and the rating changes it |
 | The holder crouches | In 39% of the fights | A bot crouches where most pros crouch |

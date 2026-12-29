@@ -80,7 +80,7 @@ The styles:
 | Style | What the bot does |
 |---|---|
 | `wide` | Steps out, stops and fights. Some of these run far into the open first |
-| `jiggle` | Shows about half of its body around the corner one to three times, then comes out for real. In some looks after the first it shoots a bullet or two |
+| `jiggle` | Shows about half of its body around the corner one to three times, then comes out for real. In most looks after the first it shoots a bullet or two. The real peek after it has a faster reaction |
 | `slide` | Crouches at speed and glides, back into cover or on into the open, shooting whenever it is slow enough to hit |
 | `quick` | Steps out, shoots a few bullets and hides again |
 | `strafe` | Changes sides between its bursts, in and out of cover |
@@ -102,7 +102,7 @@ Most arenas need none. Reactions and aim should follow the rating of the player,
 | `peekGapMinMs`, `peekGapMaxMs` | Time between two peeks | 300, 1500 |
 | `doublePeekChance` | Chance that two peek together | 0.3 |
 | `tradeChance` | Chance that a bot that is near answers a kill | 0, in Clear 0.8 |
-| `jiggleChance`, `slideChance`, `quickChance`, `strafeChance` | The shares of the styles. The rest is `wide`. If a spot allows only some, they keep their proportions | 0.2, 0.2, 0.1, 0.15 |
+| `jiggleChance`, `slideChance`, `quickChance`, `strafeChance` | The shares of the styles. The rest is `wide`. If a spot allows only some, they keep their proportions, but the share of `jiggle` never grows, and two bots never jiggle at once | 0.08, 0.2, 0.1, 0.15 |
 | `farSwingChance` | How many of the wide swings go far into the open | 0.25 |
 | `crouchChance`, `burstChance`, `dodgeChance` | How bots fight | 0.4, 0.8, 0.5 |
 | `playerWeapon`, `botWeapon` | Weapons, such as `awp` or `usp_silencer` | `ak47` |

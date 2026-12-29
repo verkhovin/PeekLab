@@ -453,7 +453,8 @@ internal sealed class Session
                 // A partner does not wait for others. It comes because one of them died.
                 var mayswing = bot.Spot.IsPartner() || rep.Active.Count(b => b.IsAlive && b.Brain.IsOut) < rep.Settings.MaxActiveSwingers;
                 var output = bot.Brain.Tick(new(now, Server.TickInterval, Game.Sees(pawn, eyes, head), Game.Sees(pawn, eyes, chest),
-                    eyes, head, chest, Game.Position(pawn), Game.ToVec3(pawn.AbsVelocity), mayswing));
+                    eyes, head, chest, Game.Position(pawn), Game.ToVec3(pawn.AbsVelocity), mayswing,
+                    !rep.Active.Any(b => b != bot && b.IsAlive && b.Brain.IsJiggling)));
                 bot.Last = output;
                 if (bot.Brain.SeesPlayer && bot.Saw?.At != bot.Brain.SeesSince) bot.Saw = (bot.Brain.SeesSince, Game.OffAim(human, Game.Head(pawn)));
                 if (output.ResetToSpot) Game.Teleport(pawn, bot.Brain.Home, output.Pitch, output.Yaw);

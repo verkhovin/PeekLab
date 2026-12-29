@@ -17,7 +17,7 @@ public class BotTests
         public readonly List<string> Warnings = [];
         public double Now;
         public Vec3 Position, Velocity, Player = new(600, 0, 0);
-        public bool Visible, Blocked, MaySwing = true;
+        public bool Visible, Blocked, MaySwing = true, MayJiggle = true;
         /// <summary>When set, the player is only in view while the bot is this far from its spot.</summary>
         public float? VisibleFrom;
         public int Resets;
@@ -45,7 +45,7 @@ public class BotTests
                 if (VisibleFrom is { } d) Visible = Position.FlatLength > d;
                 if (LowCover) Visible = !Last.Crouch;
                 var head = new Vec3(Player.X, Player.Y, 64);
-                Last = Brain.Tick(new(Now, Dt, Visible, Visible, new(Position.X, Position.Y, 64), head, head, Position, Velocity, MaySwing));
+                Last = Brain.Tick(new(Now, Dt, Visible, Visible, new(Position.X, Position.Y, 64), head, head, Position, Velocity, MaySwing, MayJiggle));
                 if (Last.Fire) { Shots.Add(Now); ShotsAt.Add((Now, Last.Crouch, Velocity.FlatLength, Position.FlatLength)); }
                 if (Last.ResetToSpot) { Resets++; Position = default; Velocity = default; }
                 Move();
@@ -347,7 +347,8 @@ public class BotTests
                     shots = w.Shots.Count - shots;
                     Assert.InRange(shots, 0, looks == 1 ? 0 : 2);
                     Assert.InRange(far, corner - 12, corner + (shots > 0 ? 24 : 14));
-                    Assert.InRange(w.Now - since, 0.05, shots > 0 ? 0.75 : 0.45);
+                    // A look that wanted to shoot, but hid again first, is one of the longer quiet ones.
+                    Assert.InRange(w.Now - since, 0.05, shots > 0 ? 0.75 : 0.5);
                     if (shots > 0) loud++; else quiet++;
                 }
                 was = isOut;
@@ -361,8 +362,50 @@ public class BotTests
             Assert.True(w.Brain.IsReady);
         }
         Assert.Equal([1, 2, 3], counts.Distinct().Order());
-        Assert.InRange(loud, 5, quiet / 2);
+        // About 70% of the looks after the first one, which is always quiet.
+        Assert.InRange(loud, quiet / 4, quiet);
         Assert.Empty(w.Warnings);
+    }
+
+    [Fact]
+    public void Share_of_jiggles_does_not_grow_when_other_styles_are_left_out()
+    {
+        int Jiggles(bool may)
+        {
+            var spot = Swing(SwingStyle.Wide, Side.Left) with { Styles = [SwingStyle.Wide, SwingStyle.Jiggle], MinDelayMs = 0, MaxDelayMs = 0 };
+            var w = new World(Exact with { JiggleChance = 0.1f }, spot) { MayJiggle = may };
+            var n = 0;
+            for (var i = 0; i < 400; i++)
+            {
+                w.Run(5, () => w.Brain.State == BotState.Swinging);
+                if (w.Brain.IsJiggling) n++;
+                w.Run(12, () => w.Brain.State == BotState.Hidden);
+            }
+            return n;
+        }
+        Assert.InRange(Jiggles(true), 20, 62);
+        Assert.Equal(0, Jiggles(false));
+    }
+
+    [Fact]
+    public void Real_peek_after_a_jiggle_mostly_reacts_faster_but_not_at_once()
+    {
+        var settings = Exact with { ReactionMs = 600, RepeekReactionMs = 400, JiggleChance = 1 };
+        var reactions = new List<double>();
+        var w = new World(settings, Swing(SwingStyle.Jiggle, Side.Left) with { Styles = [SwingStyle.Jiggle, SwingStyle.Wide], MaxDistance = 240 }, onCall: true);
+        for (var i = 0; i < 60; i++)
+        {
+            w.VisibleFrom = 80;
+            w.Brain.Activate(w.Now, 0);
+            w.Run(1, () => w.Brain.IsJiggling);
+            w.Run(8, () => w.Brain.IsOut && !w.Brain.IsJiggling && w.Brain.SeesPlayer);
+            reactions.Add(w.Brain.ReactsAt!.Value - w.Brain.SeesSince);
+            w.VisibleFrom = 1000;
+            w.Run(10, () => w.Brain.IsReady);
+            w.Run(6);
+        }
+        Assert.All(reactions, r => Assert.InRange(r, 0.19, 0.61));
+        Assert.InRange(reactions.Count(r => r < 0.35), 32, 57);
     }
 
     [Fact]
@@ -465,7 +508,7 @@ public class BotTests
     {
         var near = Mixed(40, 130);
         Assert.Equal(SwingData.Mix.Order(), near.Keys.Order());
-        Assert.All(near.Values, n => Assert.InRange(n, 5, 120));
+        Assert.All(near.Values, n => Assert.InRange(n, 5, 180));
 
         Assert.Equal([SwingStyle.Wide, SwingStyle.Jiggle, SwingStyle.Slide, SwingStyle.Strafe], Mixed(150, 240).Keys.Order());
         Assert.Equal([SwingStyle.Wide, SwingStyle.Jiggle, SwingStyle.Strafe], Mixed(150, 190).Keys.Order());

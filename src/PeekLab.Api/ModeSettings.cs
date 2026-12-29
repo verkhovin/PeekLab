@@ -51,7 +51,8 @@ public sealed record ModeSettings
     /// <summary>The same for a quick peek. Then the bot stops, shoots a few bullets and goes back.</summary>
     public int QuickMinMs { get; init; } = 50;
     public int QuickMaxMs { get; init; } = 150;
-    public float JiggleChance { get; init; } = 0.2f;
+    /// <summary>Of all swings, also when a spot allows only some styles. Never two bots at once.</summary>
+    public float JiggleChance { get; init; } = 0.08f;
     /// <summary>For spots that allow it. More often than pros do it, so that there is something to practice.</summary>
     public float SlideChance { get; init; } = 0.2f;
     public float QuickChance { get; init; } = 0.1f;
