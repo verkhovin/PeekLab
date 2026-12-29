@@ -5,6 +5,7 @@
     python clears.py de_mirage map 2 7         Only these
     python clears.py de_mirage card 2 7        Draws cards: the route, every bot, and when and where you meet it
     python clears.py de_mirage keep 2 7        After feedback: all bots of these cards stay, and only "more" in the file adds others
+    python clears.py de_mirage drop 5 --at -552 -2138     Takes the bot at this place out of the card, and nothing takes its place. Then draw the card again
     python clears.py de_mirage approve 2 7     Keeps these cards in clears/de_mirage.json
     python clears.py de_mirage build --test    Writes the approved ones as a test set for the panel. Without --test: the built-in set
 
@@ -351,8 +352,8 @@ def make_cards(b, s, routes, workers):
             lead = choose(r, way, stand[n], swing[n])
             add_keys(lead); old = [dict(o) for o in r.get("bots", []) if "after" in o]
             close = dict(zip([o["key"] for o in lead], pool.map(beside, [(r, lines[n], o) for o in lead])))
-            bots = [clear_of_walls(b, o) if o["kind"] == "swing" else o for o in lead + add_trades(way, lead, close, swing[n], old)]
-            card = dict(corners=way.corners.round(1).tolist(), points=[round(m, 1) for m in way.points], yaw=round(way.ahead(0), 1), play=min(MOST, max(6, round(way.far / EVERY))), bots=bots)
+            bots = [clear_of_walls(b, o) if o["kind"] == "swing" else o for o in lead + (old if r.get("noNewTrades") else add_trades(way, lead, close, swing[n], old))]
+            card = dict(corners=way.corners.round(1).tolist(), points=[round(m, 1) for m in way.points], yaw=round(way.ahead(0), 1), play=max(6, min(MOST, round(way.far / EVERY), round(len(lead) / 1.75))), bots=bots)
             write(cards_dir(b.map) / f"clear-{n}.json", card); draw_card(b.g, r, card, way, cards_dir(b.map) / f"clear-{n}.png")
             show_card(r, card, way, stand[n], swing[n])
 
@@ -417,12 +418,22 @@ def arena(b, route, prefix):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "keep", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
-    a.add_argument("--test", action="store_true"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it")
+    a.add_argument("map"); a.add_argument("what", choices=["found", "map", "card", "keep", "drop", "approve", "build"]); a.add_argument("numbers", nargs="*", type=int); a.add_argument("--workers", type=int, default=6)
+    a.add_argument("--test", action="store_true"); a.add_argument("--at", nargs=2, type=float, help="drop: where the bot is"); a.add_argument("--replace", action="store_true", help="approve: use the card although a person changed the arena in the editor. Only when they asked for it")
     a = a.parse_args(); plan = read(HERE / "plans" / f"{a.map}.json")
     if a.what == "found":
         return found(areas(build.Namer(plan), a.map))
     path = HERE / "clears" / f"{a.map}.json"; file = read(path)
+    if a.what == "drop":
+        r = next(r for r in file["routes"] if r["n"] == a.numbers[0]); bots = read(cards_dir(a.map) / f"clear-{r['n']}.json")["bots"]
+        o = min(bots, key=lambda o: near(np.array(o["pos"]), np.array(a.at)))
+        if near(np.array(o["pos"]), np.array(a.at)) > 60:
+            sys.exit("No bot there")
+        gone = [x for x in bots if x is o or ("after" in x and x["after"] == o.get("key"))]
+        r["bots"], r["only"], r["noNewTrades"] = [x for x in bots if x not in gone], True, True
+        r.setdefault("without", []).append([round(v) for v in o["pos"][:2]])
+        print("Out:", ", ".join(f"{x['kind']} {x['callout']} {x['pos']}" for x in gone))
+        return write(path, file)
     if a.what == "keep":
         for r in (r for r in file["routes"] if r["n"] in a.numbers):
             r["bots"], r["only"] = read(cards_dir(a.map) / f"clear-{r['n']}.json")["bots"], True

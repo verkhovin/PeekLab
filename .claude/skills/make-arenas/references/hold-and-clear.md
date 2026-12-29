@@ -1,6 +1,6 @@
 # Hold and Clear
 
-Clear is moving to numbered maps and cards too. `clears.py` makes them. Nobody has played an arena from its cards yet, so the rules for them are a proposal. The arenas that are built in still come from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
+Clear is moving to numbered maps and cards too. `clears.py` makes them. A person played the first three on Mirage and called them "alright", and asked for the rest without other changes, so these rules hold until they say more. The arenas that are built in still come from `build.py` and a plan, as `docs/making-arenas.md` describes. Hold uses numbered maps and cards, like Re-peek. A person reviewed all 20 cards of Mirage and played three of them (Firebox, Window, Van), without the trades that came later. When they say more, replace guesses here with it.
 
 For Clear, draw finished arenas with `plot.py <map> arenas <file>`, build into another folder with `--out`, and review those pictures: numbered, about three first, doubts named, nothing in `content/arenas` before a yes.
 
@@ -106,6 +106,7 @@ python clears.py de_mirage found      # chains of areas that pros walk, the most
 python clears.py de_mirage map        # numbered pictures of clears/de_mirage.json. Numbers after it draw only these
 python clears.py de_mirage card 1 6   # the route, every bot, and when and where in the view you meet it
 python clears.py de_mirage keep 6     # after feedback: every bot of this card stays, and a new card only adds
+python clears.py de_mirage drop 5 --at -552 -2138   # takes one bot out, and nothing takes its place
 python clears.py de_mirage approve 1 6
 python clears.py de_mirage build --test    # as for Hold
 ```
@@ -126,15 +127,19 @@ python clears.py de_mirage build --test    # as for Hold
 | `bots`, `only` | The bots that stay, written by `keep`. Take one out or move it here |
 | `before`, `into` | How many units before the end of the first area it starts (260), and how far it goes into the last one (160) |
 
-### Judge a card (proposal)
+### Judge a card
 
-- **The pool is about twice as big as a rep.** One bot plays for about 170 units of the route, never more than 10, and trades come on top. With 13 and their trades, the test player won only 4 of 20 reps.
+- **The pool is about twice as big as a rep.** One bot plays for about 170 units of the route, never more than 10, and fewer when the pool is small, and trades come on top. With 13 and their trades, the test player won only 4 of 20 reps.
 - **About half stand and hold an angle, the others swing.** Squares and circles in the picture.
 - **Nobody comes from more than 80 degrees to the side**, and nobody runs away from you. The first cards had bots nearly behind the player, and one that ran from mid into connector.
 - **Look at the lower chart.** It shows the bots in the order in which you meet them. A gap of more than 350 units is a doubt, and so is a pile at one place.
 - **A swing stays in view while you walk on**, for 330 units. A trade starts up to 1.8 seconds after the kill. Without this rule, somebody who kept walking never met the bot, one stayed alive, and the rep did not end.
 - **A bot that trades is hidden for longer**, until 180 units past the place of the first one, because not everybody kills at once. All bots that were seen too early in the game were such ones. At 230 units none were seen, but a third of the trades were lost. At 180 it is about 3 in 100.
 - **Test in the game twice, and play normal reps too** (`peeklab_selftest`). The bot that stops a rep from ending is named in the log. When the model says yes and the game says no more than once at the same place, put it into `without`. Two runs can both pass by luck: one bot was missed in 3 of 6, so use three after a change.
+- **Take a bot that was missed out with `drop`.** With only `without`, the tool put a neighbour in its place, and the game missed that one too. About one bot in 30 had to go on Mirage, mostly trades at the far end of the site.
+- **At the end, check the whole test set together, three full runs.** Other bots play then than in a check of a few arenas, and three more misses came up. A run of 16 arenas takes about 2.5 minutes, so start no more than three at once.
+- **"The route can be walked. Stuck" in the self-test may be harmless.** The test player turns around at the end, and after a jump there is no way back up. Look for the bot that was left.
+- **`LOOK: nobody between` at the end of a route is no problem.** The rep ends when the last bot is dead.
 - **The game takes 40 bots in one arena.** The tool leaves out trades when a card has more, those with the fewest pros first.
 - **A long line is fine when it is a real angle.** A person kept a bot deep in connector, seen from mid, and wanted more there and in window. Another one far away was moved, not removed. So ask about far bots, and do not remove them by yourself.
 - **Adding bots elsewhere does not fill a gap.** Connector and window are only in view at the start of the route to short, so the empty part on short stayed. Check the lower chart again before you say that it is solved.
