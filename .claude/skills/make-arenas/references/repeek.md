@@ -51,7 +51,8 @@ Changes of people:
 
 There is no arrow, so the first picture on the screen has to say it all:
 
-- **Tight at a corner.** The edge of the cover is near the crosshair. One side of the view is wall, the other is open, and the open side is where you swing.
+- **At a corner, but a few steps back from it.** About 100 to 180 units from the edge of the cover, where the place allows it. Whoever is further from the edge sees the other one first, so good players do not hug the wall. The first Inferno starts were 30 to 65 units away, and the person said so after playing. Going back makes the swing longer, so stop when a bot needs more than about 150 units, and check in the game that all still come into view. Tiny places, like a balcony, stay close. `peeks.py` still likes starts near the edge, so look at the distance on every card.
+- **The edge of the cover is near the crosshair.** One side of the view is wall, the other is open, and the open side is where you swing.
 - **The swing goes sideways**, 70 to 110 degrees from the view. A view along the swing reads as "walk forward".
 - **A place that you recognize.** Not the face against a wall, not the middle of a room.
 - **Where pros start**, or within a few steps of it.

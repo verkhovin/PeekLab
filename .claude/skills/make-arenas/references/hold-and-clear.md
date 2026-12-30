@@ -62,7 +62,7 @@ python holds.py de_mirage card 2 7  # the area, every bot with its swing, and wh
 - **Stand on the ground, with room to move.** A person stood on the bumper of the van and found it weird. The tool leaves out places on objects and at edges. When the place moves, some directions can become hard to see. Take those out, as with apartments at Van.
 - **A small area of 44 is fine for players**, and often doubles the bots. The tool starts with it and takes a larger one when that costs no bots.
 - **Every bot appears on the screen from the first look**, so within 50 degrees.
-- **At most 3 at one angle.** Look for copies that the tool does not notice, and take out the one with the fewest pros.
+- **At most 3 at one angle, trades counted**, within about 3 degrees to each side. The tool does not count trades, so look yourself. Look for copies that the tool does not notice, and take out the one with the fewest pros.
 - **A long run before it is in view is a doubt.** A person took out one with 360 units. More than about 200 means that the bot is late, and that you hear it coming.
 - **No swing that drops down stairs or a ledge.** A person called that clunky (connector stairs on Mirage). Look at the heights along the way.
 - **Near and far on both sides.** A person missed close bots at Window, where most were 1,500 units away, and missed the palace side at Firebox, where most came from the left.
@@ -136,11 +136,13 @@ python clears.py de_mirage test 1 6    # as for Hold
 - **A bot that trades is hidden for longer**, until 180 units past the place of the first one, because not everybody kills at once. All bots that were seen too early in the game were such ones. At 230 units none were seen, but a third of the trades were lost. At 180 it is about 3 in 100.
 - **Test in the game twice, and play normal reps too** (`peeklab_selftest`). The bot that stops a rep from ending is named in the log. When the model says yes and the game says no more than once at the same place, put it into `without`. Two runs can both pass by luck: one bot was missed in 3 of 6, so use three after a change.
 - **Take a bot that was missed out with `drop`.** With only `without`, the tool put a neighbour in its place, and the game missed that one too. About one bot in 30 had to go on Mirage, mostly trades at the far end of the site.
+- **Normal reps find what the check of all bots does not.** On Inferno a bot on the edge of a wall could not move, and one behind an unknown object was never seen. Both passed `peeklab_checkarenas`, and both kept a rep from ending. `peeklab_selftest` plays only the built-in sets, so copy the test set into the `content/arenas/<map>/<mode>` folder of the plugin on the server for the run, and remove it afterwards.
 - **At the end, check the whole test set together, three full runs.** Other bots play then than in a check of a few arenas, and three more misses came up. A run of 16 arenas takes about 2.5 minutes, so start no more than three at once.
 - **"The route can be walked. Stuck" in the self-test may be harmless.** The test player turns around at the end, and after a jump there is no way back up. Look for the bot that was left.
 - **`LOOK: nobody between` at the end of a route is no problem.** The rep ends when the last bot is dead.
 - **The game takes 40 bots in one arena.** The tool leaves out trades when a card has more, those with the fewest pros first.
 - **A long line is fine when it is a real angle.** A person kept a bot deep in connector, seen from mid, and wanted more there and in window. Another one far away was moved, not removed. So ask about far bots, and do not remove them by yourself.
+- **No crowd at the last step.** Stepping onto a site or a balcony shows everything at once. More than 3 new bots in 100 units is too many. Six at the end of one route were half of its bots.
 - **Adding bots elsewhere does not fill a gap.** Connector and window are only in view at the start of the route to short, so the empty part on short stayed. Check the lower chart again before you say that it is solved.
 
 ### Older rules for the bots

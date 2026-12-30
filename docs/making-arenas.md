@@ -1,8 +1,8 @@
 # Making arenas from pro matches
 
-This is the recipe behind the built-in arenas on Mirage and Dust 2. Follow it to do another map. The tools are in `tools/arena-lab`.
+This is the recipe behind the built-in arenas on Mirage, Inferno and Dust 2. Follow it to do another map. The tools are in `tools/arena-lab`.
 
-**Since December 2026, new arenas are made from cards**: a card is a picture of one proposed arena, and a person approves it before it becomes one. All arenas on Mirage were made like this. Steps 1 to 3 are the same, step 4 needs only the `callouts`, and then `peeks.py`, `holds.py` and `clears.py` take over. How to use them, and how to judge an arena, is in [the skill for agents](../.claude/skills/make-arenas/SKILL.md), which people can read as well. `build.py` and the `arenas` of a plan are the older way, which made the arenas on Dust 2.
+**Since December 2026, new arenas are made from cards**: a card is a picture of one proposed arena, and a person approves it before it becomes one. All arenas on Mirage and Inferno were made like this. Steps 1 to 3 are the same, step 4 needs only the `callouts`, and then `peeks.py`, `holds.py` and `clears.py` take over. How to use them, and how to judge an arena, is in [the skill for agents](../.claude/skills/make-arenas/SKILL.md), which people can read as well. `build.py` and the `arenas` of a plan are the older way, which made the arenas on Dust 2.
 
 **The arena files are the master copy.** Cards, lists of places and match data are only for the work and stay in the data folder. No tool replaces or removes an arena that nobody named.
 
@@ -93,7 +93,7 @@ Choose situations like this:
 3. Add one retake and one after-plant situation per site.
 4. Leave out situations with few samples. The builder says how many there are.
 
-Mirage has 51: 15 for Re-peek, 20 for Hold and 16 for Clear. Dust 2 has 34: 12, 15 and 7.
+Mirage has 51: 15 for Re-peek, 20 for Hold and 16 for Clear. Inferno has 43: 17, 12 and 14. Dust 2 has 34: 12, 15 and 7.
 
 ## 5. Build and check
 
