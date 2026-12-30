@@ -43,6 +43,10 @@ On Inferno the person asked for all modes in one go, without approving cards in 
 5. **Check the drafts in the game before the last fixes, not after them.** The game finds other things than a reviewer: a trade that never comes into view, a start area against a wall. Then there is one round of fixes and not two.
 6. **Send the person a short list of doubts**, with the arena names, and say that no person has seen these arenas yet.
 
+## A whole map without matches
+
+Ancient was made in one afternoon this way, and the person was happy with all of it. Choose the spots and routes from the top view of the map and from what you know about how it is played, and let the map model check what can be seen. Then make the cards of all modes in one go, drop the thin and the double ones yourself, and send the rest with a short list of doubts. The checks in the game stay the same. Matches still help where you do not know the map well.
+
 ## When an arena exists already
 
 New matches do not mean a new arena. The person wants to see what to add to theirs and what to take away.
