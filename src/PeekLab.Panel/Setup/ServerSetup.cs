@@ -72,7 +72,7 @@ public sealed partial class ServerSetup(PanelOptions options)
     {
         if (options.ServerDirIsFixed || Same(Path.GetPathRoot(game), Path.GetPathRoot(options.ServerDir))) return;
         var home = options.HomeServer;
-        options.UseServer(Same(Path.GetPathRoot(game), Path.GetPathRoot(home)) ? home : Path.Combine(Path.GetPathRoot(game)!, "PeekLab-server"));
+        options.UseServer(Same(Path.GetPathRoot(game), Path.GetPathRoot(home)) ? home : HomeFolders.ServerOn(Path.GetPathRoot(game)!));
     }
 
     private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

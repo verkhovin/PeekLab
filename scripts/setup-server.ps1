@@ -6,7 +6,7 @@ The installed game is only read, and can stay open. The code for this is in src/
 
   -LinkFrom <CS2 folder>  Normally found through Steam.
   -ServerDir <folder>     Where to put the server. It must be on the drive of the game.
-                          Normally .peeklab\server in your user folder, or PeekLab-server on the drive of the game if that is another one.
+                          Normally .peeklab\server in your user folder, or .peeklab\server on the drive of the game if that is another one.
   -Download               Download a separate server with SteamCMD first. Needs about 70 GB.
 
 The folder is remembered, so everything else finds it. The server needs this again after every CS2 update, and PeekLab does that by itself.

@@ -40,7 +40,7 @@ You do not need to install anything else.
 
 PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, needs no internet, and is usually done within a few minutes. Your game is not changed, and it can stay open.
 
-Everything that PeekLab makes is in one folder, `.peeklab` in your user folder. Only when CS2 is on another drive, the server is in the folder `PeekLab-server` on that drive.
+Everything that PeekLab makes is in one folder, `.peeklab` in your user folder. Only when CS2 is on another drive, the server is in a folder `.peeklab` directly on that drive.
 
 ## Play
 
@@ -97,7 +97,7 @@ You can also write arenas by hand or with a program, because they are simple tex
 - The server and the control panel can only be reached from your own PC.
 - **Programs of others:** the zip has Metamod:Source, CounterStrikeSharp and BotController, exactly as their authors published them. We check that the files are the right ones, but we did not check all of their code. The versions and hashes are in [versions.json](versions.json).
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.
-- Your arenas, ratings and results are in `.peeklab\data` in your user folder. Older versions had them in `PeekLab-data`, and PeekLab moves them by itself.
+- Your arenas, ratings and results are in `.peeklab\data` in your user folder. Older versions had them in `PeekLab-data`. PeekLab moves that folder and the old `PeekLab-server` by itself.
 
 ### Check the download
 
@@ -124,7 +124,7 @@ Did you find a security problem? [Report it privately](SECURITY.md).
 
 ### Remove PeekLab
 
-To remove PeekLab, close it and delete its folder and `.peeklab` in your user folder. To keep your arenas and ratings, delete only `server` in `.peeklab`. If CS2 is on another drive, also delete `PeekLab-server` there.
+To remove PeekLab, close it and delete its folder and `.peeklab` in your user folder. To keep your arenas and ratings, delete only `server` in `.peeklab`. If CS2 is on another drive, also delete `.peeklab` there.
 
 ## Help to build it
 

@@ -94,15 +94,16 @@ public sealed class PanelOptions
     {
         if (_dataDirIsFixed) return [];
         var patience = TimeSpan.FromSeconds(3);
-        List<string?> log = [Folders.MoveData(patience)];
+        var log = new List<string>();
+        if (Folders.MoveData(patience) is { } line) log.Add(line);
         _data = null;
         if (!ServerDirIsFixed)
         {
-            log.Add(Folders.MoveServer(patience));
+            log.AddRange(Folders.MoveServer(ServerNote, patience));
             _server = null;
             // The scripts read the note too.
             if (File.Exists(ServerNote) && File.ReadAllText(ServerNote).Trim() != ServerDir) NoteServer();
         }
-        return [.. log.OfType<string>()];
+        return log;
     }
 }

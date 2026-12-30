@@ -1,16 +1,24 @@
 namespace PeekLab.Panel;
 
 /// <summary>
-/// Where PeekLab keeps its files: everything is in .peeklab in the user folder. Up to version 0.2.0 there were two folders directly
-/// in the user folder. They are moved at the start, and used where they are for as long as that is not possible.
+/// Where PeekLab keeps its files: everything is in .peeklab in the user folder. Only the server is in .peeklab on the drive of the
+/// game, when that is another one. Up to version 0.2.0 the folders were called PeekLab-data and PeekLab-server, without .peeklab
+/// around them. They are moved at the start, and used where they are for as long as that is not possible.
 /// </summary>
-public sealed class HomeFolders(string home)
+/// <param name="driveOf">For tests, which have only one drive.</param>
+public sealed class HomeFolders(string home, Func<string, string?>? driveOf = null)
 {
     private readonly string _data = Path.Combine(home, ".peeklab", "data"), _server = Path.Combine(home, ".peeklab", "server");
     private readonly string _oldData = Path.Combine(home, "PeekLab-data"), _oldServer = Path.Combine(home, "PeekLab-server");
 
     public string Data => Directory.Exists(_data) || !Directory.Exists(_oldData) ? _data : _oldData;
-    public string Server => Directory.Exists(_server) || !IsServer(_oldServer) ? _server : _oldServer;
+    public string Server => Current(_oldServer, _server);
+    public static string ServerOn(string drive) => Current(OldServerOn(drive), NewServerOn(drive));
+
+    private static string OldServerOn(string drive) => Path.Combine(drive, "PeekLab-server");
+    private static string NewServerOn(string drive) => Path.Combine(drive, ".peeklab", "server");
+    private static string Current(string old, string now) => Directory.Exists(now) || !IsServer(old) ? now : old;
+    private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     // The folder could also be something else with the same name.
     private static bool IsServer(string folder) => File.Exists(Path.Combine(folder, ".linked")) || Directory.Exists(Path.Combine(folder, "game"));
@@ -19,7 +27,15 @@ public sealed class HomeFolders(string home)
     public string FindServer(string note)
     {
         var noted = File.Exists(note) ? File.ReadAllText(note).Trim() : "";
-        return noted == "" || string.Equals(Path.TrimEndingDirectorySeparator(noted), _oldServer, StringComparison.OrdinalIgnoreCase) ? Server : noted;
+        if (noted == "" || Same(Path.TrimEndingDirectorySeparator(noted), _oldServer)) return Server;
+        return OtherDrive(noted) is { } drive ? ServerOn(drive) : noted;
+    }
+
+    /// <summary>The drive, when this is the old folder that PeekLab itself chose there. Folders that a person chose stay.</summary>
+    private string? OtherDrive(string server)
+    {
+        Func<string, string?> of = driveOf ?? Path.GetPathRoot;
+        return of(server) is { Length: > 0 } drive && !Same(drive, of(home)) && Same(Path.TrimEndingDirectorySeparator(server), OldServerOn(drive)) ? drive : null;
     }
 
     /// <summary>Moves the old data. Returns what happened, for the log, or null when there was nothing to do.</summary>
@@ -27,7 +43,15 @@ public sealed class HomeFolders(string home)
     public string? MoveData(TimeSpan patience) => Data == _oldData ? Move(_oldData, _data, patience) : null;
 
     /// <summary>The same for the server. The files that it shares with the game stay shared.</summary>
-    public string? MoveServer(TimeSpan patience) => Server == _oldServer ? Move(_oldServer, _server, patience) : null;
+    /// <param name="note">See <see cref="FindServer"/>.</param>
+    public IReadOnlyList<string> MoveServer(string note, TimeSpan patience)
+    {
+        var log = new List<string>();
+        if (Server == _oldServer) log.Add(Move(_oldServer, _server, patience));
+        var used = FindServer(note);
+        if (OtherDrive(used) is { } drive) log.Add(Move(used, NewServerOn(drive), patience));
+        return log;
+    }
 
     /// <summary>This only renames the folder, so it is quick, and never leaves half of the files behind.</summary>
     private static string Move(string from, string to, TimeSpan patience)

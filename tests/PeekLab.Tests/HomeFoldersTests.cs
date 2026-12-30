@@ -24,7 +24,8 @@ public sealed class HomeFoldersTests : IDisposable
         return path;
     }
 
-    private string?[] MoveBoth() => [_folders.MoveData(TimeSpan.Zero), _folders.MoveServer(TimeSpan.Zero)];
+    private string?[] MoveBoth() =>
+        [_folders.MoveData(TimeSpan.Zero), _folders.MoveServer(Path.Combine(_folders.Data, "server-folder.txt"), TimeSpan.Zero).SingleOrDefault()];
 
     [Fact]
     public void A_new_user_gets_one_folder()
@@ -70,6 +71,30 @@ public sealed class HomeFoldersTests : IDisposable
         }
         Assert.StartsWith("Moved", MoveBoth()[1]);
         Assert.Equal(NewServer, _folders.FindServer(Path.Combine(NewData, "server-folder.txt")));
+    }
+
+    [Fact]
+    public void A_server_on_another_drive_moves_there_but_one_that_a_person_chose_stays()
+    {
+        var drive = Path.Combine(_home, "drive");
+        var folders = new HomeFolders(_home, path => path.StartsWith(drive, StringComparison.Ordinal) ? drive : _home);
+        var now = Path.Combine(drive, ".peeklab", "server");
+        Assert.Equal(now, HomeFolders.ServerOn(drive));
+
+        var old = Path.Combine(drive, "PeekLab-server");
+        Write(old, "game/csgo/steam.inf", "version");
+        var note = Write(NewData, "server-folder.txt", old);
+        Assert.Equal((old, old), (HomeFolders.ServerOn(drive), folders.FindServer(note)));
+        Assert.StartsWith("Moved", Assert.Single(folders.MoveServer(note, TimeSpan.Zero)));
+        Assert.Equal((now, now), (HomeFolders.ServerOn(drive), folders.FindServer(note)));
+        Assert.Equal("version", File.ReadAllText(Path.Combine(now, "game", "csgo", "steam.inf")));
+        Assert.Empty(folders.MoveServer(note, TimeSpan.Zero));
+
+        var chosen = Path.Combine(drive, "Games", "PeekLab-server");
+        Write(chosen, "game/csgo/steam.inf", "");
+        File.WriteAllText(note, chosen);
+        Assert.Empty(folders.MoveServer(note, TimeSpan.Zero));
+        Assert.Equal(chosen, folders.FindServer(note));
     }
 
     [Fact]
