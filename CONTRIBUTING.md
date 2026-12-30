@@ -25,7 +25,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), [
 | `just package 0.1.0` | Makes the zip for players in `dist` | Windows |
 | `just release 0.1.0` | Lets GitHub build a new version. See [below](#make-a-release) | Windows |
 
-- `just dev` uses your own `PeekLab-data`, unless you add `--DataDir <folder>`. When an edit needs a restart of the panel, the CS2 server also stops. Changes to the plugins still need `just deploy`.
+- `just dev` uses your own data in `.peeklab/data` in your user folder, unless you add `--DataDir <folder>`. When an edit needs a restart of the panel, the CS2 server also stops. Changes to the plugins still need `just deploy`.
 - `just dev --EditBuiltIn` lets the editor change the built-in arenas themselves. **Save** then writes to `content/arenas`, so look at the Git diff afterwards. Without it you get a copy, like players do.
 - The two checks on the server write their results to the log. Look for `SELFTEST`.
 - In WSL, use a separate clone inside the Linux file system, because build output and Node packages differ per system. The CS2 server runs only on Windows.

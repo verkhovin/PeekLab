@@ -40,7 +40,7 @@ You do not need to install anything else.
 
 PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, needs no internet, and is usually done within a few minutes. Your game is not changed, and it can stay open.
 
-The server is in the folder `PeekLab-server`: in your user folder, or directly on the drive of CS2 if that is another one.
+Everything that PeekLab makes is in one hidden folder, `.peeklab` in your user folder. To open it, paste `%USERPROFILE%\.peeklab` into the address bar of Explorer. Only when CS2 is on another drive, the server is in a hidden folder `.peeklab` directly on that drive.
 
 ## Play
 
@@ -75,7 +75,7 @@ You can close the page while you play. PeekLab keeps running as an icon by the c
 - **After a CS2 update,** PeekLab updates its server by itself, when you start PeekLab or the server. Some updates break the plugins that PeekLab needs. Then you have to wait for a new version of PeekLab.
 - **Something is broken:** right-click the PeekLab icon by the clock and choose **Repair**. This sets up the server again. Your arenas and ratings stay.
 - **To update PeekLab,** download the new zip, unpack it to a new folder, and start `PeekLab.exe` there. Then you can delete the old folder. Your arenas and ratings stay.
-- **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw. The file `peeklab.log` in the folder `PeekLab-data` helps to find the reason.
+- **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw. The file `peeklab.log` in the folder `.peeklab\data` in your user folder helps to find the reason.
 
 ## Make and share arenas
 
@@ -98,7 +98,7 @@ You can also write arenas by hand or with a program, because they are simple tex
 - The server and the control panel can only be reached from your own PC.
 - **Programs of others:** the zip has Metamod:Source, CounterStrikeSharp, MultiAddonManager and BotController, exactly as their authors published them. We check that the files are the right ones, but we did not check all of their code. The versions and hashes are in [versions.json](versions.json).
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.
-- Your arenas, ratings and results are in `PeekLab-data` in your user folder.
+- Your arenas, ratings and results are in `.peeklab\data` in your user folder. Older versions had them in `PeekLab-data`. PeekLab moves that folder and the old `PeekLab-server` by itself.
 
 ### Check the download
 
@@ -125,7 +125,7 @@ Did you find a security problem? [Report it privately](SECURITY.md).
 
 ### Remove PeekLab
 
-To remove PeekLab, close it and delete its folder and `PeekLab-server`. Delete `PeekLab-data` too if you do not want to keep your arenas and ratings.
+To remove PeekLab, close it and delete its folder and `.peeklab` in your user folder. To keep your arenas and ratings, delete only `server` in `.peeklab`. If CS2 is on another drive, also delete `.peeklab` there.
 
 ## Help to build it
 

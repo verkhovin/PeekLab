@@ -14,8 +14,9 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $ServerDir) {
     # The setup writes down where it put the server.
-    $note = Join-Path $HOME 'PeekLab-data\server-folder.txt'
-    $ServerDir = if (Test-Path $note) { (Get-Content $note -Raw -Encoding UTF8).Trim() } else { Join-Path $HOME 'PeekLab-server' }
+    # Up to version 0.2.0 the data was in PeekLab-data. PeekLab moves it at its next start.
+    $note = '.peeklab\data', 'PeekLab-data' | ForEach-Object { Join-Path $HOME "$_\server-folder.txt" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    $ServerDir = if ($note) { (Get-Content $note -Raw -Encoding UTF8).Trim() } else { Join-Path $HOME '.peeklab\server' }
 }
 $exe = Join-Path $ServerDir 'game\bin\win64\cs2.exe'
 if (-not (Test-Path $exe)) { throw "No server in $ServerDir. Run scripts\setup-server.ps1." }

@@ -5,7 +5,7 @@ using PeekLab.Panel;
 using PeekLab.Panel.Setup;
 using PeekLab.Panel.Windows;
 
-var options = new ConfigurationBuilder().AddCommandLine(args).Build().Get<PanelOptions>() ?? new();
+var options = PanelOptions.FromCommandLine(args);
 try { return await (options.Only == OnlyTask.None ? Run(options) : SetUp(options)); }
 catch (Exception e)
 {
@@ -33,7 +33,10 @@ static async Task<int> Run(PanelOptions options)
         // Somebody started a new version while the old one still runs by the clock.
         if (!await EndOther(options.Port, secrets)) return Fail(options, "Another version of PeekLab is still running. Close it first, then start this one again.");
     }
+    // Before the log, because an open file would hold the folder.
+    var moved = options.MoveOldFolders();
     if (options.Tray) LogToFile(options.DataDir);
+    foreach (var line in moved) Console.WriteLine(line);
 
     var app = PanelApp.Build(options, secrets);
     try { await app.StartAsync(); }
@@ -56,6 +59,9 @@ static async Task<int> Run(PanelOptions options)
 /// <summary>For developers: the setup in the console.</summary>
 static async Task<int> SetUp(PanelOptions options)
 {
+    // A running PeekLab still uses its folders.
+    if (await RunningVersion(options.Port) is null)
+        foreach (var line in options.MoveOldFolders()) Console.WriteLine(line);
     var (step, shown) = ("", new Lock());
     try
     {

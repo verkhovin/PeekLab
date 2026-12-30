@@ -166,13 +166,14 @@ public sealed class PanelTests : IAsyncLifetime
     public void The_server_is_found_where_the_setup_put_it()
     {
         var note = Path.Combine(_folder, "server-folder.txt");
-        var normal = PanelOptions.FindServer(note);
-        Assert.EndsWith("PeekLab-server", normal);
+        var home = new HomeFolders(_folder);
+        var normal = home.FindServer(note);
+        Assert.Equal(Path.Combine(_folder, ".peeklab", "server"), normal);
         Directory.CreateDirectory(_folder);
         File.WriteAllText(note, "D:\\Games\\Übung\n");
-        Assert.Equal("D:\\Games\\Übung", PanelOptions.FindServer(note));
+        Assert.Equal("D:\\Games\\Übung", home.FindServer(note));
         File.WriteAllText(note, " ");
-        Assert.Equal(normal, PanelOptions.FindServer(note));
+        Assert.Equal(normal, home.FindServer(note));
     }
 
     [Fact]

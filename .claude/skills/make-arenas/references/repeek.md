@@ -10,7 +10,7 @@ Run in `tools/arena-lab` with the Python of the data folder (`~/arena-lab-data/v
 python peeks.py de_mirage map             # map-T.png and map-CT.png, and how many peeks each one has
 python peeks.py de_mirage card 4 7 8      # card-4.png and so on. About a minute for three
 python peeks.py de_mirage approve 4 7     # after the person said yes
-python peeks.py de_mirage test 4 7        # makes arenas from them in the test set, in PeekLab-data
+python peeks.py de_mirage test 4 7        # makes arenas from them in the test set, in ~/.peeklab/data
 python sets.py de_mirage repeek publish ramp    # after playing: copies this arena from the test set into the built-in set
 ```
 
@@ -93,7 +93,7 @@ Three finished examples are in `content/arenas/de_mirage/repeek`, all played and
 The model does not know doors, glass and invisible walls, so check the test set too. `deploy.ps1` refuses while the panel runs. Ask the person to close it, never stop it yourself.
 
 ```powershell
-scripts\start-server.ps1 -Map de_mirage -Mode repeek -CheckArenas -ArenaFile $HOME\PeekLab-data\arenas\de_mirage\repeek\mirage-repeek-test.json -Port 27021
+scripts\start-server.ps1 -Map de_mirage -Mode repeek -CheckArenas -ArenaFile $HOME\.peeklab\data\arenas\de_mirage\repeek\mirage-repeek-test.json -Port 27021
 ```
 
 Look for `SELFTEST` in the log of the server. The shift is random, so run it about 4 times, on different ports and 7 seconds apart. A bot that is missed once in several runs is at the edge: mention it, or take it out. A bot that is always missed goes into `without`.

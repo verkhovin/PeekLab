@@ -3,7 +3,7 @@
 The page in `web/` uses only this. It is not stable yet.
 
 - Address: `http://127.0.0.1:27420`. Bodies are JSON with `Content-Type: application/json`.
-- Every request needs the `peeklab` cookie, which `/open?key=<secret>` sets. The secret is made at the first start and kept in `PeekLab-data/secrets.json`.
+- Every request needs the `peeklab` cookie, which `/open?key=<secret>` sets. The secret is made at the first start and kept in `.peeklab/data/secrets.json` in the user folder.
 - `Host` must be this address. Requests that change something also need this address as `Origin`.
 - `200` means it worked. `409` comes with `{ "problem": "a sentence for the user" }`. Other codes mean that the request itself is wrong.
 
@@ -37,7 +37,7 @@ The page in `web/` uses only this. It is not stable yet.
 | `POST /api/editor/save` | `{ text }` | Put it in the library and remove the draft. Refused when it has errors |
 | `POST /api/editor/discard` | `{ id }` | Delete the draft |
 
-Fields that the page does not know must be sent back unchanged. Drafts are in `PeekLab-data/drafts`.
+Fields that the page does not know must be sent back unchanged. Drafts are in `.peeklab/data/drafts`.
 
 ## The live link
 
