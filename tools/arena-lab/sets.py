@@ -10,7 +10,9 @@ import argparse, json, pathlib, shutil, sys, time
 from select_demos import data_dir
 
 HERE = pathlib.Path(__file__).parent
-MINE = pathlib.Path.home() / "PeekLab-data"
+MINE = pathlib.Path.home() / ".peeklab" / "data"
+if not MINE.exists() and (old := pathlib.Path.home() / "PeekLab-data").exists():
+    MINE = old  # Of version 0.2.0 or older. PeekLab moves it at its next start
 PREFIX = "test-"  # Results are counted by arena ID, so the same arena has another ID in the test set
 
 

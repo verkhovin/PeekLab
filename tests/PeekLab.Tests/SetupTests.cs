@@ -73,7 +73,7 @@ public sealed class SetupTests : IDisposable
         Assert.Equal("\t\tGame_LowViolence\tcsgo_lv // text\n\t\tGame\tcsgo/addons/metamod\r\n\t\tGame\tcsgo\r\n", File.ReadAllText(Path.Combine(Csgo, "gameinfo.gi")));
         Assert.False(Directory.Exists(Path.Combine(Csgo, "addons", "other")));
         Assert.False(File.Exists(Path.Combine(Csgo, "match.dem")));
-        Assert.Equal(Server, PanelOptions.FindServer(Path.Combine(_options.DataDir, "server-folder.txt")));
+        Assert.Equal(Server, new HomeFolders(_folder).FindServer(Path.Combine(_options.DataDir, "server-folder.txt")));
 
         // The big file is one file with two names. Everything else is a copy.
         File.AppendAllText(InGame("csgo/pak01_000.vpk"), "!");

@@ -71,7 +71,7 @@ public sealed partial class ServerSetup(PanelOptions options)
     private void ChooseFolder(string game)
     {
         if (options.ServerDirIsFixed || Same(Path.GetPathRoot(game), Path.GetPathRoot(options.ServerDir))) return;
-        var home = PanelOptions.HomeServer;
+        var home = options.HomeServer;
         options.UseServer(Same(Path.GetPathRoot(game), Path.GetPathRoot(home)) ? home : Path.Combine(Path.GetPathRoot(game)!, "PeekLab-server"));
     }
 

@@ -1,7 +1,7 @@
 // Runs the panel and the web page for development. Both reload when their code changes.
 // Options go to the panel, for example: node scripts/dev.mjs --DataDir /tmp/peeklab-data
 import { spawn } from 'node:child_process'
-import { readFileSync, writeSync } from 'node:fs'
+import { existsSync, readFileSync, writeSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +19,8 @@ const option = (name, normal) => {
   return at < 0 ? normal : args[at + 1]
 }
 const backend = `http://127.0.0.1:${option('Port', '27420')}`
-const secrets = join(option('DataDir', join(homedir(), 'PeekLab-data')), 'secrets.json')
+// The panel moves the folder of older versions at its start. When it cannot, it uses that one.
+const dataDir = () => option('DataDir', [join(homedir(), '.peeklab', 'data'), join(homedir(), 'PeekLab-data')].find(existsSync))
 const wait = ms => new Promise(done => setTimeout(done, ms))
 const answers = () => fetch(`${backend}/ping`, { signal: AbortSignal.timeout(2000) }).then(a => a.ok, () => false)
 
@@ -57,7 +58,7 @@ process.on('SIGTERM', () => panel.kill('SIGTERM'))
 
 while (!await answers()) await wait(300)
 // Sets the cookie that the panel asks for, then goes to the page.
-const login = `/open?key=${JSON.parse(readFileSync(secrets, 'utf8')).PageKey}`
+const login = `/open?key=${JSON.parse(readFileSync(join(dataDir(), 'secrets.json'), 'utf8')).PageKey}`
 console.log(`\n  Development page: ${page.resolvedUrls.local[0]}\n  First time in a browser: ${new URL(login, page.resolvedUrls.local[0])}\n`)
 if (option('OpenBrowser', 'true') !== 'false') {
   page.config.server.open = login
