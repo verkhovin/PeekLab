@@ -61,4 +61,4 @@ jobs:
           notes="SHA-256 of PeekLab.zip: \`$hash\`
 
           [How to check the download](https://github.com/$GITHUB_REPOSITORY#check-the-download)"
-          gh release create "$GITHUB_REF_NAME" PeekLab.zip --draft --verify-tag --title "PeekLab ${GITHUB_REF_NAME#v}" --notes "$notes" --generate-notes
+          gh release create "$GITHUB_REF_NAME" PeekLab.zip --draft --verify-tag --title "PeekLab ${GITHUB_REF_NAME#v}" --notes "$notes"
