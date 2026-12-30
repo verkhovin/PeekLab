@@ -92,6 +92,8 @@ internal sealed class Session
     private int _putBack;
     private double _endedAt = -1;
     private string _resultText = "";
+    private HudResult? _result;
+    private RatingChange? _ratingChange;
     private bool _replaySeed, _planAgain;
     private int _seed;
 
@@ -198,6 +200,7 @@ internal sealed class Session
         _machine.Stop(Server.CurrentTime);
         _driver.ReleaseAll();
         _marks.Clear();
+        _hud.Hide();
         if (Game.Pawn(Slot) is { } pawn) Game.Freeze(pawn, false);
         if (!keepBots) _pool.Clear();
         if (Utilities.GetPlayerFromSlot(Slot) is { IsValid: true, PlayerPawn.IsValid: true } player) Game.CleanUp(player);
@@ -330,7 +333,21 @@ internal sealed class Session
             Reload();
         }
         else if (_key.Pressed(now, Game.MoveKeys(player))) Begin(now);
-        else if (!Debug && _tick % 16 == 0) _hud.Flash(Slot, $"{_resultText}Move to start");
+        else if (_tick % 16 == 0)
+        {
+            var text = ShowPanel() ? "" : _resultText;
+            if (!Debug) _hud.Flash(Slot, $"{text}Move to start");
+        }
+    }
+
+    /// <summary>False when the player has no panel.</summary>
+    private bool ShowPanel()
+    {
+        // After a rep, its own number stays until the next one starts.
+        List<HudStat> stats = [new($"Rep {_results.Count + (_result is null ? 1 : 0)}"), new($"{_results.Count(r => r.Outcome == RepOutcome.Success)} won")];
+        if (_settings.RatingOf(_mode.Id) is { } rating) stats.Add(new(FormattableString.Invariant($"Rating {rating:F0}")));
+        if (_ratingChange is { } change) stats.Add(new(FormattableString.Invariant($"{change.By:+0;-0;0}"), change.By == 0 ? null : change.By > 0));
+        return _hud.Show(Slot, new(_rep!.Arena.Name, stats, _result));
     }
 
     /// <summary>Starts a rep that is ready. The arena check uses it, because nobody presses a key there.</summary>
@@ -442,7 +459,8 @@ internal sealed class Session
             Game.Reload(pawn);
         }
         foreach (var bot in rep.Active) bot.Brain.Start(now);
-        _resultText = "";
+        (_resultText, _result) = ("", null);
+        ShowPanel();
         if (!Debug) _hud.Flash(Slot, " ");
         rep.LiveSince = rep.Now = now;
         rep.Recorder = new(now, rep.Active.Count);
@@ -529,7 +547,11 @@ internal sealed class Session
         _resultText = $"{(outcome == RepOutcome.Success ? "Success" : rep.Death?.ToString() ?? "You died")}\n" +
                 FormattableString.Invariant($"{result.Kills} of {result.Bots} killed, {result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed\nRep {_results.Count}, {_results.Count(r => r.Outcome == RepOutcome.Success)} won") + (rating is null ? "\n" : $"\n{ratingText}\n");
         if (rep.Death is not null) _log.LogInformation("{Death}", rep.Death.ToString().Replace('\n', ' '));
-        if (!Debug) _hud.Flash(Slot, _resultText);
+        _ratingChange = rating;
+        var won = outcome == RepOutcome.Success;
+        _result = new(won, $"{(won ? "You won" : "You died")}, {result.Kills} of {result.Bots} killed",
+            rep.Death?.Short ?? FormattableString.Invariant($"{result.Peeks} peeks, {result.Exposed.TotalSeconds:F1} s exposed"));
+        if (!ShowPanel() && !Debug) _hud.Flash(Slot, _resultText);
         RepEnded?.Invoke(result, rating, rep.Again);
         _mode.OnRepEnded(rep, result);
     }

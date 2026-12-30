@@ -51,6 +51,15 @@ Notes for people who work on the code. Measured in December 2026 with CS2 1.42.0
 - Windows does not tell .NET's web host that its console window was closed, so the panel handles that itself. If the panel crashes, the plugin stops the server after 15 seconds.
 - Nearly all of CS2 is in its `.vpk` files, 66 GB. With hard links to them, a separate server needs only about 1 GB of its own. Hard links need one drive, formatted with NTFS.
 
+## The panel in the game
+
+- **Parts.** The server makes a `custom_hud_layout` entity and sends only text and class names. The layout and style come from a Workshop item, which MultiAddonManager tells the player's game to download.
+- **The name of the layout** must be the source file, `.xml` and not `.vxml_c`. With a wrong name the game shows nothing and says nothing.
+- **The server cannot see** whether the panel arrived. `!hud` switches to text.
+- **Visibility of the item.** Hidden works only for its owner. Others need it Unlisted or Public.
+- **An update comes late.** Steam asks for new versions of such items only about every 45 minutes, and the game keeps a loaded layout until it restarts. So players can have an older panel than the server: keep the old ids and classes working.
+- **Re-Upload in the Workshop Manager** cuts the description off. Paste it again from `hud/workshop/description.txt`.
+
 ## Map files
 
 - **Archives (`.vpk`).** Version 2, with a list of names at the start. A file is either in the same archive or in a numbered part next to it, and its first bytes can be in the list itself.

@@ -17,6 +17,9 @@ public sealed class PlayerSettings(RatingBook? book = null)
     public bool Counts => Rated && !_changes.Keys.Any(Settings.AffectsDifficulty);
     public IReadOnlyDictionary<string, string> Changes => _changes;
 
+    /// <summary>Null when the player does not practise with it.</summary>
+    public double? RatingOf(string mode) => Rated && book?.Rules is not null ? book.Of(mode).Value : null;
+
     /// <summary>Changes the rating after a rep that counted.</summary>
     public RatingChange? Record(string mode, bool won) => book?.Rules is null ? null : book.Record(mode, won);
 

@@ -20,4 +20,4 @@ These are not security problems of PeekLab:
 
 - Modes made by others are programs. They can do anything on your PC, so only install ones you trust.
 - A program that already runs under your Windows account can read the files of PeekLab, also `secrets.json`.
-- Problems in CS2, Metamod:Source, CounterStrikeSharp or BotController belong to those projects. Do tell us when PeekLab should move to a fixed version.
+- Problems in CS2, Metamod:Source, CounterStrikeSharp, MultiAddonManager or BotController belong to those projects. Do tell us when PeekLab should move to a fixed version.

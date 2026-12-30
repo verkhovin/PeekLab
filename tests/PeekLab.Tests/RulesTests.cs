@@ -191,6 +191,7 @@ public partial class RulesTests
     {
         Assert.Equal("ramp held the angle and killed you 640 ms after it saw you\nYour crosshair was 23 degrees away. You did not fire", new Death("ramp", KillerMove.Held, 0.64, 23.4f, null).ToString());
         Assert.Contains("You fired after 400 ms", new Death("ramp", KillerMove.Traded, 0.64, 23.4f, 0.4).ToString());
+        Assert.Equal("ramp swung out, 320 ms to kill\nCrosshair 14\u00b0 off, fired after 410 ms", new Death("ramp", KillerMove.Swung, 0.32, 14, 0.41).Short);
         var r = new RepRecorder(10);
         r.PlayerFired(11);
         r.PlayerFired(12);

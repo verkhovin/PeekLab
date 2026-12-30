@@ -1,6 +1,7 @@
 # Builds PeekLab and puts it, with the server settings and arenas, on the CS2 server.
 param(
     [string]$ServerDir,
+    [string]$DataDir,    # Where to note the folder of the server. Normally PeekLab-data
     [switch]$Setup,      # Also make the server from the installed game, or bring it up to date
     [string]$LinkFrom    # For -Setup: the CS2 folder. Normally found through Steam
 )
@@ -15,5 +16,6 @@ if (Test-Path $panel) {
 & (Join-Path $PSScriptRoot 'stage.ps1') -To (Join-Path $root '.cache\server-files')
 $options = @('--Only', $(if ($Setup) { 'Setup' } else { 'Deploy' }))
 if ($ServerDir) { $options += '--ServerDir', $ServerDir }
+if ($DataDir) { $options += '--DataDir', $DataDir }
 if ($LinkFrom) { $options += '--GameDir', $LinkFrom }
 & (Join-Path $PSScriptRoot 'panel.ps1') @options

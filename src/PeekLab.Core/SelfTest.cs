@@ -290,6 +290,7 @@ public sealed partial class PeekLabPlugin
         if (now - _pauseSince < pause) return;
         if (!_letGo)
         {
+            if (!_waited) Check(_hud.IsShown == GameHud.HasPanel, $"the panel is {(GameHud.HasPanel ? "shown" : "off")}");
             if (!_waited) Check(enemies.All(e => (Game.Position(e.Pawn!) - _pausedAt[e.Slot]).FlatLength < 5), $"the rep waits for the player, and no bot moves. Moved in {session.Arena!.Id}: {List(enemies.Where(e => (Game.Position(e.Pawn!) - _pausedAt[e.Slot]).FlatLength >= 5).Select(e => $"{session.Enemies.First(x => x.Slot == e.Slot).SpotId} from {_pausedAt[e.Slot]} to {Game.Position(e.Pawn!)}"))}");
             (_waited, _letGo) = (true, true);
             _driver!.Release(_standIn);
@@ -431,6 +432,7 @@ public sealed partial class PeekLabPlugin
         AddTimer(1, () =>
         {
             Check(Game.Bots().Select(b => b.Slot).SequenceEqual([slot]), "only the stand-in is left after !stop");
+            Check(!_hud.IsShown, "the panel is gone after !stop");
             Check(Lines() == _linesBefore && (_linesSeen > _linesBefore) == (_testMode is "clear" or "hold"), $"the marks were shown if the mode has any, and are gone ({_linesBefore}, {_linesSeen}, {Lines()})");
             Check(Game.ReadCvar("bot_quota") == "1", "bot_quota is back to its old value");
             TellIfAny(slot, Start(slot, _testMode, []));

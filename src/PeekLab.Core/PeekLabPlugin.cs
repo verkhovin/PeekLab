@@ -19,7 +19,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
     private static readonly PluginCapability<IBotControllerApi> BotApi = new("botcontroller:api");
     private static readonly PluginCapability<ModeRegistry> Modes = new(PeekLabApi.Capability);
 
-    private readonly IHud _hud = new ChatHud();
+    private readonly GameHud _hud = new();
     private readonly Dictionary<int, PlayerSettings> _settings = [];
     private readonly HashSet<int> _debug = [];
     // Only the control panel fills it, and it belongs to the one local user.
@@ -40,6 +40,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
         RegisterListener<Listeners.OnTick>(OnTick);
         RegisterListener<Listeners.OnMapEnd>(() =>
         {
+            _hud.Forget();
             _restore = _session?.Abandon();
             _session = null;
         });
@@ -53,6 +54,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
         {
             _settings.Remove(slot);
             _debug.Remove(slot);
+            _hud.TextOnly = false;
             if (_session?.Slot == slot) Stop("the player left");
         });
         RegisterListener<Listeners.OnPlayerTakeDamagePre>(OnDamage);
@@ -329,6 +331,15 @@ public sealed partial class PeekLabPlugin : BasePlugin
         var on = _debug.Add(slot) || !_debug.Remove(slot);
         if (_session?.Slot == slot) _session.Debug = on;
         Tell(slot, $"Debug text is {(on ? "on" : "off")}.");
+    });
+
+    [ConsoleCommand("css_hud", "Show the panel at the side, or text in the centre instead")]
+    public void HudCommand(CCSPlayerController? player, CommandInfo cmd) => Later(player, slot =>
+    {
+        if (!GameHud.HasPanel) { Tell(slot, "This server has no panel to show."); return; }
+        _hud.TextOnly = !_hud.TextOnly;
+        if (_hud.TextOnly) _hud.Hide();
+        Tell(slot, _hud.TextOnly ? "Results are now text in the centre. Use !hud for the panel." : "Results are now in the panel at the side. If you do not see it, use !hud again.");
     });
 
     [ConsoleCommand("peeklab_seed", "Use this session seed for the next !start, to replay a logged session")]

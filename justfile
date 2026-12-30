@@ -51,6 +51,16 @@ deploy:
 up:
     & scripts/start-panel.ps1
 
+# Try this checkout next to others: its own server, data and ports. For example: just apart -NoBuild
+[windows]
+apart *options:
+    & scripts/apart.ps1 {{ options }}
+
+# Compile the panel that players see in the game, before publishing it. Needs the CS2 Workshop Tools
+[windows]
+hud *options:
+    & scripts/hud.ps1 {{ options }}
+
 # Make the zip for players, for example: just package 0.1.0
 [windows]
 package version:
