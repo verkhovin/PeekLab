@@ -238,7 +238,8 @@ internal static class Game
             var players = Utilities.GetPlayers().Where(p => p is { IsValid: true, IsHLTV: false }).ToList();
             (rules.NumCT, rules.NumTerrorist) = (players.Count(p => p.Team == CsTeam.CounterTerrorist), players.Count(p => p.Team == CsTeam.Terrorist));
         }
-        var spawns = Utilities.FindAllEntitiesByDesignerName<SpawnPoint>(name).ToList();
+        // Some maps, like Inferno, also have spawn points for 2v2. Those are switched off, and the game does not count them.
+        var spawns = Utilities.FindAllEntitiesByDesignerName<SpawnPoint>(name).Where(s => s.Enabled).ToList();
         for (var i = spawns.Count; i < size && spawns.Count > 0; i++)
         {
             if (Utilities.CreateEntityByName<SpawnPoint>(name) is not { } spawn) return;

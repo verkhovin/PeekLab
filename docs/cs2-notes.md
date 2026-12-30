@@ -21,7 +21,7 @@ Notes for people who work on the code. Measured in December 2026 with CS2 1.42.0
 ## Adding bots
 
 - **CS2 adds 46 bots at most,** and then stops without a word. PeekLab allows 40 and starts the server with 64 places.
-- **A team has two more limits:** `MaxNumCTs`, and one player per spawn point of the map. The plugin raises the first and adds spawn points for the second.
+- **A team has two more limits:** `MaxNumCTs`, and one player per spawn point of the map. The plugin raises the first and adds spawn points for the second. Spawn points that are switched off do not count: Inferno has 4 more in each team for 2v2.
 - `bot_add_ct` with a player on the server can also add a T bot. Use `bot_join_team` and `bot_quota`, and lower `bot_quota` when you kick a bot, or the server replaces it.
 - Bots do not join an empty server unless `bot_join_after_player` is 0.
 - **The game goes on counting kicked bots** (`NumCT`, `NumTerrorist` in the game rules) until somebody joins or a round starts. After 17 bots left a team with 17 spawn points, the team is "full", and `bot_quota` adds nobody and says nothing. Only `bot_add_ct` prints the reason. So PeekLab corrects the numbers before it adds bots, a new mode keeps the bots of the last one, and when no bots join for 2 seconds, a new round starts.
