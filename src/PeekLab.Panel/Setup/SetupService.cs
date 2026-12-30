@@ -3,19 +3,58 @@ using PeekLab.Panel.Windows;
 
 namespace PeekLab.Panel.Setup;
 
-public enum SetupStatus { Running, Failed, NeedsGame }
+/// <summary>Updating is the download of a new PeekLab, which the user can skip. Restarting is the end of it.</summary>
+public enum SetupStatus { Running, Failed, NeedsGame, Updating, Restarting }
 
 /// <param name="Percent">Of the whole setup.</param>
 public sealed record SetupView(SetupStatus Status, string Title, string? Step = null, int Percent = 0, string? Problem = null);
 
 /// <summary>Runs the setup when it is needed, and shows it on the page.</summary>
-public sealed class SetupService(ServerSetup setup, GameServer game, MapLibrary maps, LiveFeed live, ILogger<SetupService> log)
+public sealed class SetupService(ServerSetup setup, GameServer game, MapLibrary maps, LiveFeed live, Updater updater,
+    IHostApplicationLifetime life, ILogger<SetupService> log)
 {
     private readonly Lock _lock = new();
     private int _asking;
+    private CancellationTokenSource? _update;
 
     /// <summary>Null when there is nothing to show.</summary>
     public SetupView? View { get; private set; }
+
+    /// <summary>Something runs that must not be interrupted.</summary>
+    public bool IsBusy => View?.Status is SetupStatus.Running or SetupStatus.Updating or SetupStatus.Restarting;
+
+    /// <summary>Gets a new version of PeekLab and changes to it. Without it, everything goes on with this one.</summary>
+    /// <param name="args">Of this program.</param>
+    /// <param name="openBrowser">Whether the new version may open the page. It does so only when no page is open.</param>
+    public void BeginUpdate(Release release, IReadOnlyList<string> args, bool openBrowser)
+    {
+        var title = $"Updating PeekLab to version {release.Version}";
+        _update = new();
+        Show(new(SetupStatus.Updating, title));
+        _ = Task.Run(async () =>
+        {
+            log.LogInformation("{Title}", title);
+            try
+            {
+                var program = await updater.Get(release, (step, part) => Progress(new(SetupStatus.Updating, title, step, (int)(part * 100))), _update.Token);
+                _update.Token.ThrowIfCancellationRequested();
+                Show(new(SetupStatus.Restarting, title, "Restarting", 100));
+                Updater.Start(program, args, openBrowser && !live.HasPages);
+                life.StopApplication();
+            }
+            catch (Exception e)
+            {
+                if (_update.IsCancellationRequested) log.LogInformation("The user skipped the update");
+                else log.LogError(e, "The update failed, so this version stays");
+                Show(null);
+                BeginIfNeeded();
+                Updater.CleanUp();
+            }
+        });
+    }
+
+    /// <summary>Goes on with this version until the next start.</summary>
+    public void SkipUpdate() => _update?.Cancel();
 
     /// <summary>Starts the setup when it is needed. Returns true when the server cannot be used yet.</summary>
     public bool BeginIfNeeded()
@@ -38,7 +77,7 @@ public sealed class SetupService(ServerSetup setup, GameServer game, MapLibrary 
     {
         lock (_lock)
         {
-            if (View?.Status == SetupStatus.Running) return;
+            if (IsBusy) return;
             if (setup.Game is null) { Show(new(SetupStatus.NeedsGame, title)); return; }
             Show(new(SetupStatus.Running, title));
         }

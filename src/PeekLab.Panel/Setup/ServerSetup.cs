@@ -21,7 +21,7 @@ public sealed partial class ServerSetup(PanelOptions options)
 
     // How far the whole setup is when each step begins.
     private const double Linking = 0.55, Downloading = 0.6, Installing = 0.9;
-    private static readonly TimeSpan Silence = TimeSpan.FromMinutes(1);
+    internal static readonly TimeSpan Silence = TimeSpan.FromMinutes(1);
 
     /// <summary>The version of PeekLab, or 0.0.0 when somebody built it from the source.</summary>
     public static string Version { get; } =
@@ -255,15 +255,10 @@ public sealed partial class ServerSetup(PanelOptions options)
             var before = i;
             void Report(double p) => progress(package.Name, (before + p) / packages.Count);
             Report(0);
-            for (var attempt = 1; ; attempt++)
+            try { await Fetch(http, package.Url, part, Report); }
+            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
             {
-                try { await Fetch(http, package.Url, part, Report); break; }
-                // A busy connection can lose a download.
-                catch (Exception e) when (attempt < 3 && e is (HttpRequestException or OperationCanceledException or IOException)) { }
-                catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException)
-                {
-                    throw new SetupProblem($"{package.Name} could not be downloaded. The internet connection may be missing or very busy. Try again.", e);
-                }
+                throw new SetupProblem($"{package.Name} could not be downloaded. The internet connection may be missing or very busy. Try again.", e);
             }
             if (!await IsRight(part, package))
             {
@@ -275,9 +270,20 @@ public sealed partial class ServerSetup(PanelOptions options)
         return zips;
     }
 
-    private static async Task Fetch(HttpClient http, string url, string to, Action<double> progress)
+    /// <summary>Tries again after a problem, because a busy connection can lose a download.</summary>
+    internal static async Task Fetch(HttpClient http, string url, string to, Action<double> progress, CancellationToken stop = default)
     {
-        using var silence = new CancellationTokenSource(Silence);
+        for (var attempt = 1; ; attempt++)
+        {
+            try { await FetchOnce(http, url, to, progress, stop); return; }
+            catch (Exception e) when (attempt < 3 && !stop.IsCancellationRequested && e is (HttpRequestException or OperationCanceledException or IOException)) { }
+        }
+    }
+
+    private static async Task FetchOnce(HttpClient http, string url, string to, Action<double> progress, CancellationToken stop)
+    {
+        using var silence = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        silence.CancelAfter(Silence);
         using var answer = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, silence.Token);
         answer.EnsureSuccessStatusCode();
         await using var from = await answer.Content.ReadAsStreamAsync(silence.Token);

@@ -6,7 +6,16 @@ using PeekLab.Panel.Setup;
 using PeekLab.Panel.Windows;
 
 var options = PanelOptions.FromCommandLine(args);
-try { return await (options.Only == OnlyTask.None ? Run(options) : SetUp(options)); }
+try
+{
+    if (options.InstallTo is { } old)
+    {
+        LogToFile(options.DataDir, "update");
+        Updater.InstallAndStart(old, args);
+        return 0;
+    }
+    return await (options.Only == OnlyTask.None ? Run(options, args) : SetUp(options));
+}
 catch (Exception e)
 {
     // Without a console nobody would see it.
@@ -14,7 +23,7 @@ catch (Exception e)
     return Fail(options, $"PeekLab stopped because of an error: {e.Message}");
 }
 
-static async Task<int> Run(PanelOptions options)
+static async Task<int> Run(PanelOptions options, string[] args)
 {
     if (!File.Exists(Path.Combine(options.WebDir, "index.html")) && options.Tray)
         return Fail(options, "PeekLab needs the folder \"files\" next to it. Unpack the whole zip first: right-click it and choose \"Extract All\". Then start PeekLab from the new folder.");
@@ -35,15 +44,21 @@ static async Task<int> Run(PanelOptions options)
     }
     // Before the log, because an open file would hold the folder.
     var moved = options.MoveOldFolders();
-    if (options.Tray) LogToFile(options.DataDir);
+    if (options.Tray) LogToFile(options.DataDir, "peeklab");
     foreach (var line in moved) Console.WriteLine(line);
+
+    // Before the page, so that nobody starts something that the update then ends. Only a release can replace itself.
+    var release = options.Tray && OperatingSystem.IsWindows() ? await new Updater(options).Find(ServerSetup.Version) : null;
+    if (options.Tray && release is null) _ = Task.Run(Updater.CleanUp);
 
     var app = PanelApp.Build(options, secrets);
     try { await app.StartAsync(); }
     catch (IOException e) { return Fail(options, $"PeekLab cannot use port {options.Port}: {e.Message}"); }
 
     var setup = app.Services.GetRequiredService<SetupService>();
-    var isNew = setup.BeginIfNeeded();
+    // The new version sets up the server itself, when it needs that.
+    if (release is not null) setup.BeginUpdate(release, args, options.OpenBrowser);
+    var isNew = release is null && setup.BeginIfNeeded();
     using var tray = options.Tray && OperatingSystem.IsWindows()
         ? new Tray("PeekLab", () => Open(page), () => { setup.Repair(); Open(page); }, app.Lifetime.StopApplication) : null;
     tray?.Show(isNew ? "PeekLab runs here, also when you close its page." : null);
@@ -110,12 +125,12 @@ static async Task<bool> EndOther(int port, Secrets secrets)
 }
 
 /// <summary>Keeps the log of the last start too, for reporting a problem.</summary>
-static void LogToFile(string folder)
+static void LogToFile(string folder, string name)
 {
-    var log = Path.Combine(folder, "peeklab.log");
+    var log = Path.Combine(folder, $"{name}.log");
     try
     {
-        if (File.Exists(log)) File.Move(log, Path.Combine(folder, "peeklab.old.log"), overwrite: true);
+        if (File.Exists(log)) File.Move(log, Path.Combine(folder, $"{name}.old.log"), overwrite: true);
         var writer = TextWriter.Synchronized(new StreamWriter(new FileStream(log, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true });
         Console.SetOut(writer);
         Console.SetError(writer);

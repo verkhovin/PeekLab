@@ -52,6 +52,8 @@ Everything that PeekLab makes is in one hidden folder, `.peeklab` in your user f
 
 You can close the page while you play. PeekLab keeps running as an icon by the clock, next to the other small icons of Windows. Click the icon or start `PeekLab.exe` again to get the page back. Right-click it to quit. When the page is closed and nobody is on the practice server for a few minutes, PeekLab closes by itself.
 
+PeekLab looks for a new version each time it starts, and installs it by itself. This takes a minute or so. If you want to play right away, press **Not now**. Your arenas and ratings stay.
+
 <details>
 <summary>Chat commands</summary>
 
@@ -74,7 +76,7 @@ You can close the page while you play. PeekLab keeps running as an icon by the c
 
 - **After a CS2 update,** PeekLab updates its server by itself, when you start PeekLab or the server. Some updates break the plugins that PeekLab needs. Then you have to wait for a new version of PeekLab.
 - **Something is broken:** right-click the PeekLab icon by the clock and choose **Repair**. This sets up the server again. Your arenas and ratings stay.
-- **To update PeekLab,** download the new zip, unpack it to a new folder, and start `PeekLab.exe` there. Then you can delete the old folder. Your arenas and ratings stay.
+- **PeekLab does not update itself:** it needs internet, and must be allowed to write in its own folder. The file `peeklab.log` says why it did not work. You can always update by hand: download the new zip, unpack it to a new folder, and start `PeekLab.exe` there. Versions up to 0.3.0 can only be updated this way.
 - **Anything else:** [open an issue](https://github.com/verkhovin/PeekLab/issues) with what you did and what you saw. The file `peeklab.log` in the folder `.peeklab\data` in your user folder helps to find the reason.
 
 ## Make and share arenas
@@ -94,7 +96,7 @@ You can also write arenas by hand or with a program, because they are simple tex
 - **Your game stays as it is.** The plugins go only into the separate practice server. To save space, the server shares the big `.vpk` files with your game, and PeekLab only reads them.
 - **Bans:** PeekLab is not a cheat. It does not change the files of your CS2, and never looks at your running game. The bots and plugins run in a separate practice server, which you join like any community server. It stops when you leave. PeekLab is not made or approved by Valve.
 - **No admin rights.** PeekLab does not ask for them.
-- **Internet:** PeekLab sends no data about you anywhere. It only downloads a plugin again if one in the zip is missing or damaged. When you join the practice server, your game downloads the small panel under the radar from the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865895355), like the add-ons of community servers. It has only a layout and a style, and no program. The practice server is Valve's own CS2 program, so it may contact Steam like CS2 normally does.
+- **Internet:** PeekLab sends no data about you anywhere. At each start it asks GitHub for the newest version, and downloads it when there is one. It installs only a file that GitHub built from the code here, as in [Check the download](#check-the-download). To turn this off, start it with `PeekLab.exe --Updates false`. It also downloads a plugin again if one in the zip is missing or damaged. When you join the practice server, your game downloads the small panel under the radar from the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865895355), like the add-ons of community servers. It has only a layout and a style, and no program. The practice server is Valve's own CS2 program, so it may contact Steam like CS2 normally does.
 - The server and the control panel can only be reached from your own PC.
 - **Programs of others:** the zip has Metamod:Source, CounterStrikeSharp, MultiAddonManager and BotController, exactly as their authors published them. We check that the files are the right ones, but we did not check all of their code. The versions and hashes are in [versions.json](versions.json).
 - Arenas, presets and packs are data and cannot run anything. Modes made by others are programs and can do anything on your PC, so only install ones you trust.

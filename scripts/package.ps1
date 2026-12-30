@@ -45,6 +45,8 @@ PeekLab $Version
 
 PeekLab keeps running as an icon by the clock when you only close the page. After a few minutes without a player, it closes by itself.
 
+New versions install themselves when you start PeekLab.
+
 If something does not work, right-click the icon by the clock and choose Repair.
 
 Help and news: https://github.com/verkhovin/PeekLab

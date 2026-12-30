@@ -9,11 +9,12 @@ The page in `web/` uses only this. It is not stable yet.
 
 | Request | Body | Action |
 |---|---|---|
-| `GET /api/live` | | Server-sent events: `state` (everything about the server, the session, the ratings, and the last 20 results of each arena, at every change), `rep` (a finished rep), `library` (load the library again) |
+| `GET /api/live` | | Server-sent events: `state` (everything about the server, the session, the ratings, and the last 20 results of each arena, at every change. `version` tells the page when to load itself again), `rep` (a finished rep), `library` (load the library again) |
 | `GET /api/settings`, `GET /api/weapons` | | Names, labels and limits of all settings |
 | `POST /api/servers/local/start` | `{ map }` | Start the CS2 server. When CS2 was updated, the setup runs first |
 | `POST /api/servers/local/repair` | | Set up the CS2 server again. While that runs, needs the CS2 folder or has failed, `setup` in the state says so |
 | `POST /api/servers/local/find-game` | | Open a folder window on this PC, when CS2 was not found. Answers when the window is closed |
+| `POST /api/update/skip` | | Stop the download of a new version, and go on with this one until the next start. Until then, `setup` in the state has the status `updating` |
 | `POST /api/quit` | | End PeekLab and the CS2 server. The release also ends by itself after some minutes without an open `/api/live` and without a player |
 | `POST /api/servers/local/map` | `{ map }` | Change the map of the running server. Ends the session. Until the map has loaded, `server.nextMap` in the state has its name |
 | `POST /api/servers/local/stop` | | Stop it |

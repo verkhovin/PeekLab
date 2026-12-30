@@ -33,7 +33,7 @@ public static class PanelApp
         builder.Services.Configure<HostOptions>(h => h.ShutdownTimeout = TimeSpan.FromSeconds(4));
         builder.Services.AddSingleton(options).AddSingleton(secrets).AddSingleton<LiveFeed>().AddSingleton<RatingStore>().AddSingleton<ResultStore>().AddSingleton<PluginLink>()
             .AddSingleton<GameServer>().AddSingleton<IContentStore, FileContentStore>().AddSingleton<LibraryService>()
-            .AddSingleton<EditorService>().AddSingleton<MapLibrary>().AddSingleton<ServerSetup>().AddSingleton<SetupService>()
+            .AddSingleton<EditorService>().AddSingleton<MapLibrary>().AddSingleton<ServerSetup>().AddSingleton<Updater>().AddSingleton<SetupService>()
             .AddHostedService<IdleWatch>();
         if (launcher is null) builder.Services.AddSingleton<IGameLauncher, Cs2Launcher>();
         else builder.Services.AddSingleton(launcher);
