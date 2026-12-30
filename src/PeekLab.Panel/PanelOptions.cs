@@ -49,6 +49,12 @@ public sealed class PanelOptions
 #if NO_CONSOLE
         = true;
 #endif
+    /// <summary>Look for a new version at the start, and install it. Copies that were built from the source never do.</summary>
+    public bool Updates { get; set; } = true;
+    /// <summary>Where the releases are. For tests.</summary>
+    public string ReleasesUrl { get; set; } = "https://api.github.com/repos/verkhovin/PeekLab";
+    /// <summary>Only used by <see cref="Setup.Updater"/>: the old PeekLab.exe that this one has to replace.</summary>
+    public string? InstallTo { get; set; }
     /// <summary>Extra console commands for the CS2 server, for tests.</summary>
     public string ServerArgs { get; set; } = "";
     public bool OpenBrowser { get; set; } = true;

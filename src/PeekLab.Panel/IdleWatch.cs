@@ -13,7 +13,7 @@ public sealed class IdleWatch(PanelOptions options, LiveFeed live, PluginLink li
     private const int Checks = 30;
 
     /// <summary>An open page counts, because arenas can be made without the game.</summary>
-    private bool InUse => live.HasPages || link.State is { Player: not PlayerState.None } || setup.View?.Status == SetupStatus.Running;
+    private bool InUse => live.HasPages || link.State is { Player: not PlayerState.None } || setup.IsBusy;
 
     protected override async Task ExecuteAsync(CancellationToken closing)
     {

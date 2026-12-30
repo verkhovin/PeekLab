@@ -46,6 +46,7 @@ export function App() {
   /** Goes up when the menu asks for the guide, so that Practice goes back to its first page. */
   const [guideCalls, setGuideCalls] = useState(0)
   const timer = useRef<number>(undefined)
+  const version = useRef<string>(undefined)
   const modes = useModes(live, fixed?.modes ?? noModes)
 
   const show = useCallback((text: string, bad: boolean, long = bad) => {
@@ -76,7 +77,14 @@ export function App() {
     })
     return listen({
       // It can be started again while this tab is still open.
-      state: state => { setLive(state); setLost(false); setClosed(c => c === 'closed' ? 'no' : c) },
+      state: state => {
+        // After an update this is still the page of the old version.
+        if (version.current && version.current !== state.version) { location.reload(); return }
+        version.current = state.version
+        setLive(state)
+        setLost(false)
+        setClosed(c => c === 'closed' ? 'no' : c)
+      },
       library: loadLibrary,
       lost: () => { setLost(true); setClosed(c => c === 'closing' ? 'closed' : c) },
     })
@@ -156,7 +164,7 @@ export function App() {
         {!settingUp && <ServerBar server={live.server} game={live.game} sets={library.sets} map={map} onMap={chooseMap} act={act} />}
         <Menu disabled={lost} onGuide={settingUp ? undefined : () => { showGuide(true); setPage('practice'); setGuideCalls(n => n + 1) }} onQuit={() => void quit()} />
       </header>
-      {lost && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
+      {lost && live.setup?.status !== 'restarting' && <p className="banner" role="alert">PeekLab is not running any more. Start it again, and this page comes back by itself.</p>}
       {live.server.status === 'failed' && !lost && !settingUp && (
         <p className="banner" role="alert">{live.server.problem} <span className="quiet">Server log: {live.server.logPath}</span> <button onClick={() => act(() => api.repair())}>Repair</button></p>
       )}

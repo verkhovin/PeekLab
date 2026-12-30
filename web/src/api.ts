@@ -34,10 +34,10 @@ export interface Rating { value: number; reps: number; history: number[]; settin
 export interface Ratings { start: Rating; modes: Record<string, Rating> }
 /** Whether the last reps in an arena were won, oldest first. Reps counts all of them. */
 export interface ArenaResults { reps: number; recent: boolean[] }
-/** Making the practice server, or bringing it up to date. */
-export interface Setup { status: 'running' | 'failed' | 'needsGame'; title: string; step?: string; percent: number; problem?: string }
+/** Making the practice server, or bringing it up to date. Updating and restarting are about PeekLab itself. */
+export interface Setup { status: 'running' | 'failed' | 'needsGame' | 'updating' | 'restarting'; title: string; step?: string; percent: number; problem?: string }
 /** Results are by "set/arena". Setup is there only while the practice server cannot be used. */
-export interface Live { server: Server; game?: Game; ratings?: Ratings; results: Record<string, ArenaResults>; setup?: Setup }
+export interface Live { server: Server; game?: Game; ratings?: Ratings; results: Record<string, ArenaResults>; setup?: Setup; version: string }
 
 export interface Setting {
   name: string
@@ -138,6 +138,7 @@ export const api = {
   /** Opens a window of Windows on this PC, and answers when it is closed. */
   findGame: () => send(`${local}/find-game`),
   quit: () => send('/api/quit'),
+  skipUpdate: () => send('/api/update/skip'),
 
   startPractice: (mode: string, arenas: ArenaRef[], preset: string | null, settings: Values) =>
     send(`${local}/practice/start`, { mode, arenas, preset, settings }),

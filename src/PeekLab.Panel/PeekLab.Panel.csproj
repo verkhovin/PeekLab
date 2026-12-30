@@ -17,6 +17,9 @@
   <ItemGroup>
     <ProjectReference Include="../PeekLab.Domain/PeekLab.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PeekLab.Tests" />
+  </ItemGroup>
   <!-- Only the rules of the built-in modes. The rest of those projects needs the game. -->
   <ItemGroup>
     <Compile Include="../PeekLab.Modes.*/*Mode.cs" LinkBase="Modes" />

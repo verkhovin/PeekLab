@@ -36,7 +36,7 @@ public static class PanelApi
         {
             // The plugin connects a moment before the server counts as ready.
             var (view, state) = (game.View, link.State);
-            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View, results = results.View, setup = setup.View };
+            return new { server = view, game = view.Status == ServerStatus.Starting ? null : state, ratings = ratings.View, results = results.View, setup = setup.View, version = ServerSetup.Version };
         };
         link.Content = () => library.ForPlugin(OnlyUser);
 
@@ -53,6 +53,8 @@ public static class PanelApi
             http.Response.OnCompleted(() => { life.StopApplication(); return Task.CompletedTask; });
             return Answer(null);
         });
+
+        api.MapPost("/update/skip", () => { setup.SkipUpdate(); return Answer(null); });
 
         var server = api.MapGroup("/servers/{server}").AddEndpointFilter(async (context, next) =>
             context.HttpContext.GetRouteValue("server") as string == OnlyServer ? await next(context) : Results.NotFound());

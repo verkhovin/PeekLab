@@ -15,6 +15,7 @@ For example:
 - A website or another PC can reach or control the control panel or the practice server.
 - An arena, a preset or a pack can run something, or write files outside the folders of PeekLab.
 - The setup changes the installed game, or uses a download with the wrong hash.
+- The update installs something that is not a release of this repository.
 
 These are not security problems of PeekLab:
 
