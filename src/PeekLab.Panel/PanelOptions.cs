@@ -82,7 +82,7 @@ public sealed class PanelOptions
     /// <summary>Everything finds the server through this, also the scripts.</summary>
     public void NoteServer()
     {
-        Directory.CreateDirectory(DataDir);
+        HomeFolders.Create(DataDir);
         File.WriteAllText(ServerNote, ServerDir);
     }
 

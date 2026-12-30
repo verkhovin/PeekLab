@@ -11,7 +11,7 @@ public sealed record Secrets(string PageKey)
     {
         var path = Path.Combine(dataDir, "secrets.json");
         if (File.Exists(path) && JsonSerializer.Deserialize<Secrets>(File.ReadAllText(path)) is { PageKey.Length: >= 32 } old) return old;
-        Directory.CreateDirectory(dataDir);
+        HomeFolders.Create(dataDir);
         var secrets = new Secrets(NewKey());
         File.WriteAllText(path, JsonSerializer.Serialize(secrets));
         return secrets;

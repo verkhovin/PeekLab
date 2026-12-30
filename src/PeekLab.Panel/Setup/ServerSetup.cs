@@ -42,7 +42,7 @@ public sealed partial class ServerSetup(PanelOptions options)
 
     public void UseGame(string folder)
     {
-        Directory.CreateDirectory(options.DataDir);
+        HomeFolders.Create(options.DataDir);
         File.WriteAllText(GameNote, folder);
         options.GameDir = null;
     }
@@ -102,7 +102,7 @@ public sealed partial class ServerSetup(PanelOptions options)
                 await CheckNotRunning();
                 // An update of CS2 in the meantime must lead to another setup.
                 stamp = NewStamp(game!);
-                Directory.CreateDirectory(options.ServerDir);
+                HomeFolders.Create(options.ServerDir);
                 File.WriteAllText(Marker, $"Hard links to {game}. Never run SteamCMD on this folder: it could change the installed game.");
                 File.Delete(Stamp);
                 Copy(game!, p => progress("Copying the small files of CS2", p * Linking));
@@ -245,7 +245,7 @@ public sealed partial class ServerSetup(PanelOptions options)
         if (Directory.Exists(folder))
             foreach (var old in Directory.EnumerateFiles(folder).Except(zips, StringComparer.OrdinalIgnoreCase).ToList()) File.Delete(old);
         if (complete) return zips;
-        Directory.CreateDirectory(folder);
+        HomeFolders.Create(folder);
 
         using var http = new HttpClient { Timeout = Silence };
         for (var i = 0; i < packages.Count; i++)

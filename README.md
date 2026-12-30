@@ -40,7 +40,7 @@ You do not need to install anything else.
 
 PeekLab opens in your browser and sets up a separate practice server. It finds your CS2 by itself, needs no internet, and is usually done within a few minutes. Your game is not changed, and it can stay open.
 
-Everything that PeekLab makes is in one folder, `.peeklab` in your user folder. Only when CS2 is on another drive, the server is in a folder `.peeklab` directly on that drive.
+Everything that PeekLab makes is in one hidden folder, `.peeklab` in your user folder. To open it, paste `%USERPROFILE%\.peeklab` into the address bar of Explorer. Only when CS2 is on another drive, the server is in a hidden folder `.peeklab` directly on that drive.
 
 ## Play
 

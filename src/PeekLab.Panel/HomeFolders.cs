@@ -53,6 +53,16 @@ public sealed class HomeFolders(string home, Func<string, string?>? driveOf = nu
         return log;
     }
 
+    /// <summary>Makes a folder. A new .peeklab around it is hidden, which the dot alone does not do on Windows. When a person shows it, it stays so.</summary>
+    public static void Create(string folder)
+    {
+        var ours = new DirectoryInfo(folder);
+        while (ours is not null && ours.Name != ".peeklab") ours = ours.Parent;
+        var isNew = ours is { Exists: false };
+        Directory.CreateDirectory(folder);
+        if (isNew && OperatingSystem.IsWindows()) File.SetAttributes(ours!.FullName, FileAttributes.Directory | FileAttributes.Hidden);
+    }
+
     /// <summary>This only renames the folder, so it is quick, and never leaves half of the files behind.</summary>
     private static string Move(string from, string to, TimeSpan patience)
     {
@@ -60,7 +70,7 @@ public sealed class HomeFolders(string home, Func<string, string?>? driveOf = nu
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                Create(Path.GetDirectoryName(to)!);
                 Directory.Move(from, to);
                 return $"Moved {from} to {to}";
             }

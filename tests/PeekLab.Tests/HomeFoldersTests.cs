@@ -57,6 +57,25 @@ public sealed class HomeFoldersTests : IDisposable
     }
 
     [Fact]
+    public void The_new_folder_is_hidden_until_a_person_shows_it()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var ours = Path.Combine(_home, ".peeklab");
+        bool Hidden(string folder) => File.GetAttributes(folder).HasFlag(FileAttributes.Hidden);
+        Secrets.LoadOrCreate(NewData);
+        Assert.Equal((true, false, false), (Hidden(ours), Hidden(NewData), Hidden(_home)));
+        File.SetAttributes(ours, FileAttributes.Directory);
+        HomeFolders.Create(NewServer);
+        Assert.False(Hidden(ours));
+
+        Directory.Delete(ours, true);
+        Write(OldData, "ratings.json", "ratings");
+        MoveBoth();
+        Assert.True(Hidden(ours));
+        Assert.Equal("ratings", File.ReadAllText(Path.Combine(NewData, "ratings.json")));
+    }
+
+    [Fact]
     public void A_folder_in_use_stays_and_moves_later()
     {
         if (!OperatingSystem.IsWindows()) return;
