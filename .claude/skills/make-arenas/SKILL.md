@@ -32,6 +32,17 @@ So use the tools for candidates, use your own judgement on every one of them, an
 6. **The person plays.** Ask short questions: Is the start obvious? Are the close bots fair? Is it still fresh after 20 reps? Nothing counts as finished before this step, and nothing is pushed. They may fix things themselves in the editor, and those changes are part of the arena from then on.
 7. **Publish what they approved**: `python sets.py de_mirage clear publish ramp short`. It copies these arenas from the test set as they were played, and leaves the others alone. Then make the rest of the cards. An old arena that has to go is deleted in the editor (`just dev --EditBuiltIn`), after the person said so.
 
+## A whole map with a maker and a reviewer
+
+On Inferno the person asked for all modes in one go, without approving cards in between: one agent makes the cards, another one judges them, and the person plays the result. Do this only when they ask for it, because agents cost a lot. What worked:
+
+1. **Settle the callouts in the plan first.** Routes, `not` and names all depend on them.
+2. **Three cards per mode, then the review, then all the rest.** The first nine showed mistakes that would have been in all 43: a first view beside the fight, many bots at one angle, a crowd at the last step of a route.
+3. **The reviewer does not see the reasons of the maker.** Give it the pictures, the card files and the lists without `notes`. Somebody who has read the reason stops looking. It also judges the set: what is missing, and which two are the same.
+4. **Every "must" names a bot or a coordinate**, so that the fix needs no discussion. Taking a bot out is better than moving things. Two rounds are enough, and you settle what is left.
+5. **Check the drafts in the game before the last fixes, not after them.** The game finds other things than a reviewer: a trade that never comes into view, a start area against a wall. Then there is one round of fixes and not two.
+6. **Send the person a short list of doubts**, with the arena names, and say that no person has seen these arenas yet.
+
 ## When an arena exists already
 
 New matches do not mean a new arena. The person wants to see what to add to theirs and what to take away.
