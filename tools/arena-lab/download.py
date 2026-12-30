@@ -23,6 +23,7 @@ def parse(demo, out):
     ticks = pl.from_pandas(parser.parse_ticks(FIELDS, ticks=list(range(0, int(last) + 64, EVERY))))
     ticks = ticks.filter(pl.col("is_alive") & ~pl.col("is_warmup_period") & ~pl.col("is_freeze_period")).drop("is_alive", "is_warmup_period", "is_freeze_period")
     ticks = ticks.with_columns(pl.col(pl.Float64).cast(pl.Float32), pl.col("steamid").cast(pl.Utf8))
+    ticks = ticks.with_columns(pl.col("team_num").cast(pl.UInt32), pl.col("health").cast(pl.Int32))  # Decimal numbers when a player was missing for a moment
     out.mkdir(parents=True, exist_ok=True)
     for name, table in parser.parse_events(EVENTS, player=AT_EVENT, other=["total_rounds_played", "is_warmup_period", "is_bomb_planted"]):
         pl.from_pandas(table).write_parquet(out / f"{name}.parquet")
