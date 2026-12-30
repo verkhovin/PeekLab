@@ -22,7 +22,7 @@ Peek and aim practice for CS2, against bots on real maps. It runs on your own PC
 - **The bots get as good as you.** Each mode has a rating. Win, and they react faster and aim better. You can also set the difficulty yourself.
 - **You make your own arenas** in the browser, on any map of the game, and share them as one file.
 
-The built-in arenas are on Mirage and Dust 2.
+The built-in arenas are on Mirage, Inferno, Ancient and Dust 2.
 
 ## What you need
 
