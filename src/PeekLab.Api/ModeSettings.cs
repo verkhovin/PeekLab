@@ -35,7 +35,7 @@ public sealed record ModeSettings
     public int BotCount { get; init; }
     /// <summary>How far the player may go from the start, for modes that hold a position.</summary>
     public int AreaRadius { get; init; } = 150;
-    /// <summary>Draws the route, or the area to hold, on the ground.</summary>
+    /// <summary>Draws the marks of the mode on the ground: the route, or the area to hold.</summary>
     public bool ShowRoute { get; init; } = true;
     public int MaxActiveSwingers { get; init; } = 2;
     /// <summary>From one peek to the next, when several bots can come.</summary>

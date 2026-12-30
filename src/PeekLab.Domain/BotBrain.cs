@@ -148,6 +148,9 @@ public sealed class BotBrain
     public bool IsJiggling => IsOut && _style == SwingStyle.Jiggle;
     private bool Crouches => _crouch || _spot.Stance == Stance.Crouch;
 
+    /// <summary>It should swing, but the player could see it before that. In a good arena this is rare.</summary>
+    public bool WasFound { get; private set; }
+
     public event Action<int>? Spotted;
     public event Action<string>? Warning;
 
@@ -332,6 +335,7 @@ public sealed class BotBrain
             case BotState.Hidden when _sight.Visible:
                 State = BotState.Fighting;
                 _fightSince = now;
+                WasFound |= _motion is null;
                 break;
 
             case BotState.Hidden when !_waiting && now >= _swingAt:
