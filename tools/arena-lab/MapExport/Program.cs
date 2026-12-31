@@ -13,7 +13,8 @@ using ValveResourceFormat.ResourceTypes;
 
 if (args.Length < 2) { Console.Error.WriteLine("Usage: MapExport <map> <out folder> [server folder]"); return 1; }
 var (map, output) = (args[0], args[1]);
-var server = args.Length > 2 ? args[2] : new PanelOptions().ServerDir;
+var folders = new HomeFolders(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+var server = args.Length > 2 ? args[2] : folders.FindServer(Path.Combine(folders.Data, "server-folder.txt"));
 var csgo = Path.Combine(server, "game", "csgo");
 Directory.CreateDirectory(output);
 
