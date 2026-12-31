@@ -50,6 +50,7 @@ public sealed partial class PeekLabPlugin : BasePlugin
             _restore = null;
             if (restore is not null) Server.NextFrame(restore);
         });
+        RegisterListener<Listeners.OnEntitySpawned>(RemoveDoor);
         RegisterListener<Listeners.OnClientDisconnect>(slot =>
         {
             _settings.Remove(slot);
@@ -73,6 +74,22 @@ public sealed partial class PeekLabPlugin : BasePlugin
         ModeRegistry.Shared.Removing -= OnModeRemoved;
         Stop("the plugin was unloaded");
         _link?.Dispose();
+    }
+
+    /// <summary>
+    /// The doors of Nuke start closed, and bots cannot open them. Without them, bots can come through squeaky and the B doors.
+    /// The game makes them again in every new round. Other maps keep their doors, because their arenas were made with them.
+    /// </summary>
+    private void RemoveDoor(CEntityInstance entity)
+    {
+        if (entity.DesignerName != "prop_door_rotating" || Server.MapName != "de_nuke") return;
+        // Not at once, because the game is still working on it.
+        Server.NextFrame(() =>
+        {
+            if (!entity.IsValid) return;
+            entity.Remove();
+            Logger.LogInformation("Removed a door");
+        });
     }
 
     private void OnModeRemoved(IPracticeMode mode)
