@@ -84,6 +84,9 @@ test('copies get new names and wake each other', () => {
   expect(next.route![1]!.pos).toEqual([800, 200, 80])
   expect(refs).toHaveLength(2)
   expect(paste(arena, clip, 2000, 200, surface)).toBeUndefined()
+  // On the floor where the mouse is.
+  const one = copyOf(arena, [{ kind: 'bot', index: 0 }])
+  expect([0, 1].map(floor => paste(arena, one, 250, 200, surface, floor)!.arena.botSpots![2]!.pos[2])).toEqual([200, 25])
   // In another arena, the other bot does not exist.
   expect(paste({ id: 'b', name: 'B' }, clip, 700, 200, surface)!.arena.route![0]!.activates).toEqual(['x'])
 })

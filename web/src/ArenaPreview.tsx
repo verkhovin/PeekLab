@@ -19,43 +19,50 @@ export function useMap(id: string): MapInfo | undefined {
   return map?.id === id ? map : undefined
 }
 
-/** A small, still picture of an arena, with the same signs as the editor. */
+/** A small, still picture of an arena, with the same signs as the editor. When it uses several floors, they are next to each other. */
 export function ArenaPreview({ arena, map }: { arena: ArenaSet['arenas'][number]; map?: MapInfo }) {
   const points = allRefs(arena).map(r => itemAt(arena, r)!.pos)
   if (points.length === 0) return null
   const xs = points.map(p => p[0]), ys = points.map(p => p[1])
   const [left, right, bottom, top] = [Math.min(...xs) - margin, Math.max(...xs) + margin, Math.min(...ys) - margin, Math.max(...ys) + margin]
   const [x, y] = [(left + right) / 2, (bottom + top) / 2]
-  const zoom = Math.min(width / Math.max(right - left, least), height / Math.max(top - bottom, least / 2))
-  const at = (p: readonly number[]) => `${(p[0]! - x) * zoom + width / 2} ${(y - p[1]!) * zoom + height / 2}`
-  const start = arena.playerSpawns[0] ?? arena.botSpots[0]!
-  const floor = map ? Math.max(0, map.floors.findIndex(f => start.pos[2] >= f.min && start.pos[2] < f.max)) : 0
-  const path = [...arena.playerSpawns.slice(0, 1), ...arena.route].map(i => at(i.pos))
+  const floorOf = (p: readonly number[]) => map ? Math.max(0, map.floors.findIndex(f => p[2]! >= f.min && p[2]! < f.max)) : 0
+  const floors = [...new Set(points.map(floorOf))].sort()
+  const pane = width / floors.length
+  const zoom = Math.min(pane / Math.max(right - left, least), height / Math.max(top - bottom, least / 2))
+  const at = (p: readonly number[]) => `${(p[0]! - x) * zoom + pane / 2} ${(y - p[1]!) * zoom + height / 2}`
+  const route = [...arena.playerSpawns.slice(0, 1), ...arena.route].map(i => i.pos)
 
   return (
     <svg className="preview" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-      {map && (
-        <g className="picture" transform={`translate(${width / 2} ${height / 2}) scale(${zoom}) translate(${-x} ${y})`}>
-          <Ground map={map} floor={floor} pictureOnly />
-        </g>
-      )}
-      {arena.route.length > 0 && <path className="route" d={`M${path.join(' L')}`} />}
-      {arena.botSpots.map(b => (
-        <g key={b.id} className={`item bot${leaderOf(b) ? ' partner' : ''}`} transform={`translate(${at(b.pos)})`}>
-          {b.swing?.directions.map(side => {
-            const [dx, dy] = sideways(b.yaw, side), length = b.swing!.maxDistance * zoom
-            return <path key={side} className="swing" d={`M0 0 L${dx * length} ${-dy * length}`} />
-          })}
-          <path className="look" d="M5 -5 L12 0 L5 5 Z" transform={`rotate(${-b.yaw})`} />
-          <circle className="dot" r="5" />
-        </g>
+      {floors.map((floor, i) => (
+        <svg key={floor} x={i * pane} width={pane} height={height}>
+          {map && (
+            <g className="picture" transform={`translate(${pane / 2} ${height / 2}) scale(${zoom}) translate(${-x} ${y})`}>
+              <Ground map={map} floor={floor} pictureOnly />
+            </g>
+          )}
+          {/* A part between two floors is on both. */}
+          {route.length > 1 && <path className="route" d={route.slice(1).map((to, n) => floorOf(route[n]!) === floor || floorOf(to) === floor ? `M${at(route[n]!)} L${at(to)}` : '').join('')} />}
+          {arena.botSpots.filter(b => floorOf(b.pos) === floor).map(b => (
+            <g key={b.id} className={`item bot${leaderOf(b) ? ' partner' : ''}`} transform={`translate(${at(b.pos)})`}>
+              {b.swing?.directions.map(side => {
+                const [dx, dy] = sideways(b.yaw, side), length = b.swing!.maxDistance * zoom
+                return <path key={side} className="swing" d={`M0 0 L${dx * length} ${-dy * length}`} />
+              })}
+              <path className="look" d="M5 -5 L12 0 L5 5 Z" transform={`rotate(${-b.yaw})`} />
+              <circle className="dot" r="5" />
+            </g>
+          ))}
+          {arena.playerSpawns.filter(s => floorOf(s.pos) === floor).map((s, n) => (
+            <g key={n} className="item spawn" transform={`translate(${at(s.pos)})`}>
+              <path className="look" d="M6 -6 L14 0 L6 6 Z" transform={`rotate(${-s.yaw})`} />
+              <circle className="dot" r="6" />
+            </g>
+          ))}
+        </svg>
       ))}
-      {arena.playerSpawns.map((s, i) => (
-        <g key={i} className="item spawn" transform={`translate(${at(s.pos)})`}>
-          <path className="look" d="M6 -6 L14 0 L6 6 Z" transform={`rotate(${-s.yaw})`} />
-          <circle className="dot" r="6" />
-        </g>
-      ))}
+      {floors.slice(1).map((_, i) => <path key={i} className="between" d={`M${(i + 1) * pane} 0 V${height}`} />)}
     </svg>
   )
 }

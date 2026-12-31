@@ -209,7 +209,7 @@ export const copyOf = (arena: Arena, refs: Ref[]): Clip =>
   allRefs(arena).filter(r => refs.some(x => same(x, r))).map(r => ({ kind: r.kind, item: structuredClone(itemAt(arena, r)!) }))
 
 /** Puts copies around a point. Returns nothing when nobody could stand at one of the places. */
-export function paste(arena: Arena, clip: Clip, x: number, y: number, surface: Surface): { arena: Arena; refs: Ref[] } | undefined {
+export function paste(arena: Arena, clip: Clip, x: number, y: number, surface: Surface, floor?: number): { arena: Arena; refs: Ref[] } | undefined {
   const [xs, ys] = [clip.map(c => c.item.pos[0]), clip.map(c => c.item.pos[1])]
   const [dx, dy] = [x - (Math.min(...xs) + Math.max(...xs)) / 2, y - (Math.min(...ys) + Math.max(...ys)) / 2]
   const names = new Map<string, string>()
@@ -220,10 +220,12 @@ export function paste(arena: Arena, clip: Clip, x: number, y: number, surface: S
     used.add(id)
     names.set((item as Bot).id, id)
   }
+  // Items from several floors stay on theirs.
+  const to = new Set(clip.map(c => surface.floorOf(c.item.pos[2]))).size === 1 ? floor : undefined
   const refs: Ref[] = []
   let next = arena
   for (const { kind, item } of clip) {
-    const pos = surface.closest(item.pos[0] + dx, item.pos[1] + dy, item.pos[2])
+    const pos = surface.closest(item.pos[0] + dx, item.pos[1] + dy, item.pos[2], to)
     if (!pos) return undefined
     const copy = { ...structuredClone(item), pos }
     if (kind === 'bot') {
