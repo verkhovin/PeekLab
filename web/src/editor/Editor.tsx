@@ -49,7 +49,6 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
   const arena = set.arenas[arenaIndex] ?? set.arenas[0]!
   const refs = useMemo(() => selected.filter(r => itemAt(arena, r)), [selected, arena])
   const [tool, setTool] = useState<Tool>(() => allRefs(arena).length === 0 ? 'spawn' : 'select')
-  const [floor, setFloor] = useState(() => { const first = allRefs(arena)[0]; return first ? surface.floorOf(itemAt(arena, first)!.pos[2]) : 0 })
   const [asking, setAsking] = useState<'discard' | 'arena'>()
   const view = useRef<MapHandle>(null)
   const { issues, status, saved, untouched, save, flush } = useDraft(file, set, act)
@@ -65,7 +64,6 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
   const openArena = (index: number) => {
     setHistory(h => look(h, { arena: index, refs: [] }))
     const next = set.arenas[index], first = next && allRefs(next)[0]
-    if (first) setFloor(surface.floorOf(itemAt(next, first)!.pos[2]))
     if (next) setTool(first ? 'select' : 'spawn')
   }
   const addArena = (from?: Arena) => {
@@ -92,8 +90,6 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
     if (index !== arenaIndex) openArena(index)
     if (!ref) return
     setHistory(h => look(h, { arena: index, refs: [ref] }))
-    const item = itemAt(set.arenas[index]!, ref)
-    if (item) setFloor(surface.floorOf(item.pos[2]))
     if (index === arenaIndex) view.current?.reveal(ref)
   }
 
@@ -103,8 +99,8 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
   const put = () => {
     const clip = set.mode === 'clear' ? clipboard : clipboard.filter(c => c.kind !== 'zone')
     if (clip.length === 0) return
-    const [x, y] = view.current!.target()
-    const pasted = paste(arena, clip, x, y, surface)
+    const { x, y, floor } = view.current!.target()
+    const pasted = paste(arena, clip, x, y, surface, floor)
     if (!pasted) return say('Nobody can stand at one of these places. Point at another part of the map and paste again.', true)
     change(pasted.arena, pasted.refs)
     setTool('select')
@@ -162,14 +158,9 @@ function Loaded({ file, map, modes, settings, weapons, visible, act, say, onClos
           </button>
         ))}
         <small>{hints[tool]}</small>
-        {map.floors.length > 1 && (
-          <span className="choice" role="group" aria-label="Level">
-            {map.floors.map((f, i) => <button key={i} aria-pressed={floor === i} onClick={() => setFloor(i)}>{f.name === '' ? 'Main level' : `${f.name[0]!.toUpperCase()}${f.name.slice(1)} level`}</button>)}
-          </span>
-        )}
       </div>
 
-      <MapView ref={view} map={map} surface={surface} arena={arena} arenaKey={`${arenaIndex}`} refs={refs} floor={floor} tool={tool}
+      <MapView ref={view} map={map} surface={surface} arena={arena} arenaKey={`${arenaIndex}`} refs={refs} tool={tool}
         marks={marks.filter(m => m.arena === arenaIndex)} onSelect={select} onChange={change} onRefuse={text => say(text, true)}
         onPlaced={(kind: Kind) => { if (kind === 'spawn') setTool((arena.botSpots ?? []).length === 0 ? 'bot' : 'select') }} />
 

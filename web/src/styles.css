@@ -232,10 +232,10 @@ h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .todo .link, .todo .link:hover:not(:disabled) { color: var(--text); text-align: left; }
 
 .map { position: relative; min-height: 0; background: var(--deep); overflow: hidden; }
-.map svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
-.map svg:active { cursor: grabbing; }
-.map svg.placing { cursor: crosshair; }
-.map svg.placing.no { cursor: not-allowed; }
+.map > svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+.map > svg:active { cursor: grabbing; }
+.map > svg.placing { cursor: crosshair; }
+.map > svg.placing.no { cursor: not-allowed; }
 .ground path { fill: color-mix(in oklab, #2d3031, #b3b6b5 var(--height)); }
 .map .route { stroke-dasharray: 7 5; pointer-events: none; }
 .trade { fill: none; stroke: var(--bot); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; pointer-events: none; }
@@ -250,8 +250,8 @@ h3 { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .item text { fill: var(--deep); font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }
 .item .hit { fill: transparent; stroke: none; }
 .item.on .dot { stroke: #fff; stroke-width: 2.5; }
-.item.away { opacity: .25; }
-.item.away:not(.on) { pointer-events: none; }
+.between { stroke: var(--line); stroke-width: 2; pointer-events: none; }
+.level { fill: var(--text); font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--deep); stroke-width: 4; pointer-events: none; }
 .grab { cursor: move; }
 .item.zone .dot { fill: var(--route); }
 .area { fill: var(--route); fill-opacity: .14; stroke: var(--route); stroke-width: 1.5; pointer-events: none; }

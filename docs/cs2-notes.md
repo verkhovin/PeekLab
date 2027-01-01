@@ -66,6 +66,7 @@ Notes for people who work on the code. Measured in December 2026 with CS2 1.42.0
 - **Pictures (`_radar_psd.vtex_c`).** All are 1024x1024, with the data as one LZ4 block. Most have plain colours (format 28), Italy has DXT5 (format 2). Debris, Eldorado and Poseidon have no picture.
 - **Position.** `pos_x` and `pos_y` in the overview file are the top left corner, and `scale` is map units per pixel.
 - **Floors.** Nuke, Train and Vertigo have two pictures, with the height where they meet in the overview file.
+- **Doors (`prop_door_rotating`)** start closed, and our bots do not open them. The plugin removes the four on Nuke, again in every new round, because the game brings them back. Inferno has one too, and it stays.
 - **Walkable surface (`.nav`).** Versions 35 and 36. Corners, then flat shapes with 3 or 4 corners. Version 36 has an extra block before them, which we skip.
 - **The surface is not exactly the floor.** It is typically 3 to 4 units too high, and in 5 to 10% of the places too low, where a player would be stuck. So the plugin looks for the real floor when it places somebody, and moves up to 18 units sideways when the place touches a wall.
 - **Collision without the game** (`world_physics.vmdl_c`) is good enough to test views and steps. Doors, glass and moving parts are missing. Views that only just work in the model can fail in the game, so ask for a margin.

@@ -1,0 +1,3433 @@
+{
+  "formatVersion": 1,
+  "id": "nuke-repeek",
+  "name": "Nuke",
+  "author": "PeekLab",
+  "map": "de_nuke",
+  "mode": "repeek",
+  "arenas": [
+    {
+      "id": "hut-a",
+      "name": "Hut: peek A site",
+      "playerSpawns": [
+        {
+          "pos": [
+            443.0,
+            -993.0,
+            -392.0
+          ],
+          "yaw": 96.8,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "hut-front",
+          "pos": [
+            460.0,
+            -800.0,
+            -392.0
+          ],
+          "yaw": -111.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-left",
+          "pos": [
+            476.0,
+            -684.0,
+            -409.0
+          ],
+          "yaw": -105.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-default",
+          "pos": [
+            560.0,
+            -690.0,
+            -400.0
+          ],
+          "yaw": -124.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-silos",
+          "pos": [
+            604.0,
+            -588.0,
+            -416.0
+          ],
+          "yaw": -120.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "a-silos-2",
+          "pos": [
+            520.0,
+            -560.0,
+            -400.0
+          ],
+          "yaw": -106.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-left-2",
+          "pos": [
+            412.0,
+            -492.0,
+            -416.0
+          ],
+          "yaw": -88.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "a-left-3",
+          "pos": [
+            508.0,
+            -428.0,
+            -416.0
+          ],
+          "yaw": -101.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-back",
+          "pos": [
+            600.0,
+            -440.0,
+            -416.0
+          ],
+          "yaw": -111.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-back-2",
+          "pos": [
+            700.0,
+            -460.0,
+            -416.0
+          ],
+          "yaw": -122.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "a-left-4",
+          "pos": [
+            440.0,
+            -360.0,
+            -416.0
+          ],
+          "yaw": -92.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "a-back-3",
+          "pos": [
+            640.0,
+            -370.0,
+            -416.0
+          ],
+          "yaw": -113.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-back-4",
+          "pos": [
+            732.0,
+            -332.0,
+            -416.0
+          ],
+          "yaw": -118.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "squeaky-a",
+      "name": "Squeaky: peek A site",
+      "playerSpawns": [
+        {
+          "pos": [
+            349.0,
+            -1274.0,
+            -416.0
+          ],
+          "yaw": 26.5,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "a-boxes",
+          "pos": [
+            636.0,
+            -1132.0,
+            -416.0
+          ],
+          "yaw": -139.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-boxes-2",
+          "pos": [
+            732.0,
+            -1004.0,
+            -416.0
+          ],
+          "yaw": -131.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right",
+          "pos": [
+            796.0,
+            -908.0,
+            -404.0
+          ],
+          "yaw": -128.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right-2",
+          "pos": [
+            860.0,
+            -1004.0,
+            -416.0
+          ],
+          "yaw": -147.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right-3",
+          "pos": [
+            956.0,
+            -972.0,
+            -416.0
+          ],
+          "yaw": -150.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-right-4",
+          "pos": [
+            860.0,
+            -800.0,
+            -400.0
+          ],
+          "yaw": -126.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right-5",
+          "pos": [
+            930.0,
+            -850.0,
+            -416.0
+          ],
+          "yaw": -136.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right-6",
+          "pos": [
+            956.0,
+            -716.0,
+            -415.0
+          ],
+          "yaw": -129.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "rafters",
+          "pos": [
+            960.0,
+            -620.0,
+            -128.0
+          ],
+          "yaw": -126.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "heaven",
+          "pos": [
+            960.0,
+            -460.0,
+            -128.0
+          ],
+          "yaw": -120.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "heaven-2",
+          "pos": [
+            930.0,
+            -320.0,
+            -128.0
+          ],
+          "yaw": -114.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "mini-a",
+      "name": "Mini: peek A site",
+      "playerSpawns": [
+        {
+          "pos": [
+            524.0,
+            -1616.0,
+            -416.0
+          ],
+          "yaw": 87.0,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "a-main",
+          "pos": [
+            540.0,
+            -1356.0,
+            -416.0
+          ],
+          "yaw": -85.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-main-2",
+          "pos": [
+            520.0,
+            -1240.0,
+            -416.0
+          ],
+          "yaw": -82.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "a-boxes",
+          "pos": [
+            572.0,
+            -1100.0,
+            -416.0
+          ],
+          "yaw": -92.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-default",
+          "pos": [
+            530.0,
+            -880.0,
+            -400.0
+          ],
+          "yaw": -83.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-default-2",
+          "pos": [
+            604.0,
+            -780.0,
+            -416.0
+          ],
+          "yaw": -94.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-default-3",
+          "pos": [
+            560.0,
+            -690.0,
+            -400.0
+          ],
+          "yaw": -89.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "rafters",
+          "pos": [
+            320.0,
+            -620.0,
+            -128.0
+          ],
+          "yaw": -74.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-silos",
+          "pos": [
+            520.0,
+            -560.0,
+            -400.0
+          ],
+          "yaw": -85.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "rafters-2",
+          "pos": [
+            320.0,
+            -480.0,
+            -128.0
+          ],
+          "yaw": -76.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-left",
+          "pos": [
+            508.0,
+            -428.0,
+            -416.0
+          ],
+          "yaw": -85.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-left-2",
+          "pos": [
+            440.0,
+            -360.0,
+            -416.0
+          ],
+          "yaw": -81.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "rafters-3",
+          "pos": [
+            640.0,
+            -310.0,
+            -128.0
+          ],
+          "yaw": -94.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "rafters-4",
+          "pos": [
+            320.0,
+            -320.0,
+            -128.0
+          ],
+          "yaw": -78.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "control-ramp",
+      "name": "Control: peek ramp room",
+      "playerSpawns": [
+        {
+          "pos": [
+            214.0,
+            76.0,
+            -416.0
+          ],
+          "yaw": 54.5,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "ramp-box",
+          "pos": [
+            316.0,
+            308.0,
+            -416.0
+          ],
+          "yaw": -98.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-box-2",
+          "pos": [
+            380.0,
+            360.0,
+            -421.4
+          ],
+          "yaw": -113.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-box-3",
+          "pos": [
+            316.0,
+            436.0,
+            -438.0
+          ],
+          "yaw": -93.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-turn",
+          "pos": [
+            330.0,
+            560.0,
+            -465.9
+          ],
+          "yaw": -95.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-turn-2",
+          "pos": [
+            480.0,
+            560.0,
+            -465.9
+          ],
+          "yaw": -114.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-turn-3",
+          "pos": [
+            330.0,
+            690.0,
+            -480.0
+          ],
+          "yaw": -93.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-right",
+          "pos": [
+            796.0,
+            340.0,
+            -417.0
+          ],
+          "yaw": -147.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-turn-4",
+          "pos": [
+            540.0,
+            628.0,
+            -480.0
+          ],
+          "yaw": -117.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-turn-5",
+          "pos": [
+            480.0,
+            690.0,
+            -480.0
+          ],
+          "yaw": -109.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-turn-6",
+          "pos": [
+            540.0,
+            756.0,
+            -480.0
+          ],
+          "yaw": -112.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-right-2",
+          "pos": [
+            940.0,
+            380.0,
+            -425.9
+          ],
+          "yaw": -154.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "ramp-turn-7",
+          "pos": [
+            640.0,
+            760.0,
+            -480.0
+          ],
+          "yaw": -119.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-turn-8",
+          "pos": [
+            760.0,
+            860.0,
+            -480.0
+          ],
+          "yaw": -123.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "ramp-down",
+      "name": "Ramp: peek down to B",
+      "playerSpawns": [
+        {
+          "pos": [
+            398.0,
+            640.0,
+            -480.0
+          ],
+          "yaw": -56.7,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "ramp-down",
+          "pos": [
+            540.0,
+            340.0,
+            -560.0
+          ],
+          "yaw": 97.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-down-2",
+          "pos": [
+            540.0,
+            244.0,
+            -591.0
+          ],
+          "yaw": 94.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-bottom",
+          "pos": [
+            636.0,
+            212.0,
+            -602.0
+          ],
+          "yaw": 110.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-bottom-2",
+          "pos": [
+            530.0,
+            130.0,
+            -628.2
+          ],
+          "yaw": 91.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-bottom-3",
+          "pos": [
+            750.0,
+            130.0,
+            -628.2
+          ],
+          "yaw": 121.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "ramp-bottom-4",
+          "pos": [
+            640.0,
+            60.0,
+            -640.0
+          ],
+          "yaw": 105.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-bottom-5",
+          "pos": [
+            572.0,
+            -12.0,
+            -640.0
+          ],
+          "yaw": 95.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-bottom-6",
+          "pos": [
+            700.0,
+            -12.0,
+            -640.0
+          ],
+          "yaw": 109.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ramp",
+          "pos": [
+            840.0,
+            -60.0,
+            -640.0
+          ],
+          "yaw": 119.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "ramp-b",
+      "name": "Ramp bottom: peek B site",
+      "playerSpawns": [
+        {
+          "pos": [
+            510.0,
+            94.0,
+            -640.0
+          ],
+          "yaw": -93.8,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-ramp",
+          "pos": [
+            500.0,
+            -260.0,
+            -640.0
+          ],
+          "yaw": 98.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-ramp-2",
+          "pos": [
+            572.0,
+            -332.0,
+            -667.0
+          ],
+          "yaw": 111.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ledge",
+          "pos": [
+            476.0,
+            -396.0,
+            -640.0
+          ],
+          "yaw": 90.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-front",
+          "pos": [
+            636.0,
+            -460.0,
+            -724.0
+          ],
+          "yaw": 113.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ledge-2",
+          "pos": [
+            500.0,
+            -480.0,
+            -640.0
+          ],
+          "yaw": 93.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-side",
+          "pos": [
+            360.0,
+            -1000.0,
+            -636.0
+          ],
+          "yaw": 83.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-default",
+          "pos": [
+            780.0,
+            -980.0,
+            -772.0
+          ],
+          "yaw": 109.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-back",
+          "pos": [
+            920.0,
+            -1140.0,
+            -768.0
+          ],
+          "yaw": 113.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-side-2",
+          "pos": [
+            348.0,
+            -1196.0,
+            -636.0
+          ],
+          "yaw": 83.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-back-2",
+          "pos": [
+            780.0,
+            -1180.0,
+            -769.0
+          ],
+          "yaw": 105.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-decon",
+          "pos": [
+            400.0,
+            -1320.0,
+            -768.0
+          ],
+          "yaw": 86.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-back-3",
+          "pos": [
+            560.0,
+            -1340.0,
+            -768.0
+          ],
+          "yaw": 94.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-back-4",
+          "pos": [
+            840.0,
+            -1330.0,
+            -766.0
+          ],
+          "yaw": 106.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "t-outside",
+      "name": "Silo: peek outside",
+      "playerSpawns": [
+        {
+          "pos": [
+            130.0,
+            -2010.0,
+            -416.0
+          ],
+          "yaw": -5.0,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "outside",
+          "pos": [
+            412.0,
+            -2060.0,
+            -416.0
+          ],
+          "yaw": 175.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "outside-2",
+          "pos": [
+            572.0,
+            -1964.0,
+            -416.0
+          ],
+          "yaw": -164.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "t-red",
+          "pos": [
+            668.0,
+            -2060.0,
+            -416.0
+          ],
+          "yaw": 177.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "outside-3",
+          "pos": [
+            800.0,
+            -1900.0,
+            -408.0
+          ],
+          "yaw": -164.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-4",
+          "pos": [
+            1010.0,
+            -1950.0,
+            -416.0
+          ],
+          "yaw": -173.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "t-red-2",
+          "pos": [
+            956.0,
+            -2476.0,
+            -416.0
+          ],
+          "yaw": 157.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-5",
+          "pos": [
+            1100.0,
+            -2050.0,
+            -416.0
+          ],
+          "yaw": 179.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-6",
+          "pos": [
+            1200.0,
+            -2160.0,
+            -408.0
+          ],
+          "yaw": 173.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "garage-door",
+          "pos": [
+            1270.0,
+            -1960.0,
+            -416.0
+          ],
+          "yaw": -175.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "container",
+          "pos": [
+            1240.0,
+            -1700.0,
+            -416.0
+          ],
+          "yaw": -160.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-door-2",
+          "pos": [
+            1560.0,
+            -1980.0,
+            -416.0
+          ],
+          "yaw": -177.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage",
+          "pos": [
+            1800.0,
+            -1900.0,
+            -416.0
+          ],
+          "yaw": -174.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-2",
+          "pos": [
+            1950.0,
+            -1720.0,
+            -416.0
+          ],
+          "yaw": -169.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "t-red",
+      "name": "T red: peek garage and secret",
+      "playerSpawns": [
+        {
+          "pos": [
+            444.0,
+            -2176.0,
+            -416.0
+          ],
+          "yaw": 26.0,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "t-red",
+          "pos": [
+            700.0,
+            -2060.0,
+            -416.0
+          ],
+          "yaw": -166.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "outside",
+          "pos": [
+            828.0,
+            -2028.0,
+            -416.0
+          ],
+          "yaw": -166.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-2",
+          "pos": [
+            924.0,
+            -2060.0,
+            -416.0
+          ],
+          "yaw": -174.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-3",
+          "pos": [
+            1010.0,
+            -1950.0,
+            -416.0
+          ],
+          "yaw": -162.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-4",
+          "pos": [
+            1100.0,
+            -2050.0,
+            -416.0
+          ],
+          "yaw": -175.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-door",
+          "pos": [
+            1270.0,
+            -1960.0,
+            -416.0
+          ],
+          "yaw": -169.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-door-2",
+          "pos": [
+            1350.0,
+            -2010.0,
+            -416.0
+          ],
+          "yaw": -174.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "garage-door-3",
+          "pos": [
+            1350.0,
+            -1830.0,
+            -416.0
+          ],
+          "yaw": -161.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "garage-door-4",
+          "pos": [
+            1470.0,
+            -2010.0,
+            -416.0
+          ],
+          "yaw": -174.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "garage-door-5",
+          "pos": [
+            1470.0,
+            -1830.0,
+            -416.0
+          ],
+          "yaw": -163.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage",
+          "pos": [
+            1800.0,
+            -1900.0,
+            -416.0
+          ],
+          "yaw": -171.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-2",
+          "pos": [
+            1980.0,
+            -1860.0,
+            -416.0
+          ],
+          "yaw": -170.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-3",
+          "pos": [
+            1950.0,
+            -1720.0,
+            -416.0
+          ],
+          "yaw": -165.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "secret-tunnels",
+      "name": "Secret: peek tunnels",
+      "playerSpawns": [
+        {
+          "pos": [
+            1468.0,
+            -2078.0,
+            -640.0
+          ],
+          "yaw": 100.1,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "secret",
+          "pos": [
+            1300.0,
+            -1980.0,
+            -640.0
+          ],
+          "yaw": -10.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "secret-2",
+          "pos": [
+            1400.0,
+            -1870.0,
+            -640.0
+          ],
+          "yaw": -64.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "secret-3",
+          "pos": [
+            1300.0,
+            -1870.0,
+            -640.0
+          ],
+          "yaw": -40.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "secret-4",
+          "pos": [
+            1090.0,
+            -1960.0,
+            -640.0
+          ],
+          "yaw": -7.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "secret-5",
+          "pos": [
+            1090.0,
+            -1860.0,
+            -640.0
+          ],
+          "yaw": -21.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "secret-6",
+          "pos": [
+            1090.0,
+            -1760.0,
+            -635.0
+          ],
+          "yaw": -33.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "vending-lobby",
+      "name": "Vending: peek lobby",
+      "playerSpawns": [
+        {
+          "pos": [
+            -60.0,
+            -552.0,
+            -416.0
+          ],
+          "yaw": -96.4,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "lobby",
+          "pos": [
+            60.0,
+            -812.0,
+            -416.0
+          ],
+          "yaw": 137.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "lobby-2",
+          "pos": [
+            -60.0,
+            -860.0,
+            -416.0
+          ],
+          "yaw": 97.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "lobby-3",
+          "pos": [
+            -4.0,
+            -940.0,
+            -416.0
+          ],
+          "yaw": 107.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "hut-door",
+          "pos": [
+            200.0,
+            -920.0,
+            -416.0
+          ],
+          "yaw": 140.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "lobby-4",
+          "pos": [
+            92.0,
+            -1004.0,
+            -416.0
+          ],
+          "yaw": 119.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "hut-door-2",
+          "pos": [
+            220.0,
+            -1004.0,
+            -416.0
+          ],
+          "yaw": 133.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "lobby-5",
+          "pos": [
+            -100.0,
+            -1100.0,
+            -416.0
+          ],
+          "yaw": 88.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "lobby-6",
+          "pos": [
+            80.0,
+            -1100.0,
+            -416.0
+          ],
+          "yaw": 111.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "squeaky",
+          "pos": [
+            -4.0,
+            -1132.0,
+            -416.0
+          ],
+          "yaw": 100.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "squeaky-2",
+          "pos": [
+            -20.0,
+            -1340.0,
+            -416.0
+          ],
+          "yaw": 95.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "heaven-a",
+      "name": "Heaven: peek A site",
+      "playerSpawns": [
+        {
+          "pos": [
+            1082.0,
+            -406.0,
+            -128.0
+          ],
+          "yaw": -144.0,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "rafters",
+          "pos": [
+            960.0,
+            -620.0,
+            -128.0
+          ],
+          "yaw": 72.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-back",
+          "pos": [
+            732.0,
+            -332.0,
+            -416.0
+          ],
+          "yaw": -0.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "a-back-2",
+          "pos": [
+            732.0,
+            -492.0,
+            -415.0
+          ],
+          "yaw": 29.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "rafters-2",
+          "pos": [
+            960.0,
+            -780.0,
+            -128.0
+          ],
+          "yaw": 82.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-silos",
+          "pos": [
+            700.0,
+            -600.0,
+            -400.0
+          ],
+          "yaw": 37.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "a-back-3",
+          "pos": [
+            640.0,
+            -370.0,
+            -416.0
+          ],
+          "yaw": 2.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-back-4",
+          "pos": [
+            600.0,
+            -440.0,
+            -416.0
+          ],
+          "yaw": 8.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-boxes",
+          "pos": [
+            640.0,
+            -1060.0,
+            -416.0
+          ],
+          "yaw": 60.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-boxes-2",
+          "pos": [
+            636.0,
+            -1164.0,
+            -416.0
+          ],
+          "yaw": 63.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-main",
+          "pos": [
+            540.0,
+            -1356.0,
+            -416.0
+          ],
+          "yaw": 62.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-main-2",
+          "pos": [
+            620.0,
+            -1420.0,
+            -416.0
+          ],
+          "yaw": 68.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "mini",
+          "pos": [
+            700.0,
+            -1484.0,
+            -416.0
+          ],
+          "yaw": 74.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-squeaky",
+          "pos": [
+            444.0,
+            -1388.0,
+            -416.0
+          ],
+          "yaw": 58.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "a-hut",
+      "name": "Silos: peek main and A site",
+      "playerSpawns": [
+        {
+          "pos": [
+            836.0,
+            -594.0,
+            -400.0
+          ],
+          "yaw": -103.3,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "a-default",
+          "pos": [
+            700.0,
+            -900.0,
+            -402.5
+          ],
+          "yaw": 55.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-boxes",
+          "pos": [
+            604.0,
+            -940.0,
+            -415.0
+          ],
+          "yaw": 45.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-default-2",
+          "pos": [
+            530.0,
+            -880.0,
+            -400.0
+          ],
+          "yaw": 27.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-boxes-2",
+          "pos": [
+            640.0,
+            -1060.0,
+            -416.0
+          ],
+          "yaw": 61.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-boxes-3",
+          "pos": [
+            530.0,
+            -1040.0,
+            -416.0
+          ],
+          "yaw": 47.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-boxes-4",
+          "pos": [
+            636.0,
+            -1164.0,
+            -416.0
+          ],
+          "yaw": 66.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-main",
+          "pos": [
+            620.0,
+            -1420.0,
+            -416.0
+          ],
+          "yaw": 74.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-squeaky",
+          "pos": [
+            444.0,
+            -1388.0,
+            -416.0
+          ],
+          "yaw": 59.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "a-main-2",
+          "pos": [
+            508.0,
+            -1452.0,
+            -416.0
+          ],
+          "yaw": 66.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "silo",
+          "pos": [
+            520.0,
+            -1740.0,
+            -414.0
+          ],
+          "yaw": 73.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "ramp-control",
+      "name": "Ramp: peek control",
+      "playerSpawns": [
+        {
+          "pos": [
+            444.0,
+            340.0,
+            -417.0
+          ],
+          "yaw": -121.8,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "ramp",
+          "pos": [
+            330.0,
+            40.0,
+            -416.0
+          ],
+          "yaw": 74.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-back",
+          "pos": [
+            508.0,
+            20.0,
+            -416.0
+          ],
+          "yaw": 114.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-back-2",
+          "pos": [
+            412.0,
+            -12.0,
+            -416.0
+          ],
+          "yaw": 91.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "control",
+          "pos": [
+            252.0,
+            -12.0,
+            -416.0
+          ],
+          "yaw": 64.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-back-3",
+          "pos": [
+            604.0,
+            -44.0,
+            -416.0
+          ],
+          "yaw": 125.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "ramp-back-4",
+          "pos": [
+            476.0,
+            -76.0,
+            -416.0
+          ],
+          "yaw": 101.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-back-5",
+          "pos": [
+            600.0,
+            -160.0,
+            -416.0
+          ],
+          "yaw": 115.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-back-6",
+          "pos": [
+            700.0,
+            -180.0,
+            -416.0
+          ],
+          "yaw": 125.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "control-2",
+          "pos": [
+            156.0,
+            -172.0,
+            -416.0
+          ],
+          "yaw": 62.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "trophy",
+          "pos": [
+            130.0,
+            -460.0,
+            -416.0
+          ],
+          "yaw": 73.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "trophy-2",
+          "pos": [
+            28.0,
+            -492.0,
+            -416.0
+          ],
+          "yaw": 64.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "trophy-3",
+          "pos": [
+            124.0,
+            -620.0,
+            -416.0
+          ],
+          "yaw": 77.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "trophy-4",
+          "pos": [
+            40.0,
+            -600.0,
+            -416.0
+          ],
+          "yaw": 69.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "admin-ramp",
+      "name": "Admin: peek ramp room",
+      "playerSpawns": [
+        {
+          "pos": [
+            1114.0,
+            114.0,
+            -416.0
+          ],
+          "yaw": 153.5,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "ramp-right",
+          "pos": [
+            828.0,
+            276.0,
+            -416.0
+          ],
+          "yaw": -36.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-right-2",
+          "pos": [
+            796.0,
+            436.0,
+            -438.0
+          ],
+          "yaw": -55.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-turn",
+          "pos": [
+            800.0,
+            560.0,
+            -465.9
+          ],
+          "yaw": -65.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-turn-2",
+          "pos": [
+            800.0,
+            690.0,
+            -480.0
+          ],
+          "yaw": -70.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-turn-3",
+          "pos": [
+            604.0,
+            564.0,
+            -488.0
+          ],
+          "yaw": -47.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-box",
+          "pos": [
+            476.0,
+            436.0,
+            -438.0
+          ],
+          "yaw": -28.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-turn-4",
+          "pos": [
+            480.0,
+            560.0,
+            -465.9
+          ],
+          "yaw": -38.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-turn-5",
+          "pos": [
+            640.0,
+            760.0,
+            -480.0
+          ],
+          "yaw": -59.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ramp-turn-6",
+          "pos": [
+            480.0,
+            690.0,
+            -480.0
+          ],
+          "yaw": -46.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ramp-turn-7",
+          "pos": [
+            540.0,
+            756.0,
+            -480.0
+          ],
+          "yaw": -53.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-turn-8",
+          "pos": [
+            330.0,
+            560.0,
+            -465.9
+          ],
+          "yaw": -38.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "ramp-turn-9",
+          "pos": [
+            604.0,
+            884.0,
+            -480.0
+          ],
+          "yaw": -62.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ramp-turn-10",
+          "pos": [
+            330.0,
+            690.0,
+            -480.0
+          ],
+          "yaw": -39.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "hell-outside",
+      "name": "Hell: peek outside",
+      "playerSpawns": [
+        {
+          "pos": [
+            1392.0,
+            -524.0,
+            -415.8
+          ],
+          "yaw": -75.7,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "ct-yard",
+          "pos": [
+            1450.0,
+            -860.0,
+            -416.0
+          ],
+          "yaw": 96.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "ct-yard-2",
+          "pos": [
+            1372.0,
+            -972.0,
+            -416.0
+          ],
+          "yaw": 77.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ct-yard-3",
+          "pos": [
+            1468.0,
+            -972.0,
+            -416.0
+          ],
+          "yaw": 97.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "ct-yard-4",
+          "pos": [
+            1436.0,
+            -1068.0,
+            -416.0
+          ],
+          "yaw": 91.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "ct-yard-5",
+          "pos": [
+            1300.0,
+            -1100.0,
+            -416.0
+          ],
+          "yaw": 69.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "ct-box",
+          "pos": [
+            1200.0,
+            -1340.0,
+            -416.0
+          ],
+          "yaw": 68.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "container",
+          "pos": [
+            1360.0,
+            -1380.0,
+            -416.0
+          ],
+          "yaw": 85.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "container-2",
+          "pos": [
+            1210.0,
+            -1560.0,
+            -416.0
+          ],
+          "yaw": 75.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "container-3",
+          "pos": [
+            1436.0,
+            -1708.0,
+            -416.0
+          ],
+          "yaw": 90.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "outside",
+          "pos": [
+            1010.0,
+            -1950.0,
+            -416.0
+          ],
+          "yaw": 70.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage",
+          "pos": [
+            1884.0,
+            -2220.0,
+            -416.0
+          ],
+          "yaw": 104.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "outside-2",
+          "pos": [
+            1000.0,
+            -2250.0,
+            -416.0
+          ],
+          "yaw": 74.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "t-red",
+          "pos": [
+            956.0,
+            -2476.0,
+            -416.0
+          ],
+          "yaw": 74.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "garage-outside",
+      "name": "Garage: peek outside",
+      "playerSpawns": [
+        {
+          "pos": [
+            1418.0,
+            -1770.0,
+            -416.0
+          ],
+          "yaw": -172.1,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "container",
+          "pos": [
+            1212.0,
+            -1772.0,
+            -416.0
+          ],
+          "yaw": -14.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "mini-door",
+          "pos": [
+            1084.0,
+            -1804.0,
+            -416.0
+          ],
+          "yaw": 0.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "mini-door-2",
+          "pos": [
+            1084.0,
+            -1708.0,
+            -416.0
+          ],
+          "yaw": -21.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "mini-door-3",
+          "pos": [
+            930.0,
+            -1740.0,
+            -416.0
+          ],
+          "yaw": -8.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "mini-door-4",
+          "pos": [
+            920.0,
+            -1554.0,
+            -416.0
+          ],
+          "yaw": -32.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "mini",
+          "pos": [
+            800.0,
+            -1600.0,
+            -416.0
+          ],
+          "yaw": -21.2,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "mini-2",
+          "pos": [
+            732.0,
+            -1836.0,
+            -408.0
+          ],
+          "yaw": 3.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "mini-3",
+          "pos": [
+            636.0,
+            -1804.0,
+            -408.0
+          ],
+          "yaw": 0.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "mini-4",
+          "pos": [
+            640.0,
+            -1560.0,
+            -416.0
+          ],
+          "yaw": -19.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside",
+          "pos": [
+            540.0,
+            -1836.0,
+            -408.0
+          ],
+          "yaw": 2.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "mini-5",
+          "pos": [
+            520.0,
+            -1600.0,
+            -416.0
+          ],
+          "yaw": -14.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "silo",
+          "pos": [
+            330.0,
+            -1800.0,
+            -416.0
+          ],
+          "yaw": 0.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "silo-2",
+          "pos": [
+            240.0,
+            -1900.0,
+            -416.0
+          ],
+          "yaw": 5.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "container-outside",
+      "name": "CT container: peek outside",
+      "playerSpawns": [
+        {
+          "pos": [
+            1326.0,
+            -1340.0,
+            -416.0
+          ],
+          "yaw": -121.1,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "container",
+          "pos": [
+            1210.0,
+            -1560.0,
+            -416.0
+          ],
+          "yaw": 70.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "mini-door",
+          "pos": [
+            1116.0,
+            -1708.0,
+            -416.0
+          ],
+          "yaw": 63.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "mini-door-2",
+          "pos": [
+            1148.0,
+            -1804.0,
+            -416.0
+          ],
+          "yaw": 74.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "garage-door",
+          "pos": [
+            1212.0,
+            -1868.0,
+            -416.0
+          ],
+          "yaw": 84.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside",
+          "pos": [
+            1010.0,
+            -1950.0,
+            -416.0
+          ],
+          "yaw": 64.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-2",
+          "pos": [
+            1100.0,
+            -2050.0,
+            -416.0
+          ],
+          "yaw": 76.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-3",
+          "pos": [
+            1200.0,
+            -2160.0,
+            -408.0
+          ],
+          "yaw": 85.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "secret-top",
+          "pos": [
+            1210.0,
+            -2300.0,
+            -416.0
+          ],
+          "yaw": 87.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "outside-4",
+          "pos": [
+            1000.0,
+            -2250.0,
+            -416.0
+          ],
+          "yaw": 72.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "t-red",
+          "pos": [
+            820.0,
+            -2280.0,
+            -416.0
+          ],
+          "yaw": 63.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "secret-top-2",
+          "pos": [
+            1148.0,
+            -2476.0,
+            -416.0
+          ],
+          "yaw": 84.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "outside-5",
+          "pos": [
+            1052.0,
+            -2476.0,
+            -416.0
+          ],
+          "yaw": 79.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "t-red-2",
+          "pos": [
+            956.0,
+            -2476.0,
+            -416.0
+          ],
+          "yaw": 74.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "b-ramp",
+      "name": "B site: peek ramp",
+      "playerSpawns": [
+        {
+          "pos": [
+            880.0,
+            -640.0,
+            -768.0
+          ],
+          "yaw": 138.5,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-side",
+          "pos": [
+            930.0,
+            -800.0,
+            -640.0
+          ],
+          "yaw": 131.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-window",
+          "pos": [
+            930.0,
+            -420.0,
+            -640.0
+          ],
+          "yaw": -113.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ramp",
+          "pos": [
+            920.0,
+            -300.0,
+            -640.0
+          ],
+          "yaw": -104.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "b-ledge",
+          "pos": [
+            636.0,
+            -396.0,
+            -695.0
+          ],
+          "yaw": -55.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-ledge-2",
+          "pos": [
+            700.0,
+            -332.0,
+            -667.0
+          ],
+          "yaw": -79.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ramp-2",
+          "pos": [
+            572.0,
+            -332.0,
+            -667.0
+          ],
+          "yaw": -52.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-ramp-3",
+          "pos": [
+            604.0,
+            -204.0,
+            -640.0
+          ],
+          "yaw": -68.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-ramp-4",
+          "pos": [
+            500.0,
+            -260.0,
+            -640.0
+          ],
+          "yaw": -50.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-ramp-5",
+          "pos": [
+            640.0,
+            -130.0,
+            -640.0
+          ],
+          "yaw": -76.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-ramp-6",
+          "pos": [
+            520.0,
+            -130.0,
+            -640.0
+          ],
+          "yaw": -62.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "tunnels",
+          "pos": [
+            924.0,
+            -1292.0,
+            -642.0
+          ],
+          "yaw": 99.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ramp-7",
+          "pos": [
+            420.0,
+            -170.0,
+            -640.0
+          ],
+          "yaw": -49.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-ramp-8",
+          "pos": [
+            430.0,
+            -60.0,
+            -640.0
+          ],
+          "yaw": -57.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "observation-b",
+      "name": "Observation: peek B site",
+      "playerSpawns": [
+        {
+          "pos": [
+            1100.0,
+            -630.0,
+            -640.0
+          ],
+          "yaw": 172.6,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-front",
+          "pos": [
+            572.0,
+            -524.0,
+            -752.0
+          ],
+          "yaw": -9.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "b-front-2",
+          "pos": [
+            500.0,
+            -600.0,
+            -768.0
+          ],
+          "yaw": 0.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-left",
+          "pos": [
+            480.0,
+            -800.0,
+            -772.0
+          ],
+          "yaw": 20.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-ledge",
+          "pos": [
+            420.0,
+            -520.0,
+            -640.0
+          ],
+          "yaw": -7.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-left-2",
+          "pos": [
+            476.0,
+            -940.0,
+            -772.0
+          ],
+          "yaw": 32.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "b-left-3",
+          "pos": [
+            360.0,
+            -700.0,
+            -766.0
+          ],
+          "yaw": 8.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-side",
+          "pos": [
+            360.0,
+            -800.0,
+            -636.0
+          ],
+          "yaw": 16.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-left-4",
+          "pos": [
+            360.0,
+            -900.0,
+            -772.0
+          ],
+          "yaw": 24.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-side-2",
+          "pos": [
+            360.0,
+            -1000.0,
+            -636.0
+          ],
+          "yaw": 31.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-left-5",
+          "pos": [
+            360.0,
+            -1100.0,
+            -768.0
+          ],
+          "yaw": 37.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-side-3",
+          "pos": [
+            348.0,
+            -1196.0,
+            -636.0
+          ],
+          "yaw": 42.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-decon",
+          "pos": [
+            348.0,
+            -1292.0,
+            -638.0
+          ],
+          "yaw": 46.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "retake-ramp-b",
+      "name": "Retake B: peek the site from ramp",
+      "playerSpawns": [
+        {
+          "pos": [
+            776.0,
+            78.0,
+            -640.0
+          ],
+          "yaw": -87.3,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "b-ramp",
+          "pos": [
+            770.0,
+            -300.0,
+            -640.0
+          ],
+          "yaw": 81.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-ledge",
+          "pos": [
+            700.0,
+            -428.0,
+            -710.0
+          ],
+          "yaw": 72.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        },
+        {
+          "id": "b-ledge-2",
+          "pos": [
+            770.0,
+            -500.0,
+            -640.0
+          ],
+          "yaw": 85.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-default",
+          "pos": [
+            780.0,
+            -980.0,
+            -772.0
+          ],
+          "yaw": 87.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 22
+        },
+        {
+          "id": "b-default-2",
+          "pos": [
+            520.0,
+            -1000.0,
+            -772.0
+          ],
+          "yaw": 72.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-default-3",
+          "pos": [
+            540.0,
+            -1132.0,
+            -770.0
+          ],
+          "yaw": 75.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-back",
+          "pos": [
+            780.0,
+            -1180.0,
+            -769.0
+          ],
+          "yaw": 87.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "b-decon",
+          "pos": [
+            480.0,
+            -1200.0,
+            -770.0
+          ],
+          "yaw": 73.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "tunnels",
+          "pos": [
+            924.0,
+            -1292.0,
+            -642.0
+          ],
+          "yaw": 95.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "tunnel",
+          "pos": [
+            540.0,
+            -1292.0,
+            -642.0
+          ],
+          "yaw": 77.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-back-2",
+          "pos": [
+            840.0,
+            -1330.0,
+            -766.0
+          ],
+          "yaw": 91.4,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-back-3",
+          "pos": [
+            720.0,
+            -1340.0,
+            -768.0
+          ],
+          "yaw": 86.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "b-decon-2",
+          "pos": [
+            400.0,
+            -1320.0,
+            -768.0
+          ],
+          "yaw": 71.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    },
+    {
+      "id": "retake-mini-a",
+      "name": "Retake A: peek the site from mini",
+      "playerSpawns": [
+        {
+          "pos": [
+            760.0,
+            -1616.0,
+            -416.0
+          ],
+          "yaw": 94.4,
+          "pitch": 0.0
+        }
+      ],
+      "botSpots": [
+        {
+          "id": "a-corner",
+          "pos": [
+            796.0,
+            -1292.0,
+            -416.0
+          ],
+          "yaw": -110.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-main",
+          "pos": [
+            700.0,
+            -1200.0,
+            -416.0
+          ],
+          "yaw": -85.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 12
+        },
+        {
+          "id": "a-boxes",
+          "pos": [
+            750.0,
+            -1100.0,
+            -416.0
+          ],
+          "yaw": -93.5,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-boxes-2",
+          "pos": [
+            700.0,
+            -1004.0,
+            -416.0
+          ],
+          "yaw": -86.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right",
+          "pos": [
+            892.0,
+            -1004.0,
+            -416.0
+          ],
+          "yaw": -109.3,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-right-2",
+          "pos": [
+            930.0,
+            -850.0,
+            -416.0
+          ],
+          "yaw": -107.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "a-default",
+          "pos": [
+            700.0,
+            -780.0,
+            -400.0
+          ],
+          "yaw": -87.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "a-right-3",
+          "pos": [
+            870.0,
+            -690.0,
+            -400.0
+          ],
+          "yaw": -100.1,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "heaven",
+          "pos": [
+            960.0,
+            -460.0,
+            -128.0
+          ],
+          "yaw": -103.0,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "rafters",
+          "pos": [
+            780.0,
+            -310.0,
+            -128.0
+          ],
+          "yaw": -92.7,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 32
+        },
+        {
+          "id": "heaven-2",
+          "pos": [
+            930.0,
+            -320.0,
+            -128.0
+          ],
+          "yaw": -99.8,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "rafters-2",
+          "pos": [
+            640.0,
+            -310.0,
+            -128.0
+          ],
+          "yaw": -85.9,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 44
+        },
+        {
+          "id": "rafters-3",
+          "pos": [
+            500.0,
+            -310.0,
+            -128.0
+          ],
+          "yaw": -79.6,
+          "stance": "stand",
+          "swing": null,
+          "jitterRadius": 7
+        }
+      ],
+      "route": [],
+      "overrides": {}
+    }
+  ]
+}

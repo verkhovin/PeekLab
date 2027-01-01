@@ -57,8 +57,8 @@ export class Surface {
   }
 
   /** The place at a point that is closest to a height, for example while something is moved along a ramp. */
-  closest(x: number, y: number, height: number): Point | undefined {
-    return this.at(x, y).sort((a, b) => Math.abs(a[2] - height) - Math.abs(b[2] - height))[0]
+  closest(x: number, y: number, height: number, floor?: number): Point | undefined {
+    return this.at(x, y).filter(p => floor === undefined || this.floorOf(p[2]) === floor).sort((a, b) => Math.abs(a[2] - height) - Math.abs(b[2] - height))[0]
   }
 
   floorOf(height: number): number {
